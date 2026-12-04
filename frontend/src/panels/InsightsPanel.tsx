@@ -48,7 +48,7 @@ export function InsightsPanel() {
             <KV k={TERMS.observations.label} v={s.search.unique} tip={TERMS.observations.tech} />
             <KV k="Selected for analysis" v={s.selectedIds.length} />
             <KV k="Period searched" v={`${fmtDate(s.search.request.start)} – ${fmtDate(s.search.request.end)}`} />
-            {run.data && <KV k="Analysed" v={`${run.data.processed} images · ${run.data.dates.length} dates`} />}
+            {run.data && <KV k="Images analysed" v={`${run.data.processed} of ${run.data.search_summary.catalogue_count} available`} />}
           </>}
         </Section>
         {s.inspect && <InspectCard />}
@@ -57,12 +57,15 @@ export function InsightsPanel() {
           {cmp.error && <ErrorNote error={cmp.error} />}
           {sm && (
             <div data-testid="results-summary">
-              <KV k={TERMS.affected.label} v={`${fmtNum(sm.affected_pct_of_roi as number, 1)} % of area`} tip={TERMS.affected.tech} />
+              <KV k="Total area" v={`${fmtNum(sm.roi_area_ha as number, 1)} ha`} />
+              <KV k="Area compared" v={`${fmtNum(sm.comparable_area_ha as number, 1)} ha (${fmtNum(sm.comparable_pct_of_roi as number, 0)}%)`} tip="Clear on both dates (no cloud, shadow or missing data)" />
+              <KV k={TERMS.affected.label} v={`${fmtNum((sm.decrease_ha as number) + (sm.increase_ha as number), 1)} ha · ${fmtNum(sm.changed_pct as number, 1)}% of compared · ${fmtNum(sm.affected_pct_of_roi as number, 1)}% of area`} tip={TERMS.affected.tech} />
               <KV k={`${legends.data?.class_names.decrease ?? "Decrease"}`} v={`${fmtNum(sm.decrease_ha as number, 2)} ha`} />
               <KV k={`${legends.data?.class_names.increase ?? "Increase"}`} v={`${fmtNum(sm.increase_ha as number, 2)} ha`} />
               {sm.moderate_threshold !== null && <KV k={legends.data?.class_names.moderate ?? "Moderate"} v={`${fmtNum(sm.moderate_ha as number, 2)} ha`} />}
               <KV k="Net change" v={`${fmtNum(sm.net_change_ha as number, 2)} ha`} tip="Increase − decrease" />
-              <KV k="Comparable area" v={`${fmtNum(sm.comparable_pct_of_roi as number, 1)} %`} tip="Clear on both dates (no cloud, shadow or missing data)" />
+              <KV k={legends.data?.class_names.unchanged ?? "Stable"} v={`${fmtNum(sm.unchanged_ha as number, 1)} ha`} />
+              <KV k="No data" v={`${fmtNum(sm.not_comparable_ha as number, 1)} ha (${fmtNum(sm.not_comparable_pct_of_roi as number, 1)}%)`} tip="Cloud, shadow or missing data on either date" />
               <KV k={`Median ${label}`} v={`${fmtNum(sm.median_before as number, 3)} → ${fmtNum(sm.median_after as number, 3)} (${fmtSigned(sm.median_change as number)})`} />
               <KV k="Analysis cell" v={`${fmtNum(sm.cell_m as number, 1)} m`} />
               <div className="mt-2"><ClassDonut classes={cmp.data!.classes} palette={pal} names={legends.data?.class_names ?? {}} /></div>
