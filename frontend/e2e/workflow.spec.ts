@@ -26,6 +26,8 @@ test("area → search → select → analyse → compare → layers → inspect 
   await expect(page.getByTestId("run-status")).toContainText("Completed", { timeout: 90_000 });
   await expect(page.getByTestId("results-summary")).toBeVisible();                           // 8 results
   await expect(page.getByTestId("key-findings")).toBeVisible();                              // 9 findings
+  await page.getByText("Data sources & methods").click();
+  await expect(page.getByText("Limitations and uncertainty")).toBeVisible();
 
   await expect(page.getByTestId("tl-2025-01-15")).toBeVisible();                             // 10 timeline dates
   await page.getByTestId("tl-2024-01-12").click();

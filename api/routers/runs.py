@@ -447,3 +447,68 @@ def pair_detections(run_id: str, i: int) -> Response:
         {"type": "Feature", "geometry": d["geometry"], "properties": {k: v for k, v in d.items() if k != "geometry"}} for d in p.get("detections", [])]}
     return Response(json.dumps(fc, default=str), media_type="application/geo+json",
                     headers={"Content-Disposition": 'attachment; filename="terramind_detections.geojson"'})
+
+
+# ---------------------------------------------------------------- data sources & methods (Streamlit results section 6)
+@router.get("/{run_id}/methods")
+def methods(run_id: str, a: str | None = None, b: str | None = None, index: str | None = None, threshold: float | None = None,
+            moderate: float | None = None, grid: str = "3x3", min_patch: int = Query(6, ge=1, le=500)) -> dict:
+    """Same content as the Streamlit "Data Sources & Methods" section (results_view.py), as structured data."""
+    from terramind.legends import index_help
+    from terramind.sensors import INDEX_DEFINITIONS
+    from terramind.stac_service import STAC_URL
+
+    run = V.get_run(run_id)
+    labels, _, _ = V.sequence(run)
+    index = index or run["params"]["index"]
+    thr = float(threshold if threshold is not None else run["params"]["threshold"])
+    a, b = a or labels[0], b or labels[-1]
+    g = run["grid"]
+    sg = _grid(grid)
+    profile = get_profile(run["params"]["sensor"])
+    stac_url = STAC_URL
+    if profile.provider == "copernicus-dataspace":
+        from terramind.copernicus_service import STAC_URL as stac_url  # noqa: N811
+    cmp = V.comparison(run, a, b, index, thr, moderate, sg)
+    usable = run["loaded"]["usable"]
+    idx_opts = [run["params"]["index"], *run["params"].get("extra_indices", [])]
+    cl = INDEX_DEFINITIONS[index]["label"]
+    mod = f"; moderate: {moderate:g} ≤ |Δ| < {thr:g}" if moderate is not None else ""
+    return {
+        "data_sources": [
+            {"item": "Satellite images", "value": f"{profile.display_name} ({profile.collection})"},
+            {"item": "Provider / catalogue", "value": f"{profile.provider} · {stac_url}"},
+            {"item": "Access / licence", "value": f"{profile.access} · {profile.license or 'see provider terms'}"},
+            {"item": "Image resolution", "value": f"{profile.native_resolution_m:g} m per pixel"},
+            {"item": "Cloud / quality mask", "value": profile.mask_method},
+            {"item": "Basemaps", "value": "OpenStreetMap tiles (or Cesium ion imagery if a token is set); Esri World Imagery (display only, not analysed)"},
+            {"item": "Place names", "value": "OpenStreetMap Nominatim (search on Enter, reverse lookup on click; cached, ≤ 1 request/s)"},
+        ],
+        "images_used": [{"date": o.date, "platform": o.platform, "cloud_cover_pct": o.cloud_cover_pct, "tile_id": o.tile_id,
+                         "processing_baseline": o.processing_baseline, "item_id": o.item_id,
+                         "status": "used" if o in usable else o.processing_status} for o in run["chosen"]],
+        "settings": [{"parameter": k, "value": str(v)} for k, v in run["params"].items() if k != "geometry"] + [
+            {"parameter": "analysis grid", "value": f"{g.width} × {g.height} cells, {g.resolution_m:.2f} m, {g.crs}"},
+            {"parameter": "comparison shown", "value": f"{a} → {b}, {cl}, significant |Δ| ≥ {thr:g}" + (f", moderate |Δ| ≥ {moderate:g}" if moderate is not None else "")}],
+        "method": [
+            "Search. STAC catalogue search for the selected area and dates with a cloud-coverage limit; duplicates removed; images picked with the chosen strategy.",
+            f"Load. For each date the needed bands are read from cloud-optimised files and warped to one common grid ({g.crs}, {g.resolution_m:.1f} m), so every date is "
+            "pixel-aligned. Reflectance uses the provider's scale and offset (Sentinel-2 baseline ≥ 04.00: −1000 DN offset).",
+            f"Mask. Cloud, cloud shadow, snow and nodata pixels are removed with the {profile.mask_method} quality layer. Images with too few cloud-free pixels in the area are skipped.",
+            "Indices. " + " ".join(f"{d['label']} ({d['description']}): {index_help(k)}" for k, d in INDEX_DEFINITIONS.items() if k in idx_opts),
+            f"Change. Δ = index(later) − index(earlier) per pixel, only where both dates are cloud-free. Decreased: Δ ≤ −{thr:g}; increased: Δ ≥ +{thr:g}{mod}; "
+            "otherwise stable. Pixels hidden by cloud on either date are no data, never counted as stable.",
+            f"Areas and percentages. Area = pixel count × {g.pixel_area_m2:.1f} m² on the UTM grid. \"% of area compared\" divides by the area cloud-free on both dates; "
+            "\"% of total area\" divides by the whole selected area. Percent change of an index value is not reported when the earlier value is near zero.",
+            f"Area parts and outlines. The area's bounding box is split into {sg[0]} × {sg[1]} parts. Change outlines are the edges of connected changed pixels "
+            f"(8-connected, patches under {min_patch} pixels removed for drawing; they still count in the statistics).",
+        ],
+        "limitations": [
+            "Index change is evidence of a surface change, not proof of a land-use transition or its cause. Season (phenology), irrigation, residual cloud or haze, "
+            "illumination and small mis-registration can produce change. Prefer same-season dates.",
+            "Thresholds are user settings, not calibrated against field data; there is no accuracy figure for these maps.",
+            f"{cmp['summary']['not_comparable_pct_of_roi']:.1f}% of the area had no data for the selected pair; results describe only the compared part.",
+            f"Analysis cell: {g.resolution_m:.1f} m. Objects smaller than a few cells cannot be resolved.",
+            f"Missing periods: {', '.join(run['found'].get('gaps_quarter') or []) or 'none at quarter level'}.",
+        ],
+    }

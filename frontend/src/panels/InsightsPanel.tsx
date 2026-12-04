@@ -10,6 +10,7 @@ import { compareParams, useStore } from "@/state/store";
 import { useState } from "react";
 import { Select } from "@/components/ui/field";
 import { RegionDetail } from "./CompareExtras";
+import { MethodsSection, StatisticsTables } from "./ResultDetails";
 
 /** Right panel: Selected Area · Observations · Results · Key Findings · Advanced Details. All numbers come from the API. */
 export function InsightsPanel() {
@@ -90,6 +91,8 @@ export function InsightsPanel() {
             {tl.data && tl.data.n_periods > 0 && <PeriodChart tl={tl.data} palette={pal} />}
           </Section>
         )}
+        {cmp.data && <StatisticsTables cmp={cmp.data} tl={tl.data} names={legends.data?.class_names ?? {}} />}
+        {cmp.data && <MethodsSection />}
         {run.data && (
           <Section title="Advanced Details" defaultOpen={false}>
             <div className="space-y-2">

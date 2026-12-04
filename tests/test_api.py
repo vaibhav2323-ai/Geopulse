@@ -334,6 +334,16 @@ def test_pair_inspection_endpoints(api):
     assert client.get(f"/api/runs/{rid}/pairs/99/mask.tif").status_code == 404
 
 
+def test_methods_section(api):
+    client, obs, _ = api
+    s = _search(client)
+    rid, _ = _run(client, s["search_id"], [o["item_id"] for o in s["observations"]])
+    m = client.get(f"/api/runs/{rid}/methods").json()
+    assert [r["item_id"] for r in m["images_used"]] == [o["item_id"] for o in s["observations"]]
+    assert len(m["method"]) == 7 and len(m["limitations"]) == 5
+    assert any(r["parameter"] == "analysis grid" for r in m["settings"])
+
+
 def test_exports(api):
     client, obs, _ = api
     s = _search(client)
