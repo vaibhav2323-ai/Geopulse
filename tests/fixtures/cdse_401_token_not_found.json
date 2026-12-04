@@ -1,0 +1,1 @@
+{"_note": "Real response body, captured 2026-12-04: GET https://download.dataspace.copernicus.eu/odata/v1/Products(ed0ecaba-1254-45da-9512-ca10356a4c9a)/$value without a token -> HTTP 401", "status": 401, "body": {"trace-id": "f1faaa129ff52bf97a29bc250e535829", "code": "DAT-ZIP-604", "message": "Token not found"}}

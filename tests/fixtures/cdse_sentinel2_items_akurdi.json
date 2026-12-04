@@ -1,0 +1,530 @@
+{
+ "type": "FeatureCollection",
+ "note": "Real Copernicus Data Space Ecosystem STAC response, captured 2026-12-04 from POST https://stac.dataspace.copernicus.eu/v1/search (collection sentinel-2-l2a, Akurdi bbox [73.735,18.615,73.79,18.665], 2025-01-01/2025-02-28, limit 3, sorted by datetime). Trimmed to selected properties and assets; ids, geometry (rounded to 1e-6 deg), properties, product UUIDs and granule folders are verbatim. Asset hrefs were verified against the live response for item 1 and follow the identical S3 path pattern for items 2-3.",
+ "features": [
+  {
+   "type": "Feature",
+   "stac_version": "1.1.0",
+   "id": "S2B_MSIL2A_20250103T053129_N0511_R105_T43QCA_20250103T090824",
+   "collection": "sentinel-2-l2a",
+   "bbox": [
+    73.100708,
+    17.990925,
+    74.147986,
+    18.990538
+   ],
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.100708,
+       18.939513
+      ],
+      [
+       73.110657,
+       18.982849
+      ],
+      [
+       74.143066,
+       18.990538
+      ],
+      [
+       74.147986,
+       17.998258
+      ],
+      [
+       73.111134,
+       17.990925
+      ],
+      [
+       73.100708,
+       18.939513
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "datetime": "2025-01-03T05:31:29.024Z",
+    "platform": "sentinel-2b",
+    "constellation": "sentinel-2",
+    "grid:code": "MGRS-43QCA",
+    "product:type": "S2MSI2A",
+    "eo:cloud_cover": 0.98,
+    "processing:version": "05.11",
+    "processing:level": "L2",
+    "sat:relative_orbit": 105,
+    "sat:orbit_state": "descending",
+    "created": "2025-01-03T09:53:39.000000Z",
+    "updated": "2025-01-03T09:59:53.226920Z"
+   },
+   "assets": {
+    "B02_10m": {
+     "href": "s3://eodata/Sentinel-2/MSI/L2A/2025/01/03/S2B_MSIL2A_20250103T053129_N0511_R105_T43QCA_20250103T090824.SAFE/GRANULE/L2A_T43QCA_A040886_20250103T054245/IMG_DATA/R10m/T43QCA_20250103T053129_B02_10m.jp2",
+     "type": "image/jp2",
+     "roles": [
+      "data",
+      "reflectance",
+      "sampling:original",
+      "gsd:10m"
+     ]
+    },
+    "B03_10m": {
+     "href": "s3://eodata/Sentinel-2/MSI/L2A/2025/01/03/S2B_MSIL2A_20250103T053129_N0511_R105_T43QCA_20250103T090824.SAFE/GRANULE/L2A_T43QCA_A040886_20250103T054245/IMG_DATA/R10m/T43QCA_20250103T053129_B03_10m.jp2",
+     "type": "image/jp2",
+     "roles": [
+      "data",
+      "reflectance",
+      "sampling:original",
+      "gsd:10m"
+     ]
+    },
+    "B04_10m": {
+     "href": "s3://eodata/Sentinel-2/MSI/L2A/2025/01/03/S2B_MSIL2A_20250103T053129_N0511_R105_T43QCA_20250103T090824.SAFE/GRANULE/L2A_T43QCA_A040886_20250103T054245/IMG_DATA/R10m/T43QCA_20250103T053129_B04_10m.jp2",
+     "type": "image/jp2",
+     "roles": [
+      "data",
+      "reflectance",
+      "sampling:original",
+      "gsd:10m"
+     ],
+     "alternate": {
+      "https": {
+       "href": "https://zipper.dataspace.copernicus.eu/odata/v1/Products(ed0ecaba-1254-45da-9512-ca10356a4c9a)/Nodes(S2B_MSIL2A_20250103T053129_N0511_R105_T43QCA_20250103T090824.SAFE)/Nodes(GRANULE)/Nodes(L2A_T43QCA_A040886_20250103T054245)/Nodes(IMG_DATA)/Nodes(R10m)/Nodes(T43QCA_20250103T053129_B04_10m.jp2)/$value"
+      }
+     }
+    },
+    "B08_10m": {
+     "href": "s3://eodata/Sentinel-2/MSI/L2A/2025/01/03/S2B_MSIL2A_20250103T053129_N0511_R105_T43QCA_20250103T090824.SAFE/GRANULE/L2A_T43QCA_A040886_20250103T054245/IMG_DATA/R10m/T43QCA_20250103T053129_B08_10m.jp2",
+     "type": "image/jp2",
+     "roles": [
+      "data",
+      "reflectance",
+      "sampling:original",
+      "gsd:10m"
+     ]
+    },
+    "B11_20m": {
+     "href": "s3://eodata/Sentinel-2/MSI/L2A/2025/01/03/S2B_MSIL2A_20250103T053129_N0511_R105_T43QCA_20250103T090824.SAFE/GRANULE/L2A_T43QCA_A040886_20250103T054245/IMG_DATA/R20m/T43QCA_20250103T053129_B11_20m.jp2",
+     "type": "image/jp2",
+     "roles": [
+      "data",
+      "reflectance",
+      "sampling:original",
+      "gsd:20m"
+     ]
+    },
+    "B12_20m": {
+     "href": "s3://eodata/Sentinel-2/MSI/L2A/2025/01/03/S2B_MSIL2A_20250103T053129_N0511_R105_T43QCA_20250103T090824.SAFE/GRANULE/L2A_T43QCA_A040886_20250103T054245/IMG_DATA/R20m/T43QCA_20250103T053129_B12_20m.jp2",
+     "type": "image/jp2",
+     "roles": [
+      "data",
+      "reflectance",
+      "sampling:original",
+      "gsd:20m"
+     ]
+    },
+    "SCL_20m": {
+     "href": "s3://eodata/Sentinel-2/MSI/L2A/2025/01/03/S2B_MSIL2A_20250103T053129_N0511_R105_T43QCA_20250103T090824.SAFE/GRANULE/L2A_T43QCA_A040886_20250103T054245/IMG_DATA/R20m/T43QCA_20250103T053129_SCL_20m.jp2",
+     "type": "image/jp2",
+     "roles": [
+      "data",
+      "sampling:original",
+      "gsd:20m"
+     ]
+    },
+    "TCI_10m": {
+     "href": "s3://eodata/Sentinel-2/MSI/L2A/2025/01/03/S2B_MSIL2A_20250103T053129_N0511_R105_T43QCA_20250103T090824.SAFE/GRANULE/L2A_T43QCA_A040886_20250103T054245/IMG_DATA/R10m/T43QCA_20250103T053129_TCI_10m.jp2",
+     "type": "image/jp2",
+     "roles": [
+      "visual",
+      "sampling:original",
+      "gsd:10m"
+     ]
+    },
+    "Product": {
+     "href": "https://zipper.dataspace.copernicus.eu/odata/v1/Products(ed0ecaba-1254-45da-9512-ca10356a4c9a)/$value",
+     "type": "application/zip",
+     "roles": [
+      "data",
+      "metadata",
+      "archive"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "stac_version": "1.1.0",
+   "id": "S2B_MSIL2A_20250113T053209_N0511_R105_T43QCA_20250113T074041",
+   "collection": "sentinel-2-l2a",
+   "bbox": [
+    73.100858,
+    17.990925,
+    74.147986,
+    18.990538
+   ],
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.100858,
+       18.925812
+      ],
+      [
+       73.113949,
+       18.982874
+      ],
+      [
+       74.143066,
+       18.990538
+      ],
+      [
+       74.147986,
+       17.998258
+      ],
+      [
+       73.111134,
+       17.990925
+      ],
+      [
+       73.100858,
+       18.925812
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "datetime": "2025-01-13T05:32:09.024Z",
+    "platform": "sentinel-2b",
+    "constellation": "sentinel-2",
+    "grid:code": "MGRS-43QCA",
+    "product:type": "S2MSI2A",
+    "eo:cloud_cover": 1.49,
+    "processing:version": "05.11",
+    "processing:level": "L2",
+    "sat:relative_orbit": 105,
+    "sat:orbit_state": "descending",
+    "created": "2025-01-13T09:15:54.000000Z",
+    "updated": "2025-01-16T14:47:21.248028Z"
+   },
+   "assets": {
+    "B02_10m": {
+     "href": "s3://eodata/Sentinel-2/MSI/L2A/2025/01/13/S2B_MSIL2A_20250113T053209_N0511_R105_T43QCA_20250113T074041.SAFE/GRANULE/L2A_T43QCA_A041029_20250113T053803/IMG_DATA/R10m/T43QCA_20250113T053209_B02_10m.jp2",
+     "type": "image/jp2",
+     "roles": [
+      "data",
+      "reflectance",
+      "sampling:original",
+      "gsd:10m"
+     ]
+    },
+    "B03_10m": {
+     "href": "s3://eodata/Sentinel-2/MSI/L2A/2025/01/13/S2B_MSIL2A_20250113T053209_N0511_R105_T43QCA_20250113T074041.SAFE/GRANULE/L2A_T43QCA_A041029_20250113T053803/IMG_DATA/R10m/T43QCA_20250113T053209_B03_10m.jp2",
+     "type": "image/jp2",
+     "roles": [
+      "data",
+      "reflectance",
+      "sampling:original",
+      "gsd:10m"
+     ]
+    },
+    "B04_10m": {
+     "href": "s3://eodata/Sentinel-2/MSI/L2A/2025/01/13/S2B_MSIL2A_20250113T053209_N0511_R105_T43QCA_20250113T074041.SAFE/GRANULE/L2A_T43QCA_A041029_20250113T053803/IMG_DATA/R10m/T43QCA_20250113T053209_B04_10m.jp2",
+     "type": "image/jp2",
+     "roles": [
+      "data",
+      "reflectance",
+      "sampling:original",
+      "gsd:10m"
+     ]
+    },
+    "B08_10m": {
+     "href": "s3://eodata/Sentinel-2/MSI/L2A/2025/01/13/S2B_MSIL2A_20250113T053209_N0511_R105_T43QCA_20250113T074041.SAFE/GRANULE/L2A_T43QCA_A041029_20250113T053803/IMG_DATA/R10m/T43QCA_20250113T053209_B08_10m.jp2",
+     "type": "image/jp2",
+     "roles": [
+      "data",
+      "reflectance",
+      "sampling:original",
+      "gsd:10m"
+     ]
+    },
+    "B11_20m": {
+     "href": "s3://eodata/Sentinel-2/MSI/L2A/2025/01/13/S2B_MSIL2A_20250113T053209_N0511_R105_T43QCA_20250113T074041.SAFE/GRANULE/L2A_T43QCA_A041029_20250113T053803/IMG_DATA/R20m/T43QCA_20250113T053209_B11_20m.jp2",
+     "type": "image/jp2",
+     "roles": [
+      "data",
+      "reflectance",
+      "sampling:original",
+      "gsd:20m"
+     ]
+    },
+    "B12_20m": {
+     "href": "s3://eodata/Sentinel-2/MSI/L2A/2025/01/13/S2B_MSIL2A_20250113T053209_N0511_R105_T43QCA_20250113T074041.SAFE/GRANULE/L2A_T43QCA_A041029_20250113T053803/IMG_DATA/R20m/T43QCA_20250113T053209_B12_20m.jp2",
+     "type": "image/jp2",
+     "roles": [
+      "data",
+      "reflectance",
+      "sampling:original",
+      "gsd:20m"
+     ]
+    },
+    "SCL_20m": {
+     "href": "s3://eodata/Sentinel-2/MSI/L2A/2025/01/13/S2B_MSIL2A_20250113T053209_N0511_R105_T43QCA_20250113T074041.SAFE/GRANULE/L2A_T43QCA_A041029_20250113T053803/IMG_DATA/R20m/T43QCA_20250113T053209_SCL_20m.jp2",
+     "type": "image/jp2",
+     "roles": [
+      "data",
+      "sampling:original",
+      "gsd:20m"
+     ]
+    },
+    "TCI_10m": {
+     "href": "s3://eodata/Sentinel-2/MSI/L2A/2025/01/13/S2B_MSIL2A_20250113T053209_N0511_R105_T43QCA_20250113T074041.SAFE/GRANULE/L2A_T43QCA_A041029_20250113T053803/IMG_DATA/R10m/T43QCA_20250113T053209_TCI_10m.jp2",
+     "type": "image/jp2",
+     "roles": [
+      "visual",
+      "sampling:original",
+      "gsd:10m"
+     ]
+    },
+    "Product": {
+     "href": "https://zipper.dataspace.copernicus.eu/odata/v1/Products(687c9385-1fd8-43cb-b3f2-ce453b8d8c3c)/$value",
+     "type": "application/zip",
+     "roles": [
+      "data",
+      "metadata",
+      "archive"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "stac_version": "1.1.0",
+   "id": "S2A_MSIL2A_20250118T053141_N0511_R105_T43QCA_20250118T092848",
+   "collection": "sentinel-2-l2a",
+   "bbox": [
+    73.100788,
+    17.990925,
+    74.147986,
+    18.990538
+   ],
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.100788,
+       18.932204
+      ],
+      [
+       73.112334,
+       18.982862
+      ],
+      [
+       74.143066,
+       18.990538
+      ],
+      [
+       74.147986,
+       17.998258
+      ],
+      [
+       73.111134,
+       17.990925
+      ],
+      [
+       73.100788,
+       18.932204
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "datetime": "2025-01-18T05:31:41.024Z",
+    "platform": "sentinel-2a",
+    "constellation": "sentinel-2",
+    "grid:code": "MGRS-43QCA",
+    "product:type": "S2MSI2A",
+    "eo:cloud_cover": 0,
+    "processing:version": "05.11",
+    "processing:level": "L2",
+    "sat:relative_orbit": 105,
+    "sat:orbit_state": "descending",
+    "created": "2025-01-18T10:25:30.000000Z",
+    "updated": "2025-01-18T10:39:50.600532Z"
+   },
+   "assets": {
+    "B02_10m": {
+     "href": "s3://eodata/Sentinel-2/MSI/L2A/2025/01/18/S2A_MSIL2A_20250118T053141_N0511_R105_T43QCA_20250118T092848.SAFE/GRANULE/L2A_T43QCA_A050009_20250118T053348/IMG_DATA/R10m/T43QCA_20250118T053141_B02_10m.jp2",
+     "type": "image/jp2",
+     "roles": [
+      "data",
+      "reflectance",
+      "sampling:original",
+      "gsd:10m"
+     ]
+    },
+    "B03_10m": {
+     "href": "s3://eodata/Sentinel-2/MSI/L2A/2025/01/18/S2A_MSIL2A_20250118T053141_N0511_R105_T43QCA_20250118T092848.SAFE/GRANULE/L2A_T43QCA_A050009_20250118T053348/IMG_DATA/R10m/T43QCA_20250118T053141_B03_10m.jp2",
+     "type": "image/jp2",
+     "roles": [
+      "data",
+      "reflectance",
+      "sampling:original",
+      "gsd:10m"
+     ]
+    },
+    "B04_10m": {
+     "href": "s3://eodata/Sentinel-2/MSI/L2A/2025/01/18/S2A_MSIL2A_20250118T053141_N0511_R105_T43QCA_20250118T092848.SAFE/GRANULE/L2A_T43QCA_A050009_20250118T053348/IMG_DATA/R10m/T43QCA_20250118T053141_B04_10m.jp2",
+     "type": "image/jp2",
+     "roles": [
+      "data",
+      "reflectance",
+      "sampling:original",
+      "gsd:10m"
+     ]
+    },
+    "B08_10m": {
+     "href": "s3://eodata/Sentinel-2/MSI/L2A/2025/01/18/S2A_MSIL2A_20250118T053141_N0511_R105_T43QCA_20250118T092848.SAFE/GRANULE/L2A_T43QCA_A050009_20250118T053348/IMG_DATA/R10m/T43QCA_20250118T053141_B08_10m.jp2",
+     "type": "image/jp2",
+     "roles": [
+      "data",
+      "reflectance",
+      "sampling:original",
+      "gsd:10m"
+     ]
+    },
+    "B11_20m": {
+     "href": "s3://eodata/Sentinel-2/MSI/L2A/2025/01/18/S2A_MSIL2A_20250118T053141_N0511_R105_T43QCA_20250118T092848.SAFE/GRANULE/L2A_T43QCA_A050009_20250118T053348/IMG_DATA/R20m/T43QCA_20250118T053141_B11_20m.jp2",
+     "type": "image/jp2",
+     "roles": [
+      "data",
+      "reflectance",
+      "sampling:original",
+      "gsd:20m"
+     ]
+    },
+    "B12_20m": {
+     "href": "s3://eodata/Sentinel-2/MSI/L2A/2025/01/18/S2A_MSIL2A_20250118T053141_N0511_R105_T43QCA_20250118T092848.SAFE/GRANULE/L2A_T43QCA_A050009_20250118T053348/IMG_DATA/R20m/T43QCA_20250118T053141_B12_20m.jp2",
+     "type": "image/jp2",
+     "roles": [
+      "data",
+      "reflectance",
+      "sampling:original",
+      "gsd:20m"
+     ]
+    },
+    "SCL_20m": {
+     "href": "s3://eodata/Sentinel-2/MSI/L2A/2025/01/18/S2A_MSIL2A_20250118T053141_N0511_R105_T43QCA_20250118T092848.SAFE/GRANULE/L2A_T43QCA_A050009_20250118T053348/IMG_DATA/R20m/T43QCA_20250118T053141_SCL_20m.jp2",
+     "type": "image/jp2",
+     "roles": [
+      "data",
+      "sampling:original",
+      "gsd:20m"
+     ]
+    },
+    "TCI_10m": {
+     "href": "s3://eodata/Sentinel-2/MSI/L2A/2025/01/18/S2A_MSIL2A_20250118T053141_N0511_R105_T43QCA_20250118T092848.SAFE/GRANULE/L2A_T43QCA_A050009_20250118T053348/IMG_DATA/R10m/T43QCA_20250118T053141_TCI_10m.jp2",
+     "type": "image/jp2",
+     "roles": [
+      "visual",
+      "sampling:original",
+      "gsd:10m"
+     ]
+    },
+    "Product": {
+     "href": "https://zipper.dataspace.copernicus.eu/odata/v1/Products(c908774f-283b-4a1b-ae45-7b04b9ddc4e2)/$value",
+     "type": "application/zip",
+     "roles": [
+      "data",
+      "metadata",
+      "archive"
+     ]
+    }
+   }
+  }
+ ],
+ "links": [
+  {
+   "rel": "next",
+   "method": "POST",
+   "href": "https://stac.dataspace.copernicus.eu/v1/search",
+   "body": {
+    "collections": [
+     "sentinel-2-l2a"
+    ],
+    "bbox": [
+     73.735,
+     18.615,
+     73.79,
+     18.665
+    ],
+    "datetime": "2025-01-01T00:00:00Z/2025-02-28T23:59:59Z",
+    "limit": 3,
+    "sortby": [
+     {
+      "field": "properties.datetime",
+      "direction": "asc"
+     }
+    ],
+    "token": "next:sentinel-2-l2a:S2A_MSIL2A_20250118T053141_N0511_R105_T43QCA_20250118T092848"
+   }
+  }
+ ],
+ "s1_example": {
+  "type": "Feature",
+  "id": "S1A_IW_GRDH_1SDV_20250126T005522_20250126T005547_057608_07190D_D026_COG",
+  "collection": "sentinel-1-grd",
+  "bbox": [
+   73.044968,
+   17.15609,
+   75.718864,
+   19.09901
+  ],
+  "geometry": {
+   "type": "Polygon",
+   "coordinates": [
+    [
+     [
+      75.404709,
+      17.15609
+     ],
+     [
+      75.718864,
+      18.666922
+     ],
+     [
+      73.338104,
+      19.09901
+     ],
+     [
+      73.044968,
+      17.591688
+     ],
+     [
+      75.404709,
+      17.15609
+     ]
+    ]
+   ]
+  },
+  "properties": {
+   "datetime": "2025-01-26T00:55:22.197567Z",
+   "platform": "sentinel-1a",
+   "constellation": "sentinel-1",
+   "product:type": "IW_GRDH_1S",
+   "sar:instrument_mode": "IW",
+   "sar:polarizations": [
+    "VV",
+    "VH"
+   ],
+   "sat:orbit_state": "descending",
+   "sat:relative_orbit": 136,
+   "processing:version": "01.00"
+  },
+  "assets": {},
+  "_note": "Real Sentinel-1 GRD item (same bbox, Jan 2025); asset hrefs omitted from the fixture."
+ }
+}

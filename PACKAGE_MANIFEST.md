@@ -1,0 +1,9 @@
+# TerraMind_MVP_v0.3.4 package manifest
+
+Start with `README.md` (install/run), then `AI_HANDOFF.md` (self-contained continuation brief) and
+`docs/TerraMind_Implementation_Handbook_v0.3.pdf`. The original v0.2.0 handbook is kept as
+`docs/TerraMind_Project_and_AI_Handoff_Handbook.pdf` for the full project vision.
+
+Contents: `app.py`, `terramind/` (21 modules, incl. new `results_view.py` and `place_names.py`), `scripts/` (5), `tests/` (17 files + fixtures + live), `docs/` (11 files),
+`requirements.txt`, `environment.yml`, `.env.example` (placeholders only), `pytest.ini`, `CHANGELOG.md`.
+No secrets, tokens, databases, downloaded imagery or outputs are included.

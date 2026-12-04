@@ -1,0 +1,17 @@
+# conda env create -f environment.yml   (then: conda activate terramind)
+name: terramind
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - rasterio>=1.4
+  - pyproj>=3.6
+  - shapely>=2
+  - numpy
+  - pandas
+  - matplotlib
+  - pillow
+  - requests
+  - pip
+  - pip:
+      - -r requirements.txt

@@ -1,0 +1,763 @@
+{
+ "type": "FeatureCollection",
+ "source": "Microsoft Planetary Computer STAC API /search, collection sentinel-2-l2a, retrieved 2026-12-04 from a live query over Akurdi/Pimpri (73.75,18.63,73.80,18.68). Properties trimmed; asset hrefs replaced with placeholders. Used for contract tests only.",
+ "features": [
+  {
+   "type": "Feature",
+   "stac_version": "1.0.0",
+   "stac_extensions": [],
+   "id": "S2A_MSIL2A_20260306T053251_R105_T43QCA_20260310T110618",
+   "collection": "sentinel-2-l2a",
+   "bbox": [
+    73.1008607,
+    17.9909248,
+    74.1479863,
+    18.9905379
+   ],
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.1008607,
+       18.9256026
+      ],
+      [
+       73.1053375,
+       18.9447288
+      ],
+      [
+       73.1139657,
+       18.9828739
+      ],
+      [
+       74.1430658,
+       18.9905379
+      ],
+      [
+       74.1479863,
+       17.9982575
+      ],
+      [
+       73.1111344,
+       17.9909248
+      ],
+      [
+       73.1008607,
+       18.9256026
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "datetime": "2026-03-06T05:32:51.024000Z",
+    "platform": "Sentinel-2A",
+    "proj:epsg": 32643,
+    "instruments": [
+     "msi"
+    ],
+    "s2:mgrs_tile": "43QCA",
+    "constellation": "Sentinel 2",
+    "eo:cloud_cover": 0.00081,
+    "s2:processing_baseline": "05.12",
+    "s2:generation_time": "2026-03-10T11:06:18.000000Z",
+    "s2:nodata_pixel_percentage": 0.038062,
+    "sat:relative_orbit": 105,
+    "s2:datatake_id": "GS2A_20260306T053251_055901_N05.12"
+   },
+   "assets": {
+    "B02": {
+     "href": "https://example.invalid/S2A_MSIL2A_20260306T053251_R105_T43QCA_20260310T110618/B02.tif",
+     "roles": [
+      "data"
+     ],
+     "gsd": 10
+    },
+    "B03": {
+     "href": "https://example.invalid/S2A_MSIL2A_20260306T053251_R105_T43QCA_20260310T110618/B03.tif",
+     "roles": [
+      "data"
+     ],
+     "gsd": 10
+    },
+    "B04": {
+     "href": "https://example.invalid/S2A_MSIL2A_20260306T053251_R105_T43QCA_20260310T110618/B04.tif",
+     "roles": [
+      "data"
+     ],
+     "gsd": 10
+    },
+    "B08": {
+     "href": "https://example.invalid/S2A_MSIL2A_20260306T053251_R105_T43QCA_20260310T110618/B08.tif",
+     "roles": [
+      "data"
+     ],
+     "gsd": 10
+    },
+    "B11": {
+     "href": "https://example.invalid/S2A_MSIL2A_20260306T053251_R105_T43QCA_20260310T110618/B11.tif",
+     "roles": [
+      "data"
+     ],
+     "gsd": 20
+    },
+    "SCL": {
+     "href": "https://example.invalid/S2A_MSIL2A_20260306T053251_R105_T43QCA_20260310T110618/SCL.tif",
+     "roles": [
+      "data"
+     ],
+     "gsd": 20
+    }
+   },
+   "links": []
+  },
+  {
+   "type": "Feature",
+   "stac_version": "1.0.0",
+   "stac_extensions": [],
+   "id": "S2A_MSIL2A_20260306T053251_R062_T43QCA_20260306T103611",
+   "collection": "sentinel-2-l2a",
+   "bbox": [
+    73.1008628,
+    17.9909248,
+    74.1479863,
+    18.9905379
+   ],
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.1008628,
+       18.9254097
+      ],
+      [
+       73.1053832,
+       18.9447215
+      ],
+      [
+       73.1140129,
+       18.9828742
+      ],
+      [
+       74.1430658,
+       18.9905379
+      ],
+      [
+       74.1479863,
+       17.9982575
+      ],
+      [
+       73.1111344,
+       17.9909248
+      ],
+      [
+       73.1008628,
+       18.9254097
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "datetime": "2026-03-06T05:32:51.024000Z",
+    "platform": "Sentinel-2A",
+    "proj:epsg": 32643,
+    "instruments": [
+     "msi"
+    ],
+    "s2:mgrs_tile": "43QCA",
+    "constellation": "Sentinel 2",
+    "eo:cloud_cover": 0.000807,
+    "s2:processing_baseline": "05.12",
+    "s2:generation_time": "2026-03-06T10:36:11.000000Z",
+    "s2:nodata_pixel_percentage": 0.038311,
+    "sat:relative_orbit": 62,
+    "s2:datatake_id": "GS2A_20260306T053251_055901_N05.12"
+   },
+   "assets": {
+    "B02": {
+     "href": "https://example.invalid/S2A_MSIL2A_20260306T053251_R062_T43QCA_20260306T103611/B02.tif",
+     "roles": [
+      "data"
+     ],
+     "gsd": 10
+    },
+    "B03": {
+     "href": "https://example.invalid/S2A_MSIL2A_20260306T053251_R062_T43QCA_20260306T103611/B03.tif",
+     "roles": [
+      "data"
+     ],
+     "gsd": 10
+    },
+    "B04": {
+     "href": "https://example.invalid/S2A_MSIL2A_20260306T053251_R062_T43QCA_20260306T103611/B04.tif",
+     "roles": [
+      "data"
+     ],
+     "gsd": 10
+    },
+    "B08": {
+     "href": "https://example.invalid/S2A_MSIL2A_20260306T053251_R062_T43QCA_20260306T103611/B08.tif",
+     "roles": [
+      "data"
+     ],
+     "gsd": 10
+    },
+    "B11": {
+     "href": "https://example.invalid/S2A_MSIL2A_20260306T053251_R062_T43QCA_20260306T103611/B11.tif",
+     "roles": [
+      "data"
+     ],
+     "gsd": 20
+    },
+    "SCL": {
+     "href": "https://example.invalid/S2A_MSIL2A_20260306T053251_R062_T43QCA_20260306T103611/SCL.tif",
+     "roles": [
+      "data"
+     ],
+     "gsd": 20
+    }
+   },
+   "links": []
+  },
+  {
+   "type": "Feature",
+   "stac_version": "1.0.0",
+   "stac_extensions": [],
+   "id": "S2C_MSIL2A_20251124T053151_R105_T43QCA_20251124T090509",
+   "collection": "sentinel-2-l2a",
+   "bbox": [
+    73.1002323,
+    18.3758582,
+    74.1461138,
+    18.9905379
+   ],
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       74.1461138,
+       18.3758582
+      ],
+      [
+       74.1010634,
+       18.3849926
+      ],
+      [
+       73.919174,
+       18.4221638
+      ],
+      [
+       73.9194609,
+       18.4233982
+      ],
+      [
+       73.9195519,
+       18.4237894
+      ],
+      [
+       73.919495,
+       18.4238002
+      ],
+      [
+       73.9198253,
+       18.425199
+      ],
+      [
+       73.9199999,
+       18.4259481
+      ],
+      [
+       73.9199846,
+       18.425951
+      ],
+      [
+       73.9200475,
+       18.4262206
+      ],
+      [
+       73.7102395,
+       18.4658693
+      ],
+      [
+       73.710064,
+       18.4651119
+      ],
+      [
+       73.7094266,
+       18.4625184
+      ],
+      [
+       73.7092607,
+       18.46255
+      ],
+      [
+       73.7091613,
+       18.4621163
+      ],
+      [
+       73.5281816,
+       18.4954483
+      ],
+      [
+       73.4702927,
+       18.5063018
+      ],
+      [
+       73.4706173,
+       18.507859
+      ],
+      [
+       73.4707549,
+       18.5084607
+      ],
+      [
+       73.4705807,
+       18.5084897
+      ],
+      [
+       73.4708501,
+       18.5098855
+      ],
+      [
+       73.4709968,
+       18.5105239
+      ],
+      [
+       73.4709626,
+       18.5105296
+      ],
+      [
+       73.4711078,
+       18.5111609
+      ],
+      [
+       73.2533206,
+       18.5472601
+      ],
+      [
+       73.2530137,
+       18.5459298
+      ],
+      [
+       73.2528289,
+       18.5451758
+      ],
+      [
+       73.2526589,
+       18.5452048
+      ],
+      [
+       73.2525774,
+       18.5448611
+      ],
+      [
+       73.2524198,
+       18.544888
+      ],
+      [
+       73.2523809,
+       18.5447326
+      ],
+      [
+       73.2523789,
+       18.544733
+      ],
+      [
+       73.2520988,
+       18.5436162
+      ],
+      [
+       73.1047907,
+       18.5680633
+      ],
+      [
+       73.1002323,
+       18.9827716
+      ],
+      [
+       74.1430658,
+       18.9905379
+      ],
+      [
+       74.1461138,
+       18.3758582
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "datetime": "2025-11-24T05:31:51.025000Z",
+    "platform": "Sentinel-2C",
+    "proj:epsg": 32643,
+    "instruments": [
+     "msi"
+    ],
+    "s2:mgrs_tile": "43QCA",
+    "constellation": "Sentinel 2",
+    "eo:cloud_cover": 18.302032,
+    "s2:processing_baseline": "05.11",
+    "s2:generation_time": "2025-11-24T09:05:09.000000Z",
+    "s2:nodata_pixel_percentage": 48.575091,
+    "sat:relative_orbit": 105,
+    "s2:datatake_id": "GS2C_20251124T053151_006367_N05.11"
+   },
+   "assets": {
+    "B02": {
+     "href": "https://example.invalid/S2C_MSIL2A_20251124T053151_R105_T43QCA_20251124T090509/B02.tif",
+     "roles": [
+      "data"
+     ],
+     "gsd": 10
+    },
+    "B03": {
+     "href": "https://example.invalid/S2C_MSIL2A_20251124T053151_R105_T43QCA_20251124T090509/B03.tif",
+     "roles": [
+      "data"
+     ],
+     "gsd": 10
+    },
+    "B04": {
+     "href": "https://example.invalid/S2C_MSIL2A_20251124T053151_R105_T43QCA_20251124T090509/B04.tif",
+     "roles": [
+      "data"
+     ],
+     "gsd": 10
+    },
+    "B08": {
+     "href": "https://example.invalid/S2C_MSIL2A_20251124T053151_R105_T43QCA_20251124T090509/B08.tif",
+     "roles": [
+      "data"
+     ],
+     "gsd": 10
+    },
+    "B11": {
+     "href": "https://example.invalid/S2C_MSIL2A_20251124T053151_R105_T43QCA_20251124T090509/B11.tif",
+     "roles": [
+      "data"
+     ],
+     "gsd": 20
+    },
+    "SCL": {
+     "href": "https://example.invalid/S2C_MSIL2A_20251124T053151_R105_T43QCA_20251124T090509/SCL.tif",
+     "roles": [
+      "data"
+     ],
+     "gsd": 20
+    }
+   },
+   "links": []
+  },
+  {
+   "type": "Feature",
+   "stac_version": "1.0.0",
+   "stac_extensions": [],
+   "id": "S2C_MSIL2A_20251124T053151_R105_T43QCA_20251124T083413",
+   "collection": "sentinel-2-l2a",
+   "bbox": [
+    73.1028693,
+    17.9909248,
+    74.1479863,
+    18.7428645
+   ],
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.1028693,
+       18.7428645
+      ],
+      [
+       73.2731648,
+       18.7138461
+      ],
+      [
+       73.2732704,
+       18.7143008
+      ],
+      [
+       73.273842,
+       18.7142042
+      ],
+      [
+       73.2741637,
+       18.715595
+      ],
+      [
+       73.27474,
+       18.7154985
+      ],
+      [
+       73.2750512,
+       18.7168378
+      ],
+      [
+       73.519305,
+       18.6754542
+      ],
+      [
+       73.5190438,
+       18.6743232
+      ],
+      [
+       73.5193097,
+       18.6742733
+      ],
+      [
+       73.5192829,
+       18.6741571
+      ],
+      [
+       73.5201035,
+       18.6740034
+      ],
+      [
+       73.5196515,
+       18.6720479
+      ],
+      [
+       73.7324512,
+       18.6322592
+      ],
+      [
+       73.7326227,
+       18.6329967
+      ],
+      [
+       73.7329687,
+       18.6329323
+      ],
+      [
+       73.7331753,
+       18.6338233
+      ],
+      [
+       73.7335151,
+       18.6337604
+      ],
+      [
+       73.7339639,
+       18.6356882
+      ],
+      [
+       73.9703758,
+       18.5907362
+      ],
+      [
+       73.9701085,
+       18.5895927
+      ],
+      [
+       73.9702342,
+       18.5895671
+      ],
+      [
+       73.9700945,
+       18.5889706
+      ],
+      [
+       73.9705575,
+       18.5888762
+      ],
+      [
+       73.9704662,
+       18.5884867
+      ],
+      [
+       73.97059,
+       18.5884616
+      ],
+      [
+       73.9702637,
+       18.587069
+      ],
+      [
+       74.1452433,
+       18.5514184
+      ],
+      [
+       74.1479863,
+       17.9982575
+      ],
+      [
+       73.1111344,
+       17.9909248
+      ],
+      [
+       73.1028693,
+       18.7428645
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "datetime": "2025-11-24T05:31:51.025000Z",
+    "platform": "Sentinel-2C",
+    "proj:epsg": 32643,
+    "instruments": [
+     "msi"
+    ],
+    "s2:mgrs_tile": "43QCA",
+    "constellation": "Sentinel 2",
+    "eo:cloud_cover": 18.590721,
+    "s2:processing_baseline": "05.11",
+    "s2:generation_time": "2025-11-24T08:34:13.000000Z",
+    "s2:nodata_pixel_percentage": 33.717626,
+    "sat:relative_orbit": 105,
+    "s2:datatake_id": "GS2C_20251124T053151_006367_N05.11"
+   },
+   "assets": {
+    "B02": {
+     "href": "https://example.invalid/S2C_MSIL2A_20251124T053151_R105_T43QCA_20251124T083413/B02.tif",
+     "roles": [
+      "data"
+     ],
+     "gsd": 10
+    },
+    "B03": {
+     "href": "https://example.invalid/S2C_MSIL2A_20251124T053151_R105_T43QCA_20251124T083413/B03.tif",
+     "roles": [
+      "data"
+     ],
+     "gsd": 10
+    },
+    "B04": {
+     "href": "https://example.invalid/S2C_MSIL2A_20251124T053151_R105_T43QCA_20251124T083413/B04.tif",
+     "roles": [
+      "data"
+     ],
+     "gsd": 10
+    },
+    "B08": {
+     "href": "https://example.invalid/S2C_MSIL2A_20251124T053151_R105_T43QCA_20251124T083413/B08.tif",
+     "roles": [
+      "data"
+     ],
+     "gsd": 10
+    },
+    "B11": {
+     "href": "https://example.invalid/S2C_MSIL2A_20251124T053151_R105_T43QCA_20251124T083413/B11.tif",
+     "roles": [
+      "data"
+     ],
+     "gsd": 20
+    },
+    "SCL": {
+     "href": "https://example.invalid/S2C_MSIL2A_20251124T053151_R105_T43QCA_20251124T083413/SCL.tif",
+     "roles": [
+      "data"
+     ],
+     "gsd": 20
+    }
+   },
+   "links": []
+  },
+  {
+   "type": "Feature",
+   "stac_version": "1.0.0",
+   "stac_extensions": [],
+   "id": "S2B_MSIL2A_20251109T052939_R105_T43QCA_20251109T073727",
+   "collection": "sentinel-2-l2a",
+   "bbox": [
+    73.1009027,
+    17.9909248,
+    74.1479863,
+    18.9905379
+   ],
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.1009027,
+       18.9217863
+      ],
+      [
+       73.1148975,
+       18.9828808
+      ],
+      [
+       74.1430658,
+       18.9905379
+      ],
+      [
+       74.1479863,
+       17.9982575
+      ],
+      [
+       73.1111344,
+       17.9909248
+      ],
+      [
+       73.1009027,
+       18.9217863
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "datetime": "2025-11-09T05:29:39.024000Z",
+    "platform": "Sentinel-2B",
+    "proj:epsg": 32643,
+    "instruments": [
+     "msi"
+    ],
+    "s2:mgrs_tile": "43QCA",
+    "constellation": "Sentinel 2",
+    "eo:cloud_cover": 0.000325,
+    "s2:processing_baseline": "05.11",
+    "s2:generation_time": "2025-11-09T07:37:27.000000Z",
+    "s2:nodata_pixel_percentage": 0.071347,
+    "sat:relative_orbit": 105,
+    "s2:datatake_id": "GS2B_20251109T052939_045319_N05.11"
+   },
+   "assets": {
+    "B02": {
+     "href": "https://example.invalid/S2B_MSIL2A_20251109T052939_R105_T43QCA_20251109T073727/B02.tif",
+     "roles": [
+      "data"
+     ],
+     "gsd": 10
+    },
+    "B03": {
+     "href": "https://example.invalid/S2B_MSIL2A_20251109T052939_R105_T43QCA_20251109T073727/B03.tif",
+     "roles": [
+      "data"
+     ],
+     "gsd": 10
+    },
+    "B04": {
+     "href": "https://example.invalid/S2B_MSIL2A_20251109T052939_R105_T43QCA_20251109T073727/B04.tif",
+     "roles": [
+      "data"
+     ],
+     "gsd": 10
+    },
+    "B08": {
+     "href": "https://example.invalid/S2B_MSIL2A_20251109T052939_R105_T43QCA_20251109T073727/B08.tif",
+     "roles": [
+      "data"
+     ],
+     "gsd": 10
+    },
+    "B11": {
+     "href": "https://example.invalid/S2B_MSIL2A_20251109T052939_R105_T43QCA_20251109T073727/B11.tif",
+     "roles": [
+      "data"
+     ],
+     "gsd": 20
+    },
+    "SCL": {
+     "href": "https://example.invalid/S2B_MSIL2A_20251109T052939_R105_T43QCA_20251109T073727/SCL.tif",
+     "roles": [
+      "data"
+     ],
+     "gsd": 20
+    }
+   },
+   "links": []
+  }
+ ]
+}

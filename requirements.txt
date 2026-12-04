@@ -1,0 +1,18 @@
+# TerraMind prototype v0.3.4 — Python 3.10-3.12 recommended (tested with 3.13 in the build container).
+# On Windows install rasterio/pyproj/shapely from conda-forge first (see README / environment.yml).
+streamlit>=1.50,<2
+streamlit-folium>=0.24,<1
+folium>=0.18,<2
+altair>=5,<7
+pystac>=1.10,<2
+pystac-client>=0.8,<1
+planetary-computer>=1.0,<2
+rasterio>=1.4,<2
+numpy>=1.26,<3
+pandas>=2.1,<4
+Pillow>=10,<13
+matplotlib>=3.8,<4
+shapely>=2,<3
+pyproj>=3.6,<4
+requests>=2.31,<3
+pytest>=8,<10
