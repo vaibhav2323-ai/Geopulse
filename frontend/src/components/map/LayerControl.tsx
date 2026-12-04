@@ -8,6 +8,7 @@ const BASES: { value: BaseLayer; label: string }[] = [
   { value: "true_color", label: "Natural colour" }, { value: "false_color", label: "False colour (vegetation red)" },
   { value: "index", label: "Measure map (selected index)" }, { value: "none", label: "Globe only" },
 ];
+const ION = !!(import.meta.env.VITE_CESIUM_ION_TOKEN as string | undefined)?.trim();
 const OVERLAYS: { value: Overlay; label: string; needsTwo?: boolean }[] = [
   { value: "none", label: "No change layer" },
   { value: "change_since_previous", label: "Change since previous date" },
@@ -30,10 +31,14 @@ export function LayerControl({ hasRun }: { hasRun: boolean }) {
       </button>
       {open && (
         <div className="space-y-1.5 border-t border-line px-2 pb-2 pt-1.5">
+          <div><span className="tm-label">Basemap</span>
+            <Select label="Basemap" className="mt-0.5 w-full" value={s.basemap} onChange={(v) => d({ type: "set", patch: { basemap: v } })} options={[
+              { value: "default", label: ION ? "Cesium ion imagery" : "OpenStreetMap" }, ...(ION ? [{ value: "osm" as const, label: "OpenStreetMap" }] : []),
+              { value: "esri", label: "Esri imagery (unknown date, display only)" }]} /></div>
           <div><span className="tm-label">Satellite image</span>
-            <Select className="mt-0.5 w-full" value={s.baseLayer} disabled={!hasRun} onChange={(v) => d({ type: "set", patch: { baseLayer: v } })} options={BASES} /></div>
+            <Select label="Satellite image" className="mt-0.5 w-full" value={s.baseLayer} disabled={!hasRun} onChange={(v) => d({ type: "set", patch: { baseLayer: v } })} options={BASES} /></div>
           <div><span className="tm-label">Change layer</span>
-            <Select className="mt-0.5 w-full" value={s.overlay} disabled={!hasRun} onChange={(v) => d({ type: "set", patch: { overlay: v } })} options={OVERLAYS} /></div>
+            <Select label="Change layer" className="mt-0.5 w-full" value={s.overlay} disabled={!hasRun} onChange={(v) => d({ type: "set", patch: { overlay: v } })} options={OVERLAYS} /></div>
           <div><span className="tm-label">Opacity {Math.round(s.overlayOpacity * 100)}%</span>
             <input type="range" className="w-full" min={0.1} max={1} step={0.05} value={s.overlayOpacity} onChange={(e) => d({ type: "set", patch: { overlayOpacity: Number(e.target.value) } })} /></div>
           <div className="grid grid-cols-2 gap-x-2 gap-y-0.5">

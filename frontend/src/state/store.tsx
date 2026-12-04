@@ -25,7 +25,7 @@ export interface State {
   showBoundaries: boolean; showRegions: boolean; showEvents: boolean; selectedRegion: string | null;
   inspect: { lat: number; lon: number } | null; drawMode: DrawMode; flyTo: { bbox: Bbox; seq: number } | null;
   drawing: [number, number][];
-  selectedEvent: string | null; playing: boolean;
+  selectedEvent: string | null; playing: boolean; basemap: "default" | "osm" | "esri";
 }
 
 const today = new Date().toISOString().slice(0, 10);
@@ -38,7 +38,7 @@ export const initialState: State = {
   palette: "Standard (red / green / yellow / grey)", grid: "3x3", showUnchanged: false, minPatch: 6, compareView: "map",
   mapDate: null, baseLayer: "true_color", overlay: "none", overlayOpacity: 0.85,
   showBoundaries: false, showRegions: false, showEvents: true, selectedRegion: null,
-  inspect: null, drawMode: "none", flyTo: null, drawing: [], selectedEvent: null, playing: false,
+  inspect: null, drawMode: "none", flyTo: null, drawing: [], selectedEvent: null, playing: false, basemap: "default",
 };
 
 export type Action =

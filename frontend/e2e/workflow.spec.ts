@@ -33,8 +33,17 @@ test("area → search → select → analyse → compare → layers → inspect 
 
   await expect(page.getByTestId("map-legend")).toBeVisible();                                // 11 legend for overlay
   const layer = page.waitForResponse((r) => r.url().includes("/layers/") && r.url().includes(".png"));
-  await page.getByTestId("layer-control").locator("select").nth(1).selectOption("classes");  // 12 change layer
+  await page.getByTestId("layer-control").getByLabel("Change layer").selectOption("classes");  // 12 change layer
   expect((await layer).status()).toBe(200);
+
+  await page.getByText("Image pairs used for detection").click();                           // pair inspection
+  const before = page.getByAltText(/^Before · /);
+  await before.scrollIntoViewIfNeeded();
+  await expect.poll(() => before.evaluate((e) => (e as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await page.getByText("Compare several dates").click();                                     // multi-date view
+  const multi = page.getByAltText("true_color 2024-01-12");
+  await multi.scrollIntoViewIfNeeded();
+  await expect.poll(() => multi.evaluate((e) => (e as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
 
   await page.getByRole("button", { name: "Swipe" }).click();                                 // 13 comparison view
   await expect(page.getByLabel("Swipe position")).toBeVisible();

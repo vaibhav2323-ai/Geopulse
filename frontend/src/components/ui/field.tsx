@@ -10,11 +10,11 @@ export function Field({ label, tip, children, className }: { label: React.ReactN
   );
 }
 
-export function Select<T extends string>({ value, onChange, options, className, disabled }: {
-  value: T; onChange: (v: T) => void; options: { value: T; label: string }[]; className?: string; disabled?: boolean;
+export function Select<T extends string>({ value, onChange, options, className, disabled, label }: {
+  value: T; onChange: (v: T) => void; options: { value: T; label: string }[]; className?: string; disabled?: boolean; label?: string;
 }) {
   return (
-    <select className={cn("tm-field", className)} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value as T)}>
+    <select aria-label={label} className={cn("tm-field", className)} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value as T)}>
       {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
     </select>
   );

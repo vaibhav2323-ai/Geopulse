@@ -7,6 +7,9 @@ import { Empty, ErrorNote, KV, Section } from "@/components/ui/section";
 import { TERMS } from "@/lib/terms";
 import { fmtDate, fmtNum, fmtSigned } from "@/lib/utils";
 import { compareParams, useStore } from "@/state/store";
+import { useState } from "react";
+import { Select } from "@/components/ui/field";
+import { RegionDetail } from "./CompareExtras";
 
 /** Right panel: Selected Area · Observations · Results · Key Findings · Advanced Details. All numbers come from the API. */
 export function InsightsPanel() {
@@ -26,6 +29,7 @@ export function InsightsPanel() {
   const pal = legends.data ? legends.data.palettes[s.palette] ?? legends.data.palettes[legends.data.default_palette] : {};
   const label = indices.data?.find((i) => i.key === p?.index)?.label ?? p?.index ?? "";
   const sm = cmp.data?.summary;
+  const [metric, setMetric] = useState("changed_pct");
 
   return (
     <aside className="flex min-h-0 flex-col border-l border-line bg-surface max-[900px]:hidden" aria-label="Results">
@@ -75,7 +79,9 @@ export function InsightsPanel() {
         )}
         {cmp.data && (
           <Section title="Regions">
-            <RegionBar sectors={cmp.data.sectors} metric="changed_pct" selected={s.selectedRegion} onPick={(r) => d({ type: "set", patch: { selectedRegion: r === s.selectedRegion ? null : r, showRegions: true } })} />
+            <Select value={metric} onChange={setMetric} options={[{ value: "changed_pct", label: "Changed (% of compared)" }, { value: "decrease_pct", label: "Decreased (%)" }, { value: "increase_pct", label: "Increased (%)" }, ...(p?.moderate !== null ? [{ value: "moderate_pct", label: "Moderate (%)" }] : [])]} />
+            <RegionBar sectors={cmp.data.sectors} metric={metric} selected={s.selectedRegion} onPick={(r) => d({ type: "set", patch: { selectedRegion: r === s.selectedRegion ? null : r, showRegions: true } })} />
+            {s.selectedRegion && <RegionDetail cmp={cmp.data} region={s.selectedRegion} />}
           </Section>
         )}
         {run.data && (

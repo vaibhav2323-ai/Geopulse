@@ -313,6 +313,27 @@ def test_layers_are_backend_rasters_with_correct_bounds(api):
 
 
 # --------------------------------------------------------------------------------------------- exports
+def test_pair_inspection_endpoints(api):
+    client, obs, _ = api
+    s = _search(client)
+    rid, _ = _run(client, s["search_id"], [o["item_id"] for o in s["observations"]])
+    run = _direct(client, rid)
+    from rasterio.io import MemoryFile
+
+    i = next(k for k, p in enumerate(run["pairs"]) if "arrays" in p)
+    p = run["pairs"][i]
+    r = client.get(f"/api/runs/{rid}/pairs/{i}/mask.tif")
+    assert r.status_code == 200
+    with MemoryFile(r.content) as mf, mf.open() as ds:
+        assert (ds.read(1) == p["arrays"]["changed_mask"].astype("uint8")).all()
+    fc = client.get(f"/api/runs/{rid}/pairs/{i}/detections.geojson").json()
+    assert [f["properties"]["detection_id"] for f in fc["features"]] == [d["detection_id"] for d in p["detections"]]
+    for kind in ("before_rgb", "after_false", "diverging", "changed_mask"):
+        assert client.get(f"/api/runs/{rid}/pairs/{i}/layers/{kind}.png").headers["content-type"] == "image/png"
+    assert client.get(f"/api/runs/{rid}/pairs/{i}/layers/nope.png").status_code == 404
+    assert client.get(f"/api/runs/{rid}/pairs/99/mask.tif").status_code == 404
+
+
 def test_exports(api):
     client, obs, _ = api
     s = _search(client)

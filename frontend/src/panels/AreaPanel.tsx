@@ -95,6 +95,7 @@ export function AreaPanel() {
             <div className="mt-2 flex gap-1.5">
               <Button size="sm" onClick={() => save.mutate(false)} disabled={save.isPending}>Save area</Button>
               <Button size="sm" onClick={() => save.mutate(true)} disabled={save.isPending}>Save + watch</Button>
+              <Button size="sm" onClick={() => downloadArea(s.area!)}>GeoJSON</Button>
               <Button size="sm" variant="primary" className="ml-auto" onClick={() => d({ type: "set", patch: { nav: "images" } })}>Find images</Button>
             </div>
             {save.data && <p className="mt-1 text-[11px] text-ok">Saved as {save.data.roi_id}</p>}
@@ -136,4 +137,12 @@ function WatchCheck() {
       )}
     </div>
   );
+}
+
+function downloadArea(a: Area) {
+  const blob = new Blob([JSON.stringify({ type: "Feature", properties: { name: a.name }, geometry: a.geometry }, null, 2)], { type: "application/geo+json" });
+  const url = URL.createObjectURL(blob);
+  const el = document.createElement("a");
+  el.href = url; el.download = `${a.name.replace(/[^\w-]+/g, "_")}.geojson`; el.click();
+  URL.revokeObjectURL(url);
 }

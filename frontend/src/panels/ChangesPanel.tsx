@@ -53,14 +53,16 @@ function EventDetail({ id }: { id: string }) {
   const meta = useEventMeta();
   const act = useEventAction(id);
   const [note, setNote] = useState("");
+  const [actor, setActor] = useState(() => localStorage.getItem("tm-actor") ?? "analyst");
   const [hyp, setHyp] = useState("");
   const [other, setOther] = useState("");
   const [split, setSplit] = useState<string[]>([]);
+  const sameCat = useEvents({ category: ev.data?.change_category });
   const e = ev.data;
   if (ev.error) return <Section title="Event"><ErrorNote error={ev.error} /></Section>;
   if (!e) return null;
   const next = meta.data?.allowed_transitions[e.lifecycle_state] ?? [];
-  const run = (action: string, body: unknown) => act.mutate({ action, body });
+  const run = (action: string, body: Record<string, unknown>) => { localStorage.setItem("tm-actor", actor); act.mutate({ action, body: { ...body, actor } }); };
   return (
     <>
       <Section title={`Event ${e.event_id}`}>
@@ -74,7 +76,10 @@ function EventDetail({ id }: { id: string }) {
         {!!e.uncertainty?.flags.length && <p className="mt-1 text-[11px] text-warn">Uncertainty: {e.uncertainty.flags.join(", ")}</p>}
       </Section>
       <Section title="Review and lifecycle">
-        <Field label="Note (optional)"><input className="tm-field" value={note} onChange={(x) => setNote(x.target.value)} /></Field>
+        <div className="grid grid-cols-[1fr_2fr] gap-2">
+          <Field label="Your name / initials"><input className="tm-field" value={actor} maxLength={60} onChange={(x) => setActor(x.target.value)} /></Field>
+          <Field label="Note (reason)"><input className="tm-field" value={note} onChange={(x) => setNote(x.target.value)} /></Field>
+        </div>
         <div className="mt-2"><span className="tm-label">Move to</span>
           <div className="mt-1 flex flex-wrap gap-1">{next.map((st) => <Button key={st} size="sm" disabled={act.isPending} onClick={() => run("transition", { new_state: st, note })}>{st}</Button>)}
             {!next.length && <span className="text-[11px] text-fg-dim">No further states.</span>}</div>
@@ -84,7 +89,7 @@ function EventDetail({ id }: { id: string }) {
         </div>
         <Field label="Add hypothesis" className="mt-2"><div className="flex gap-1.5"><input className="tm-field flex-1" value={hyp} onChange={(x) => setHyp(x.target.value)} placeholder="e.g. construction of a new building" />
           <Button size="sm" disabled={!hyp.trim() || act.isPending} onClick={() => { run("hypotheses", { statement: hyp }); setHyp(""); }}>Add</Button></div></Field>
-        <Field label="Merge with event" className="mt-2"><div className="flex gap-1.5"><input className="tm-field flex-1" value={other} onChange={(x) => setOther(x.target.value)} placeholder="EVT-…" />
+        <Field label="Merge with event" className="mt-2"><div className="flex gap-1.5"><Select className="flex-1" value={other} onChange={setOther} options={[{ value: "", label: "Choose a change of the same type" }, ...(sameCat.data?.events ?? []).filter((o) => o.event_id !== e.event_id).map((o) => ({ value: o.event_id, label: `${o.event_id} · ${fmtNum(o.affected_area_ha, 2)} ha · ${fmtDate(o.last_observed_at)}` }))]} />
           <Button size="sm" disabled={!other.trim() || act.isPending} onClick={() => run("merge", { other_event_id: other.trim(), note })}>Merge</Button></div></Field>
         {e.detection_records.length > 1 && (
           <div className="mt-2"><span className="tm-label">Split detections into a new event</span>

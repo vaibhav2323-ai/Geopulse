@@ -94,7 +94,7 @@ export function MapStage() {
     d({ type: "setArea", area: { name: "Drawn polygon", geometry: g, bbox: geometryBbox(g), source: "drawn", analysed: false }, fly: false });
   };
   const common = {
-    area: drawingArea, vectors, drawing: s.drawing, drawMode: s.drawMode, inspect: s.inspect, onDrawPoint, onDrawFinish,
+    area: drawingArea, vectors, basemap: s.basemap, drawing: s.drawing, drawMode: s.drawMode, inspect: s.inspect, onDrawPoint, onDrawFinish,
     onPick: (lat: number, lon: number) => d({ type: "set", patch: { inspect: { lat, lon } } }),
     onPickFeature: (layer: string, id: string) => {
       if (layer.startsWith("events")) d({ type: "set", patch: { selectedEvent: id, nav: "changes" } });

@@ -7,6 +7,7 @@ import { Field, Select } from "@/components/ui/field";
 import { Empty, ErrorNote, KV, Section } from "@/components/ui/section";
 import { TERMS } from "@/lib/terms";
 import { fmtDate } from "@/lib/utils";
+import { MultiDateView, PairsView } from "./CompareExtras";
 import { searchInputsKey, type State, useStore } from "@/state/store";
 
 export function AnalysisPanel() {
@@ -97,6 +98,8 @@ export function AnalysisPanel() {
           </div>
         </Section>
       )}
+      {j?.status === "completed" && dates.length >= 2 && <MultiDateView dates={dates} />}
+      {j?.status === "completed" && <PairsView />}
     </div>
   );
 }

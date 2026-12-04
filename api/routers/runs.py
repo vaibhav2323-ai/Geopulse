@@ -385,3 +385,65 @@ def export_compare_json(run_id: str, a: str, b: str, index: str | None = None, t
     export = {k: v for k, v in cmp.items() if k not in ("masks", "signed_delta", "diverging")}
     return Response(json.dumps(export, indent=2, default=str), media_type="application/json",
                     headers={"Content-Disposition": f'attachment; filename="terramind_compare_{a}_{b}_{index}.json"'})
+
+
+# ---------------------------------------------------------------- per-pair inspection (Streamlit "Inspect comparison")
+PAIR_LAYERS = ("before_rgb", "after_rgb", "before_false", "after_false", "diverging", "changed_mask")
+
+
+def _pair(run: dict, i: int) -> dict:
+    if not 0 <= i < len(run["pairs"]):
+        raise HTTPException(404, "Unknown pair index for this run.")
+    p = run["pairs"][i]
+    if "arrays" not in p:
+        raise HTTPException(422, f"This comparison has no images: {p.get('error', 'not computed')}")
+    return p
+
+
+def _pair_layer(run_id: str, i: int, kind: str) -> dict:
+    if kind not in PAIR_LAYERS:
+        raise HTTPException(404, f"Unknown pair layer '{kind}'. Known: {list(PAIR_LAYERS)}")
+    st = get_state()
+    ck = repr((run_id, "pair", i, kind))
+    hit = st.layer_cache.get(ck)
+    if hit is None:
+        from terramind.visualization import mask_to_rgba
+
+        run = V.get_run(run_id)
+        arr = _pair(run, i)["arrays"]
+        img = mask_to_rgba(arr["changed_mask"], (230, 30, 30), 160) if kind == "changed_mask" else arr[kind]
+        hit = L.overlay(img, run["grid"], None)
+        st.layer_cache.put(ck, hit)
+    return hit
+
+
+@router.get("/{run_id}/pairs/{i}/layers/{kind}.png", responses={200: {"content": {"image/png": {}}}})
+def pair_layer_png(run_id: str, i: int, kind: str) -> Response:
+    lay = _pair_layer(run_id, i, kind)
+    return Response(lay["png"], media_type="image/png", headers={"Cache-Control": "private, max-age=3600"})
+
+
+@router.get("/{run_id}/pairs/{i}/layers/{kind}")
+def pair_layer_meta(run_id: str, i: int, kind: str) -> dict:
+    return {k: v for k, v in _pair_layer(run_id, i, kind).items() if k != "png"}
+
+
+@router.get("/{run_id}/pairs/{i}/mask.tif", responses={200: {"content": {"image/tiff": {}}}})
+def pair_mask(run_id: str, i: int) -> Response:
+    run = V.get_run(run_id)
+    p = _pair(run, i)
+    data = geotiff_bytes(p["arrays"]["changed_mask"].astype("uint8"), run["grid"], nodata=None)
+    return Response(data, media_type="image/tiff", headers={
+        "Content-Disposition": f'attachment; filename="terramind_change_{p["before"]["date"]}_{p["after"]["date"]}.tif"'})
+
+
+@router.get("/{run_id}/pairs/{i}/detections.geojson")
+def pair_detections(run_id: str, i: int) -> Response:
+    run = V.get_run(run_id)
+    if not 0 <= i < len(run["pairs"]):
+        raise HTTPException(404, "Unknown pair index for this run.")
+    p = run["pairs"][i]
+    fc = {"type": "FeatureCollection", "features": [
+        {"type": "Feature", "geometry": d["geometry"], "properties": {k: v for k, v in d.items() if k != "geometry"}} for d in p.get("detections", [])]}
+    return Response(json.dumps(fc, default=str), media_type="application/geo+json",
+                    headers={"Content-Disposition": 'attachment; filename="terramind_detections.geojson"'})

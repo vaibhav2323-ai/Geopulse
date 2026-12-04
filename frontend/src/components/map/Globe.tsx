@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import {
   Cartesian2, Cartesian3, Cartographic, Color, ColorMaterialProperty, ConstantProperty, Credit, CustomDataSource, Entity, GeoJsonDataSource,
   ImageryLayer, Ion, Math as CMath, OpenStreetMapImageryProvider, PolygonHierarchy, Rectangle, ScreenSpaceEventHandler,
-  ScreenSpaceEventType, SingleTileImageryProvider, SplitDirection, Terrain, Viewer, defined,
+  ScreenSpaceEventType, SingleTileImageryProvider, SplitDirection, Terrain, UrlTemplateImageryProvider, Viewer, defined,
 } from "cesium";
 import "cesium/Build/Cesium/Widgets/widgets.css";
 import type { Bbox, Geometry } from "@/api/types";
@@ -27,6 +27,17 @@ interface Props {
   cameraLink?: CameraLink;
   inspect?: { lat: number; lon: number } | null;
   className?: string;
+  basemap?: Basemap;
+}
+
+export type Basemap = "default" | "osm" | "esri";
+
+// Same display-only reference imagery and attribution as the Streamlit app (app.py ESRI_TILES / ESRI_ATTR).
+const ESRI_TILES = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+const ESRI_ATTR = "Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community";
+
+function osmLayer() {
+  return new ImageryLayer(new OpenStreetMapImageryProvider({ url: "https://tile.openstreetmap.org/", credit: new Credit("© OpenStreetMap contributors (ODbL)", true) }));
 }
 
 const ION_TOKEN = (import.meta.env.VITE_CESIUM_ION_TOKEN as string | undefined)?.trim();
@@ -63,8 +74,7 @@ export function Globe(props: Props) {
       animation: false, timeline: false, baseLayerPicker: false, geocoder: false, homeButton: false, sceneModePicker: false,
       navigationHelpButton: false, fullscreenButton: false, infoBox: false, selectionIndicator: false, vrButton: false,
       creditContainer: credits.current ?? undefined, requestRenderMode: true, maximumRenderTimeChange: Infinity,
-      baseLayer: ION_TOKEN ? undefined : new ImageryLayer(new OpenStreetMapImageryProvider({ url: "https://tile.openstreetmap.org/",
-        credit: new Credit("© OpenStreetMap contributors (ODbL)", true) })),
+      baseLayer: ION_TOKEN ? undefined : osmLayer(),
       terrain: ION_TOKEN ? Terrain.fromWorldTerrain() : undefined,
     });
     v.scene.globe.baseColor = Color.fromCssColorString("#15181b");
@@ -237,6 +247,23 @@ export function Globe(props: Props) {
     }
     return () => { cancelled = true; };
   }, [props.vectors]);
+
+  // ---------------------------------------------------------------- basemap (default = Cesium ion imagery with a token, else OSM)
+  const basemapRef = useRef<Basemap>("default");
+  useEffect(() => {
+    const v = viewer.current;
+    const want = props.basemap ?? "default";
+    if (!v || want === basemapRef.current) return;
+    const old = v.imageryLayers.get(0);
+    let next: ImageryLayer | null = null;
+    if (want === "esri") next = new ImageryLayer(new UrlTemplateImageryProvider({ url: ESRI_TILES, maximumLevel: 19, credit: new Credit(ESRI_ATTR, true) }));
+    else if (want === "osm" || !ION_TOKEN) next = osmLayer();
+    else next = ImageryLayer.fromWorldImagery({});
+    v.imageryLayers.add(next, 0);
+    if (old) v.imageryLayers.remove(old, true);
+    basemapRef.current = want;
+    v.scene.requestRender();
+  }, [props.basemap]);
 
   // ---------------------------------------------------------------- camera
   useEffect(() => {
