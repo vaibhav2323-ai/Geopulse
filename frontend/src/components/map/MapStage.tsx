@@ -127,7 +127,8 @@ export function MapStage() {
           <div className="pointer-events-none absolute bottom-0 top-0 z-10 w-px bg-fg" style={{ left: `${swipe * 100}%` }} />
           <input aria-label="Swipe position" type="range" min={0.02} max={0.98} step={0.005} value={swipe} onChange={(e) => setSwipe(Number(e.target.value))}
             className="absolute bottom-9 left-1/2 z-10 w-1/2 -translate-x-1/2" />
-          <Tag className="left-2">A · {fmtDate(s.cmpA)}</Tag><Tag className="left-auto right-[260px]">B · {fmtDate(s.cmpB)}</Tag>
+          <div className="tm-num pointer-events-none absolute bottom-16 z-10 -translate-x-[calc(100%+8px)] rounded-sm border border-line bg-surface/90 px-2 py-0.5 text-[11px]" style={{ left: `${swipe * 100}%` }}>A · {fmtDate(s.cmpA)}</div>
+          <div className="tm-num pointer-events-none absolute bottom-16 z-10 translate-x-2 rounded-sm border border-line bg-surface/90 px-2 py-0.5 text-[11px]" style={{ left: `${swipe * 100}%` }}>B · {fmtDate(s.cmpB)}</div>
         </>
       )}
       <div className="absolute right-2 top-2 z-10 space-y-2"><LayerControl hasRun={hasRun} />{legend}</div>

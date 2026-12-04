@@ -29,7 +29,7 @@ export function TimeSeriesChart({ rows, indices, defs }: { rows: Record<string, 
 export function ObservationChart({ obs, selected, onToggle }: { obs: Observation[]; selected: Set<string>; onToggle?: (id: string) => void }) {
   const option = useMemo(() => ({
     title: TITLE("Image capture dates", "Height = cloud coverage of the whole image tile (lower is better)"),
-    grid: { left: 40, right: 12, top: 46, bottom: 26 },
+    grid: { left: 40, right: 12, top: 60, bottom: 26 },
     tooltip: { ...TOOLTIP, formatter: (p: any) => `${fmtDate(p.data.date)}<br/>${p.data.platform}<br/>Cloud coverage ${p.data.value[1]?.toFixed(1)} %<br/>Area covered ${p.data.cov ?? "–"} %<br/>${p.data.sel ? "Selected for analysis" : "Not selected"}` },
     xAxis: DATE_AXIS, yAxis: { ...AXIS, type: "value", name: "cloud %", min: 0, max: (v: { max: number }) => Math.max(5, Math.ceil(v.max)) },
     series: [{ type: "scatter", data: obs.map((o) => ({ value: [o.date, o.cloud_cover_pct], id: o.item_id, date: o.date, platform: o.platform,
@@ -56,7 +56,7 @@ export function DeltaHistogram({ cmp, palette, label }: { cmp: Compare; palette:
     const colour = (mid: number) => (mid <= -thr ? palette.decrease : mid >= thr ? palette.increase : mod !== null && Math.abs(mid) >= mod ? palette.moderate : palette.unchanged);
     return {
       title: TITLE(`Distribution of ${label} change`, `${cmp.summary.before} → ${cmp.summary.after} · comparable pixels only`),
-      grid: { left: 44, right: 12, top: 46, bottom: 30 },
+      grid: { left: 44, right: 12, top: 60, bottom: 30 },
       tooltip: { ...TOOLTIP, trigger: "axis", formatter: (ps: any) => { const p = ps[0]; const h = cmp.histogram[p.dataIndex]; return `Δ ${h.delta_from.toFixed(2)} to ${h.delta_to.toFixed(2)}<br/>${h.area_ha.toFixed(2)} ha (${h.pixels} px)`; } },
       xAxis: { ...AXIS, type: "category", name: "Δ index", nameLocation: "middle", nameGap: 18, data: cmp.histogram.map((h) => ((h.delta_from + h.delta_to) / 2).toFixed(2)), axisLabel: { ...AXIS.axisLabel, interval: 4 } },
       yAxis: { ...AXIS, type: "value", name: "ha" },
@@ -71,7 +71,7 @@ export function PeriodChart({ tl, palette }: { tl: Timeline; palette: Record<str
     const ok = tl.periods.filter((p) => !("error" in p));
     return {
       title: TITLE("Change per period", "Consecutive processed images · hectares above the change level"),
-      grid: { left: 44, right: 12, top: 46, bottom: 44 },
+      grid: { left: 44, right: 12, top: 60, bottom: 44 },
       legend: { top: 2, right: 0, textStyle: { color: "#9aa1a9", fontSize: 10.5 }, itemWidth: 10, itemHeight: 8 },
       tooltip: { ...TOOLTIP, trigger: "axis" },
       xAxis: { ...AXIS, type: "category", data: ok.map((p) => `${fmtDate(String(p.from))}\n→ ${fmtDate(String(p.to))}`), axisLabel: { ...AXIS.axisLabel, fontSize: 9.5 } },
@@ -104,7 +104,7 @@ export function GenericBar({ title, sub, categories, series, height = 200, horiz
   title: string; sub?: string; categories: string[]; series: { name: string; data: (number | null)[]; color?: string }[]; height?: number; horizontal?: boolean; unit?: string;
 }) {
   const option = useMemo(() => ({
-    title: TITLE(title, sub), grid: { left: horizontal ? 130 : 44, right: 14, top: 46, bottom: 28 },
+    title: TITLE(title, sub), grid: { left: horizontal ? 130 : 44, right: 14, top: 60, bottom: 28 },
     legend: series.length > 1 ? { top: 2, right: 0, textStyle: { color: "#9aa1a9", fontSize: 10.5 }, itemWidth: 10, itemHeight: 8 } : undefined,
     tooltip: { ...TOOLTIP, trigger: "axis", valueFormatter: (v: number | null) => (v === null || v === undefined ? "–" : `${v.toFixed(2)} ${unit}`) },
     xAxis: horizontal ? { ...AXIS, type: "value", name: unit } : { ...AXIS, type: "category", data: categories },
@@ -116,7 +116,7 @@ export function GenericBar({ title, sub, categories, series, height = 200, horiz
 
 export function GenericLine({ title, sub, points, unit }: { title: string; sub?: string; points: [string, number][]; unit: string }) {
   const option = useMemo(() => ({
-    title: TITLE(title, sub), grid: { left: 50, right: 14, top: 46, bottom: 28 },
+    title: TITLE(title, sub), grid: { left: 50, right: 14, top: 60, bottom: 28 },
     tooltip: { ...TOOLTIP, trigger: "axis", valueFormatter: (v: number) => `${v.toFixed(1)} ${unit}` },
     xAxis: DATE_AXIS, yAxis: { ...AXIS, type: "value", name: unit },
     series: [{ type: "line", data: points, showSymbol: true, itemStyle: { color: "#7fb5c2" } }],
