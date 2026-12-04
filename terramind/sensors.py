@@ -164,27 +164,7 @@ LANDSAT_C2_L2 = SensorProfile(
     ],
 )
 
-LISS4_MX70 = SensorProfile(
-    key="liss4-mx70",
-    provider="bhoonidhi",
-    collection="ResourceSat-2A_LISS4-MX70_L2",
-    display_name="Resourcesat-2/2A LISS-IV MX70 (Bhoonidhi)",
-    platform_hint="Resourcesat-2 / 2A",
-    native_resolution_m=5.8,
-    band_assets={"green": "B2", "red": "B3", "nir": "B4"},
-    band_resolution_m={"green": 5.8, "red": 5.8, "nir": 5.8},
-    mask_asset=None,
-    mask_method="none",
-    access="registration-required",
-    license="NRSC data policy (free/open for GSD >= 5 m, subject to registration); verify per product",
-    notes=[
-        "Three bands: B2 green (0.52-0.59 um), B3 red (0.62-0.68 um), B4 NIR (0.77-0.86 um). No blue band: true colour is not available; use false colour (NIR, Red, Green).",
-        "Band order, scale/offset and nodata must be confirmed from the real product metadata before analysis.",
-        "Indices from uncalibrated DNs are relative signals only.",
-    ],
-)
-
-PROFILES: dict[str, SensorProfile] = {p.key: p for p in (SENTINEL2_L2A, LANDSAT_C2_L2, SENTINEL2_L2A_CDSE, LISS4_MX70)}
+PROFILES: dict[str, SensorProfile] = {p.key: p for p in (SENTINEL2_L2A, LANDSAT_C2_L2, SENTINEL2_L2A_CDSE)}
 # Optical profiles reachable through a STAC catalogue (Planetary Computer or Copernicus Data Space).
 STAC_PROVIDERS = ("planetary-computer", "copernicus-dataspace")
 STAC_PROFILES: dict[str, SensorProfile] = {k: v for k, v in PROFILES.items() if v.provider in STAC_PROVIDERS}

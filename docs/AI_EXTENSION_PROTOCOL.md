@@ -43,9 +43,9 @@ This protocol is for a future ChatGPT, Claude or other AI assistant that receive
 - Inspect the actual repository before editing.
 - Avoid wholesale rewrites; preserve working behavior.
 - Keep provider-specific logic in separate modules.
-- Keep sensor-specific raster readers separate. Sentinel-2 and LISS-IV have different bands and metadata; radar is different again.
+- Keep sensor-specific raster readers separate. Sentinel-2 and Landsat have different bands and metadata; radar is different again.
 - Add tests for request formation, API errors, item normalization, file download, raster metadata and event persistence.
-- Do not silently treat LISS-IV as Sentinel-2. Verify band identities and calibration from actual metadata.
+- Do not silently treat one sensor as another. Verify band identities and calibration from actual metadata.
 - Maintain backward compatibility or document migrations.
 - Update README, `docs/IMPLEMENTATION_STATUS.md`, `docs/ROADMAP.md`, `CHANGELOG.md` and `AI_HANDOFF.md` after changes.
 - Keep `EVENT_SCHEMA_VERSION` in sync with event document changes and provide a migration.
@@ -53,9 +53,11 @@ This protocol is for a future ChatGPT, Claude or other AI assistant that receive
 
 ## Suggested AI session prompt
 
-Use the up-to-date prompt in `AI_HANDOFF.md` §9 (v0.3.3). Summary of the state it describes: multi-date Sentinel-2/Landsat
-discovery and analysis, a Change Event Engine with schema 1.0 in SQLite, land-cover/OSM context, a Bhoonidhi LISS-IV
-client with product inspector (no LISS-IV radiometric analysis yet), Copernicus Data Space as second provider, six-section results view (overview, interactive map with click inspection and playback, swipe/difference/intensity comparison, statistics, clickable regions, methodology), and 94 offline tests.
+Use the up-to-date prompt in `AI_HANDOFF.md` §9 (v0.4.0). Summary of the state it describes: multi-date Sentinel-2/Landsat
+discovery and analysis, a Change Event Engine with schema 1.0 in SQLite, land-cover/OSM context, Copernicus Data Space as second provider, a seven-section results view (overview with key
+findings, interactive map with click inspection and playback, compare dates with swipe/difference/strength views,
+statistics, area-wise insights, data sources & methods, image pairs) with dynamic legend tables, lazy tabs, and 86 offline
+tests. The Bhoonidhi connector was removed in v0.4.0.
 
 ## Extension decision log
 

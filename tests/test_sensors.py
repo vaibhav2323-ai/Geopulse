@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from terramind.sensors import LANDSAT_C2_L2, LISS4_MX70, SENTINEL2_L2A, get_profile
+from terramind.sensors import LANDSAT_C2_L2, PROFILES, SENTINEL2_L2A, get_profile
 
 
 def test_sentinel2_baseline_offset():
@@ -20,8 +20,7 @@ def test_landsat_scale_offset_from_stac_metadata():
 
 def test_supported_indices_respect_bands():
     assert set(SENTINEL2_L2A.supported_indices) == {"ndvi", "ndwi", "mndwi", "ndbi"}
-    assert set(LISS4_MX70.supported_indices) == {"ndvi", "ndwi"}  # no SWIR, no blue
-    assert "blue" not in LISS4_MX70.band_assets
+    assert {p.provider for p in PROFILES.values()} == {"planetary-computer", "copernicus-dataspace"}
 
 
 def test_landsat7_slc_off_flag():
@@ -33,3 +32,14 @@ def test_landsat7_slc_off_flag():
 def test_unknown_profile():
     with pytest.raises(KeyError):
         get_profile("worldview-9")
+
+
+def test_removed_provider_has_no_traces_in_code():
+    """v0.4.0 removed the ISRO provider completely: no module, profile, setting, UI text or API host remains."""
+    from pathlib import Path
+
+    word = "bhoo" + "nidhi"
+    root = Path(__file__).resolve().parents[1]
+    files = [root / "app.py", root / ".env.example", *(root / "terramind").glob("*.py"), *(root / "scripts").glob("*.py")]
+    hits = [str(f.relative_to(root)) for f in files if word in f.read_text(encoding="utf-8").lower()]
+    assert hits == []

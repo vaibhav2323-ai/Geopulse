@@ -1,7 +1,7 @@
 """Provider-independent data models.
 
 `Observation` is the common metadata record for any satellite acquisition,
-whatever its provider (Planetary Computer STAC, Bhoonidhi, local file...). It keeps
+whatever its provider (Planetary Computer STAC, Copernicus Data Space, local file...). It keeps
 the raw provider record so provenance is never lost.
 """
 from __future__ import annotations
@@ -12,7 +12,7 @@ from typing import Any
 
 @dataclass
 class Observation:
-    provider: str                      # e.g. "planetary-computer", "bhoonidhi"
+    provider: str                      # e.g. "planetary-computer", "copernicus-dataspace"
     collection: str                    # e.g. "sentinel-2-l2a"
     item_id: str
     acquired_at: str                   # ISO 8601 acquisition time (UTC) as reported by provider

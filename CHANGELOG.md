@@ -1,5 +1,58 @@
 # Changelog
 
+## 0.4.1 — 2026-12-04
+
+Fixes from the v0.4.0 laptop check (results unchanged: Akurdi PC and CDSE numbers matched v0.3.4 exactly).
+- **"Read failed" on every image when the analysis ran more than ~1 hour after the search.** Search results store asset
+  links already signed by Planetary Computer; `planetary_computer.sign()` skips links that carry a token, so expired
+  tokens were never renewed. Stored links are now stripped of the old token before signing
+  (`stac_service._strip_sas`); regression tests in `tests/test_resign_expired_links.py`.
+- Compare Dates side-by-side maps re-fit to the area once their final size is known (they opened at zoom 11).
+- Statistics table shows "–" instead of "None"; legend tables drop empty or repeated Period / Unit columns.
+- Parts of the Copernicus, Settings & Status and Data Sources & Methods tabs ran while closed; they are now lazy too.
+- `.streamlit/config.toml` silences the harmless widget-state duplication log warning.
+- Known, not changed: a repeat run on the same area spends longer associating with the events stored by earlier runs.
+
+## 0.4.0 — 2026-12-04
+
+Interface refinement, removal of the ISRO Bhoonidhi connector, and faster reruns. Search, analysis, masking, indices,
+comparison and change algorithms, statistics, Change Events, reports and storage are unchanged: the same run gives the
+same numbers.
+
+### Removed
+- The Bhoonidhi / LISS-IV connector, completely: `terramind/bhoonidhi_service.py`, `terramind/liss4_product.py`,
+  `scripts/check_bhoonidhi.py`, their tests and fixture, the LISS-IV sensor profile, the dashboard tab and status row,
+  the `BHOONIDHI_*` settings in `config.py` and `.env.example`, and the live test. The app makes no Bhoonidhi requests.
+  A test (`test_removed_provider_has_no_traces_in_code`) fails if any code reference comes back. Nothing replaces it;
+  Planetary Computer and Copernicus Data Space are untouched.
+
+### Changed (interface only)
+- Compact dark theme: smaller headings, metric cards, tabs and padding.
+- Plain labels, with the scientific terms kept and explained in tooltips (NDVI, NDWI, MNDWI, NDBI, cloud coverage,
+  resolution): ROI → Selected area, Observations → Satellite images, Change events → Detected changes, Temporal
+  comparison → Compare dates, Regional analysis → Area-wise insights, Data & methodology → Data sources & methods,
+  thresholds → Significant / Moderate change level.
+- Header cards: Total area, Observation period, Satellite images available, Changes detected, Changes to review.
+- Main tabs: Area & Map, Satellite Images, Analysis & Comparison, Detected Changes, Context, Copernicus, Reports,
+  Settings & Status.
+- Results view: seven sections (Overview, Map, Compare Dates, Statistics, Area-wise Insights, Data Sources & Methods,
+  Image Pairs). Earlier date (A) and later date (B) are labelled on the maps (EARLIER / LATER, SHOWING · date).
+- **Key findings**: short statements built only from computed results (`comparison.key_insights`).
+- **Legend tables** on every map and chart (`terramind/legends.py`): colour, meaning, explanation and area; they follow
+  the selected index, dates, change levels and colour scheme. Chart colours are set explicitly so the legend matches.
+- Satellite images timeline: selected images are large orange diamonds, others small blue circles. The images table
+  has friendly column names, 25 rows per page, and all original columns in an *Advanced image details* expander.
+- Detected changes table: friendly columns and a score bar; the timeline chart is capped at 60 rows with a legend.
+
+### Performance
+- Lazy tabs (Streamlit `st.tabs(..., on_change="rerun")`): only the open main tab and the open results section run.
+  Widget values in closed tabs are kept.
+- Map overlays are cached by image content, so switching sections, dates or views does not re-warp the same layer.
+- The area map draws only Change Events that overlap the selected area.
+- Measured with Streamlit AppTest on the synthetic 5-image test run (same machine): rerun with results open
+  ~720–870 ms in v0.3.4 → ~130–220 ms in v0.4.0; first load ~3.3 s → ~1.0 s. Real Sentinel-2 grids are larger, so the
+  absolute times on the laptop differ.
+
 ## 0.3.4 — 2026-12-04
 
 Fixes from the v0.3.3 live test on the team's laptop (all seven dashboard checks had passed):

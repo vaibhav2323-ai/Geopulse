@@ -1,4 +1,4 @@
-# TerraMind — Self-Contained AI Handoff (v0.3.3, 2026-12-04)
+# TerraMind — Self-Contained AI Handoff (v0.4.0, 2026-12-04)
 
 Read this file first. It is written so a new AI development session can continue **without the earlier conversation**.
 
@@ -15,23 +15,25 @@ Prototype first. Improve and extend the runnable MVP; do **not** build the full 
 LangGraph, forecasting, Kubernetes, enterprise RBAC, React frontend) until the underlying services are reliable. Never
 fabricate imagery, API responses, results or accuracy. Never ask for credentials in chat.
 
-## 3. What exists and works (v0.3.4)
-- Streamlit dashboard `app.py` with 9 tabs: ROI & Map (draw/upload/saved/watchlist), Observations (all catalogue items,
-  timeline, dedup, gaps, sampling), Change analysis (multi-temporal NDVI/NDWI/MNDWI/NDBI; after a run, `terramind/results_view.py::render_results`
-  shows shared comparison settings and seven sub-tabs: **Overview**, **Interactive map** (date slider, change overlay,
-  boundaries, click-to-inspect with OSM place name, playback GIF), **Temporal comparison** (side-by-side, swipe, difference,
-  intensity, classified; observation timeline with gaps; multi-period view; "when did it change"), **Change statistics**,
-  **Regional analysis** (clickable 3 × 3 / 5 × 5 regions), **Data & methodology**, and **Pair details** (detections,
-  GeoTIFF/GeoJSON)), Change Events (register, timeline, map, lifecycle/review/merge/split/hypothesis/land-cover
-  evidence, history), Context (land cover 2017–2023, OSM roads via ohsome v2 with key), Bhoonidhi LISS-IV (search/download
-  + product inspector), Copernicus (key status, Sentinel-1 GRD scene search, full product download), Reports (HTML/JSON/GeoJSON), Status & tools (provider status, upload fallback).
+## 3. What exists and works (v0.4.0)
+- Streamlit dashboard `app.py` with 8 lazy tabs (only the open tab runs on a rerun): Area & Map (draw/upload/saved/
+  watchlist), Satellite Images (all catalogue items, timeline with selected images highlighted, dedup, gaps, sampling,
+  paginated table with an advanced-details expander), Analysis & Comparison (multi-temporal NDVI/NDWI/MNDWI/NDBI; after a
+  run, `terramind/results_view.py::render_results` shows shared settings and seven lazy sections: **Overview** (headline
+  numbers, key findings from `comparison.key_insights`), **Map** (image capture date, change overlay, outlines,
+  click-to-inspect with OSM place name, playback GIF), **Compare Dates** (side-by-side with EARLIER/LATER labels, swipe,
+  difference, change strength, classes; image timeline; several dates; "when did each place change?"), **Statistics**,
+  **Area-wise Insights** (3 × 3 / 5 × 5 parts), **Data Sources & Methods**, **Image Pairs**), Detected Changes (register,
+  timeline, map, lifecycle/review/merge/split/explanation/land-cover evidence, history), Context (land cover 2017–2023,
+  OSM roads via ohsome v2 with key), Copernicus (key status, Sentinel-1 GRD search, product download), Reports
+  (HTML/JSON/GeoJSON), Settings & Status. Legend tables and tooltips come from `terramind/legends.py` and follow the
+  selected index, dates, change levels and colour scheme.
 - Pipeline: `terramind/workflow.py::run_investigation()` — the single entry point for UI and CLI.
 - Providers: Planetary Computer STAC (Sentinel-2 L2A, Landsat C2 L2, io-lulc); **Copernicus Data Space Ecosystem**
-  (`copernicus_service.py`; sensor profile `sentinel-2-l2a-cdse`; Sentinel-1 GRD catalogue search); Bhoonidhi (optional:
-  the team has no approved Bhoonidhi account because registration needs an organisation email); ohsome v2.
+  (`copernicus_service.py`; sensor profile `sentinel-2-l2a-cdse`; Sentinel-1 GRD catalogue search); ohsome v2. The ISRO Bhoonidhi connector was removed in v0.4.0.
 - Storage: SQLite (`data/events.sqlite` by default; `TERRAMIND_DB_PATH` overrides) with `tm_events` (JSON doc + indexed
   columns), `tm_event_history`, `tm_rois`, `tm_runs`, and the legacy v0.2 `change_events`.
-- Tests: `python -m pytest -q` → 94 passed, 6 skipped (live, opt-in via `TERRAMIND_LIVE_TESTS=1`).
+- Tests: `python -m pytest -q` → 86 passed, 5 skipped (live, opt-in via `TERRAMIND_LIVE_TESTS=1`).
 
 ## 4. Verified facts you can rely on (checked 2026-12-04)
 - Planetary Computer STAC search for Akurdi (73.75,18.63,73.80,18.68) returns Sentinel-2 tile 43QCA items with processing
@@ -40,10 +42,6 @@ fabricate imagery, API responses, results or accuracy. Never ask for credentials
   split into granules with different footprints. `deduplicate_observations()` handles both (contract-tested with real items).
 - Signed COG range reads from `sentinel2l2a01.blob.core.windows.net` work from the team's network.
 - Landsat C2 L2 scale 0.0000275, offset −0.2 (from live `raster:bands`); io-lulc annual v02 covers 2017–2023.
-- Bhoonidhi API spec (https://bhoonidhi.nrsc.gov.in/bhoonidhi-api/): `/auth/token`, `/auth/logout`, `/data/search` (STAC,
-  CQL2 `Online=Y`, `limit` ≤500, `rel=next` pagination), `/download?id=&collection=`; limits auth 20/h, search 3/s,
-  download 2/min, 5 concurrent; errors `{"ErrorCode","Description","Action"}`. Collections include
-  `ResourceSat-2A_LISS4-MX70_L2` and `ResourceSat-2_LISS4-MX70_L2`.
 - ohsome API v1 was shut down 30 Nov 2026; v2 (`https://api.heigit.org/ohsome-api/v2`) requires a free API key.
 - The AI build container could **not** reach these hosts (network policy). Live checks above were done through the team's
   browser.
@@ -60,7 +58,6 @@ fabricate imagery, API responses, results or accuracy. Never ask for credentials
   GDAL options are thread-local, so keys go in the process environment. Login/download not yet run live (no account in `.env`).
 
 ## 5. Not done / known limitations
-- LISS-IV radiometric decoding and analysis: needs one real product (inspect with the app's product inspector first).
 - No radar analysis (Sentinel-1 is catalogue-only; NISAR not started), no learned change models, no co-registration QA, no semantic road/building extraction.
 - Evidence score is an uncalibrated heuristic; no accuracy assessed. Categories are spectral signals.
 - Watchlist is a manual poll; no scheduler or alerts. No authentication; single-user local app.
@@ -78,11 +75,9 @@ fabricate imagery, API responses, results or accuracy. Never ask for credentials
 ## 7. How to continue (recommended order)
 1. Tune detection fragmentation (min_pixels, threshold, per-pair cap, adjacency); fix the dashboard progress bar during
    loading (progress callbacks run in loader threads).
-2. LISS-IV (only if a Bhoonidhi account becomes available): ask for the inspector table of one downloaded product (no credentials) → implement a LISS-IV loader that
-   returns the same scene dict as `raster_analysis.load_scene()` so the rest of the pipeline works unchanged.
-3. Sentinel-1 GRD/RTC detector (VV/VH log-ratio) as a second detector for monsoon gaps; the CDSE search already lists scenes.
-4. Co-registration QA; labelled event set; evaluation per `docs/EVALUATION_PLAN.md`.
-5. Then PostGIS migration and FastAPI wrapper. Agents/RAG only after these are reliable.
+2. Sentinel-1 GRD/RTC detector (VV/VH log-ratio) as a second detector for monsoon gaps; the CDSE search already lists scenes.
+3. Co-registration QA; labelled event set; evaluation per `docs/EVALUATION_PLAN.md`.
+4. Then PostGIS migration and FastAPI wrapper. Agents/RAG only after these are reliable.
 
 ## 8. Working rules
 Inspect before editing; preserve v0.2/v0.3 public functions; provider logic in its own module; add mocked + contract tests
@@ -93,14 +88,14 @@ never present an LLM explanation as ground truth.
 ## 9. Copy-paste prompt for the next AI session
 ```text
 You are continuing TerraMind (multi-temporal geospatial change intelligence; final-year project). Read AI_HANDOFF.md,
-README.md, docs/ARCHITECTURE.md and docs/IMPLEMENTATION_STATUS.md in the attached TerraMind_MVP v0.3.4 repository before
+README.md, docs/ARCHITECTURE.md and docs/IMPLEMENTATION_STATUS.md in the attached TerraMind_MVP v0.4.0 repository before
 changing anything. Scope: prototype first — extend the working Streamlit + Python MVP; do not build Neo4j/RAG/agents/
-forecasting/Kubernetes yet. v0.3.3 has: Planetary Computer Sentinel-2 L2A + Landsat C2 L2 and Copernicus Data Space
+forecasting/Kubernetes yet. v0.4.0 has: Planetary Computer Sentinel-2 L2A + Landsat C2 L2 and Copernicus Data Space
 Sentinel-2 L2A (S3 pixel reads with the team's keys; Sentinel-1 GRD search) multi-date discovery with
 dedup/mosaic/gaps, baseline-offset-correct reflectance, NDVI/NDWI/MNDWI/NDBI, multi-temporal pairwise change with
 polygon detections, a Change Event Engine (schema 1.0: association, lifecycle, merge/split, history) in SQLite, land-cover
-and OSM context, an optional Bhoonidhi LISS-IV client + product inspector, HTML reports, a six-section results view (results_view.py: overview, interactive map with click inspection and playback, swipe/difference/intensity comparison, statistics, clickable regions, methodology) built on comparison.py (moderate class, colour schemes, boundaries, point inspection), 94 offline tests, and one
-verified live Akurdi run on the team's laptop. Not done: LISS-IV radiometric analysis (needs a real product), radar analysis, learned change models, co-registration QA, evaluation, PostGIS.
+and OSM context, HTML reports, a seven-section results view (results_view.py: overview with key findings, interactive map with click inspection and playback, compare dates with swipe/difference/strength views, statistics, area-wise insights, data sources & methods, image pairs) with dynamic legend tables (legends.py), built on comparison.py (moderate class, colour schemes, boundaries, point inspection), lazy tabs, 86 offline tests, and one
+verified live Akurdi run on the team's laptop. Not done: radar analysis, learned change models, co-registration QA, evaluation, PostGIS.
 Run the tests first and report actual results. Do not fabricate imagery, API responses or accuracy. Never ask for
 passwords or tokens; use .env placeholders and mocked tests, and ask the team to run live checks locally. Implement one
 tested vertical slice at a time and update the docs and CHANGELOG.

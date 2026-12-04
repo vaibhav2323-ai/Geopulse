@@ -1,10 +1,10 @@
-# TerraMind Architecture (v0.3.4 prototype → target platform)
+# TerraMind Architecture (v0.4.0 prototype → target platform)
 
 ## 1. Current prototype architecture
 
 ```
 ┌──────────────────────────────── Streamlit UI (app.py) ─────────────────────────────────┐
-│ ROI & Map │ Observations │ Change analysis │ Change Events │ Context │ LISS-IV │ Reports │
+│ Area & Map │ Satellite Images │ Analysis & Comparison │ Detected Changes │ Context │ …   │
 └───────┬───────────────────────────────┬──────────────────────────────┬─────────────────┘
         │                               │                              │
   workflow.py (orchestration: discover → select → load → compare → associate → persist)
@@ -13,22 +13,23 @@
 │ Data providers  │   │ Geospatial processing          │   │ Change Event Engine  │
 │ stac_service    │   │ raster_analysis (grid, masks,  │   │ event_engine         │
 │ copernicus_svc  │   │   indices, COG window reads)   │   │ (associate, lifecycle│
-│ bhoonidhi_svc   │   │ change_analysis (time series,  │   │  merge/split, review,│
+│ place_names     │   │ change_analysis (time series,  │   │  merge/split, review,│
 │ landcover_svc   │   │   pairs, detections)           │   │  evidence, history)  │
 │ ohsome_service  │   │ comparison (two-date classes,  │   └──────────┬──────────┘
-│ liss4_product   │   │   sectors, change timeline,    │              │
-│ place_names     │   │   boundaries, inspection)      │              │
+│                 │   │   sectors, change timeline,    │              │
+│                 │   │   boundaries, inspection)      │              │
 │                 │   │ geo, sensors, visualization    │              │
 └───────┬─────────┘   └────────────────────────────────┘              │
         │  Observation (models.py) = provider-independent metadata      │
         ▼                                                              ▼
  External: Planetary Computer STAC + Azure Blob COGs,         event_store (SQLite):
  Copernicus Data Space (STAC, eodata S3, OData),              tm_events, tm_event_history,
- Bhoonidhi API (optional), ohsome API v2                      tm_rois, tm_runs, change_events(v0.2)
+ ohsome API v2                                                tm_rois, tm_runs, change_events(v0.2)
 ```
 
 Presentation: `app.py` (tabs, sidebar, search and run buttons) calls `results_view.render_results(run)` after a run; the
-results view only reads the run output (no search or analysis code inside it).
+results view only reads the run output (no search or analysis code inside it). `legends.py` builds the legend tables and
+tooltips. Tabs and results sections are lazy (`st.tabs(..., on_change="rerun")`): only the open one runs on a rerun.
 
 Design rules applied:
 - **Provider isolation** — each provider has its own module; everything downstream consumes `Observation`.

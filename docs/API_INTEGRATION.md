@@ -18,13 +18,13 @@ laptop). Status codes are the real responses.
 | Copernicus download `…/Products(id)/$value` | full product | HTTP 401 `DAT-ZIP-604` without token (expected) | Working, **needs account** (`CDSE_USERNAME/PASSWORD`) | – |
 | ohsome API v2 `/stats/features/{measure}.json` | OSM road-length context | `/metadata` 200 (API 2.1.3); data endpoints **HTTP 401 "Authorization field missing"** without key | Client matches the live OpenAPI spec; **needs free key** (`OHSOME_API_KEY`, https://account.heigit.org/) | recommended, optional |
 | ohsome API v1 `api.ohsome.org/v1` | – | unreachable (shut down 30 Nov 2026) | **Removed/not used** | – |
-| Bhoonidhi `bhoonidhi-api.nrsc.gov.in` | LISS-IV (optional) | HTTP 401 `{"ErrorCode":"401",…}` without session (expected) | **Needs approved account** (organisation email) | kept optional; Copernicus replaces it as the second provider |
+| Bhoonidhi | LISS-IV | – | – | **removed in v0.4.0** |
 | OSM tiles / Esri World Imagery tiles | basemaps | reachable | **Working, retained** | CartoDB removed in v0.3.0 (needs key in folium 1.0) |
 
 Dashboard-level failure fixed in v0.3.2: analysing Planetary Computer observations with the Copernicus profile after switching
 the source ("item has no 'B02_10m' asset") — not an API fault; now refused with a clear message (see CHANGELOG).
 
-Alternatives considered for the second optical provider (Bhoonidhi needs an organisation email):
+Alternatives considered for the second optical provider (history: Bhoonidhi needed an organisation email; removed in v0.4.0):
 
 | Option | Data / history | Free tier & limits | Reliability | Integration | Decision |
 |---|---|---|---|---|---|
@@ -102,29 +102,9 @@ Implementation notes
 4. `set TERRAMIND_LIVE_TESTS=1` then `python -m pytest tests\live -v -k copernicus`.
 5. Record the output in `docs/IMPLEMENTATION_STATUS.md` §5 (no keys, tokens or passwords).
 
-## ISRO Bhoonidhi (`terramind/bhoonidhi_service.py`) — optional connector
-| Operation | Request | Handled responses |
-|---|---|---|
-| Token | `POST /auth/token` `{"userId","password","grant_type":"password"}` | 200 → access (expires_in ≈1200 s) + refresh; 401 bad credentials; 403 max sessions; 429 rate-limited |
-| Refresh | `POST /auth/token` `{"userId","refresh_token","grant_type":"refresh_token"}` | auto-refresh when token expired (`token_from_session_state`) |
-| Logout | `POST /auth/logout` with `Authorization: Bearer <refresh_token>` | `logout()` |
-| Search | `POST /data/search` STAC body: `collections`, `datetime`, `intersects`, optional CQL2 `Online = Y`, `limit` ≤500 | 401 session expired, 429, 5xx; `rel=next` pagination (POST body merge or GET) with 0.4 s spacing (limit 3/s) |
-| Download | `GET /download?id=…&collection=…` | 401, 404 (not online), 412 (concurrency), 429 (2/min), JSON-instead-of-file detection, 1 GB guard |
-| Errors | body `{"ErrorCode","Description","Action"}` | surfaced verbatim (real 401 body stored as fixture) |
-
-Collections searched by default: `ResourceSat-2A_LISS4-MX70_L2` (UI can add `ResourceSat-2_LISS4-MX70_L2`).
-
-### What the team must do to verify Bhoonidhi live (credentials never leave your machine)
-1. Register / log in at https://bhoonidhi.nrsc.gov.in/bhoonidhi/login.html and confirm API access is enabled for the account.
-2. In Anaconda Prompt: `python scripts\check_bhoonidhi.py` → type user ID and hidden password. Record: token success,
-   item counts (online / all), first 10 product IDs, dates, collections, coverage. **Do not paste the password or tokens anywhere.**
-3. In the app, *Bhoonidhi LISS-IV* tab: search, download one `Online = Y` product, then *Inspect product*.
-4. Append the redacted results to `docs/IMPLEMENTATION_STATUS.md` → *Team verification log* (rasters, CRS, pixel size, dtype,
-   nodata, band descriptions, metadata file names).
-5. Share only the inspector table (no credentials) with the next development session so LISS-IV radiometric decoding
-   can be implemented against the real structure.
-6. Optional automated live test: put `BHOONIDHI_USER_ID` / `BHOONIDHI_PASSWORD` in your local `.env`, then
-   `set TERRAMIND_LIVE_TESTS=1` and `python -m pytest tests\live -v`.
+## ISRO Bhoonidhi — removed in v0.4.0
+The optional Bhoonidhi / LISS-IV connector was removed completely in v0.4.0 (code, tab, settings, tests). The
+app makes no Bhoonidhi requests. Planetary Computer and Copernicus Data Space are the two providers.
 
 ## ohsome API v2 (`terramind/ohsome_service.py`)
 - `POST https://api.heigit.org/ohsome-api/v2/stats/features/length.json` (and `count.json`), header `Authorization: <key>`,

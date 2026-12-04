@@ -370,11 +370,34 @@ def coverage_gaps(observations: list[Observation], start: date, end: date, perio
     return gaps
 
 
+def _strip_sas(raw: dict) -> dict:
+    """Copy of a raw STAC item with any Azure SAS query (st/se/sp/sig…) removed from blob-storage asset hrefs.
+
+    The catalogue client signs hrefs at search time (``modifier=pc.sign_inplace``) and those signed hrefs are stored in
+    ``Observation.raw``. ``planetary_computer.sign`` leaves a URL that already carries ``st``/``se``/``sp`` untouched, so
+    re-signing a stored item did nothing once the token had expired (about an hour after the search) and every read
+    failed with "Read failed". Found on the team's laptop, 4 Dec 2026. Stripping the old token lets sign() issue a fresh one.
+    """
+    from copy import deepcopy
+    from urllib.parse import urlsplit, urlunsplit
+
+    out = deepcopy(raw)
+    for asset in (out.get("assets") or {}).values():
+        href = asset.get("href") if isinstance(asset, dict) else None
+        if href and ".blob.core.windows.net" in href and "?" in href:
+            parts = urlsplit(href)
+            asset["href"] = urlunsplit((parts.scheme, parts.netloc, parts.path, "", parts.fragment))
+    return out
+
+
 def observation_to_item(obs: Observation, sign: bool = True):
     """Rebuild a (freshly signed) pystac Item from an Observation's raw STAC record."""
     import pystac
 
-    item = pystac.Item.from_dict({k: v for k, v in obs.raw.items() if not k.startswith("_terramind")})
+    raw = {k: v for k, v in obs.raw.items() if not k.startswith("_terramind")}
+    if sign and obs.provider == "planetary-computer":
+        raw = _strip_sas(raw)
+    item = pystac.Item.from_dict(raw)
     if sign and obs.provider == "planetary-computer":
         import planetary_computer as pc
 
@@ -387,6 +410,8 @@ def same_day_items(obs: Observation, sign: bool = True) -> list:
 
     out = []
     for raw in obs.raw.get("_terramind_same_day", []):
+        if sign and obs.provider == "planetary-computer":
+            raw = _strip_sas(raw)
         item = pystac.Item.from_dict(raw)
         if sign and obs.provider == "planetary-computer":
             import planetary_computer as pc

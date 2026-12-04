@@ -1,0 +1,4 @@
+[global]
+# Widgets in closed (lazily rendered) tabs keep their values by re-assigning their session-state keys on each run
+# (the pattern recommended in the Streamlit docs). That triggers a harmless one-time log warning; silence it.
+disableWidgetStateDuplicationWarning = true

@@ -1,4 +1,4 @@
-# Implementation Status and Verification Log — v0.3.4 (2026-12-04)
+# Implementation Status and Verification Log — v0.4.0 (2026-12-04)
 
 > v0.3.3 reorganises the results into six sections (overview, interactive map with click inspection and playback, temporal comparison with swipe / difference / intensity views, statistics, clickable regional analysis, methodology), adds the moderate class, colour schemes and change boundaries, and fixes three UI issues from the laptop test. Search and analysis are unchanged. v0.3.2 adds the map timeline, two-date comparison with region-wise statistics, the source-mismatch fix and a live API audit (see API_INTEGRATION.md). v0.3.1 added the Copernicus Data Space Ecosystem as the second provider and records the first full live run on the team's Windows laptop. Section 1 is the v0.3.0 audit of the original v0.2 code.
 
@@ -16,7 +16,10 @@
 | Tests | 5 tests | `5 passed` | – | 55 offline + 3 opt-in live |
 | Docs | README, AI_HANDOFF, 5 docs, PDF | Read in full | PDF/README consistent with code; no GeoPulse references found (`grep -ri geopulse` → none) | All docs updated; new ARCHITECTURE, API_INTEGRATION, EVALUATION_PLAN, SECURITY, CHANGELOG |
 
-## 2. Feature status (v0.3.4)
+## 2. Feature status (v0.4.0)
+
+v0.4.0 removes the Bhoonidhi / LISS-IV connector completely and refines the interface (labels, legends, key
+findings, lazy tabs). Analysis code and results are unchanged. Rows in §1 and §5 that mention Bhoonidhi are history.
 
 ### Live-verified on the team's laptop (v0.3.3, 4 Dec 2026)
 - `check_comparison.py` on Planetary Computer, Akurdi, 2022-01-29 → 2026-01-08: comparable 2,928.7 ha; decrease 189.2 ha,
@@ -50,13 +53,11 @@
 - Copernicus Data Space connector: STAC mapping (real-response contract tests), `processing:version` baseline offset, S3 pixel reads
   through GDAL `/vsis3/` (tested against a local fake S3 server that checks AWS SigV4 signing and path-style addressing),
   OIDC login/refresh, streamed product download with redirect host allow-list, size guard and MD5 check (mocked), Sentinel-1 GRD search.
-- Bhoonidhi client (mock + contract tested) and LISS-IV product inspector (synthetic structure test).
 - ohsome v2 client (mocked), land-cover composition (unit tested).
 
 ### Implemented, live-verified
 - Planetary Computer STAC search (Sentinel-2 L2A, Landsat C2 L2, io-lulc) — via the team's browser network, 2026-12-04.
 - Planetary Computer SAS token issuance and signed COG HTTP range read (valid TIFF header) — same session.
-- Bhoonidhi API host reachability and documented 401 error body (unauthenticated GET `/data/collections`).
 
 - **Full end-to-end real-imagery run on the team's Windows 11 laptop (4 Dec 2026)**: Planetary Computer search → dedup →
   COG reads → NDVI/NDBI series → pairwise change → detections → Change Events → HTML report, and the dashboard. See §4.
@@ -69,13 +70,10 @@
 ### Implemented, NOT yet live-verified (needs the team's machine / accounts)
 - Copernicus login and full product download (needs CDSE_USERNAME / CDSE_PASSWORD in `.env`).
 - Land-cover raster reads (io-lulc) and same-day mosaics with real granules.
-- Bhoonidhi login, search, download (needs registered credentials; never requested in chat).
 - ohsome API v2 (needs free API key).
 
 ### Partially implemented
 - Sentinel-1 GRD (Copernicus): catalogue search and listing only; no SAR calibration, speckle filtering or change analysis.
-- LISS-IV: catalogue/download/inspection/false-colour preview only. Radiometric calibration, co-registration and change
-  analysis are **pending a real product**.
 - Watchlist: manual catalogue poll; no scheduler or notifications.
 - Hypotheses/evidence: records and statuses exist; no automatic support/contradiction assessment.
 - Semantic states (before/after land cover) are reserved fields; land-cover composition is attached as context only.
@@ -85,19 +83,17 @@
 - Deep-learning change detection (Siamese/U-Net/SegFormer), road/building extraction, model benchmarks.
 - PostGIS, Neo4j, Qdrant/RAG, agents, forecasting, scheduled monitoring/alerts, multi-user auth/RBAC, FastAPI service.
 
-## 3. Test report (build container, Python 3.13, 2026-12-04, v0.3.3)
+## 3. Test report (build container, Python 3.13, 2026-12-04, v0.4.0)
 
 | Command | Result |
 |---|---|
 | `python -m compileall -q .` | passed |
-| `python -m pytest -q` | **94 passed, 6 skipped** (skipped = live tests, opt-in). v0.3.3 adds 5 comparison tests, 2 place-name tests and an extended dashboard test that clicks through every section, view, colour scheme, region grid, inspection, playback and Prev/Next |
-| Headless Streamlit render (`AppTest`) with empty DB | no exceptions, 9 tabs; Copernicus sensor selected → key warning, no exceptions |
-| Headless render with a completed run injected | Map timeline, Compare two dates and Pair details render; layer/mode switches re-render without errors; Run disabled for a stale search |
-| Headless render with a completed synthetic run injected | no exceptions; report/exports rendered (8 download buttons) |
+| `python -m pytest -q` | **86 passed, 5 skipped** (skipped = live tests, opt-in). The Bhoonidhi and LISS-IV tests were removed with the connector; a new test fails if any code reference to it returns |
+| Headless Streamlit render (`AppTest`) with empty DB | no exceptions, 8 tabs, 5 header cards; every main tab renders when opened |
+| Headless render with a completed run injected | all 7 results sections render; every map layer, compare view, colour scheme, 3 × 3 / 5 × 5 grid, inspection, playback and Prev/Next; legends follow index and colour scheme; settings survive tab switches |
 
-Test files: geo (6), sensors (5), stac_service incl. real-item contract tests (6), raster/change (6), event engine (10),
-event store (2), workflow end-to-end (2), Bhoonidhi (8 incl. 3 original), context services (3), LISS-IV inspector (3),
-visualization + app render (3), original core tests (2), Copernicus connector (23), comparison/timeline/source guard (5), app render with a run (1).
+Performance (AppTest, synthetic 5-image run, same container): rerun with results open ~720–870 ms in v0.3.4 →
+~130–220 ms in v0.4.0 (only the open tab and section run; overlays cached by content); first load ~3.3 s → ~1.0 s.
 
 On the team's Windows laptop (v0.3.0 code, 4 Dec 2026): `55 passed, 3 skipped` in 5.4 s.
 

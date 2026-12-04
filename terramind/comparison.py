@@ -669,7 +669,47 @@ def observation_timeline(found: dict, chosen: list, usable: list, log: list[dict
     return rows
 
 
-__all__ = ["compare_two", "change_timeline", "sector_masks", "sector_polygon", "findings", "period_palette",
+def key_insights(cmp: dict, boundaries: list[dict] | None = None, timeline: dict | None = None, max_items: int = 6) -> list[str]:
+    """Short plain-language statements built only from computed results (no fixed text with invented numbers).
+
+    Answers: did the index rise or fall, what share changed significantly, which region changed most / least,
+    which patches to inspect first, and whether missing data limits the result."""
+    s = cmp["summary"]
+    idx = s["index_label"]
+    out: list[str] = []
+    if s["comparable_area_ha"] <= 0:
+        return ["No part of the area was cloud-free on both dates, so nothing could be compared."]
+    if s["median_change"] is not None:
+        word = "fell" if s["median_change"] < 0 else "rose" if s["median_change"] > 0 else "did not change"
+        pct = f" ({s['pct_change_of_median']:+.1f}%)" if s["pct_change_of_median"] is not None else ""
+        out.append(f"Typical {idx} {word}: {s['median_before']:.3f} → {s['median_after']:.3f}{pct}.")
+    out.append(f"{s['changed_pct']:.1f}% of the compared area changed significantly: {s['decrease_ha']:,.1f} ha decreased, "
+               f"{s['increase_ha']:,.1f} ha increased.")
+    secs = [x for x in cmp["sectors"] if x["comparable_pct"] > 0]
+    if len(secs) > 1:
+        hi = max(secs, key=lambda x: x["changed_pct"])
+        lo = min(secs, key=lambda x: x["changed_pct"])
+        main = "mostly decrease" if hi["decrease_ha"] >= hi["increase_ha"] else "mostly increase"
+        out.append(f"Most change: {hi['sector']} ({hi['changed_pct']:.1f}%, {main}). Most stable: {lo['sector']} ({lo['changed_pct']:.1f}%).")
+    if timeline:
+        ok = [p for p in timeline.get("periods", []) if "error" not in p]
+        if len(ok) > 1:
+            top = max(ok, key=lambda p: p["decrease_ha"] + p["increase_ha"])
+            out.append(f"Biggest change between consecutive images: {top['from']} → {top['to']} "
+                       f"({top['decrease_ha'] + top['increase_ha']:,.1f} ha).")
+    if boundaries:
+        strong = [b for b in boundaries if b["class"] in ("decrease", "increase")]
+        if strong:
+            top = sorted(strong, key=lambda b: b["area_ha"], reverse=True)[:3]
+            out.append("Inspect first: " + "; ".join(
+                f"{b['id']} ({b['class']}, {b['area_ha']:.1f} ha, {b['lat']:.4f}, {b['lon']:.4f}"
+                + (f", {b['sector']}" if b.get("sector") else "") + ")" for b in top) + ".")
+    if s.get("not_comparable_pct_of_roi", 0) > 20:
+        out.append(f"Caution: {s['not_comparable_pct_of_roi']:.0f}% of the area had no usable data on one of the dates.")
+    return out[:max_items]
+
+
+__all__ = ["key_insights", "compare_two", "change_timeline", "sector_masks", "sector_polygon", "findings", "period_palette",
            "timeline_rgba", "count_rgba", "class_rgba", "CHANGE_PALETTES", "DEFAULT_PALETTE", "palette_hex",
            "intensity_rgba", "difference_rgba", "ramp_legend_html", "change_boundaries", "pixel_at", "classify_delta",
            "inspect_point", "animation_gif", "observation_timeline", "INTENSITY_STOPS", "DIFFERENCE_STOPS"]

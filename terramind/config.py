@@ -1,6 +1,6 @@
 """Typed runtime configuration loaded from environment variables / a local .env file.
 
-Secrets (Bhoonidhi password, ohsome API key) are read from the environment only and
+Secrets (ohsome API key, Copernicus keys) are read from the environment only and
 are never written to disk by TerraMind. `.env` is git-ignored; `.env.example`
 contains placeholders only.
 """
@@ -58,10 +58,6 @@ class Settings:
     max_grid_dimension: int = 1400
     ohsome_api_url: str = "https://api.heigit.org/ohsome-api/v2"
     ohsome_api_key: str | None = None
-    bhoonidhi_user_id: str | None = None
-    # A Bhoonidhi password may be supplied via BHOONIDHI_PASSWORD for scripts only;
-    # it is never logged or stored by TerraMind.
-    bhoonidhi_password_set: bool = False
 
     @property
     def ohsome_enabled(self) -> bool:
@@ -80,6 +76,4 @@ def get_settings() -> Settings:
         max_grid_dimension=_env_int("TERRAMIND_MAX_GRID_DIMENSION", 1400),
         ohsome_api_url=os.environ.get("OHSOME_API_URL", "https://api.heigit.org/ohsome-api/v2"),
         ohsome_api_key=os.environ.get("OHSOME_API_KEY") or None,
-        bhoonidhi_user_id=os.environ.get("BHOONIDHI_USER_ID") or None,
-        bhoonidhi_password_set=bool(os.environ.get("BHOONIDHI_PASSWORD")),
     )

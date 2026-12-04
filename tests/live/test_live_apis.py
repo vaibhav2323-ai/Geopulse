@@ -1,7 +1,6 @@
 """Optional live integration tests. Run on a networked machine with:
     set TERRAMIND_LIVE_TESTS=1            (Windows)   |   export TERRAMIND_LIVE_TESTS=1   (macOS/Linux)
     python -m pytest tests/live -v
-Bhoonidhi tests additionally need BHOONIDHI_USER_ID and BHOONIDHI_PASSWORD in the environment/.env.
 Copernicus pixel and login tests need CDSE_S3_ACCESS_KEY/CDSE_S3_SECRET_KEY and CDSE_USERNAME/CDSE_PASSWORD.
 """
 from datetime import date
@@ -25,20 +24,6 @@ def test_planetary_computer_search_and_read():
     assert scene["clear_fraction"] > 0
     med = scene["index_stats"]["ndvi"]["median"]
     assert med is not None and -1 <= med <= 1
-
-
-def test_bhoonidhi_auth_and_search():
-    from terramind.bhoonidhi_service import LISS4_COLLECTIONS, authenticate, logout, search_liss4
-    from terramind.config import load_dotenv
-
-    load_dotenv()
-    user, pwd = os.environ.get("BHOONIDHI_USER_ID"), os.environ.get("BHOONIDHI_PASSWORD")
-    if not user or not pwd:
-        pytest.skip("BHOONIDHI_USER_ID / BHOONIDHI_PASSWORD not set")
-    sess = authenticate(user, pwd)
-    feats = search_liss4(sess.access_token, AKURDI, date(2022, 1, 1), date.today(), online_only=False, limit=50, collections=LISS4_COLLECTIONS)
-    assert isinstance(feats, list)
-    logout(sess.refresh_token or "")
 
 
 def test_ohsome_v2():
