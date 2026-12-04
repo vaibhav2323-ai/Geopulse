@@ -1,0 +1,10 @@
+# TerraMind redesign backend (env: terramind-redesign). Install INTO terramind-redesign only:
+#   conda run -n terramind-redesign python -m pip install -r requirements-redesign.txt
+# Same scientific stack as the original app, plus the HTTP adapter. Source: official PyPI.
+-r requirements.txt
+fastapi>=0.165,<0.166
+# FastAPI 0.165 + opentelemetry-api 1.46.0 fail at request time (get_logger signature); 1.45.3 verified working.
+opentelemetry-api==1.45.3
+uvicorn>=0.55,<0.56
+python-multipart>=0.0.20,<0.1
+httpx>=0.28,<0.30

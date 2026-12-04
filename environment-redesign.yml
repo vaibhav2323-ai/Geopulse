@@ -1,0 +1,12 @@
+# Redesign backend environment, separate from the original `terramind` env (which stays untouched).
+#   conda env create -f environment-redesign.yml      (conda-forge only for Python; everything else from PyPI)
+# On Windows 11 with Smart App Control, signed PyPI wheels are used for the geospatial packages (verified 4 Dec 2026).
+name: terramind-redesign
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - -r requirements-redesign.txt
