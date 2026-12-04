@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+/* Graphite theme: muted surfaces, thin borders, one restrained accent. */
+@theme {
+  --color-bg: #0f1012;
+  --color-surface: #16181b;
+  --color-surface-2: #1c1f23;
+  --color-surface-3: #23272c;
+  --color-line: #2b3036;
+  --color-line-strong: #3a4047;
+  --color-fg: #d9dce0;
+  --color-fg-muted: #9aa1a9;
+  --color-fg-dim: #6c737b;
+  --color-accent: #7fb5c2;
+  --color-accent-strong: #a6d0da;
+  --color-warn: #d6a84a;
+  --color-danger: #d0645c;
+  --color-ok: #6fae7a;
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", "Consolas", ui-monospace, monospace;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  * { border-color: var(--color-line); }
+  ::selection { background: #355a63; }
+  :focus-visible { outline: 1px solid var(--color-accent); outline-offset: 1px; }
+  input, select, button, textarea { font: inherit; color: inherit; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: #2f343a; border-radius: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+}
+
+@layer components {
+  .tm-label { @apply text-[10.5px] font-medium uppercase tracking-[0.06em] text-fg-dim; }
+  .tm-num { font-variant-numeric: tabular-nums; }
+  .tm-field { @apply h-7 w-full rounded-sm border border-line bg-surface-2 px-2 text-[12px] outline-none focus:border-accent; }
+  .tm-panel { @apply border-line bg-surface; }
+}
+
+/* Cesium widgets restyled to match the theme */
+.tm-credits, .tm-credits * { font-size: 10px !important; color: #9aa1a9 !important; }
+.tm-credits a { color: #b9c0c7 !important; }
+.tm-credits img { max-height: 14px; vertical-align: middle; }
+.cesium-credit-lightbox-overlay { z-index: 60 !important; }
+.cesium-viewer .cesium-widget canvas { outline: none; }

@@ -93,7 +93,11 @@ def indices() -> list[dict]:
 def legends() -> dict:
     """Legend definitions shared with the Streamlit app (`legends.py`, `comparison.py`, `visualization.py`)."""
     to_hex = lambda c: "#{:02x}{:02x}{:02x}".format(*c)  # noqa: E731
+    # Event-category colours are defined once, in results_view.py (same values as app.py); imported lazily.
+    from terramind.results_view import CATEGORY_COLORS
+
     return {
+        "category_colours": dict(CATEGORY_COLORS),
         "palettes": {name: palette_hex(name) for name in CHANGE_PALETTES}, "default_palette": DEFAULT_PALETTE,
         "intensity_stops": [to_hex(c) for c in INTENSITY_STOPS], "difference_stops": [to_hex(c) for c in DIFFERENCE_STOPS],
         "tips": TIPS, "signal_labels": SIGNAL_LABELS,

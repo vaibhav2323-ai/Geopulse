@@ -93,6 +93,9 @@ def test_meta_endpoints(api):
     from terramind.comparison import CHANGE_PALETTES, palette_hex
 
     assert leg["palettes"] == {k: palette_hex(k) for k in CHANGE_PALETTES}
+    from terramind.results_view import CATEGORY_COLORS
+
+    assert leg["category_colours"] == CATEGORY_COLORS
     st = client.get("/api/status").json()
     assert st["database"]["separate_from_original"] is True
     assert "bhoo" + "nidhi" not in str(st).lower()

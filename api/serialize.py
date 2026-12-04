@@ -42,4 +42,6 @@ def jsonable(obj: Any, *, drop: tuple[str, ...] = ("arrays", "raw", "mask", "win
 def observation(o: Observation) -> dict:
     d = jsonable(o)
     d["date"] = o.date
+    # provider-rendered quick look of the whole tile (not cropped to the area), as in the Streamlit "Quick look"
+    d["preview_href"] = ((o.raw or {}).get("assets", {}).get("rendered_preview") or {}).get("href")
     return d
