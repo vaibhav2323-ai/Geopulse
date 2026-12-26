@@ -128,17 +128,3 @@ app.py            older Streamlit dashboard, kept for reference
 ```
 
 The packages are called `terramind` because that was the first name of the project. They were not renamed, so that older databases and scripts keep working.
-
-## Maintainer and credits
-
-This repository is owned and maintained by Vaibhav Langoo ([vaibhav2323-ai](https://github.com/vaibhav2323-ai)).
-
-The project is described in the thesis *GeoPulse: An Agentic Platform for Continuous Multi-Temporal Geospatial Change Intelligence* by Vaibhav Langoo, Manas Pardeshi, Aditya Gabale and Atharva Tudamwar, supervised by Sunayana Sutar, Assistant Professor, at the Department of Artificial Intelligence and Data Science, Dr. D. Y. Patil Institute of Engineering, Management & Research, Akurdi, Pune. The thesis itself is not part of this repository.
-
-An AI coding assistant was used for coding, testing, running experiments and documentation. [AI_USE.md](docs/AI_USE.md) describes what the project records show, and which AI models are part of GeoPulse itself.
-
-GeoPulse builds on open data from the Copernicus programme, the SpaceNet partners, IARPA SMART, Impact Observatory and Esri, GeoNames, Natural Earth and OpenStreetMap contributors. Terms and credits are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
-## Citation and licence
-
-To cite GeoPulse, use [CITATION.cff](CITATION.cff). No licence has been granted yet, so the code may be read but not reused without permission; see [LICENSING.md](docs/LICENSING.md).

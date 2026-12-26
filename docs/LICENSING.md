@@ -21,4 +21,4 @@ The review of the installed libraries found no licence that rules this out for t
 - Docker images contain third-party software under its own terms, among it LGPL and MPL components. Whoever distributes images must follow those terms.
 - EmbeddingGemma is under the Gemma terms of use and not under an open-source licence. It is downloaded at the first start and is not part of the repository.
 
-Once decided, add a file `LICENSE`, the field `license` in `CITATION.cff`, and replace this page and the note in the README.
+Once decided, add a file `LICENSE`, the field `license` in `CITATION.cff`, and replace this page.

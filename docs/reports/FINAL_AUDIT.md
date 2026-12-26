@@ -8,7 +8,7 @@ Date: 26 December 2026. This page sums up the review of the repository before pu
 |---|---|
 | README | Rewritten in plainer words and shortened. It now has a table that says how far each function was tested |
 | Use of AI | New page [AI_USE.md](../AI_USE.md). It separates the models inside GeoPulse from the AI tool used during development, and says what the records do not show |
-| Owner and credits | One maintainer is named. All four authors stay named where the thesis is cited |
+| Owner and credits | One owner is named in [CITATION.cff](../../CITATION.cff). All four authors stay named where the thesis is cited there. The README has no section on credits, citation or licence; see [AI_USE.md](../AI_USE.md), [LICENSING.md](../LICENSING.md) and [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) |
 | Names in the application | Messages and reports still used the old working name TerraMind in places. They now say GeoPulse; the Python packages keep their old name so that nothing breaks |
 | Dependencies | Pillow raised to version 13, because version 12.3 has published security problems |
 | Setup guides | The cloud and public-server guides now say that they were not tried on a real server. The stated Python versions are the tested ones |
