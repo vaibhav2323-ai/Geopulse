@@ -436,6 +436,14 @@ Request body (application/json): `Find`
 
 Responses: `200`, `422`
 
+### `POST /api/events/sites`
+
+The most important sites: nearby events read as one place, with a headline, the confidence and its reasons, and a hint what to do next.
+
+Request body (application/json): `FindSites`
+
+Responses: `200`, `422`
+
 ### `GET /api/events/{event_id}/profile`
 
 Rank with its parts, course over time, connected and similar events, reports that name the event.
@@ -1140,6 +1148,25 @@ Responses: `200`, `422`
 | `run_id` | string | null | no |  |  |
 | `sort` | string | no | `"priority"` |  |
 | `limit` | integer | no | `20` minimum 1.0 maximum 200.0 |  |
+
+### FindSites
+
+| Field | Type | Required | Default / limits | Notes |
+|---|---|---|---|---|
+| `geometry` | object | null | no |  |  |
+| `bbox` | array of number | null | no |  |  |
+| `lon` | number | null | no |  |  |
+| `lat` | number | null | no |  |  |
+| `km` | number | no | `5` maximum 500.0 exclusiveMinimum 0.0 |  |
+| `families` | array of string | null | no |  |  |
+| `start` | string | null | no |  |  |
+| `end` | string | null | no |  |  |
+| `min_priority` | number | null | no |  |  |
+| `min_detectors` | integer | null | no |  |  |
+| `repeated` | boolean | no | `false` |  |
+| `run_id` | string | null | no |  |  |
+| `sort` | string | no | `"priority"` |  |
+| `limit` | integer | no | `10` minimum 1.0 maximum 50.0 |  |
 
 ### GeometryIn
 

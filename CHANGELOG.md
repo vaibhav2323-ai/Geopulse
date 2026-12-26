@@ -2,7 +2,19 @@
 
 ## Unreleased
 
-Preparation of the repository. The functions and results of version 1.1.0 are unchanged.
+### Added
+- **Fewer dots.** The map starts with the ten most important places. Nearby changes are grouped, and every change is one click away (`POST /api/events/sites`, `terramind/sites.py`).
+- Each place has a plain headline, position, size, start, strength of evidence with its reasons, before and after pictures, and a hint what to do next. The same card opens for every single change.
+- The edge of a change is drawn on its pictures. The year bar shows the kinds of change.
+- Images from different times of the year are named as a reason for doubt, and such changes are ranked lower.
+
+### Changed
+- Your decision about a change stands directly under its pictures. After going back, the map returns to where it was.
+- Error messages on the map have a solid background.
+
+## Repository preparation (no change of functions)
+
+The results of version 1.1.0 are unchanged.
 
 ### Added
 - The linking study: code, protocol and saved results in `experiments/linking_study/`.

@@ -17,6 +17,24 @@ The map is the start page. Everything a new user needs can be done from there. O
 | 9. Watch an area | **Check it regularly**, then choose how often. |
 | 10. Make a report | **Make a report**. It has a web page, a PDF and a data file, all listed under **Reports**. |
 
+## Fewer dots: the numbered places
+
+The map starts with **Top 10**: the ten most important places in view, numbered on the map and in the list. Changes that lie close together count as one place. **Show 10 more** goes on to 50, and **All changes** shows every detection as before.
+
+Each place says what changed, where, how large it is, when it began, and how strong the evidence is:
+
+| Evidence | Meaning |
+|---|---|
+| Strong | Radar and optical satellites show it on the same ground, and it was seen in at least two separate periods, or a person confirmed it. |
+| Some | One of the two: both satellites, two methods, or two periods. |
+| Weak | One method and one period, or open water, or images from different times of the year, where the season can look like change. |
+
+The level counts evidence. It is not a probability, and it has not been measured against ground truth. “Likely new construction” needs the building detector and radar, “Possible new construction” is the building detector alone. A hollow number on the map means weak evidence. White lines in the pictures show the edge of the change.
+
+**Real change** or **Not a change** under the pictures stores your decision. A rejected change leaves the list.
+
+The bar under the map shows the changes of each year by kind, in the colours of the buttons above the map.
+
 ## The assistant
 
 Open **Assistant** in the panel and write what you want, for example:

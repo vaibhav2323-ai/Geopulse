@@ -5,13 +5,14 @@ import Assistant, { MapWish } from "@/components/explore/Assistant";
 import Suggestions from "@/components/Suggestions";
 import AreaPanel from "@/components/explore/AreaPanel";
 import EventPanel from "@/components/explore/EventPanel";
-import ExploreMap, { DrawMode, Prediction, Swipe, View } from "@/components/explore/ExploreMap";
+import Sites from "@/components/explore/Sites";
+import ExploreMap, { DrawMode, Fit, Prediction, Swipe, View } from "@/components/explore/ExploreMap";
 import YearBar from "@/components/explore/YearBar";
 import type { BgJob } from "@/components/JobProgress";
 import PlaceSearch, { Place } from "@/components/PlaceSearch";
 import { Button, ErrorPanel, Loading, Segmented } from "@/components/ui";
 import { api, ApiError, apiUrl } from "@/lib/api";
-import { takeOver, FAMILIES, Family, filterBody, filterCount, filterQuery, Filters, familyColor, Found, MapPictures, NO_FILTER, PickedArea, PictureFrame, PictureImage, span } from "@/lib/explore";
+import { takeOver, FAMILIES, Family, filterBody, filterCount, filterQuery, Filters, familyColor, Found, MapPictures, NO_FILTER, PickedArea, PictureFrame, PictureImage, Site, SitesFound, span } from "@/lib/explore";
 import { fmt, fmtDate, fmtInt } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
 import type { Bbox, Geometry, GeometryInfo, Layer } from "@/lib/types";
@@ -37,7 +38,7 @@ export default function Explore() {
   const [draw, setDraw] = useState<DrawMode>("none");
   const [tool, setTool] = useState<Tool>("none");
   const [basemap, setBasemap] = useState<"map" | "satellite">("map");
-  const [fit, setFit] = useState<{ bbox: Bbox; key: number } | null>(null);
+  const [fit, setFit] = useState<Fit | null>(null);
   const [pictures, setPictures] = useState<(MapPictures & { from: "event" | "dates" }) | null>(null);
   const [swipe, setSwipe] = useState<Swipe>("swipe");
   const [hideEvents, setHideEvents] = useState(false);
@@ -46,6 +47,7 @@ export default function Explore() {
   const [error, setError] = useState<ApiError | null>(null);
   const [open, setOpen] = useState(true);
   const [tab, setTab] = useState<"changes" | "assistant">("changes");
+  const [hovered, setHovered] = useState<string | null>(null);
   const [boxes, setBoxes] = useState<{ name: string; bbox: Bbox }[]>([]);
   const [wait, setWait] = useState<string | null>(null);
   const key = useRef(0);
@@ -54,7 +56,7 @@ export default function Explore() {
   // the list and the year counts follow the map (or the chosen area) and the filters
   const [found, setFound] = useState<Found | null>(null);
   const [busy, setBusy] = useState(false);
-  const where = area ? { geometry: area.geometry } : view ? (view.zoom < 3 ? {} : { bbox: view.bbox }) : null;
+  const where = area ? { geometry: area.geometry } : view ? (view.zoom < 3 ? {} : { bbox: uncovered(view.bbox, open) }) : null;
   const ask = where ? JSON.stringify({ ...where, ...filterBody(filters), limit: 40 }) : "";
   // counts per year ignore the chosen years, so that the bar always shows what else is there
   const askYears = where ? JSON.stringify({ ...where, ...filterBody({ ...filters, from: null, to: null }), limit: 1 }) : "";
@@ -71,13 +73,40 @@ export default function Explore() {
     return () => { alive = false; clearTimeout(t); };
   }, [ask, askYears, version]);
 
+  // the numbered places. While one is open the list stays as it was, so that going back leads to the same list.
+  const [mode, setMode] = useState<"top" | "all">("top");
+  const [many, setMany] = useState(10);
+  const [sites, setSites] = useState<SitesFound | null>(null);
+  const [sitesBusy, setSitesBusy] = useState(false);
+  const back = useRef<View | null>(null);
+  const askSites = where && mode === "top" ? JSON.stringify({ ...where, ...filterBody(filters), limit: many }) : "";
+  const reading = !!event;
+  useEffect(() => {
+    if (!askSites || reading) return;
+    let alive = true;
+    const t = setTimeout(() => {
+      setSitesBusy(true);
+      api<SitesFound>("/api/events/sites", { method: "POST", body: askSites, headers: { "Content-Type": "application/json" } }).then((f) => { if (alive) setSites(f); })
+        .catch((e: ApiError) => { if (!alive) return; if (e.code === "saved_copy") setMode("all"); else setError(e); }).finally(() => alive && setSitesBusy(false));
+    }, 220);
+    return () => { alive = false; clearTimeout(t); };
+  }, [askSites, reading, version]);
+
   const onView = useCallback((v: View) => { setView(v); window.localStorage.setItem(VIEW, JSON.stringify({ lon: v.lon, lat: v.lat, zoom: v.zoom })); }, []);
   const select = useCallback((id: string | null) => {
     setEvent(id ? { id, geometry: null } : null);
     setPictures((p) => (p?.from === "event" ? null : p));
     if (id) { setOpen(true); setTab("changes"); }
+    setHovered(null);
     window.history.replaceState(null, "", id ? `?event=${id}` : window.location.pathname);
   }, []);
+  const openEvent = (id: string) => { if (!event) back.current = view; select(id); };
+  const closeEvent = () => {
+    select(null);
+    const v = back.current;
+    back.current = null;
+    if (v) setFit({ bbox: v.bbox, key: ++key.current, at: { lon: v.lon, lat: v.lat, zoom: v.zoom } });
+  };
 
   const pickArea = async (name: string, g: { geometry?: Geometry; bbox?: Bbox }, country = false) => {
     setError(null);
@@ -94,7 +123,7 @@ export default function Explore() {
     if (!first || params.get("event")) return;
     api<Found>("/api/events/find", { method: "POST", json: { limit: 1 } }).then((f) => {
       const e = f.events[0];
-      if (e) zoomTo([e.lon - 0.35, e.lat - 0.25, e.lon + 0.35, e.lat + 0.25]);
+      if (e) zoomTo([e.lon - 0.05, e.lat - 0.035, e.lon + 0.05, e.lat + 0.035]);
     }).catch(() => undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -135,13 +164,14 @@ export default function Explore() {
 
   return (
     <div className="relative h-[calc(100dvh-52px)] w-full overflow-hidden md:h-dvh">
-      <ExploreMap query={query} version={version} basemap={basemap} draw={draw} onDrawn={onDrawn} onEvent={select} onView={onView} onEmpty={() => setTool("none")} start={start} fit={fit} area={area?.geometry || null} selected={event}
-        pictures={pictures} swipe={swipe} predictions={predictions} boxes={boxes} panel={open} hideEvents={hideEvents} />
+      <ExploreMap query={query} version={version} basemap={basemap} draw={draw} onDrawn={onDrawn} onEvent={openEvent} onView={onView} onEmpty={() => setTool("none")} start={start} fit={fit} area={area?.geometry || null} selected={event}
+        pictures={pictures} swipe={swipe} predictions={predictions} boxes={boxes} panel={open} hideEvents={hideEvents} sites={mode === "top" ? sites?.sites || NO_SITES : null} hovered={hovered} />
 
       {/* search, kinds and tools */}
       <div className="pointer-events-none absolute inset-x-3 top-3 z-30 flex flex-col gap-2 md:right-auto md:w-[430px]">
         <div className="pointer-events-auto rounded-[6px] border border-line-strong bg-white shadow-[0_1px_4px_rgba(22,33,46,.12)]"><PlaceSearch hideLabel label="Search any place on Earth" placeholder="Search a city, village, country or coordinates" onPick={onPlace} /></div>
         <div className="pointer-events-auto flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] md:flex-wrap [&>*]:shrink-0">
+          <Segmented label="How many changes to show" value={mode} onChange={setMode} options={[{ key: "top", label: `Top ${many}` }, { key: "all", label: "All changes" }]} />
           {FAMILIES.map((f) => { const on = filters.families.length === 0 || filters.families.includes(f.key); return (
             <button key={f.key} aria-pressed={filters.families.includes(f.key)} onClick={() => toggle(f.key)} className={`inline-flex items-center gap-1.5 rounded-full border bg-white px-2.5 py-1 text-[12.5px] ${filters.families.includes(f.key) ? "border-ink font-semibold text-ink" : "border-line-strong text-ink-2 hover:border-ink"}`}><span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: on ? f.color : "transparent", boxShadow: `inset 0 0 0 1.5px ${f.color}` }} />{f.label}</button>); })}
           <Tab on={tool === "filters"} set={() => setTool(tool === "filters" ? "none" : "filters")}>Filters{active ? ` (${active})` : ""}</Tab>
@@ -152,7 +182,7 @@ export default function Explore() {
         {tool === "dates" && <DateBox view={view} area={area} onReady={(p) => { setPictures({ ...p, from: "dates" }); setSwipe("swipe"); }} clear={() => setPictures(null)} on={pictures?.from === "dates"} />}
         {tool === "layers" && <LayerBox basemap={basemap} setBasemap={setBasemap} hideEvents={hideEvents} setHideEvents={setHideEvents} pred={pred} setPred={(p) => { setPred(p); if (p) setPictures(null); }} zoomTo={zoomTo} />}
         {wait && <div className="pointer-events-none w-fit rounded-[4px] bg-ink px-2.5 py-1 text-[12.5px] text-white" role="status">{wait}</div>}
-        {error && <div className="pointer-events-auto"><ErrorPanel error={error} compact /></div>}
+        {error && <div className="pointer-events-auto rounded-[4px] bg-white"><ErrorPanel error={error} compact /></div>}
       </div>
 
       {/* drawing */}
@@ -179,17 +209,18 @@ export default function Explore() {
           </div>
           <div className={`min-h-0 flex-1 ${tab === "assistant" ? "" : "hidden"}`}><Assistant area={area} eventId={event?.id || null} view={view && view.zoom > 8 ? view.bbox : null} onWish={onWish} onEvent={select} onChanged={() => setVersion((v) => v + 1)} /></div>
           <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${tab === "changes" ? "" : "hidden"}`}>
-            {event ? <EventPanel key={event.id} id={event.id} onClose={() => select(null)} onSelect={select} shown={pictures?.from === "event"}
+            {event ? <EventPanel key={event.id} id={event.id} site={sites?.sites.find((s) => s.event_id === event.id) || null} onReviewed={() => setVersion((v) => v + 1)} onClose={closeEvent} onSelect={select} shown={pictures?.from === "event"}
               onMapPictures={(p) => { setPictures(p ? { ...p, from: "event" } : null); setSwipe("swipe"); if (p) zoomTo(p.frame.bbox); }}
               onLoaded={(id, geometry, bbox) => { setEvent((v) => (v?.id === id ? { id, geometry } : v)); if (bbox && !inside(view, bbox)) zoomTo(grow(bbox)); }} />
               : <>
                 {area && <AreaPanel key={`${area.bbox}`} area={area} found={found} onRename={(name) => setArea({ ...area, name })} onClear={() => setArea(null)} onChanged={() => setVersion((v) => v + 1)} onCompare={() => setTool("dates")} />}
+                {mode === "top" && <Sites found={sites} busy={sitesBusy} area={!!area} filtered={!!query} limit={many} onMore={() => setMany((n) => n + 10)} onSelect={(s: Site) => openEvent(s.event_id)} onHover={setHovered} onAll={() => setMode("all")} onReset={() => setFilters(NO_FILTER)} />}
                 {!area && !query && <section className="border-b border-line px-4 pb-1 pt-3"><h2 className="text-[15px] font-semibold">Worth a look</h2><Suggestions limit={3} onLook={(s) => {
                   if (s.action.event_id) return select(s.action.event_id);
                   pickArea(s.action.area!.name, { geometry: s.action.area!.geometry });
                   if (s.action.do === "look") setFilters((f) => ({ ...f, families: s.action.families || [], from: s.action.from ?? null, to: s.action.to ?? null }));
                 }} /><a className="mb-2 inline-block text-[12.5px]" href="/monitoring/?tab=suggestions">All suggestions</a></section>}
-                <List found={found} busy={busy} area={!!area} filtered={!!query} onSelect={select} onReset={() => setFilters(NO_FILTER)} />
+                {mode === "all" && <List found={found} busy={busy} area={!!area} filtered={!!query} onSelect={openEvent} onReset={() => setFilters(NO_FILTER)} />}
               </>}
           </div>
         </aside>
@@ -198,6 +229,9 @@ export default function Explore() {
   );
 }
 
+const NO_SITES: Site[] = [];
+/** The part of the map that the panel does not cover. On a phone the panel stands below the map. */
+const uncovered = (b: Bbox, panel: boolean): Bbox => (panel && window.innerWidth >= 768 ? [b[0], b[1], b[0] + (b[2] - b[0]) * Math.max(0.2, 1 - PANEL / (window.innerWidth - 116)), b[3]] : b);
 const grow = (b: Bbox): Bbox => { const w = Math.max(b[2] - b[0], 0.006), h = Math.max(b[3] - b[1], 0.006); return [b[0] - w, b[1] - h, b[2] + w, b[3] + h]; };
 /** True when the change is already visible and large enough to see, so that the map does not jump. */
 const inside = (v: View | null, b: Bbox) => !!v && v.zoom > 12.5 && b[0] > v.bbox[0] && b[2] < v.bbox[0] + (v.bbox[2] - v.bbox[0]) * 0.68 && b[1] > v.bbox[1] && b[3] < v.bbox[3];

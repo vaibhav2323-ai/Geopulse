@@ -22,6 +22,12 @@ test("start page shows the map, the search box and the stored changes", async ({
   await expect(page.getByPlaceholder(/Search a city/)).toBeVisible();
   await expect(page.getByRole("link", { name: "Analyses" })).toBeVisible();
   await expect(page.getByText(/change(s)? in this view/).first()).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("radio", { name: "All changes" }).click();
+  await expect(page.getByRole("heading", { name: /change(s)? in this view/ })).toBeVisible();
+  await page.getByRole("radio", { name: "Top 10" }).click();
+  await page.locator("aside ol > li button").first().click();
+  await expect(page.getByText("Next:")).toBeVisible();
+  await page.getByText("Back to the list").click();
   await shot(page, "01_home");
   expect(errors).toEqual([]);
 });

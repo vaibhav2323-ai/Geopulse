@@ -17,8 +17,26 @@ export type FoundEvent = {
   distance_m?: number; likeness?: number; relations?: { kind: string; text: string; days: number; overlap: number }[];
 };
 export type YearCount = { year: number; events: number; by_category: Record<string, { events: number; area_ha: number }> };
+const familyOf = (category: string): Family => (/construction|builtup/.test(category) ? "building" : /vegetation/.test(category) ? "vegetation" : /water/.test(category) ? "water" : /radar/.test(category) ? "radar" : "other");
+/** Changes of one year by kind, always in the same order. */
+export const yearKinds = (y?: YearCount) => FAMILIES.map((f) => ({ ...f, n: Object.entries(y?.by_category || {}).reduce((s, [c, v]) => s + (familyOf(c) === f.key ? v.events : 0), 0) })).filter((f) => f.n);
 export type Found = { events: FoundEvent[]; total: number; area_ha: number; first: string | null; last: string | null; repeated: number; by_category: { category: string; label: string; events: number; area_ha: number }[]; years: YearCount[] };
+export type Confidence = { level: "low" | "medium" | "high"; for: string[]; against: string[]; methods: string[]; times: number; seasonal: boolean };
+export const LEVEL = { low: "Weak evidence", medium: "Some evidence", high: "Strong evidence" };
+/** One change with everything that agrees with it, told in plain words. */
+export type SiteCard = {
+  event_id: string; headline: string; category: string; family: Family; meaning: string; confidence: Confidence; also: string[]; began_after: string | null; first: string; last: string; still_changing: boolean;
+  next: string; lon: number; lat: number; place: string | null; where: string | null; area_ha: number; review: string;
+};
+/** A site groups the changes close to its main change. */
+export type Site = SiteCard & { rank: number; score: number; events: number; together_ha: number; outline: Geometry };
+export type SitesFound = { sites: Site[]; total_sites: number; total_events: number; partial: boolean; kinds: { category: string; family: Family; name: string; sites: number }[]; levels: Record<Confidence["level"], number> };
+const month = (d: string) => new Date(`${d.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
+/** The start is a range between two images, because nobody looked in between. */
+export const began = (s: Pick<SiteCard, "began_after" | "first">) => (s.began_after && month(s.began_after) !== month(s.first) ? `began between ${month(s.began_after)} and ${month(s.first)}` : `first seen ${month(s.first)}`);
+
 export type Profile = FoundEvent & {
+  site?: SiteCard | null;
   priority_parts: { part: string; text: string; points: number; of: number }[]; rank_in_area: number | null; events_in_area: number; course: string;
   related: FoundEvent[]; similar: FoundEvent[]; reports: { report_id: string; title: string }[]; outline: Geometry;
 };
@@ -41,7 +59,7 @@ export const filterCount = (f: Filters) => (f.minPriority > 0 ? 1 : 0) + (f.minD
 
 export type PictureImage = { sensor: "optical" | "radar"; date: string; items: string[]; platform?: string | null; cloud_pct?: number | null; days_from_request?: number };
 export type PictureFrame = { bbox: Bbox; side_km: number; coordinates: [number, number][] };
-export type EventImages = { event_id: string; sensor: "optical" | "radar"; frame: PictureFrame; images: PictureImage[]; note: string | null };
+export type EventImages = { event_id: string; sensor: "optical" | "radar"; frame: PictureFrame; geometry?: Geometry; images: PictureImage[]; note: string | null };
 /** Two pictures of the same frame laid on the map. */
 export type MapPictures = { frame: PictureFrame; before: { url: string; date: string }; after: { url: string; date: string }; label: string };
 

@@ -4,23 +4,30 @@ import * as maplibregl from "maplibre-gl";
 import type { FilterSpecification, GeoJSONSource, ImageSource, Map as MlMap, MapLayerMouseEvent, MapMouseEvent, VectorTileSource } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 import { apiUrl } from "@/lib/api";
-import { FAMILIES, MapPictures } from "@/lib/explore";
+import { FAMILIES, LEVEL, MapPictures, Site } from "@/lib/explore";
+import { fmt } from "@/lib/format";
 import type { Bbox, Geometry } from "@/lib/types";
 
 if (typeof window !== "undefined") maplibregl.setWorkerUrl(new URL("/maplibre/maplibre-gl-worker.mjs", window.location.origin).href);
 
+const SITE_LAYERS = ["site-fill", "site-line", "pins", "pins-n", "pins-text"];
 export type DrawMode = "none" | "rectangle" | "polygon";
 export type View = { bbox: Bbox; zoom: number; lon: number; lat: number };
 export type Prediction = { url: string; coordinates: [number, number][] };
+/** Moves the map to a box, or back to an exact position. */
+export type Fit = { bbox: Bbox; key: number; at?: { lon: number; lat: number; zoom: number } };
 export type Swipe = "swipe" | "before" | "after";
 type Corners = [[number, number], [number, number], [number, number], [number, number]];
 type Props = {
   query: string; version: number; basemap: "map" | "satellite"; draw: DrawMode; onDrawn: (g: Geometry) => void; onEvent: (id: string) => void; onView: (v: View) => void; onEmpty: () => void;
-  start: { lon: number; lat: number; zoom: number }; fit: { bbox: Bbox; key: number } | null; area: Geometry | null; selected: { id: string; geometry: Geometry | null } | null;
+  start: { lon: number; lat: number; zoom: number }; fit: Fit | null; area: Geometry | null; selected: { id: string; geometry: Geometry | null } | null;
   pictures: MapPictures | null; swipe: Swipe; predictions: Prediction[]; boxes: { name: string; bbox: Bbox }[]; panel: boolean; hideEvents: boolean;
+  /** The numbered places. Null shows every change instead. */ sites: Site[] | null; hovered: string | null;
 };
 
 const color = ["match", ["get", "family"], ...FAMILIES.flatMap((f) => [f.key, f.color]), "#66717f"] as unknown as maplibregl.ExpressionSpecification;
+/** From this zoom on the numbered places are shown. Further out they would lie on top of each other, so counts are shown there. */
+const SITES_FROM = 10.5;
 const none: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
 const fc = (g: Geometry | null): GeoJSON.FeatureCollection => (g ? { type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: g as GeoJSON.Geometry }] } : none);
 
@@ -95,6 +102,14 @@ export default function ExploreMap(p: Props) {
       const r = ["interpolate", ["linear"], ["ln", ["max", 1, ["get", "n"]]], 0, 4.5, 3, 10, 7, 20] as unknown as maplibregl.ExpressionSpecification;
       m.addLayer({ id: "dots", type: "circle", source: "events", "source-layer": "events", maxzoom: 14.5, paint: { "circle-color": color, "circle-radius": r, "circle-opacity": 0.88, "circle-stroke-color": "#fff", "circle-stroke-width": 1.4 } });
       m.addLayer({ id: "dots-n", type: "symbol", source: "events", "source-layer": "events", maxzoom: 14.5, filter: [">", ["get", "n"], 9] as FilterSpecification, layout: { "text-field": ["to-string", ["get", "n"]], "text-size": 11, "text-font": ["Inter", "Segoe UI", "Arial", "sans-serif"], "text-allow-overlap": true }, paint: { "text-color": "#fff" } });
+      m.addSource("sites", { type: "geojson", data: none });
+      m.addSource("site-pins", { type: "geojson", data: none });
+      const low = ["==", ["get", "level"], "low"], hot = ["get", "hot"], font = ["Inter", "Segoe UI", "Arial", "sans-serif"];
+      m.addLayer({ id: "site-fill", type: "fill", source: "sites", minzoom: SITES_FROM, paint: { "fill-color": color, "fill-opacity": ["case", hot, 0.4, 0.22] as unknown as number } });
+      m.addLayer({ id: "site-line", type: "line", source: "sites", minzoom: SITES_FROM, paint: { "line-color": color, "line-width": ["case", hot, 2.6, 1.5] as unknown as number } });
+      m.addLayer({ id: "pins", type: "circle", source: "site-pins", minzoom: SITES_FROM, layout: { "circle-sort-key": ["-", 0, ["get", "rank"]] }, paint: { "circle-radius": ["case", hot, 15, 12] as unknown as number, "circle-color": ["case", low, "#ffffff", color] as unknown as string, "circle-stroke-color": ["case", low, color, "#ffffff"] as unknown as string, "circle-stroke-width": 2.2 } });
+      m.addLayer({ id: "pins-n", type: "symbol", source: "site-pins", minzoom: SITES_FROM, layout: { "text-field": ["to-string", ["get", "rank"]], "text-size": 12.5, "text-font": font, "text-allow-overlap": true, "text-ignore-placement": true }, paint: { "text-color": ["case", low, "#16212e", "#ffffff"] as unknown as string } });
+      m.addLayer({ id: "pins-text", type: "symbol", source: "site-pins", minzoom: 12, layout: { "text-field": ["get", "text"], "text-size": 12.5, "text-font": font, "text-variable-anchor": ["left", "right", "top", "bottom"], "text-radial-offset": 1.4, "text-justify": "auto", "text-max-width": 16, "symbol-sort-key": ["get", "rank"] }, paint: { "text-color": "#16212e", "text-halo-color": "#fff", "text-halo-width": 2.2 } });
       m.addSource("selected", { type: "geojson", data: none });
       m.addLayer({ id: "sel-halo", type: "line", source: "selected", paint: { "line-color": "#fff", "line-width": 5 } });
       m.addLayer({ id: "sel-line", type: "line", source: "selected", paint: { "line-color": "#16212e", "line-width": 2.2 } });
@@ -118,6 +133,14 @@ export default function ExploreMap(p: Props) {
       const n = q.n ?? 1;
       setTip({ x: e.point.x, y: e.point.y, text: n > 1 ? `${n} changes, mostly ${kind.toLowerCase()}. Click to zoom in.` : `${kind}${q.area ? `, ${Number(q.area).toFixed(1)} ha` : ""}${q.priority ? `, priority ${Math.round(q.priority)}` : ""}` });
     };
+    m.on("mousemove", "pins", (e) => {
+      if (now.current.draw !== "none") return;
+      const s = now.current.sites?.find((x) => x.event_id === e.features?.[0]?.properties.id);
+      if (!s) return;
+      m.getCanvas().style.cursor = "pointer";
+      setTip({ x: e.point.x, y: e.point.y, text: `${s.headline}, ${fmt(s.area_ha, 1)} ha. ${LEVEL[s.confidence.level]}.` });
+    });
+    m.on("mouseleave", "pins", () => { m.getCanvas().style.cursor = now.current.draw === "none" ? "" : "crosshair"; setTip(null); });
     for (const l of ["dots", "outline-fill"]) {
       m.on("mousemove", l, hover);
       m.on("mouseleave", l, () => { m.getCanvas().style.cursor = now.current.draw === "none" ? "" : "crosshair"; setTip(null); });
@@ -136,6 +159,8 @@ export default function ExploreMap(p: Props) {
         return;
       }
       const near = [[e.point.x - 5, e.point.y - 5], [e.point.x + 5, e.point.y + 5]] as [maplibregl.PointLike, maplibregl.PointLike];
+      const pin = m.queryRenderedFeatures(near, { layers: ["pins"] })[0] || m.queryRenderedFeatures(near, { layers: ["site-fill"] })[0];
+      if (pin) { h.onEvent(String(pin.properties.id)); return; }
       const f = m.queryRenderedFeatures(near, { layers: ["dots", "outline-fill"] });
       if (!f.length) { h.onEmpty(); return; }
       const best = [...f].sort((a, b) => Number(b.properties.priority || 0) - Number(a.properties.priority || 0))[0];
@@ -163,7 +188,26 @@ export default function ExploreMap(p: Props) {
     const m = map.current;
     if (!m || !ready) return;
     for (const l of ["dots", "dots-n", "outline-fill", "outline-line"]) m.setLayoutProperty(l, "visibility", p.hideEvents ? "none" : "visible");
+    for (const l of SITE_LAYERS) m.setLayoutProperty(l, "visibility", p.hideEvents ? "none" : "visible");
   }, [p.hideEvents, ready]);
+  // numbered places replace the dots where they can be told apart, and the counts stay further out
+  const some = !!p.sites;
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !ready) return;
+    m.setLayerZoomRange("dots", 0, some ? SITES_FROM : 14.5);
+    m.setLayerZoomRange("dots-n", 0, some ? SITES_FROM : 14.5);
+    m.setLayerZoomRange("outline-fill", some ? 24 : 13, 24);
+    m.setLayerZoomRange("outline-line", some ? 24 : 13, 24);
+  }, [some, ready]);
+  const selId = p.selected?.id || null;
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !ready) return;
+    const f = (shape: (s: Site) => GeoJSON.Geometry): GeoJSON.FeatureCollection => ({ type: "FeatureCollection", features: (p.sites || []).map((s) => ({ type: "Feature", properties: { id: s.event_id, rank: s.rank, family: s.family, level: s.confidence.level, hot: s.event_id === p.hovered || s.event_id === selId, text: `${s.headline}\n${fmt(s.area_ha, s.area_ha < 10 ? 1 : 0)} ha` }, geometry: shape(s) })) });
+    (m.getSource("sites") as GeoJSONSource).setData(f((s) => s.outline as GeoJSON.Geometry));
+    (m.getSource("site-pins") as GeoJSONSource).setData(f((s) => ({ type: "Point", coordinates: [s.lon, s.lat] })));
+  }, [p.sites, p.hovered, selId, ready]);
   // while one change is open the others step back
   const dim = !!p.selected;
   useEffect(() => {
@@ -173,6 +217,12 @@ export default function ExploreMap(p: Props) {
     m.setPaintProperty("outline-line", "line-opacity", dim ? 0.3 : 0.9);
     m.setPaintProperty("dots", "circle-opacity", dim ? 0.35 : 0.88);
     m.setPaintProperty("dots", "circle-stroke-opacity", dim ? 0.35 : 1);
+    const quiet = (on: number, off: number) => (dim ? ["case", ["get", "hot"], on, off] : on) as unknown as number;
+    m.setPaintProperty("site-line", "line-opacity", quiet(1, 0.35));
+    m.setPaintProperty("pins", "circle-opacity", quiet(1, 0.5));
+    m.setPaintProperty("pins", "circle-stroke-opacity", quiet(1, 0.5));
+    m.setPaintProperty("pins-text", "text-opacity", quiet(1, 0));
+    m.setPaintProperty("site-fill", "fill-opacity", dim ? 0.06 : (["case", ["get", "hot"], 0.4, 0.22] as unknown as number));
   }, [dim, ready]);
   useEffect(() => { if (ready) (map.current?.getSource("area") as GeoJSONSource).setData(fc(p.area)); }, [p.area, ready]);
   useEffect(() => {
@@ -186,6 +236,7 @@ export default function ExploreMap(p: Props) {
   useEffect(() => {
     const m = map.current, f = now.current.fit;
     if (!m || !ready || !f) return;
+    if (f.at) { m.jumpTo({ center: [f.at.lon, f.at.lat], zoom: f.at.zoom }); return; }
     const box = m.getContainer(), small = box.clientWidth < 760, panel = now.current.panel;
     // on a wide screen the panel covers the right side of the map, on a phone it stands below it
     const padding = small ? { top: 100, left: 16, right: 16, bottom: panel ? 16 : 90 } : { top: 90, left: 60, right: 60 + (panel ? 408 : 0), bottom: 100 };

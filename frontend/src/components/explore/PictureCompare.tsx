@@ -3,7 +3,7 @@ import { useState } from "react";
 import { fmtDate } from "@/lib/format";
 
 /** Earlier and later satellite picture of the same square, compared with a divider. Both come from the backend on one grid. */
-export default function PictureCompare({ before, after, label }: { before: { url: string; date: string }; after: { url: string; date: string }; label: string }) {
+export default function PictureCompare({ before, after, label, children }: { children?: React.ReactNode; before: { url: string; date: string }; after: { url: string; date: string }; label: string }) {
   const [at, setAt] = useState(50);
   const [ready, setReady] = useState<Record<string, "ok" | "bad">>({});
   const mark = (u: string, s: "ok" | "bad") => setReady((r) => (r[u] === s ? r : { ...r, [u]: s }));
@@ -24,6 +24,7 @@ export default function PictureCompare({ before, after, label }: { before: { url
       <img key={after.url} src={after.url} alt={`${label}, ${after.date}`} draggable={false} className={img} onLoad={() => mark(after.url, "ok")} onError={() => mark(after.url, "bad")} />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img key={`b${before.url}`} src={before.url} alt={`${label}, ${before.date}`} draggable={false} className={img} style={{ clipPath: `inset(0 ${100 - at}% 0 0)` }} onLoad={() => mark(before.url, "ok")} onError={() => mark(before.url, "bad")} />
+      {!waiting && !bad && children}
       {!waiting && !bad && <div aria-hidden className="absolute inset-y-0 w-[2px] -translate-x-1/2 bg-white shadow-[0_0_0_1px_rgba(22,33,46,.3)]" style={{ left: `${at}%` }} />}
       <span className="absolute left-2 top-2 rounded-[3px] bg-ink/85 px-1.5 py-0.5 text-[11.5px] text-white">{fmtDate(before.date)}</span>
       <span className="absolute right-2 top-2 rounded-[3px] bg-ink/85 px-1.5 py-0.5 text-[11.5px] text-white">{fmtDate(after.date)}</span>

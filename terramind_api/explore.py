@@ -8,7 +8,7 @@ from fastapi import APIRouter, Query, Request, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, model_validator
 
-from terramind import accounts, imagery, intelligence, maptiles
+from terramind import accounts, imagery, intelligence, maptiles, sites
 
 from . import auth, schemas
 from .errors import ApiError
@@ -60,16 +60,29 @@ class Find(schemas.GeometryIn):
         return self
 
 
+def _where(body: Find) -> dict[str, Any]:
+    if body.lon is not None and body.lat is not None:
+        return {"geometry": intelligence.circle(body.lon, body.lat, body.km)}
+    return {"geometry": _geometry(body)} if body.geometry or body.bbox else {}
+
+
 @router.post("/events/find", tags=["events"])
 def find(body: Find) -> dict[str, Any]:
     """Events within a distance, an outline or a box, in a period, by kind and rank, with totals and the count per year."""
-    where: dict[str, Any] = {}
-    if body.lon is not None and body.lat is not None:
-        where["geometry"] = intelligence.circle(body.lon, body.lat, body.km)
-    elif body.geometry or body.bbox:
-        where["geometry"] = _geometry(body)
+    where = _where(body)
     flt = _filters(body.families, body.start, body.end, body.min_priority, body.min_detectors, body.repeated, body.run_id)
     return intelligence.find(**where, sort=body.sort, limit=body.limit, **flt) | {"years": intelligence.timeline(**where, **flt)}
+
+
+class FindSites(Find):
+    limit: int = Field(default=10, ge=1, le=50)
+
+
+@router.post("/events/sites", tags=["events"])
+def find_sites(body: FindSites) -> dict[str, Any]:
+    """The most important sites: nearby events read as one place, with a headline, the confidence and its reasons, and a hint what to do next."""
+    flt = _filters(body.families, body.start, body.end, body.min_priority, body.min_detectors, body.repeated, body.run_id)
+    return sites.top(limit=body.limit, **_where(body), **flt)
 
 
 @router.get("/events/{event_id}/profile", tags=["events"])
@@ -78,7 +91,7 @@ def event_profile(event_id: str) -> dict[str, Any]:
     d = intelligence.describe(event_id)
     if d is None:
         raise ApiError(404, "not_found", f"Event {event_id} not found")
-    return d
+    return d | {"site": sites.of_event(event_id)}
 
 
 Sensor = Literal["optical", "radar"]

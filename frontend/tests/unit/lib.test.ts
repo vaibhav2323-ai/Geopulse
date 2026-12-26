@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { api, ApiError } from "@/lib/api";
+import { began, yearKinds } from "@/lib/explore";
 import { EXPORT_INFO } from "@/lib/exports";
 import { fmt, fmtBytes, fmtDate, fmtSigned, humanize } from "@/lib/format";
 import { HELP } from "@/lib/help";
@@ -71,5 +72,19 @@ describe("explanations coverage", () => {
     const produced = [...results.matchAll(/"([a-z_]+\.(?:html|json|geojson|tif|csv|gif))"/g)].map((m) => m[1]);
     const missing = [...new Set(produced)].filter((f) => !EXPORT_INFO[f] && f !== "manifest.json" && f !== "grid.json");
     expect(missing).toEqual([]);
+  });
+});
+
+describe("numbered places", () => {
+  it("tells the start as a range between two images", () => {
+    expect(began({ began_after: "2023-01-19", first: "2024-11-19" })).toBe("began between Jan 2023 and Nov 2024");
+    expect(began({ began_after: "2024-11-02", first: "2024-11-19" })).toBe("first seen Nov 2024");
+    expect(began({ began_after: null, first: "2024-11-19" })).toBe("first seen Nov 2024");
+  });
+  it("divides a year by kind in a fixed order", () => {
+    const c = (events: number) => ({ events, area_ha: 1 });
+    const y = { year: 2024, events: 6, by_category: { radar_backscatter_increase_signal: c(1), vegetation_loss_signal: c(2), new_construction_signal: c(2), builtup_or_bare_increase_signal: c(1) } };
+    expect(yearKinds(y).map((k) => [k.key, k.n])).toEqual([["building", 3], ["vegetation", 2], ["radar", 1]]);
+    expect(yearKinds(undefined)).toEqual([]);
   });
 });
