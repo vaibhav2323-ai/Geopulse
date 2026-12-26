@@ -58,7 +58,9 @@ def search_items(
     max_items: int = 100,
     collection: str = COLLECTION,
     page_limit: int = 250,
-) -> list[Any]:
+    return_raw_count: bool = False,
+    months: list[int] | None = None,
+) -> list[Any] | tuple[list[Any], int]:
     """Return scenes intersecting the ROI and date interval, lowest cloud cover first.
 
     `page_limit` is the per-request page size; Copernicus Data Space rejects more than 100 for
@@ -78,11 +80,14 @@ def search_items(
     )
     if max_cloud < 100:
         kwargs["query"] = {"eo:cloud_cover": {"lte": max_cloud}}
+    if months and getattr(catalog, "reads_months", False):
+        kwargs["months"] = months
     search = catalog.search(**kwargs)
     items = list(search.items())
+    raw_count = len(items)
     items = [item for item in items if _cloud_cover(item) <= max_cloud]
     items.sort(key=lambda item: (_cloud_cover(item), item.datetime.isoformat() if item.datetime else ""))
-    return items
+    return (items, raw_count) if return_raw_count else items
 
 
 def choose_observation_pair(
@@ -272,14 +277,18 @@ def search_observations(
     max_cloud: float = 100.0,
     max_items: int = 500,
     min_coverage_pct: float = 0.0,
+    months: list[int] | None = None,
 ) -> dict[str, Any]:
     """Discover all catalogue observations for the ROI/period (up to max_items).
 
     Returns {"observations": [...], "removed": [...], "catalogue_count": n, "truncated": bool}.
     """
     page_limit = 100 if profile.provider == "copernicus-dataspace" else 250
-    items = search_items(catalog, geometry, start, end, max_cloud, max_items=max_items, collection=profile.collection,
-                         page_limit=page_limit)
+    # A season only helps when it is asked for at the source: the newest 500 images of a cloud-free place can all lie in the
+    # last three years, and the older seasons then looked empty (Navi Mumbai 2018-2026 kept 4 of 9 years, found 24 Dec 2026).
+    max_items = max(max_items, getattr(catalog, "max_items", 0) or 0)
+    items, raw_count = search_items(catalog, geometry, start, end, max_cloud, max_items=max_items, months=months,
+                                    collection=profile.collection, page_limit=page_limit, return_raw_count=True)
     observations = [item_to_observation(item, profile, geometry) for item in items]
     unique, removed = deduplicate_observations(observations)
     if min_coverage_pct > 0:
@@ -294,7 +303,10 @@ def search_observations(
         "observations": unique,
         "removed": removed,
         "catalogue_count": len(items),
-        "truncated": len(items) >= max_items,
+        # v0.6.0 fix: judge truncation on what the catalogue returned, before the local cloud re-filter. Comparing the
+        # filtered count hid truncation (Navi Mumbai: 500 returned, 492 kept, reported as complete; the catalogue
+        # pages newest first, so the missing items were the oldest ones and looked like a 2022-2023 data gap).
+        "truncated": raw_count >= max_items,
         "collection": profile.collection,
         "max_cloud": max_cloud,
     }
@@ -310,8 +322,21 @@ def _bucket(obs_date: date, strategy: str) -> tuple:
     return (obs_date.isoformat(),)
 
 
+# v0.6.0: automatic selection ignores scenes that cover only a sliver of the ROI. Found in the four-region validation:
+# a 0 %-cloud scene on a neighbouring tile covering 0.18 % of Navi Mumbai beat a 100 %-coverage scene on cloud alone.
+AUTO_MIN_COVERAGE_PCT = 80.0
+
+
+def _effective_coverage(obs: Observation) -> float:
+    if obs.roi_coverage_pct is None or "same_day_mosaic" in obs.quality_flags:
+        return 100.0  # unknown footprint, or several same-day tiles mosaicked together
+    return obs.roi_coverage_pct
+
+
 def _quality_rank(obs: Observation) -> tuple:
-    return (obs.cloud_cover_pct if obs.cloud_cover_pct is not None else 100.0, -(obs.roi_coverage_pct or 0))
+    """Lower is better: (near-full coverage first, then scene cloud cover, then coverage)."""
+    cov = _effective_coverage(obs)
+    return (0 if cov >= 95.0 else 1, obs.cloud_cover_pct if obs.cloud_cover_pct is not None else 100.0, -cov)
 
 
 def select_observations(
@@ -319,8 +344,12 @@ def select_observations(
     strategy: str = "best_per_quarter",
     max_count: int = 8,
     season_months: Iterable[int] | None = None,
+    min_coverage_pct: float = AUTO_MIN_COVERAGE_PCT,
 ) -> list[Observation]:
     """Reduce a long catalogue list to a processable, temporally spread sequence.
+
+    Scenes covering less than `min_coverage_pct` of the ROI are never picked automatically (they can still be picked
+    by hand in the Advanced Workspace); within a period, near-full coverage beats lower cloud cover.
 
     strategy: all | best_per_month | best_per_quarter | best_per_year.
     season_months: optional months to keep (e.g. [11, 12, 1, 2] for dry-season comparisons),
@@ -328,7 +357,7 @@ def select_observations(
     Always keeps chronological order; if more than max_count remain, samples evenly while
     keeping the first and last observation.
     """
-    pool = list(observations)
+    pool = [o for o in observations if _effective_coverage(o) >= min_coverage_pct]
     if season_months:
         months = set(season_months)
         pool = [o for o in pool if int(o.date[5:7]) in months]
@@ -349,8 +378,8 @@ def select_observations(
     return pool
 
 
-def coverage_gaps(observations: list[Observation], start: date, end: date, period: str = "quarter") -> list[str]:
-    """List months/quarters in [start, end] without any observation in `observations`."""
+def coverage_gaps(observations: list[Observation], start: date, end: date, period: str = "quarter", months: list[int] | None = None) -> list[str]:
+    """List months/quarters in [start, end] without any observation in `observations`. With `months`, only those months count."""
     have = set()
     for obs in observations:
         d = date.fromisoformat(obs.date)
@@ -360,7 +389,7 @@ def coverage_gaps(observations: list[Observation], start: date, end: date, perio
     seen = set()
     while (y, m) <= (end.year, end.month):
         key = (y, m) if period == "month" else (y, (m - 1) // 3 + 1)
-        if key not in seen:
+        if key not in seen and (not months or m in months):
             seen.add(key)
             if key not in have:
                 gaps.append(f"{y}-{m:02d}" if period == "month" else f"{y}-Q{key[1]}")
@@ -397,6 +426,10 @@ def observation_to_item(obs: Observation, sign: bool = True):
     raw = {k: v for k, v in obs.raw.items() if not k.startswith("_terramind")}
     if sign and obs.provider == "planetary-computer":
         raw = _strip_sas(raw)
+    if obs.provider == "aws-open-data":
+        from .aws_service import correct_offset_flag
+
+        raw = correct_offset_flag(raw)
     item = pystac.Item.from_dict(raw)
     if sign and obs.provider == "planetary-computer":
         import planetary_computer as pc
@@ -412,6 +445,10 @@ def same_day_items(obs: Observation, sign: bool = True) -> list:
     for raw in obs.raw.get("_terramind_same_day", []):
         if sign and obs.provider == "planetary-computer":
             raw = _strip_sas(raw)
+        if obs.provider == "aws-open-data":
+            from .aws_service import correct_offset_flag
+
+            raw = correct_offset_flag(raw)
         item = pystac.Item.from_dict(raw)
         if sign and obs.provider == "planetary-computer":
             import planetary_computer as pc

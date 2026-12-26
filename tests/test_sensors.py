@@ -20,7 +20,7 @@ def test_landsat_scale_offset_from_stac_metadata():
 
 def test_supported_indices_respect_bands():
     assert set(SENTINEL2_L2A.supported_indices) == {"ndvi", "ndwi", "mndwi", "ndbi"}
-    assert {p.provider for p in PROFILES.values()} == {"planetary-computer", "copernicus-dataspace"}
+    assert {p.provider for p in PROFILES.values()} == {"planetary-computer", "copernicus-dataspace", "aws-open-data"}
 
 
 def test_landsat7_slc_off_flag():

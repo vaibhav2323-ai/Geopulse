@@ -1,0 +1,623 @@
+"""API routes added in GeoPulse 1.0: sign-in, place search, large areas, predictions, monitoring, AI, reports, system health."""
+from __future__ import annotations
+
+import math
+import os
+import shutil
+import time
+from typing import Any, Literal
+
+from fastapi import APIRouter, Query, Request, Response
+from pydantic import BaseModel, Field, field_validator
+
+from terramind import __version__, accounts, automation, event_store, gazetteer, llm, monitoring, rag, tiling
+from terramind.detectors import CNN_MAX_CELL_M
+from terramind.geo import ROIError, area_km2, bbox_to_polygon, normalize_geometry
+from terramind.sensors import get_profile
+
+from . import auth, handlers, schemas, storage
+from .errors import ApiError
+from .jobs import RUNNER
+
+router = APIRouter(prefix="/api")
+STARTED = time.time()
+
+
+def _geometry(body: schemas.GeometryIn) -> dict:
+    try:
+        return bbox_to_polygon(*body.bbox) if body.bbox else normalize_geometry(body.geometry)
+    except ROIError as exc:
+        raise ApiError(400, "invalid_input", str(exc), message=str(exc))
+
+
+def _submit(kind: str, prefix: str, params: dict, user: dict, job_id: str | None = None) -> str:
+    import uuid
+
+    counts = event_store.job_counts()
+    if counts.get("queued", 0) > int(os.environ.get("GEOPULSE_MAX_QUEUE", "500")):
+        raise ApiError(429, "busy")
+    jid = job_id or f"{prefix}-" + uuid.uuid4().hex[:10].upper()
+    event_store.create_job(jid, kind, params, created_by=user["username"])
+    RUNNER.submit(jid, params)
+    return jid
+
+
+def job_out(j: dict) -> dict:
+    return {k: j[k] for k in ("job_id", "kind", "status", "progress", "message", "error", "created_at", "updated_at", "finished_at", "created_by", "parent_id")} | {"name": j["params"].get("roi_name") or j["params"].get("question")}
+
+
+def _job(job_id: str, kind: str | None = None) -> dict:
+    j = event_store.get_job(job_id)
+    if not j or (kind and j["kind"] != kind):
+        raise ApiError(404, "not_found", f"{job_id} not found")
+    return j
+
+
+# ============================================================================ sign-in and users
+
+class Login(BaseModel):
+    username: str = Field(max_length=60)
+    password: str = Field(max_length=200)
+
+
+class Setup(Login):
+    code: str = Field(max_length=40)
+
+
+class UserIn(BaseModel):
+    username: str = Field(max_length=60)
+    password: str = Field(max_length=200)
+    role: Literal["viewer", "analyst", "admin"] = "viewer"
+    email: str | None = Field(default=None, max_length=200)
+
+
+class UserPatch(BaseModel):
+    role: Literal["viewer", "analyst", "admin"] | None = None
+    disabled: bool | None = None
+    password: str | None = Field(default=None, max_length=200)
+    email: str | None = Field(default=None, max_length=200)
+
+
+class PasswordChange(BaseModel):
+    current: str = Field(max_length=200)
+    new: str = Field(max_length=200)
+
+
+def _guard(fn, *a, **k):
+    try:
+        return fn(*a, **k)
+    except accounts.AccountError as exc:
+        raise ApiError(400, "invalid_input", str(exc), message=str(exc))
+
+
+def _signed_in(request: Request, response: Response, username: str, password: str) -> dict:
+    try:
+        token, user = accounts.login(username, password, request.headers.get("user-agent", ""))
+    except accounts.AccountError as exc:
+        accounts.audit(username[:60], "login_failed")
+        raise ApiError(401, "sign_in_failed", str(exc), message=str(exc))
+    secure = request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
+    response.set_cookie(auth.COOKIE, token, max_age=accounts.SESSION_DAYS * 86400, httponly=True, samesite="lax", secure=secure, path="/")
+    accounts.audit(user["username"], "login")
+    return {"user": user, "token": token}
+
+
+@router.get("/auth/state", tags=["accounts"])
+def auth_state(request: Request):
+    return {"auth_enabled": auth.enabled(), "user": request.state.user, "setup_needed": auth.enabled() and accounts.count_users() == 0}
+
+
+@router.post("/auth/setup", tags=["accounts"])
+def auth_setup(body: Setup, request: Request, response: Response):
+    """Create the first admin. The one-time code is in the server log and in <data folder>/setup_code.txt."""
+    import hmac
+
+    if accounts.count_users():
+        raise ApiError(409, "conflict", "setup done", message="The first account already exists. Sign in instead.")
+    if not hmac.compare_digest(body.code.strip(), accounts.setup_code(storage.data_dir())):
+        time.sleep(1)
+        raise ApiError(403, "forbidden", "wrong code", message="The setup code is wrong. It is shown in the server log.")
+    _guard(accounts.create_user, body.username, body.password, "admin", only_if_first=True)
+    (storage.data_dir() / "setup_code.txt").unlink(missing_ok=True)
+    accounts.audit(body.username, "first_admin_created")
+    return _signed_in(request, response, body.username, body.password)
+
+
+@router.post("/auth/login", tags=["accounts"])
+def auth_login(body: Login, request: Request, response: Response):
+    return _signed_in(request, response, body.username, body.password)
+
+
+@router.post("/auth/logout", tags=["accounts"])
+def auth_logout(request: Request, response: Response):
+    tok = auth.token_of(request)
+    if tok:
+        accounts.logout(tok)
+    response.delete_cookie(auth.COOKIE, path="/")
+    return {"signed_out": True}
+
+
+@router.post("/auth/password", tags=["accounts"])
+def change_password(body: PasswordChange, request: Request, response: Response):
+    u = auth.current(request)
+    if u["user_id"] == "local":
+        raise ApiError(400, "invalid_input", "auth off", message="Sign-in is switched off on this server.")
+    _guard(accounts.login, u["username"], body.current)
+    _guard(accounts.update_user, u["user_id"], password=body.new)
+    accounts.audit(u["username"], "password_changed")
+    return _signed_in(request, response, u["username"], body.new)
+
+
+@router.get("/admin/users", tags=["accounts"])
+def users():
+    return accounts.list_users()
+
+
+@router.post("/admin/users", status_code=201, tags=["accounts"])
+def add_user(body: UserIn, request: Request):
+    u = _guard(accounts.create_user, body.username, body.password, body.role, body.email)
+    accounts.audit(auth.current(request)["username"], "user_created", u["username"], role=u["role"])
+    return u
+
+
+@router.patch("/admin/users/{user_id}", tags=["accounts"])
+def patch_user(user_id: str, body: UserPatch, request: Request):
+    u = _guard(accounts.update_user, user_id, **body.model_dump(exclude_none=True))
+    accounts.audit(auth.current(request)["username"], "user_changed", u["username"], fields=[k for k in body.model_dump(exclude_none=True)])
+    return u
+
+
+@router.get("/admin/audit", tags=["accounts"])
+def audit(limit: int = Query(100, ge=1, le=1000), offset: int = Query(0, ge=0)):
+    return accounts.audit_log(limit, offset)
+
+
+# ============================================================================ places and large areas
+
+@router.get("/places/search", tags=["places"])
+def places(q: str = Query(min_length=1, max_length=200), limit: int = Query(8, ge=1, le=30)):
+    return gazetteer.search(q, limit)
+
+
+@router.get("/places/reverse", tags=["places"])
+def place_reverse(lat: float = Query(ge=-90, le=90), lon: float = Query(ge=-180, le=180)):
+    return {"place": gazetteer.reverse(round(lat, 4), round(lon, 4))}
+
+
+@router.get("/places/{place_id}", tags=["places"])
+def place(place_id: str):
+    p = gazetteer.get(place_id)
+    if not p:
+        raise ApiError(404, "not_found", place_id)
+    return p
+
+
+class TilePlan(schemas.GeometryIn):
+    tile_km: float = Field(default=20.0, ge=5, le=45)
+
+
+class LargeArea(TilePlan):
+    name: str = Field(min_length=1, max_length=100)
+    analysis: dict[str, Any]
+
+
+@router.post("/large-areas/plan", tags=["places"])
+def plan(body: TilePlan):
+    """How many tiles an area needs, before anything is started."""
+    p = tiling.plan_tiles(_geometry(body), body.tile_km)
+    return p | {"count": len(p["tiles"])}
+
+
+@router.post("/large-areas", status_code=202, tags=["places"])
+def start_large(body: LargeArea, request: Request):
+    g = _geometry(body)
+    plan = tiling.plan_tiles(g, body.tile_km)
+    if not plan["tiles"]:
+        raise ApiError(400, "invalid_input", "no land", message="This area has no land inside it.")
+    # The same validation as a normal investigation, checked once against the first tile.
+    a = schemas.InvestigationCreate(**(body.analysis | {"geometry": plan["tiles"][0]["geometry"], "roi_name": body.name}))
+    if a.index not in get_profile(a.sensor).supported_indices:
+        raise ApiError(400, "invalid_input", "index", message=f"{a.index.upper()} cannot be computed from this data source.")
+    if "cnn" in a.detectors and body.tile_km * 1000 / a.max_grid_dimension > CNN_MAX_CELL_M - 1:       # coarser cells would switch the building detector off
+        a.max_grid_dimension = math.ceil(body.tile_km * 1000 / (CNN_MAX_CELL_M - 1))
+        if a.max_grid_dimension > 2000:
+            raise ApiError(400, "invalid_input", "tile_km", message="Building detection needs tiles of 28 km or less. Choose smaller tiles.")
+    analysis = a.model_dump(mode="json", exclude={"geometry", "bbox", "search_id", "selected_ids"})
+    jid = _submit("large_area", "AREA", {"roi_name": body.name, "geometry": g, "tile_km": body.tile_km, "analysis": analysis}, auth.current(request))
+    return job_out(_job(jid))
+
+
+@router.get("/large-areas", tags=["places"])
+def list_large(limit: int = Query(50, ge=1, le=200)):
+    return [job_out(j) for j in event_store.list_jobs("large_area", limit=limit)]
+
+
+@router.get("/large-areas/{job_id}", tags=["places"])
+def get_large(job_id: str):
+    j = _job(job_id, "large_area")
+    ready = (storage.run_dir(job_id) / "large_area.json").exists()
+    return job_out(j) | {"geometry": j["params"]["geometry"], "detail": handlers.large_area_summary(job_id) if ready else None}
+
+
+# ============================================================================ prediction for upcoming years
+
+class PredictionIn(schemas.GeometryIn):
+    name: str = Field(min_length=1, max_length=120)
+    horizons: list[int] = Field(default=[1, 3, 5], min_length=1, max_length=5)
+
+    @field_validator("horizons")
+    @classmethod
+    def years(cls, v):
+        if any(h < 1 or h > 10 for h in v):
+            raise ValueError("Choose between 1 and 10 years ahead.")
+        return sorted(set(v))
+
+
+@router.post("/predictions", status_code=202, tags=["prediction"])
+def start_prediction(body: PredictionIn, request: Request):
+    g = _geometry(body)
+    if area_km2(g) > 5000:
+        raise ApiError(400, "invalid_input", "area", message="One prediction can cover up to 5,000 km². Choose a smaller area.")
+    return job_out(_job(_submit("prediction", "PRED", {"roi_name": body.name, "geometry": g, "horizons": body.horizons}, auth.current(request))))
+
+
+@router.get("/predictions", tags=["prediction"])
+def list_predictions(limit: int = Query(50, ge=1, le=200)):
+    return [job_out(j) for j in event_store.list_jobs("prediction", limit=limit)]
+
+
+@router.get("/predictions/{job_id}", tags=["prediction"])
+def get_prediction(job_id: str):
+    j = _job(job_id, "prediction")
+    p = storage.run_dir(job_id) / "manifest.json"
+    base = f"/api/investigations/{job_id}"  # layers and exports share the file routes of the investigations
+    return job_out(j) | {"layer_base_url": f"{base}/layers/", "export_base_url": f"{base}/exports/", "result": storage.read_json(p) if p.exists() else None}
+
+
+# ============================================================================ monitoring
+
+class Rules(BaseModel):
+    """When a check sends an alert and what else it starts. Priority runs from 0 to 100."""
+    min_priority: float = Field(default=20, ge=0, le=100)
+    investigate_from: float | None = Field(default=None, ge=0, le=100)
+    report: bool = False
+
+
+class MonitorParams(BaseModel):
+    rules: Rules = Rules()
+    sensor: str = "sentinel-2-l2a-aws"
+    index: Literal["ndvi", "ndbi", "mndwi", "ndwi"] = "ndvi"
+    threshold: float = Field(default=0.2, gt=0, le=2)
+    max_cloud: float = Field(default=40, ge=0, le=100)
+    min_pixels: int = Field(default=6, ge=1, le=10000)
+    min_clear_fraction: float = Field(default=0.3, ge=0, le=1)
+    max_grid_dimension: int = Field(default=1000, ge=100, le=2000)
+    resolution_m: float | None = Field(default=None, ge=5, le=1000)
+    detectors: list[Literal["index", "cnn", "sar"]] = Field(default=["index"], min_length=1)
+
+    @field_validator("sensor")
+    @classmethod
+    def known(cls, v):
+        get_profile(v)
+        return v
+
+
+class Notify(BaseModel):
+    email: str | None = Field(default=None, max_length=200, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    webhook: str | None = Field(default=None, max_length=500, pattern=r"^https://")
+
+
+class MonitorIn(schemas.GeometryIn):
+    name: str = Field(min_length=1, max_length=120)
+    interval_minutes: int = Field(default=1440, ge=15, le=525600)
+    params: MonitorParams = MonitorParams()
+    notify: Notify = Notify()
+
+
+class MonitorPatch(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=120)
+    interval_minutes: int | None = Field(default=None, ge=15, le=525600)
+    enabled: bool | None = None
+    params: MonitorParams | None = None
+    notify: Notify | None = None
+
+
+def _monitor(mid: str) -> dict:
+    m = monitoring.get(mid)
+    if not m:
+        raise ApiError(404, "not_found", mid)
+    return m
+
+
+@router.get("/monitors", tags=["monitoring"])
+def list_monitors():
+    return {"items": monitoring.list_all(), "scheduler": _scheduler()}
+
+
+@router.post("/monitors", status_code=201, tags=["monitoring"])
+def create_monitor(body: MonitorIn, request: Request):
+    g = _geometry(body)
+    if area_km2(g) > 2500:
+        raise ApiError(400, "invalid_input", "area", message="One monitor can cover up to 2,500 km². Create several for a larger region.")
+    if "cnn" in body.params.detectors:
+        body.params.max_grid_dimension = max(body.params.max_grid_dimension, math.ceil(tiling.width_km(g) * 1000 / (CNN_MAX_CELL_M - 1)))
+        if body.params.max_grid_dimension > 2000:
+            raise ApiError(400, "invalid_input", "area", message="Building detection in a regular check works for areas up to 28 km wide. Choose a smaller area or switch it off.")
+    u = auth.current(request)
+    m = monitoring.create(body.name, g, body.interval_minutes, body.params.model_dump(), body.notify.model_dump(exclude_none=True), u["username"])
+    accounts.audit(u["username"], "monitor_created", m["monitor_id"])
+    return m
+
+
+@router.get("/monitors/runs", tags=["monitoring"])
+def monitor_runs(limit: int = Query(50, ge=1, le=500)):
+    return monitoring.runs(limit=limit)
+
+
+@router.get("/monitors/{mid}", tags=["monitoring"])
+def get_monitor(mid: str):
+    return _monitor(mid) | {"history": monitoring.runs(mid, 100)}
+
+
+@router.patch("/monitors/{mid}", tags=["monitoring"])
+def patch_monitor(mid: str, body: MonitorPatch, request: Request):
+    _monitor(mid)
+    d = body.model_dump(exclude_none=True)
+    accounts.audit(auth.current(request)["username"], "monitor_changed", mid, fields=list(d))
+    return monitoring.update(mid, **d)
+
+
+@router.delete("/monitors/{mid}", tags=["monitoring"])
+def delete_monitor(mid: str, request: Request):
+    _monitor(mid)
+    accounts.audit(auth.current(request)["username"], "monitor_deleted", mid)
+    return {"deleted": monitoring.delete(mid)}
+
+
+@router.post("/monitors/{mid}/run", status_code=202, tags=["monitoring"])
+def run_monitor(mid: str, request: Request):
+    m = _monitor(mid)
+    if any(r["status"] in ("queued", "running") for r in monitoring.runs(mid, 5)):
+        raise ApiError(409, "conflict", "busy", message="A check of this area is already running.")
+    rid = monitoring.enqueue(m, "manual", user=auth.current(request)["username"])
+    RUNNER.submit("JOB-" + rid[5:], {})
+    return {"run_id": rid}
+
+
+@router.get("/suggestions", tags=["monitoring"])
+def suggestions(limit: int = Query(20, ge=1, le=100)):
+    """Areas and changes that deserve attention, with the numbers behind each one. Kept up to date by the scheduler."""
+    return automation.suggestions(limit)
+
+
+@router.post("/suggestions/{sid}/dismiss", tags=["monitoring"])
+def dismiss_suggestion(sid: str):
+    if not automation.dismiss(sid):
+        raise ApiError(404, "not_found", sid)
+    return {"dismissed": True}
+
+
+@router.get("/notifications", tags=["monitoring"])
+def notifications(request: Request, unread: bool = False, limit: int = Query(50, ge=1, le=200)):
+    return monitoring.notifications(auth.current(request)["username"], unread, limit)
+
+
+class ReadIn(BaseModel):
+    ids: list[int] | None = None
+
+
+@router.post("/notifications/read", tags=["monitoring"])
+def notifications_read(body: ReadIn, request: Request):
+    return {"marked": monitoring.mark_read(auth.current(request)["username"], body.ids)}
+
+
+# ============================================================================ AI: explanations, questions, agent
+
+@router.post("/events/{event_id}/explain", status_code=202, tags=["ai"])
+def explain(event_id: str, request: Request):
+    """Queue an explanation; it is stored on the event (`explanation`)."""
+    if not event_store.get_change_event(event_id, with_history=False):
+        raise ApiError(404, "not_found", event_id)
+    _need_llm()
+    return job_out(_job(_submit("explain", "EXPL", {"event_id": event_id, "roi_name": f"Explain {event_id}"}, auth.current(request))))
+
+
+@router.post("/events/{event_id}/forecast", status_code=202, tags=["prediction"])
+def event_forecast(event_id: str, request: Request):
+    """Read the monthly images of the last four years for this event and calculate its forecast again."""
+    if not event_store.get_change_event(event_id, with_history=False):
+        raise ApiError(404, "not_found", event_id)
+    return job_out(_job(_submit("event_forecast", "FCST", {"event_id": event_id, "roi_name": f"Forecast {event_id}"}, auth.current(request))))
+
+
+def _need_llm() -> None:
+    if not llm.status()["language"]["ready"]:
+        raise ApiError(503, "ai_offline")
+
+
+class Ask(BaseModel):
+    question: str = Field(min_length=3, max_length=500)
+    bbox: list[float] | None = Field(default=None, min_length=4, max_length=4)
+    start: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    end: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+
+
+@router.post("/ask", tags=["ai"])
+def ask(body: Ask):
+    """Answer a question from stored evidence, with sources (retrieval-augmented generation)."""
+    try:
+        return rag.ask(body.question, bbox=body.bbox, start=body.start, end=body.end)
+    except llm.ModelOffline as exc:
+        raise ApiError(503, "ai_offline", str(exc), message=str(exc))
+
+
+@router.get("/ask/search", tags=["ai"])
+def ask_search(q: str = Query(min_length=2, max_length=500), k: int = Query(10, ge=1, le=50)):
+    """Only the retrieval step: which stored records match."""
+    return rag.retrieve(q, k)
+
+
+class DocumentIn(BaseModel):
+    title: str = Field(min_length=3, max_length=200)
+    text: str = Field(min_length=20, max_length=20000)
+    source: str = Field(min_length=3, max_length=300)
+    url: str | None = Field(default=None, max_length=500, pattern=r"^https?://")
+    bbox: list[float] | None = Field(default=None, min_length=4, max_length=4)
+    start: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    end: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+
+
+@router.post("/documents", status_code=201, tags=["ai"])
+def add_document(body: DocumentIn, request: Request):
+    """Add an outside document (news, plan, report) so that questions and the agent can cite it."""
+    import hashlib
+
+    ref = hashlib.sha256((body.title + body.source).encode()).hexdigest()[:16]
+    rag.put("document", ref, body.title, body.text, body.source, bbox=body.bbox, start=body.start, end=body.end, url=body.url, user=auth.current(request)["username"])
+    return {"stored": True, **rag.stats()}
+
+
+@router.get("/documents", tags=["ai"])
+def list_documents(kind: str = "document", limit: int = Query(100, ge=1, le=500)):
+    with event_store._connect() as c:
+        rows = c.execute("SELECT doc_id, kind, title, text, source, url, date_start, date_end, added_by, created_at FROM gp_documents WHERE kind=? ORDER BY created_at DESC LIMIT ?", (kind, limit)).fetchall()
+    return {"items": [dict(r) for r in rows], **rag.stats()}
+
+
+@router.delete("/documents/{doc_id}", tags=["ai"])
+def delete_document(doc_id: str):
+    if not rag.delete(doc_id):
+        raise ApiError(404, "not_found", doc_id)
+    return {"deleted": True}
+
+
+class AgentIn(BaseModel):
+    question: str = Field(min_length=5, max_length=500)
+    geometry: dict | None = None
+    bbox: list[float] | None = Field(default=None, min_length=4, max_length=4)
+    event_id: str | None = None
+    max_steps: int = Field(default=8, ge=2, le=12)
+
+
+@router.post("/agent/investigations", status_code=202, tags=["ai"])
+def start_agent(body: AgentIn, request: Request):
+    if not (body.geometry or body.bbox or body.event_id):
+        raise ApiError(400, "invalid_input", "scope", message="Choose an area or an event to investigate.")
+    if body.event_id and not event_store.get_change_event(body.event_id, with_history=False):
+        raise ApiError(404, "not_found", body.event_id)
+    _need_llm()
+    import uuid
+
+    g = _geometry(schemas.GeometryIn(geometry=body.geometry, bbox=body.bbox)) if body.geometry or body.bbox else None
+    u, jid = auth.current(request), "AGNT-" + uuid.uuid4().hex[:10].upper()
+    rid = handlers.new_report("agent", body.question[:120], body.question, jid, u["username"], body.event_id)
+    _submit("agent", "AGNT", {"question": body.question, "geometry": g, "event_id": body.event_id, "max_steps": body.max_steps, "report_id": rid}, u, jid)
+    return {"report_id": rid} | job_out(_job(jid))
+
+
+def _report(r) -> dict:
+    import json
+
+    d = dict(r)
+    d["doc"] = json.loads(d.pop("doc_json"))
+    d["job"] = job_out(j) if d["job_id"] and (j := event_store.get_job(d["job_id"])) else None
+    return d
+
+
+@router.get("/agent/investigations", tags=["ai"])
+def list_agent(limit: int = Query(50, ge=1, le=200)):
+    with event_store._connect() as c:
+        rows = c.execute("SELECT report_id, kind, ref_id, title, status, question, job_id, created_by, created_at, updated_at FROM gp_reports ORDER BY created_at DESC LIMIT ?", (limit,)).fetchall()
+    return [dict(r) for r in rows]
+
+
+@router.get("/agent/investigations/{report_id}", tags=["ai"])
+def get_agent(report_id: str):
+    with event_store._connect() as c:
+        r = c.execute("SELECT * FROM gp_reports WHERE report_id=?", (report_id,)).fetchone()
+    if not r:
+        raise ApiError(404, "not_found", report_id)
+    return _report(r)
+
+
+# ============================================================================ jobs and system health
+
+@router.get("/jobs", tags=["system"])
+def jobs(kind: str | None = None, limit: int = Query(50, ge=1, le=200), offset: int = Query(0, ge=0)):
+    return {"items": [job_out(j) for j in event_store.list_jobs(kind, limit, offset)], "total": event_store.count_jobs(kind), "counts": event_store.job_counts()}
+
+
+@router.get("/jobs/{job_id}", tags=["system"])
+def job(job_id: str):
+    return job_out(_job(job_id))
+
+
+@router.post("/jobs/{job_id}/cancel", tags=["system"])
+def cancel(job_id: str, request: Request):
+    j = _job(job_id)
+    if not event_store.cancel_job(job_id):
+        raise ApiError(409, "conflict", j["status"], message="This job has already ended.")
+    if j["kind"] == "agent":
+        handlers.save_report(j["params"]["report_id"], status="cancelled")
+    accounts.audit(auth.current(request)["username"], "job_cancelled", job_id)
+    return job_out(_job(job_id))
+
+
+@router.post("/admin/index", status_code=202, tags=["system"])
+def rebuild_index(request: Request):
+    return job_out(_job(_submit("index", "INDX", {"roi_name": "Rebuild search index"}, auth.current(request))))
+
+
+def _scheduler() -> dict:
+    from datetime import datetime, timezone
+
+    with event_store._connect() as c:
+        r = c.execute("SELECT value FROM tm_meta WHERE key='scheduler_heartbeat'").fetchone()
+        nxt = c.execute("SELECT MIN(next_run_at) FROM gp_monitors WHERE enabled=1").fetchone()[0]
+    age = (datetime.now(timezone.utc) - datetime.fromisoformat(r[0])).total_seconds() if r else None
+    return {"last_heartbeat": r[0] if r else None, "alive": age is not None and age < 180, "next_check_at": nxt}
+
+
+@router.get("/system/status", tags=["system"])
+def system_status():
+    """Live state of every part. Each value is measured now, not assumed."""
+    from terramind import learned_change
+
+    t = time.perf_counter()
+    with event_store._connect() as c:
+        ok = c.execute("PRAGMA quick_check(1)").fetchone()[0] == "ok"
+        version = c.execute("SELECT value FROM tm_meta WHERE key='db_schema_version'").fetchone()[0]
+        events = c.execute("SELECT COUNT(*) FROM tm_events").fetchone()[0]
+        perf = c.execute("SELECT kind, COUNT(*) n, SUM(status='failed') failed, AVG((julianday(finished_at)-julianday(created_at))*86400) s FROM tm_jobs "
+                         "WHERE finished_at IS NOT NULL AND created_at > datetime('now','-7 days') GROUP BY kind").fetchall()
+        workers = c.execute("SELECT worker, MAX(heartbeat_at) h, COUNT(*) n FROM tm_jobs WHERE status='running' AND worker!='children' GROUP BY worker").fetchall()
+    db_ms = round(1000 * (time.perf_counter() - t), 1)
+    d = shutil.disk_usage(storage.data_dir())
+    return {"version": __version__, "uptime_s": round(time.time() - STARTED), "database": {"ok": ok, "schema_version": int(version), "events": events, "check_ms": db_ms},
+            "disk": {"free_gb": round(d.free / 1e9, 1), "used_pct": round(100 * d.used / d.total, 1)}, "jobs": event_store.job_counts(),
+            "job_times_7d": [{"kind": r["kind"], "finished": r["n"], "failed": r["failed"], "mean_seconds": round(r["s"] or 0, 1)} for r in perf],
+            "workers": [{"name": r["worker"], "heartbeat_at": r["h"], "running": r["n"]} for r in workers], "embedded_worker": RUNNER.embedded, "scheduler": _scheduler(),
+            "ai_models": llm.status(), "cnn_weights": learned_change.installed(), "search_index": rag.stats(), "requests": METRICS.snapshot()}
+
+
+class Metrics:
+    """Request counts and response times since the start of this process."""
+
+    def __init__(self):
+        import threading
+
+        self.lock, self.n, self.err, self.ms = threading.Lock(), 0, 0, []
+
+    def add(self, status: int, ms: float) -> None:
+        with self.lock:
+            self.n += 1
+            self.err += status >= 500
+            self.ms = (self.ms + [ms])[-2000:]
+
+    def snapshot(self) -> dict:
+        with self.lock:
+            s = sorted(self.ms)
+            return {"total": self.n, "server_errors": self.err, "median_ms": round(s[len(s) // 2], 1) if s else None, "p95_ms": round(s[int(len(s) * 0.95)], 1) if s else None}
+
+
+METRICS = Metrics()

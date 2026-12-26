@@ -1,0 +1,11 @@
+Area,Truth,Outcome,First patch,Second patch,"Distance, m"
+L15-1172E-1306N,different building sites,fixed by the new method,"2018-08-14 to 2018-12-27, 0.2091 ha","2018-08-14 to 2018-12-27, 0.0697 ha",865.9
+L15-1672E-1207N,different building sites,fixed by the new method,"2019-04-18 to 2019-08-16, 0.1995 ha","2019-04-18 to 2019-08-16, 0.0898 ha",79.9
+L15-1172E-1306N,same building site,fixed by the new method,"2018-04-26 to 2018-08-14, 0.0797 ha","2018-08-14 to 2018-12-27, 0.1792 ha",0.0
+L15-1672E-1207N,same building site,fixed by the new method,"2018-10-05 to 2019-04-18, 0.3091 ha","2019-04-18 to 2019-08-16, 2.0444 ha",0.0
+L15-1172E-1306N,same building site,broken by the new method,"2018-08-14 to 2018-12-27, 0.2091 ha","2018-08-14 to 2018-12-27, 732.4931 ha",0.0
+L15-1672E-1207N,same building site,broken by the new method,"2018-10-05 to 2019-04-18, 0.3091 ha","2018-10-05 to 2019-04-18, 0.1795 ha",10.0
+L15-1172E-1306N,different building sites,both wrong,"2018-12-27 to 2019-04-01, 0.1195 ha","2019-08-14 to 2019-12-17, 0.1294 ha",1360.3
+L15-1672E-1207N,different building sites,both wrong,"2018-10-05 to 2019-04-18, 0.1296 ha","2019-04-18 to 2019-08-16, 0.369 ha",119.8
+L15-1172E-1306N,same building site,both wrong,"2018-04-26 to 2018-08-14, 0.9757 ha","2018-08-14 to 2018-12-27, 732.4931 ha",0.0
+L15-1672E-1207N,same building site,both wrong,"2018-10-05 to 2019-04-18, 0.3091 ha","2018-10-05 to 2019-04-18, 0.2393 ha",63.2

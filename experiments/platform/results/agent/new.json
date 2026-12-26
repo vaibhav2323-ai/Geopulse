@@ -1,0 +1,158 @@
+{
+ "cases": [
+  {
+   "case": "peak year",
+   "fact_in_report": true,
+   "seconds": 255.7,
+   "steps": [
+    "list_events:ok",
+    "area_timeline:ok",
+    "radar_check:ok",
+    "finish:ok",
+    "event_history:ok",
+    "event_history:ok",
+    "landcover_history:ok",
+    "landcover_history:ok"
+   ],
+   "statements": 6,
+   "removed_by_check": 0,
+   "uncertainty": "medium",
+   "message": null,
+   "said": "Land with Vegetation-loss signal (NDVI decrease) per year in the area: 2021 5.0 ha, 2022 28.1 ha, 2023 23.6 ha, 2024 24.4 ha, 2025 94.5 ha, 2026 21.7 ha. The most was in 2025 with 94.5 ha. Images of 2020, 2021, 2022, 2023, 2024, 2025, 2026 were compared. Land with Vegetation-gain signal (NDVI increase) per year in the area: 2021 36.2 ha, 2022 9.4 ha, 2023 5.4 ha, 2024 79.7 ha, 2025 18.3 ha, 2026 4.2 ha. The most was in 2024 with 79.7 ha. Images of 2020, 2021, 2022, 2023, 2024, 2025, 2026 were compared. The most vegetation was lost in 2025, with 94.5 ha of vegetation-loss signal (NDVI decrease) per year. A vegetation-loss signal of 2.90 ha was first detected at 18.5771\u00b0 N, 73.7292\u00b0 E on 2022-01-29, and persisted until 2022-01-29. A signal of 1.86 ha at 18.5744\u00b0 N, 73.7317\u00b0 E began after 2024-11-19 and was supported until 2026-01-08. A large vegetation-loss signal of 53.56 ha at 18.6051\u00b0 N, 73.7076\u00b0. A vegetation-gain signal of 33.89 ha at 18.6019\u00b0 N, 73.7067\u00b0 E was detected on 2024-11-19. A vegetation-loss signal of 1.25 ha fell by 0.26 in NDVI between 2024-11-19 and 2025-01-18. A vegetation-loss signal of 0.63 ha fell by 0.28 in NDVI between 2025-01-18 and 2026-01-08. A new-construction signal of 0.07 ha was detected between 2025-01-18 and 2026-01-08. A new-construction signal of 0.27 ha was detected between 2021-01-24 and 2022-01-29. A new-construction signal of 0.09 ha was detected between 2021-01-24 and 2022-01-29.",
+   "wanted": [
+    "2025"
+   ]
+  },
+  {
+   "case": "development",
+   "fact_in_report": true,
+   "seconds": 265.2,
+   "steps": [
+    "list_events:ok",
+    "area_timeline:ok",
+    "radar_check:ok",
+    "radar_check:ok",
+    "event_history:ok",
+    "event_history:ok",
+    "landcover_history:ok",
+    "landcover_history:ok"
+   ],
+   "statements": 5,
+   "removed_by_check": 0,
+   "uncertainty": "medium",
+   "message": null,
+   "said": "Land with New-construction signal (neural network) per year in the area: 2019 1.1 ha, 2020 2.1 ha, 2021 0.8 ha, 2022 0.4 ha, 2023 1.1 ha, 2024 1.9 ha, 2025 0.8 ha, 2026 0.6 ha. The most was in 2020 with 2.1 ha. Images of 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026 were compared. Construction activity in the area increased from 2019 to 2020, with a peak of 2.1 ha in 2020, then fluctuated, reaching 1.9 ha in 2024 and 0.6 ha in 2026. Multiple new-construction signals were detected between 2019 and 2026, with events first appearing in 2019\u20132020 and continuing through 2026. A new-construction signal at 18.6335\u00b0 N, 73.7953\u00b0 E (Event TM-4C936D5D59) began after 2023-01-19 and was supported through 2026-01-09. A new-construction signal at 18.6617\u00b0 N, 73.7510\u00b0 E (Event TM-A8AF2AD1E7) began after 2019-01-25 and was supported through 2026-12-19.",
+   "wanted": [
+    "2024",
+    "2020"
+   ]
+  },
+  {
+   "case": "optical against radar",
+   "fact_in_report": false,
+   "seconds": 353.6,
+   "steps": [
+    "list_events:ok",
+    "optical_radar:ok",
+    "radar_check:ok",
+    "radar_check:ok",
+    "event_history:ok",
+    "event_history:ok",
+    "landcover_history:ok",
+    "landcover_history:ok"
+   ],
+   "statements": 3,
+   "removed_by_check": 4,
+   "uncertainty": "high",
+   "message": null,
+   "said": "Radar images confirm some changes seen in optical images, but not all, as 52% of radar-detected changes overlap with optical changes, and radar is less sensitive to plant colour shifts. A vegetation-loss signal (NDVI decrease) of 243.19 ha was detected at 18.9966\u00b0 N, 73.0774\u00b0 E (Event TM-9F897CEA23) on 2019-03-29. NDVI levels dropped from 0.26 to 0.06 between 2018-01-03 and 2026-01-11 in the area of Event TM-A3900056DD.",
+   "wanted": [
+    "[Rr]adar",
+    "\\b\\d+ (of|out of) |\\b\\d+ %"
+   ]
+  },
+  {
+   "case": "largest",
+   "fact_in_report": true,
+   "seconds": 310.0,
+   "steps": [
+    "list_events:ok",
+    "area_timeline:ok",
+    "radar_check:ok",
+    "event_history:ok",
+    "event_history:ok",
+    "landcover_history:ok",
+    "landcover_history:ok"
+   ],
+   "statements": 6,
+   "removed_by_check": 0,
+   "uncertainty": "medium",
+   "message": null,
+   "said": "The largest building change was 37.85 ha of new-construction signal at 40.7273\u00b0 N, 74.0116\u00b0 W, first detected on 2020-07-06 and last supported on 2021-06-08. Event TM-A7F61399BE: 37.85 ha new-construction signal, detected from 2020-07-06 to 2021-06-08, with radar backscatter increasing by +5.0 dB on average between 2019-07-13 and 2021-06-20. Event TM-5C4BFBB465: 9.21 ha new-construction signal, detected from 2020-07-06 to 2022-06-15. Event TM-294CBCB04F: 3.88 ha new-construction signal, detected from 2023-06-01 to 2024-06-28. Event TM-E3C0DA6455: 2.75 ha new-construction signal, detected from 2021-06-06 to 2022-06-15. Event TM-E9B05D4800: 1.80 ha new-construction signal, detected from 2021-06-06 to 2023-06-10.",
+   "wanted": [
+    "TM-A7F61399BE|37\\.85"
+   ]
+  },
+  {
+   "case": "similar",
+   "fact_in_report": false,
+   "seconds": 147.1,
+   "steps": [
+    "event_history:ok",
+    "similar_events:ok",
+    "related_events:ok",
+    "landcover_history:ok"
+   ],
+   "statements": 5,
+   "removed_by_check": 0,
+   "uncertainty": "medium",
+   "message": null,
+   "said": "Yes, a similar event occurred in Thane Creek (TM-48066F188C), first seen on 2023-01-17, with a new-construction signal of 2.63 ha, matching in size and type to the Hinjawadi event. Event at Hinjawadi: first seen 2021-01-24, lasted until 2023-01-19, with a 2.60 ha new-construction signal and vegetation loss of 0.31 on 1.79 ha by 2023-01-19. Event in Thane Creek: first seen 2023-01-17, 2.63 ha new-construction signal, similar in size and type to Hinjawadi. Possible explanation, not confirmed: both events show new-construction signals with similar sizes and durations, and both show vegetation loss over time, suggesting parallel land-use changes. The similar signals and vegetation loss may indicate that both areas experienced urban expansion driven by construction activity, leading to loss of green cover. Possible explanation, not confirmed: A similar land-use change involving new construction and vegetation loss has occurred in Thane Creek, indicating a pattern of urban development in the region.",
+   "wanted": [
+    "TM-4BA2914996|TM-72EEC0581C|TM-4C936D5D59|TM-E250F361D1|TM-0C5B5D2DA5"
+   ]
+  },
+  {
+   "case": "future",
+   "fact_in_report": true,
+   "seconds": 174.3,
+   "steps": [
+    "list_events:ok",
+    "area_prediction:ok",
+    "finish:ok",
+    "event_history:ok",
+    "event_history:ok",
+    "landcover_history:ok",
+    "landcover_history:ok"
+   ],
+   "statements": 7,
+   "removed_by_check": 0,
+   "uncertainty": "high",
+   "message": null,
+   "said": "Event TM-A8F089EE88 (0.92 ha) first seen 2021-11-08, last supported 2022-11-23. Event TM-B49215B4B5 (0.81 ha) first seen 2023-12-08, last supported 2024-11-27. Event TM-13D79BEC60 (0.41 ha) first seen 2020-11-13, last supported 2021-11-08. Event TM-194A9F94D8 (0.40 ha) first seen 2022-11-23, last supported 2023-12-08. Event TM-E38542782D (0.33 ha) first seen 2021-11-08, last supported 2022-11-23. Event TM-22091830ED (1.28 ha) first seen and last supported on 2024-11-27. The predicted amount of built-up land in the area in 2029 is 22,154 ha.",
+   "wanted": [
+    "2029",
+    "\\d\\d[, ]?\\d{3}"
+   ]
+  },
+  {
+   "case": "nothing to go on",
+   "fact_in_report": true,
+   "seconds": 0.1,
+   "steps": [
+    "list_events:ok"
+   ],
+   "statements": 0,
+   "removed_by_check": 0,
+   "uncertainty": "high",
+   "message": "The stored evidence cannot answer this: the area has not been analysed for water change yet.",
+   "said": "",
+   "wanted": [
+    "NOT_ENOUGH"
+   ]
+  }
+ ],
+ "facts_right": 5,
+ "n": 7,
+ "median_seconds": 255.7
+}

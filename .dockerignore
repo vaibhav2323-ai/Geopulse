@@ -1,0 +1,16 @@
+.env
+.venv
+data
+outputs
+frontend/node_modules
+frontend/.next
+frontend/test-results
+tests
+experiments
+.git
+*.md
+!README.md
+**/__pycache__
+*.log
+frontend/out
+docs

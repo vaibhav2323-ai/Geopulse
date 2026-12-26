@@ -1,0 +1,2985 @@
+{
+ "Akurdi / Pimpri": {
+  "bbox": [
+   73.75,
+   18.63,
+   73.8,
+   18.68
+  ],
+  "season_months": [
+   1,
+   2,
+   3
+  ],
+  "investigation": "INV-A128C5F9D4",
+  "prediction": "PRED-CED6720C63",
+  "monitor": "MON-B43A4CFBE1",
+  "software": "GeoPulse 1.0.0",
+  "images": {
+   "catalogue": 184,
+   "used": 9,
+   "not_read": 0,
+   "dates": [
+    "2018-03-06",
+    "2019-01-25",
+    "2020-01-30",
+    "2021-01-24",
+    "2022-01-29",
+    "2023-01-19",
+    "2024-02-03",
+    "2025-01-18",
+    "2026-01-08"
+   ],
+   "area_ha": 2928.728,
+   "comparable_pct": 100.0
+  },
+  "detectors": {
+   "cnn": {
+    "status": "ok",
+    "track": null,
+    "pairs": 8,
+    "missing": []
+   },
+   "sar": {
+    "status": "ok",
+    "track": "descending-136",
+    "pairs": 8,
+    "missing": []
+   }
+  },
+  "patches": {
+   "sar": 640,
+   "cnn": 109,
+   "ndvi": 349
+  },
+  "events": 876,
+  "event_signals": {
+   "radar_backscatter_increase_signal": 232,
+   "radar_backscatter_decrease_signal": 293,
+   "vegetation_gain_signal": 136,
+   "vegetation_loss_signal": 139,
+   "new_construction_signal": 76
+  },
+  "events_with_several_dates": 106,
+  "events_with_several_detectors": 45,
+  "possible_merges": 19,
+  "linked": 213,
+  "events_with_forecast": 854,
+  "largest": [
+   {
+    "event_id": "TM-CB0265BBCF",
+    "signal": "vegetation_loss_signal",
+    "ha": 17.9708,
+    "first": "2021-01-24",
+    "last": "2026-12-24",
+    "dates": 8
+   },
+   {
+    "event_id": "TM-90BD648936",
+    "signal": "vegetation_gain_signal",
+    "ha": 17.1321,
+    "first": "2019-01-25",
+    "last": "2021-01-24",
+    "dates": 3
+   },
+   {
+    "event_id": "TM-24A8550432",
+    "signal": "radar_backscatter_decrease_signal",
+    "ha": 7.2582,
+    "first": "2022-01-30",
+    "last": "2022-01-30",
+    "dates": 1
+   },
+   {
+    "event_id": "TM-DCFA077345",
+    "signal": "radar_backscatter_decrease_signal",
+    "ha": 6.8089,
+    "first": "2020-02-10",
+    "last": "2020-02-10",
+    "dates": 1
+   },
+   {
+    "event_id": "TM-C4C36F8264",
+    "signal": "radar_backscatter_increase_signal",
+    "ha": 6.4795,
+    "first": "2023-01-25",
+    "last": "2026-01-09",
+    "dates": 4
+   }
+  ],
+  "growth": {
+   "cutoff_year": 2025,
+   "history": [
+    {
+     "year": 2017,
+     "built_ha": 2302.8,
+     "built_pct": 78.33
+    },
+    {
+     "year": 2018,
+     "built_ha": 2336.8,
+     "built_pct": 79.49
+    },
+    {
+     "year": 2019,
+     "built_ha": 2362.6,
+     "built_pct": 80.37
+    },
+    {
+     "year": 2020,
+     "built_ha": 2370.3,
+     "built_pct": 80.63
+    },
+    {
+     "year": 2021,
+     "built_ha": 2383.1,
+     "built_pct": 81.06
+    },
+    {
+     "year": 2022,
+     "built_ha": 2395.4,
+     "built_pct": 81.48
+    },
+    {
+     "year": 2023,
+     "built_ha": 2408.5,
+     "built_pct": 81.93
+    },
+    {
+     "year": 2024,
+     "built_ha": 2420.2,
+     "built_pct": 82.32
+    },
+    {
+     "year": 2025,
+     "built_ha": 2429.4,
+     "built_pct": 82.64
+    }
+   ],
+   "horizons": [
+    {
+     "years_ahead": 1,
+     "year": 2026,
+     "built_ha": 2445.2,
+     "low_ha": 2431.5,
+     "high_ha": 2458.9,
+     "change_ha": 15.8,
+     "change_pct": 0.7,
+     "interval": "80 %",
+     "tested_horizon": true,
+     "training": {
+      "trained_on": [
+       [
+        2018,
+        2019
+       ],
+       [
+        2019,
+        2020
+       ],
+       [
+        2020,
+        2021
+       ],
+       [
+        2021,
+        2022
+       ],
+       [
+        2022,
+        2023
+       ],
+       [
+        2023,
+        2024
+       ],
+       [
+        2024,
+        2025
+       ]
+      ],
+      "samples": 199997,
+      "span_years": 1
+     },
+     "sectors": [
+      {
+       "sector": "South west",
+       "new_ha": 7.99,
+       "mean_likelihood": 0.1327
+      },
+      {
+       "sector": "North west",
+       "new_ha": 2.56,
+       "mean_likelihood": 0.0206
+      },
+      {
+       "sector": "Middle west",
+       "new_ha": 1.92,
+       "mean_likelihood": 0.0652
+      },
+      {
+       "sector": "South centre",
+       "new_ha": 1.88,
+       "mean_likelihood": 0.1168
+      },
+      {
+       "sector": "North centre",
+       "new_ha": 1.4,
+       "mean_likelihood": 0.0134
+      },
+      {
+       "sector": "Middle east",
+       "new_ha": 0.04,
+       "mean_likelihood": 0.2436
+      },
+      {
+       "sector": "South east",
+       "new_ha": 0.04,
+       "mean_likelihood": 0.0747
+      },
+      {
+       "sector": "North east",
+       "new_ha": 0.0,
+       "mean_likelihood": 0.0
+      },
+      {
+       "sector": "Centre",
+       "new_ha": 0.0,
+       "mean_likelihood": 0.0
+      }
+     ],
+     "layers": {
+      "likelihood": {
+       "file": "likelihood_1.png",
+       "bounds": [
+        73.67242252022176,
+        18.55655428104715,
+        73.87732810323888,
+        18.753395796908325
+       ],
+       "coordinates": [
+        [
+         73.67242252022176,
+         18.753395796908325
+        ],
+        [
+         73.87732810323888,
+         18.753395796908325
+        ],
+        [
+         73.87732810323888,
+         18.55655428104715
+        ],
+        [
+         73.67242252022176,
+         18.55655428104715
+        ]
+       ]
+      },
+      "new_built": {
+       "file": "new_built_1.png",
+       "bounds": [
+        73.67242252022176,
+        18.55655428104715,
+        73.87732810323888,
+        18.753395796908325
+       ],
+       "coordinates": [
+        [
+         73.67242252022176,
+         18.753395796908325
+        ],
+        [
+         73.87732810323888,
+         18.753395796908325
+        ],
+        [
+         73.87732810323888,
+         18.55655428104715
+        ],
+        [
+         73.67242252022176,
+         18.55655428104715
+        ]
+       ]
+      },
+      "likelihood_top": 0.4255
+     }
+    },
+    {
+     "years_ahead": 2,
+     "year": 2027,
+     "built_ha": 2459.4,
+     "low_ha": 2439.0,
+     "high_ha": 2479.9,
+     "change_ha": 30.0,
+     "change_pct": 1.2,
+     "interval": "80 %",
+     "tested_horizon": true,
+     "training": {
+      "trained_on": [
+       [
+        2018,
+        2020
+       ],
+       [
+        2019,
+        2021
+       ],
+       [
+        2020,
+        2022
+       ],
+       [
+        2021,
+        2023
+       ],
+       [
+        2022,
+        2024
+       ],
+       [
+        2023,
+        2025
+       ]
+      ],
+      "samples": 199998,
+      "span_years": 2
+     },
+     "sectors": [
+      {
+       "sector": "South west",
+       "new_ha": 13.23,
+       "mean_likelihood": 0.2366
+      },
+      {
+       "sector": "North centre",
+       "new_ha": 4.44,
+       "mean_likelihood": 0.0422
+      },
+      {
+       "sector": "Middle west",
+       "new_ha": 4.24,
+       "mean_likelihood": 0.1205
+      },
+      {
+       "sector": "North west",
+       "new_ha": 3.68,
+       "mean_likelihood": 0.0359
+      },
+      {
+       "sector": "South centre",
+       "new_ha": 2.88,
+       "mean_likelihood": 0.1912
+      },
+      {
+       "sector": "South east",
+       "new_ha": 1.24,
+       "mean_likelihood": 0.1921
+      },
+      {
+       "sector": "Middle east",
+       "new_ha": 0.36,
+       "mean_likelihood": 0.558
+      },
+      {
+       "sector": "North east",
+       "new_ha": 0.0,
+       "mean_likelihood": 0.0
+      },
+      {
+       "sector": "Centre",
+       "new_ha": 0.0,
+       "mean_likelihood": 0.0
+      }
+     ],
+     "layers": {
+      "likelihood": {
+       "file": "likelihood_2.png",
+       "bounds": [
+        73.67242252022176,
+        18.55655428104715,
+        73.87732810323888,
+        18.753395796908325
+       ],
+       "coordinates": [
+        [
+         73.67242252022176,
+         18.753395796908325
+        ],
+        [
+         73.87732810323888,
+         18.753395796908325
+        ],
+        [
+         73.87732810323888,
+         18.55655428104715
+        ],
+        [
+         73.67242252022176,
+         18.55655428104715
+        ]
+       ]
+      },
+      "new_built": {
+       "file": "new_built_2.png",
+       "bounds": [
+        73.67242252022176,
+        18.55655428104715,
+        73.87732810323888,
+        18.753395796908325
+       ],
+       "coordinates": [
+        [
+         73.67242252022176,
+         18.753395796908325
+        ],
+        [
+         73.87732810323888,
+         18.753395796908325
+        ],
+        [
+         73.87732810323888,
+         18.55655428104715
+        ],
+        [
+         73.67242252022176,
+         18.55655428104715
+        ]
+       ]
+      },
+      "likelihood_top": 0.6451
+     }
+    },
+    {
+     "years_ahead": 3,
+     "year": 2028,
+     "built_ha": 2472.2,
+     "low_ha": 2445.9,
+     "high_ha": 2498.5,
+     "change_ha": 42.9,
+     "change_pct": 1.8,
+     "interval": "80 %",
+     "tested_horizon": true,
+     "training": {
+      "trained_on": [
+       [
+        2018,
+        2021
+       ],
+       [
+        2019,
+        2022
+       ],
+       [
+        2020,
+        2023
+       ],
+       [
+        2021,
+        2024
+       ],
+       [
+        2022,
+        2025
+       ]
+      ],
+      "samples": 200000,
+      "span_years": 3
+     },
+     "sectors": [
+      {
+       "sector": "South west",
+       "new_ha": 16.7,
+       "mean_likelihood": 0.2703
+      },
+      {
+       "sector": "North west",
+       "new_ha": 8.83,
+       "mean_likelihood": 0.0507
+      },
+      {
+       "sector": "Middle west",
+       "new_ha": 6.39,
+       "mean_likelihood": 0.1495
+      },
+      {
+       "sector": "South centre",
+       "new_ha": 5.87,
+       "mean_likelihood": 0.2867
+      },
+      {
+       "sector": "North centre",
+       "new_ha": 2.44,
+       "mean_likelihood": 0.0303
+      },
+      {
+       "sector": "South east",
+       "new_ha": 2.24,
+       "mean_likelihood": 0.2597
+      },
+      {
+       "sector": "Middle east",
+       "new_ha": 0.36,
+       "mean_likelihood": 0.6224
+      },
+      {
+       "sector": "North east",
+       "new_ha": 0.0,
+       "mean_likelihood": 0.0
+      },
+      {
+       "sector": "Centre",
+       "new_ha": 0.0,
+       "mean_likelihood": 0.0
+      }
+     ],
+     "layers": {
+      "likelihood": {
+       "file": "likelihood_3.png",
+       "bounds": [
+        73.67242252022176,
+        18.55655428104715,
+        73.87732810323888,
+        18.753395796908325
+       ],
+       "coordinates": [
+        [
+         73.67242252022176,
+         18.753395796908325
+        ],
+        [
+         73.87732810323888,
+         18.753395796908325
+        ],
+        [
+         73.87732810323888,
+         18.55655428104715
+        ],
+        [
+         73.67242252022176,
+         18.55655428104715
+        ]
+       ]
+      },
+      "new_built": {
+       "file": "new_built_3.png",
+       "bounds": [
+        73.67242252022176,
+        18.55655428104715,
+        73.87732810323888,
+        18.753395796908325
+       ],
+       "coordinates": [
+        [
+         73.67242252022176,
+         18.753395796908325
+        ],
+        [
+         73.87732810323888,
+         18.753395796908325
+        ],
+        [
+         73.87732810323888,
+         18.55655428104715
+        ],
+        [
+         73.67242252022176,
+         18.55655428104715
+        ]
+       ]
+      },
+      "likelihood_top": 0.6721
+     }
+    },
+    {
+     "years_ahead": 5,
+     "year": 2030,
+     "built_ha": 2494.1,
+     "low_ha": 2457.2,
+     "high_ha": 2531.0,
+     "change_ha": 64.8,
+     "change_pct": 2.7,
+     "interval": "80 %",
+     "tested_horizon": false,
+     "training": {
+      "trained_on": [
+       [
+        2018,
+        2022
+       ],
+       [
+        2019,
+        2023
+       ],
+       [
+        2020,
+        2024
+       ],
+       [
+        2021,
+        2025
+       ]
+      ],
+      "samples": 200000,
+      "span_years": 4
+     },
+     "sectors": [
+      {
+       "sector": "South west",
+       "new_ha": 26.81,
+       "mean_likelihood": 0.32
+      },
+      {
+       "sector": "North west",
+       "new_ha": 14.31,
+       "mean_likelihood": 0.0586
+      },
+      {
+       "sector": "South centre",
+       "new_ha": 7.63,
+       "mean_likelihood": 0.2773
+      },
+      {
+       "sector": "Middle west",
+       "new_ha": 7.51,
+       "mean_likelihood": 0.1426
+      },
+      {
+       "sector": "South east",
+       "new_ha": 4.36,
+       "mean_likelihood": 0.316
+      },
+      {
+       "sector": "North centre",
+       "new_ha": 3.8,
+       "mean_likelihood": 0.0244
+      },
+      {
+       "sector": "Middle east",
+       "new_ha": 0.36,
+       "mean_likelihood": 0.7282
+      },
+      {
+       "sector": "North east",
+       "new_ha": 0.0,
+       "mean_likelihood": 0.0
+      },
+      {
+       "sector": "Centre",
+       "new_ha": 0.0,
+       "mean_likelihood": 0.0
+      }
+     ],
+     "layers": {
+      "likelihood": {
+       "file": "likelihood_5.png",
+       "bounds": [
+        73.67242252022176,
+        18.55655428104715,
+        73.87732810323888,
+        18.753395796908325
+       ],
+       "coordinates": [
+        [
+         73.67242252022176,
+         18.753395796908325
+        ],
+        [
+         73.87732810323888,
+         18.753395796908325
+        ],
+        [
+         73.87732810323888,
+         18.55655428104715
+        ],
+        [
+         73.67242252022176,
+         18.55655428104715
+        ]
+       ]
+      },
+      "new_built": {
+       "file": "new_built_5.png",
+       "bounds": [
+        73.67242252022176,
+        18.55655428104715,
+        73.87732810323888,
+        18.753395796908325
+       ],
+       "coordinates": [
+        [
+         73.67242252022176,
+         18.753395796908325
+        ],
+        [
+         73.87732810323888,
+         18.753395796908325
+        ],
+        [
+         73.87732810323888,
+         18.55655428104715
+        ],
+        [
+         73.67242252022176,
+         18.55655428104715
+        ]
+       ]
+      },
+      "likelihood_top": 0.7129
+     }
+    }
+   ],
+   "status": "ok"
+  },
+  "monitoring": [
+   {
+    "trigger": "schedule",
+    "status": "succeeded",
+    "started": "2026-12-24T09:28:44+00:00",
+    "finished": "2026-12-24T09:29:21+00:00",
+    "images": 17,
+    "patches": 31,
+    "created": 22,
+    "updated": 8
+   }
+  ]
+ },
+ "Navi Mumbai": {
+  "bbox": [
+   73.03,
+   18.97,
+   73.1,
+   19.03
+  ],
+  "season_months": [
+   1,
+   2,
+   3
+  ],
+  "investigation": "INV-9179F5692C",
+  "prediction": "PRED-3E51B8AB6E",
+  "monitor": "MON-30770949BE",
+  "software": "GeoPulse 1.0.0",
+  "images": {
+   "catalogue": 578,
+   "used": 9,
+   "not_read": 0,
+   "dates": [
+    "2018-01-03",
+    "2019-03-29",
+    "2020-02-17",
+    "2021-01-27",
+    "2022-01-27",
+    "2023-01-17",
+    "2024-02-06",
+    "2025-01-06",
+    "2026-01-11"
+   ],
+   "area_ha": 4910.09,
+   "comparable_pct": 100.0
+  },
+  "detectors": {
+   "cnn": {
+    "status": "ok",
+    "track": null,
+    "pairs": 8,
+    "missing": []
+   },
+   "sar": {
+    "status": "ok",
+    "track": "descending-34",
+    "pairs": 8,
+    "missing": []
+   }
+  },
+  "patches": {
+   "ndvi": 360,
+   "cnn": 53,
+   "sar": 640
+  },
+  "events": 773,
+  "event_signals": {
+   "vegetation_gain_signal": 105,
+   "vegetation_loss_signal": 169,
+   "new_construction_signal": 28,
+   "radar_backscatter_decrease_signal": 244,
+   "radar_backscatter_increase_signal": 227
+  },
+  "events_with_several_dates": 123,
+  "events_with_several_detectors": 19,
+  "possible_merges": 31,
+  "linked": 271,
+  "events_with_forecast": 742,
+  "largest": [
+   {
+    "event_id": "TM-5E752EBDBC",
+    "signal": "vegetation_gain_signal",
+    "ha": 566.35,
+    "first": "2019-03-29",
+    "last": "2026-12-12",
+    "dates": 9
+   },
+   {
+    "event_id": "TM-8242D01ABD",
+    "signal": "vegetation_loss_signal",
+    "ha": 276.8319,
+    "first": "2020-02-17",
+    "last": "2021-01-27",
+    "dates": 2
+   },
+   {
+    "event_id": "TM-5C699B0E8A",
+    "signal": "vegetation_loss_signal",
+    "ha": 243.664,
+    "first": "2019-03-29",
+    "last": "2019-03-29",
+    "dates": 1
+   },
+   {
+    "event_id": "TM-0B50A8C276",
+    "signal": "radar_backscatter_increase_signal",
+    "ha": 199.0974,
+    "first": "2023-01-18",
+    "last": "2026-01-14",
+    "dates": 4
+   },
+   {
+    "event_id": "TM-0E043E988F",
+    "signal": "vegetation_loss_signal",
+    "ha": 156.6768,
+    "first": "2019-03-29",
+    "last": "2019-03-29",
+    "dates": 1
+   }
+  ],
+  "growth": {
+   "cutoff_year": 2025,
+   "history": [
+    {
+     "year": 2017,
+     "built_ha": 963.1,
+     "built_pct": 19.56
+    },
+    {
+     "year": 2018,
+     "built_ha": 1080.0,
+     "built_pct": 21.93
+    },
+    {
+     "year": 2019,
+     "built_ha": 1152.4,
+     "built_pct": 23.4
+    },
+    {
+     "year": 2020,
+     "built_ha": 1208.7,
+     "built_pct": 24.54
+    },
+    {
+     "year": 2021,
+     "built_ha": 1213.6,
+     "built_pct": 24.64
+    },
+    {
+     "year": 2022,
+     "built_ha": 1265.1,
+     "built_pct": 25.69
+    },
+    {
+     "year": 2023,
+     "built_ha": 1380.8,
+     "built_pct": 28.04
+    },
+    {
+     "year": 2024,
+     "built_ha": 1531.3,
+     "built_pct": 31.09
+    },
+    {
+     "year": 2025,
+     "built_ha": 1654.2,
+     "built_pct": 33.59
+    }
+   ],
+   "horizons": [
+    {
+     "years_ahead": 1,
+     "year": 2026,
+     "built_ha": 1740.6,
+     "low_ha": 1668.5,
+     "high_ha": 1812.8,
+     "change_ha": 86.4,
+     "change_pct": 5.2,
+     "interval": "80 %",
+     "tested_horizon": true,
+     "training": {
+      "trained_on": [
+       [
+        2018,
+        2019
+       ],
+       [
+        2019,
+        2020
+       ],
+       [
+        2020,
+        2021
+       ],
+       [
+        2021,
+        2022
+       ],
+       [
+        2022,
+        2023
+       ],
+       [
+        2023,
+        2024
+       ],
+       [
+        2024,
+        2025
+       ]
+      ],
+      "samples": 199997,
+      "span_years": 1
+     },
+     "sectors": [
+      {
+       "sector": "Middle west",
+       "new_ha": 26.67,
+       "mean_likelihood": 0.0767
+      },
+      {
+       "sector": "Middle east",
+       "new_ha": 18.95,
+       "mean_likelihood": 0.0582
+      },
+      {
+       "sector": "South west",
+       "new_ha": 13.59,
+       "mean_likelihood": 0.0606
+      },
+      {
+       "sector": "South east",
+       "new_ha": 8.76,
+       "mean_likelihood": 0.0528
+      },
+      {
+       "sector": "South centre",
+       "new_ha": 8.36,
+       "mean_likelihood": 0.0451
+      },
+      {
+       "sector": "Centre",
+       "new_ha": 4.52,
+       "mean_likelihood": 0.0344
+      },
+      {
+       "sector": "North west",
+       "new_ha": 2.88,
+       "mean_likelihood": 0.0358
+      },
+      {
+       "sector": "North centre",
+       "new_ha": 1.48,
+       "mean_likelihood": 0.0074
+      },
+      {
+       "sector": "North east",
+       "new_ha": 1.2,
+       "mean_likelihood": 0.0172
+      }
+     ],
+     "layers": {
+      "likelihood": {
+       "file": "likelihood_1.png",
+       "bounds": [
+        72.951277476209,
+        18.895560051804704,
+        73.17844536991824,
+        19.10440996731633
+       ],
+       "coordinates": [
+        [
+         72.951277476209,
+         19.10440996731633
+        ],
+        [
+         73.17844536991824,
+         19.10440996731633
+        ],
+        [
+         73.17844536991824,
+         18.895560051804704
+        ],
+        [
+         72.951277476209,
+         18.895560051804704
+        ]
+       ]
+      },
+      "new_built": {
+       "file": "new_built_1.png",
+       "bounds": [
+        72.951277476209,
+        18.895560051804704,
+        73.17844536991824,
+        19.10440996731633
+       ],
+       "coordinates": [
+        [
+         72.951277476209,
+         19.10440996731633
+        ],
+        [
+         73.17844536991824,
+         19.10440996731633
+        ],
+        [
+         73.17844536991824,
+         18.895560051804704
+        ],
+        [
+         72.951277476209,
+         18.895560051804704
+        ]
+       ]
+      },
+      "likelihood_top": 0.4423
+     }
+    },
+    {
+     "years_ahead": 2,
+     "year": 2027,
+     "built_ha": 1818.4,
+     "low_ha": 1710.8,
+     "high_ha": 1925.9,
+     "change_ha": 164.1,
+     "change_pct": 9.9,
+     "interval": "80 %",
+     "tested_horizon": true,
+     "training": {
+      "trained_on": [
+       [
+        2018,
+        2020
+       ],
+       [
+        2019,
+        2021
+       ],
+       [
+        2020,
+        2022
+       ],
+       [
+        2021,
+        2023
+       ],
+       [
+        2022,
+        2024
+       ],
+       [
+        2023,
+        2025
+       ]
+      ],
+      "samples": 199998,
+      "span_years": 2
+     },
+     "sectors": [
+      {
+       "sector": "Middle west",
+       "new_ha": 57.05,
+       "mean_likelihood": 0.1463
+      },
+      {
+       "sector": "South west",
+       "new_ha": 28.11,
+       "mean_likelihood": 0.0958
+      },
+      {
+       "sector": "Middle east",
+       "new_ha": 27.03,
+       "mean_likelihood": 0.091
+      },
+      {
+       "sector": "Centre",
+       "new_ha": 12.99,
+       "mean_likelihood": 0.0604
+      },
+      {
+       "sector": "South east",
+       "new_ha": 12.55,
+       "mean_likelihood": 0.0731
+      },
+      {
+       "sector": "South centre",
+       "new_ha": 8.84,
+       "mean_likelihood": 0.07
+      },
+      {
+       "sector": "North east",
+       "new_ha": 6.88,
+       "mean_likelihood": 0.0436
+      },
+      {
+       "sector": "North west",
+       "new_ha": 6.48,
+       "mean_likelihood": 0.0654
+      },
+      {
+       "sector": "North centre",
+       "new_ha": 4.24,
+       "mean_likelihood": 0.0149
+      }
+     ],
+     "layers": {
+      "likelihood": {
+       "file": "likelihood_2.png",
+       "bounds": [
+        72.951277476209,
+        18.895560051804704,
+        73.17844536991824,
+        19.10440996731633
+       ],
+       "coordinates": [
+        [
+         72.951277476209,
+         19.10440996731633
+        ],
+        [
+         73.17844536991824,
+         19.10440996731633
+        ],
+        [
+         73.17844536991824,
+         18.895560051804704
+        ],
+        [
+         72.951277476209,
+         18.895560051804704
+        ]
+       ]
+      },
+      "new_built": {
+       "file": "new_built_2.png",
+       "bounds": [
+        72.951277476209,
+        18.895560051804704,
+        73.17844536991824,
+        19.10440996731633
+       ],
+       "coordinates": [
+        [
+         72.951277476209,
+         19.10440996731633
+        ],
+        [
+         73.17844536991824,
+         19.10440996731633
+        ],
+        [
+         73.17844536991824,
+         18.895560051804704
+        ],
+        [
+         72.951277476209,
+         18.895560051804704
+        ]
+       ]
+      },
+      "likelihood_top": 0.5797
+     }
+    },
+    {
+     "years_ahead": 3,
+     "year": 2028,
+     "built_ha": 1888.3,
+     "low_ha": 1750.2,
+     "high_ha": 2026.5,
+     "change_ha": 234.1,
+     "change_pct": 14.2,
+     "interval": "80 %",
+     "tested_horizon": true,
+     "training": {
+      "trained_on": [
+       [
+        2018,
+        2021
+       ],
+       [
+        2019,
+        2022
+       ],
+       [
+        2020,
+        2023
+       ],
+       [
+        2021,
+        2024
+       ],
+       [
+        2022,
+        2025
+       ]
+      ],
+      "samples": 200000,
+      "span_years": 3
+     },
+     "sectors": [
+      {
+       "sector": "Middle west",
+       "new_ha": 70.6,
+       "mean_likelihood": 0.168
+      },
+      {
+       "sector": "Middle east",
+       "new_ha": 44.26,
+       "mean_likelihood": 0.1168
+      },
+      {
+       "sector": "South west",
+       "new_ha": 42.46,
+       "mean_likelihood": 0.1277
+      },
+      {
+       "sector": "South centre",
+       "new_ha": 24.99,
+       "mean_likelihood": 0.1091
+      },
+      {
+       "sector": "South east",
+       "new_ha": 16.59,
+       "mean_likelihood": 0.0824
+      },
+      {
+       "sector": "North west",
+       "new_ha": 10.11,
+       "mean_likelihood": 0.0723
+      },
+      {
+       "sector": "Centre",
+       "new_ha": 8.92,
+       "mean_likelihood": 0.0519
+      },
+      {
+       "sector": "North centre",
+       "new_ha": 8.2,
+       "mean_likelihood": 0.0208
+      },
+      {
+       "sector": "North east",
+       "new_ha": 8.0,
+       "mean_likelihood": 0.0489
+      }
+     ],
+     "layers": {
+      "likelihood": {
+       "file": "likelihood_3.png",
+       "bounds": [
+        72.951277476209,
+        18.895560051804704,
+        73.17844536991824,
+        19.10440996731633
+       ],
+       "coordinates": [
+        [
+         72.951277476209,
+         19.10440996731633
+        ],
+        [
+         73.17844536991824,
+         19.10440996731633
+        ],
+        [
+         73.17844536991824,
+         18.895560051804704
+        ],
+        [
+         72.951277476209,
+         18.895560051804704
+        ]
+       ]
+      },
+      "new_built": {
+       "file": "new_built_3.png",
+       "bounds": [
+        72.951277476209,
+        18.895560051804704,
+        73.17844536991824,
+        19.10440996731633
+       ],
+       "coordinates": [
+        [
+         72.951277476209,
+         19.10440996731633
+        ],
+        [
+         73.17844536991824,
+         19.10440996731633
+        ],
+        [
+         73.17844536991824,
+         18.895560051804704
+        ],
+        [
+         72.951277476209,
+         18.895560051804704
+        ]
+       ]
+      },
+      "likelihood_top": 0.6282
+     }
+    },
+    {
+     "years_ahead": 5,
+     "year": 2030,
+     "built_ha": 2008.0,
+     "low_ha": 1814.1,
+     "high_ha": 2201.9,
+     "change_ha": 353.8,
+     "change_pct": 21.4,
+     "interval": "80 %",
+     "tested_horizon": false,
+     "training": {
+      "trained_on": [
+       [
+        2018,
+        2022
+       ],
+       [
+        2019,
+        2023
+       ],
+       [
+        2020,
+        2024
+       ],
+       [
+        2021,
+        2025
+       ]
+      ],
+      "samples": 200000,
+      "span_years": 4
+     },
+     "sectors": [
+      {
+       "sector": "Middle west",
+       "new_ha": 99.11,
+       "mean_likelihood": 0.1967
+      },
+      {
+       "sector": "South west",
+       "new_ha": 65.01,
+       "mean_likelihood": 0.1417
+      },
+      {
+       "sector": "South centre",
+       "new_ha": 51.77,
+       "mean_likelihood": 0.1519
+      },
+      {
+       "sector": "Middle east",
+       "new_ha": 50.57,
+       "mean_likelihood": 0.1175
+      },
+      {
+       "sector": "South east",
+       "new_ha": 27.07,
+       "mean_likelihood": 0.0997
+      },
+      {
+       "sector": "Centre",
+       "new_ha": 21.43,
+       "mean_likelihood": 0.0747
+      },
+      {
+       "sector": "North west",
+       "new_ha": 14.83,
+       "mean_likelihood": 0.0778
+      },
+      {
+       "sector": "North east",
+       "new_ha": 13.03,
+       "mean_likelihood": 0.0558
+      },
+      {
+       "sector": "North centre",
+       "new_ha": 10.95,
+       "mean_likelihood": 0.0254
+      }
+     ],
+     "layers": {
+      "likelihood": {
+       "file": "likelihood_5.png",
+       "bounds": [
+        72.951277476209,
+        18.895560051804704,
+        73.17844536991824,
+        19.10440996731633
+       ],
+       "coordinates": [
+        [
+         72.951277476209,
+         19.10440996731633
+        ],
+        [
+         73.17844536991824,
+         19.10440996731633
+        ],
+        [
+         73.17844536991824,
+         18.895560051804704
+        ],
+        [
+         72.951277476209,
+         18.895560051804704
+        ]
+       ]
+      },
+      "new_built": {
+       "file": "new_built_5.png",
+       "bounds": [
+        72.951277476209,
+        18.895560051804704,
+        73.17844536991824,
+        19.10440996731633
+       ],
+       "coordinates": [
+        [
+         72.951277476209,
+         19.10440996731633
+        ],
+        [
+         73.17844536991824,
+         19.10440996731633
+        ],
+        [
+         73.17844536991824,
+         18.895560051804704
+        ],
+        [
+         72.951277476209,
+         18.895560051804704
+        ]
+       ]
+      },
+      "likelihood_top": 0.6519
+     }
+    }
+   ],
+   "status": "ok"
+  },
+  "monitoring": [
+   {
+    "trigger": "schedule",
+    "status": "succeeded",
+    "started": "2026-12-24T09:28:52+00:00",
+    "finished": "2026-12-24T09:29:37+00:00",
+    "images": 27,
+    "patches": 40,
+    "created": 31,
+    "updated": 7
+   }
+  ]
+ },
+ "Thane Creek": {
+  "bbox": [
+   72.9425,
+   19.0543,
+   72.9833,
+   19.1752
+  ],
+  "season_months": [
+   1,
+   2,
+   3
+  ],
+  "investigation": "INV-D0E51C2EF8",
+  "prediction": "PRED-52FB0D89D7",
+  "monitor": "MON-4B9CF1BC71",
+  "software": "GeoPulse 1.0.0",
+  "images": {
+   "catalogue": 182,
+   "used": 9,
+   "not_read": 0,
+   "dates": [
+    "2018-03-04",
+    "2019-03-29",
+    "2020-02-17",
+    "2021-01-27",
+    "2022-01-27",
+    "2023-01-17",
+    "2024-02-06",
+    "2025-01-06",
+    "2026-01-11"
+   ],
+   "area_ha": 5770.435,
+   "comparable_pct": 100.0
+  },
+  "detectors": {
+   "cnn": {
+    "status": "ok",
+    "track": null,
+    "pairs": 8,
+    "missing": []
+   },
+   "sar": {
+    "status": "ok",
+    "track": "descending-34",
+    "pairs": 8,
+    "missing": []
+   }
+  },
+  "patches": {
+   "ndvi": 400,
+   "cnn": 13,
+   "sar": 595
+  },
+  "events": 808,
+  "event_signals": {
+   "vegetation_gain_signal": 149,
+   "vegetation_loss_signal": 159,
+   "new_construction_signal": 9,
+   "radar_backscatter_increase_signal": 241,
+   "radar_backscatter_decrease_signal": 250
+  },
+  "events_with_several_dates": 105,
+  "events_with_several_detectors": 4,
+  "possible_merges": 21,
+  "linked": 177,
+  "events_with_forecast": 751,
+  "largest": [
+   {
+    "event_id": "TM-9AB227B0D4",
+    "signal": "vegetation_gain_signal",
+    "ha": 1067.2261,
+    "first": "2019-03-29",
+    "last": "2020-02-17",
+    "dates": 2
+   },
+   {
+    "event_id": "TM-4695E6BDAC",
+    "signal": "vegetation_gain_signal",
+    "ha": 810.9067,
+    "first": "2022-01-27",
+    "last": "2026-12-12",
+    "dates": 6
+   },
+   {
+    "event_id": "TM-D22DB2B6F7",
+    "signal": "vegetation_loss_signal",
+    "ha": 431.0457,
+    "first": "2026-01-11",
+    "last": "2026-12-12",
+    "dates": 2
+   },
+   {
+    "event_id": "TM-090B9D9435",
+    "signal": "vegetation_loss_signal",
+    "ha": 416.0486,
+    "first": "2019-03-29",
+    "last": "2022-01-27",
+    "dates": 4
+   },
+   {
+    "event_id": "TM-774919A7AD",
+    "signal": "vegetation_loss_signal",
+    "ha": 408.9371,
+    "first": "2019-03-29",
+    "last": "2022-01-27",
+    "dates": 4
+   }
+  ],
+  "growth": {
+   "cutoff_year": 2025,
+   "history": [
+    {
+     "year": 2017,
+     "built_ha": 606.4,
+     "built_pct": 10.49
+    },
+    {
+     "year": 2018,
+     "built_ha": 659.4,
+     "built_pct": 11.4
+    },
+    {
+     "year": 2019,
+     "built_ha": 678.4,
+     "built_pct": 11.73
+    },
+    {
+     "year": 2020,
+     "built_ha": 711.6,
+     "built_pct": 12.3
+    },
+    {
+     "year": 2021,
+     "built_ha": 695.7,
+     "built_pct": 12.03
+    },
+    {
+     "year": 2022,
+     "built_ha": 655.9,
+     "built_pct": 11.34
+    },
+    {
+     "year": 2023,
+     "built_ha": 660.1,
+     "built_pct": 11.41
+    },
+    {
+     "year": 2024,
+     "built_ha": 689.0,
+     "built_pct": 11.91
+    },
+    {
+     "year": 2025,
+     "built_ha": 656.6,
+     "built_pct": 11.35
+    }
+   ],
+   "horizons": [
+    {
+     "years_ahead": 1,
+     "year": 2026,
+     "built_ha": 662.9,
+     "low_ha": 613.1,
+     "high_ha": 712.6,
+     "change_ha": 6.3,
+     "change_pct": 1.0,
+     "interval": "80 %",
+     "tested_horizon": true,
+     "training": {
+      "trained_on": [
+       [
+        2018,
+        2019
+       ],
+       [
+        2019,
+        2020
+       ],
+       [
+        2020,
+        2021
+       ],
+       [
+        2021,
+        2022
+       ],
+       [
+        2022,
+        2023
+       ],
+       [
+        2023,
+        2024
+       ],
+       [
+        2024,
+        2025
+       ]
+      ],
+      "samples": 199997,
+      "span_years": 1
+     },
+     "sectors": [
+      {
+       "sector": "Middle west",
+       "new_ha": 5.52,
+       "mean_likelihood": 0.0157
+      },
+      {
+       "sector": "North centre",
+       "new_ha": 0.4,
+       "mean_likelihood": 0.0086
+      },
+      {
+       "sector": "South west",
+       "new_ha": 0.36,
+       "mean_likelihood": 0.0023
+      },
+      {
+       "sector": "North west",
+       "new_ha": 0.0,
+       "mean_likelihood": 0.0116
+      },
+      {
+       "sector": "North east",
+       "new_ha": 0.0,
+       "mean_likelihood": 0.0013
+      },
+      {
+       "sector": "Centre",
+       "new_ha": 0.0,
+       "mean_likelihood": 0.0003
+      },
+      {
+       "sector": "Middle east",
+       "new_ha": 0.0,
+       "mean_likelihood": 0.0001
+      },
+      {
+       "sector": "South centre",
+       "new_ha": 0.0,
+       "mean_likelihood": 0.0007
+      },
+      {
+       "sector": "South east",
+       "new_ha": 0.0,
+       "mean_likelihood": 0.0008
+      }
+     ],
+     "layers": {
+      "likelihood": {
+       "file": "likelihood_1.png",
+       "bounds": [
+        72.86281812739146,
+        18.980140507894035,
+        73.0627367792919,
+        19.249425187216914
+       ],
+       "coordinates": [
+        [
+         72.86281812739146,
+         19.249425187216914
+        ],
+        [
+         73.0627367792919,
+         19.249425187216914
+        ],
+        [
+         73.0627367792919,
+         18.980140507894035
+        ],
+        [
+         72.86281812739146,
+         18.980140507894035
+        ]
+       ]
+      },
+      "new_built": {
+       "file": "new_built_1.png",
+       "bounds": [
+        72.86281812739146,
+        18.980140507894035,
+        73.0627367792919,
+        19.249425187216914
+       ],
+       "coordinates": [
+        [
+         72.86281812739146,
+         19.249425187216914
+        ],
+        [
+         73.0627367792919,
+         19.249425187216914
+        ],
+        [
+         73.0627367792919,
+         18.980140507894035
+        ],
+        [
+         72.86281812739146,
+         18.980140507894035
+        ]
+       ]
+      },
+      "likelihood_top": 0.097
+     }
+    },
+    {
+     "years_ahead": 2,
+     "year": 2027,
+     "built_ha": 668.5,
+     "low_ha": 594.3,
+     "high_ha": 742.7,
+     "change_ha": 11.9,
+     "change_pct": 1.8,
+     "interval": "80 %",
+     "tested_horizon": true,
+     "training": {
+      "trained_on": [
+       [
+        2018,
+        2020
+       ],
+       [
+        2019,
+        2021
+       ],
+       [
+        2020,
+        2022
+       ],
+       [
+        2021,
+        2023
+       ],
+       [
+        2022,
+        2024
+       ],
+       [
+        2023,
+        2025
+       ]
+      ],
+      "samples": 199998,
+      "span_years": 2
+     },
+     "sectors": [
+      {
+       "sector": "Middle west",
+       "new_ha": 6.68,
+       "mean_likelihood": 0.0235
+      },
+      {
+       "sector": "North centre",
+       "new_ha": 1.52,
+       "mean_likelihood": 0.0169
+      },
+      {
+       "sector": "North west",
+       "new_ha": 1.32,
+       "mean_likelihood": 0.0318
+      },
+      {
+       "sector": "South east",
+       "new_ha": 0.92,
+       "mean_likelihood": 0.0042
+      },
+      {
+       "sector": "South centre",
+       "new_ha": 0.68,
+       "mean_likelihood": 0.0032
+      },
+      {
+       "sector": "South west",
+       "new_ha": 0.6,
+       "mean_likelihood": 0.0038
+      },
+      {
+       "sector": "North east",
+       "new_ha": 0.2,
+       "mean_likelihood": 0.0042
+      },
+      {
+       "sector": "Centre",
+       "new_ha": 0.0,
+       "mean_likelihood": 0.0015
+      },
+      {
+       "sector": "Middle east",
+       "new_ha": 0.0,
+       "mean_likelihood": 0.0002
+      }
+     ],
+     "layers": {
+      "likelihood": {
+       "file": "likelihood_2.png",
+       "bounds": [
+        72.86281812739146,
+        18.980140507894035,
+        73.0627367792919,
+        19.249425187216914
+       ],
+       "coordinates": [
+        [
+         72.86281812739146,
+         19.249425187216914
+        ],
+        [
+         73.0627367792919,
+         19.249425187216914
+        ],
+        [
+         73.0627367792919,
+         18.980140507894035
+        ],
+        [
+         72.86281812739146,
+         18.980140507894035
+        ]
+       ]
+      },
+      "new_built": {
+       "file": "new_built_2.png",
+       "bounds": [
+        72.86281812739146,
+        18.980140507894035,
+        73.0627367792919,
+        19.249425187216914
+       ],
+       "coordinates": [
+        [
+         72.86281812739146,
+         19.249425187216914
+        ],
+        [
+         73.0627367792919,
+         19.249425187216914
+        ],
+        [
+         73.0627367792919,
+         18.980140507894035
+        ],
+        [
+         72.86281812739146,
+         18.980140507894035
+        ]
+       ]
+      },
+      "likelihood_top": 0.2157
+     }
+    },
+    {
+     "years_ahead": 3,
+     "year": 2028,
+     "built_ha": 673.6,
+     "low_ha": 578.3,
+     "high_ha": 768.9,
+     "change_ha": 17.0,
+     "change_pct": 2.6,
+     "interval": "80 %",
+     "tested_horizon": true,
+     "training": {
+      "trained_on": [
+       [
+        2018,
+        2021
+       ],
+       [
+        2019,
+        2022
+       ],
+       [
+        2020,
+        2023
+       ],
+       [
+        2021,
+        2024
+       ],
+       [
+        2022,
+        2025
+       ]
+      ],
+      "samples": 200000,
+      "span_years": 3
+     },
+     "sectors": [
+      {
+       "sector": "North west",
+       "new_ha": 5.92,
+       "mean_likelihood": 0.0534
+      },
+      {
+       "sector": "North centre",
+       "new_ha": 4.8,
+       "mean_likelihood": 0.0225
+      },
+      {
+       "sector": "Middle west",
+       "new_ha": 2.8,
+       "mean_likelihood": 0.0171
+      },
+      {
+       "sector": "South centre",
+       "new_ha": 1.36,
+       "mean_likelihood": 0.0032
+      },
+      {
+       "sector": "South east",
+       "new_ha": 0.96,
+       "mean_likelihood": 0.0039
+      },
+      {
+       "sector": "North east",
+       "new_ha": 0.84,
+       "mean_likelihood": 0.0068
+      },
+      {
+       "sector": "South west",
+       "new_ha": 0.32,
+       "mean_likelihood": 0.0038
+      },
+      {
+       "sector": "Centre",
+       "new_ha": 0.0,
+       "mean_likelihood": 0.0017
+      },
+      {
+       "sector": "Middle east",
+       "new_ha": 0.0,
+       "mean_likelihood": 0.0008
+      }
+     ],
+     "layers": {
+      "likelihood": {
+       "file": "likelihood_3.png",
+       "bounds": [
+        72.86281812739146,
+        18.980140507894035,
+        73.0627367792919,
+        19.249425187216914
+       ],
+       "coordinates": [
+        [
+         72.86281812739146,
+         19.249425187216914
+        ],
+        [
+         73.0627367792919,
+         19.249425187216914
+        ],
+        [
+         73.0627367792919,
+         18.980140507894035
+        ],
+        [
+         72.86281812739146,
+         18.980140507894035
+        ]
+       ]
+      },
+      "new_built": {
+       "file": "new_built_3.png",
+       "bounds": [
+        72.86281812739146,
+        18.980140507894035,
+        73.0627367792919,
+        19.249425187216914
+       ],
+       "coordinates": [
+        [
+         72.86281812739146,
+         19.249425187216914
+        ],
+        [
+         73.0627367792919,
+         19.249425187216914
+        ],
+        [
+         73.0627367792919,
+         18.980140507894035
+        ],
+        [
+         72.86281812739146,
+         18.980140507894035
+        ]
+       ]
+      },
+      "likelihood_top": 0.2316
+     }
+    },
+    {
+     "years_ahead": 5,
+     "year": 2030,
+     "built_ha": 682.3,
+     "low_ha": 548.6,
+     "high_ha": 816.0,
+     "change_ha": 25.7,
+     "change_pct": 3.9,
+     "interval": "80 %",
+     "tested_horizon": false,
+     "training": {
+      "trained_on": [
+       [
+        2018,
+        2022
+       ],
+       [
+        2019,
+        2023
+       ],
+       [
+        2020,
+        2024
+       ],
+       [
+        2021,
+        2025
+       ]
+      ],
+      "samples": 200000,
+      "span_years": 4
+     },
+     "sectors": [
+      {
+       "sector": "North west",
+       "new_ha": 7.96,
+       "mean_likelihood": 0.0565
+      },
+      {
+       "sector": "North centre",
+       "new_ha": 6.16,
+       "mean_likelihood": 0.0235
+      },
+      {
+       "sector": "South centre",
+       "new_ha": 5.6,
+       "mean_likelihood": 0.0076
+      },
+      {
+       "sector": "Middle west",
+       "new_ha": 3.12,
+       "mean_likelihood": 0.0167
+      },
+      {
+       "sector": "North east",
+       "new_ha": 1.4,
+       "mean_likelihood": 0.0075
+      },
+      {
+       "sector": "South west",
+       "new_ha": 0.8,
+       "mean_likelihood": 0.0058
+      },
+      {
+       "sector": "South east",
+       "new_ha": 0.64,
+       "mean_likelihood": 0.003
+      },
+      {
+       "sector": "Centre",
+       "new_ha": 0.0,
+       "mean_likelihood": 0.0028
+      },
+      {
+       "sector": "Middle east",
+       "new_ha": 0.0,
+       "mean_likelihood": 0.0005
+      }
+     ],
+     "layers": {
+      "likelihood": {
+       "file": "likelihood_5.png",
+       "bounds": [
+        72.86281812739146,
+        18.980140507894035,
+        73.0627367792919,
+        19.249425187216914
+       ],
+       "coordinates": [
+        [
+         72.86281812739146,
+         19.249425187216914
+        ],
+        [
+         73.0627367792919,
+         19.249425187216914
+        ],
+        [
+         73.0627367792919,
+         18.980140507894035
+        ],
+        [
+         72.86281812739146,
+         18.980140507894035
+        ]
+       ]
+      },
+      "new_built": {
+       "file": "new_built_5.png",
+       "bounds": [
+        72.86281812739146,
+        18.980140507894035,
+        73.0627367792919,
+        19.249425187216914
+       ],
+       "coordinates": [
+        [
+         72.86281812739146,
+         19.249425187216914
+        ],
+        [
+         73.0627367792919,
+         19.249425187216914
+        ],
+        [
+         73.0627367792919,
+         18.980140507894035
+        ],
+        [
+         72.86281812739146,
+         18.980140507894035
+        ]
+       ]
+      },
+      "likelihood_top": 0.224
+     }
+    }
+   ],
+   "status": "ok"
+  },
+  "monitoring": [
+   {
+    "trigger": "schedule",
+    "status": "succeeded",
+    "started": "2026-12-24T09:29:21+00:00",
+    "finished": "2026-12-24T09:29:51+00:00",
+    "images": 20,
+    "patches": 80,
+    "created": 57,
+    "updated": 18
+   }
+  ]
+ },
+ "Manhattan": {
+  "bbox": [
+   -74.02,
+   40.7,
+   -73.93,
+   40.82
+  ],
+  "season_months": [
+   6,
+   7,
+   8
+  ],
+  "investigation": "INV-CC7CCAF65F",
+  "prediction": "PRED-6ADB0C5B08",
+  "monitor": "MON-D284F646E3",
+  "software": "GeoPulse 1.0.0",
+  "images": {
+   "catalogue": 146,
+   "used": 8,
+   "not_read": 1,
+   "dates": [
+    "2018-07-07",
+    "2019-07-25",
+    "2020-07-06",
+    "2021-06-06",
+    "2023-06-01",
+    "2024-06-28",
+    "2025-08-22",
+    "2026-08-12"
+   ],
+   "area_ha": 10148.714,
+   "comparable_pct": 99.954
+  },
+  "detectors": {
+   "cnn": {
+    "status": "ok",
+    "track": null,
+    "pairs": 7,
+    "missing": []
+   },
+   "sar": {
+    "status": "ok",
+    "track": "ascending-33",
+    "pairs": 7,
+    "missing": []
+   }
+  },
+  "patches": {
+   "ndvi": 400,
+   "sar": 560,
+   "cnn": 240
+  },
+  "events": 1007,
+  "event_signals": {
+   "vegetation_gain_signal": 213,
+   "vegetation_loss_signal": 108,
+   "radar_backscatter_decrease_signal": 260,
+   "radar_backscatter_increase_signal": 226,
+   "new_construction_signal": 200
+  },
+  "events_with_several_dates": 106,
+  "events_with_several_detectors": 45,
+  "possible_merges": 32,
+  "linked": 135,
+  "events_with_forecast": 822,
+  "largest": [
+   {
+    "event_id": "TM-9D6F817DBA",
+    "signal": "vegetation_loss_signal",
+    "ha": 1042.4295,
+    "first": "2020-07-06",
+    "last": "2021-06-06",
+    "dates": 2
+   },
+   {
+    "event_id": "TM-00F0F2256A",
+    "signal": "vegetation_gain_signal",
+    "ha": 404.6192,
+    "first": "2023-06-01",
+    "last": "2024-06-28",
+    "dates": 2
+   },
+   {
+    "event_id": "TM-0964B501B0",
+    "signal": "vegetation_gain_signal",
+    "ha": 296.2288,
+    "first": "2019-07-25",
+    "last": "2019-07-25",
+    "dates": 1
+   },
+   {
+    "event_id": "TM-31B564EE2F",
+    "signal": "new_construction_signal",
+    "ha": 291.1836,
+    "first": "2019-07-25",
+    "last": "2021-06-08",
+    "dates": 5
+   },
+   {
+    "event_id": "TM-280F7B0993",
+    "signal": "new_construction_signal",
+    "ha": 180.4412,
+    "first": "2019-07-25",
+    "last": "2020-07-07",
+    "dates": 3
+   }
+  ],
+  "growth": {
+   "cutoff_year": 2025,
+   "history": [
+    {
+     "year": 2017,
+     "built_ha": 7666.4,
+     "built_pct": 75.43
+    },
+    {
+     "year": 2018,
+     "built_ha": 7702.2,
+     "built_pct": 75.78
+    },
+    {
+     "year": 2019,
+     "built_ha": 7703.9,
+     "built_pct": 75.8
+    },
+    {
+     "year": 2020,
+     "built_ha": 7689.0,
+     "built_pct": 75.65
+    },
+    {
+     "year": 2021,
+     "built_ha": 7686.9,
+     "built_pct": 75.63
+    },
+    {
+     "year": 2022,
+     "built_ha": 7692.2,
+     "built_pct": 75.68
+    },
+    {
+     "year": 2023,
+     "built_ha": 7696.8,
+     "built_pct": 75.73
+    },
+    {
+     "year": 2024,
+     "built_ha": 7705.9,
+     "built_pct": 75.82
+    },
+    {
+     "year": 2025,
+     "built_ha": 7692.4,
+     "built_pct": 75.69
+    }
+   ],
+   "horizons": [
+    {
+     "years_ahead": 1,
+     "year": 2026,
+     "built_ha": 7695.7,
+     "low_ha": 7672.1,
+     "high_ha": 7719.3,
+     "change_ha": 3.3,
+     "change_pct": 0.0,
+     "interval": "80 %",
+     "tested_horizon": true,
+     "training": {
+      "trained_on": [
+       [
+        2018,
+        2019
+       ],
+       [
+        2019,
+        2020
+       ],
+       [
+        2020,
+        2021
+       ],
+       [
+        2021,
+        2022
+       ],
+       [
+        2022,
+        2023
+       ],
+       [
+        2023,
+        2024
+       ],
+       [
+        2024,
+        2025
+       ]
+      ],
+      "samples": 199997,
+      "span_years": 1
+     },
+     "sectors": [
+      {
+       "sector": "North west",
+       "new_ha": 1.68,
+       "mean_likelihood": 0.0099
+      },
+      {
+       "sector": "North east",
+       "new_ha": 0.64,
+       "mean_likelihood": 0.0133
+      },
+      {
+       "sector": "North centre",
+       "new_ha": 0.52,
+       "mean_likelihood": 0.0051
+      },
+      {
+       "sector": "Centre",
+       "new_ha": 0.28,
+       "mean_likelihood": 0.0106
+      },
+      {
+       "sector": "South west",
+       "new_ha": 0.08,
+       "mean_likelihood": 0.0025
+      },
+      {
+       "sector": "South east",
+       "new_ha": 0.08,
+       "mean_likelihood": 0.0273
+      },
+      {
+       "sector": "Middle west",
+       "new_ha": 0.0,
+       "mean_likelihood": 0.0012
+      },
+      {
+       "sector": "Middle east",
+       "new_ha": 0.0,
+       "mean_likelihood": 0.0055
+      },
+      {
+       "sector": "South centre",
+       "new_ha": 0.0,
+       "mean_likelihood": 0.0026
+      }
+     ],
+     "layers": {
+      "likelihood": {
+       "file": "likelihood_1.png",
+       "bounds": [
+        -74.11864647587117,
+        40.62535829269312,
+        -73.83018781899293,
+        40.8945631749093
+       ],
+       "coordinates": [
+        [
+         -74.11864647587117,
+         40.8945631749093
+        ],
+        [
+         -73.83018781899293,
+         40.8945631749093
+        ],
+        [
+         -73.83018781899293,
+         40.62535829269312
+        ],
+        [
+         -74.11864647587117,
+         40.62535829269312
+        ]
+       ]
+      },
+      "new_built": {
+       "file": "new_built_1.png",
+       "bounds": [
+        -74.11864647587117,
+        40.62535829269312,
+        -73.83018781899293,
+        40.8945631749093
+       ],
+       "coordinates": [
+        [
+         -74.11864647587117,
+         40.8945631749093
+        ],
+        [
+         -73.83018781899293,
+         40.8945631749093
+        ],
+        [
+         -73.83018781899293,
+         40.62535829269312
+        ],
+        [
+         -74.11864647587117,
+         40.62535829269312
+        ]
+       ]
+      },
+      "likelihood_top": 0.1177
+     }
+    },
+    {
+     "years_ahead": 2,
+     "year": 2027,
+     "built_ha": 7698.6,
+     "low_ha": 7663.4,
+     "high_ha": 7733.9,
+     "change_ha": 6.2,
+     "change_pct": 0.1,
+     "interval": "80 %",
+     "tested_horizon": true,
+     "training": {
+      "trained_on": [
+       [
+        2018,
+        2020
+       ],
+       [
+        2019,
+        2021
+       ],
+       [
+        2020,
+        2022
+       ],
+       [
+        2021,
+        2023
+       ],
+       [
+        2022,
+        2024
+       ],
+       [
+        2023,
+        2025
+       ]
+      ],
+      "samples": 199998,
+      "span_years": 2
+     },
+     "sectors": [
+      {
+       "sector": "North centre",
+       "new_ha": 1.52,
+       "mean_likelihood": 0.0081
+      },
+      {
+       "sector": "North east",
+       "new_ha": 1.52,
+       "mean_likelihood": 0.0219
+      },
+      {
+       "sector": "North west",
+       "new_ha": 1.44,
+       "mean_likelihood": 0.0135
+      },
+      {
+       "sector": "Centre",
+       "new_ha": 0.52,
+       "mean_likelihood": 0.016
+      },
+      {
+       "sector": "South west",
+       "new_ha": 0.48,
+       "mean_likelihood": 0.0053
+      },
+      {
+       "sector": "Middle west",
+       "new_ha": 0.44,
+       "mean_likelihood": 0.0022
+      },
+      {
+       "sector": "South centre",
+       "new_ha": 0.12,
+       "mean_likelihood": 0.0046
+      },
+      {
+       "sector": "South east",
+       "new_ha": 0.12,
+       "mean_likelihood": 0.0418
+      },
+      {
+       "sector": "Middle east",
+       "new_ha": 0.04,
+       "mean_likelihood": 0.0086
+      }
+     ],
+     "layers": {
+      "likelihood": {
+       "file": "likelihood_2.png",
+       "bounds": [
+        -74.11864647587117,
+        40.62535829269312,
+        -73.83018781899293,
+        40.8945631749093
+       ],
+       "coordinates": [
+        [
+         -74.11864647587117,
+         40.8945631749093
+        ],
+        [
+         -73.83018781899293,
+         40.8945631749093
+        ],
+        [
+         -73.83018781899293,
+         40.62535829269312
+        ],
+        [
+         -74.11864647587117,
+         40.62535829269312
+        ]
+       ]
+      },
+      "new_built": {
+       "file": "new_built_2.png",
+       "bounds": [
+        -74.11864647587117,
+        40.62535829269312,
+        -73.83018781899293,
+        40.8945631749093
+       ],
+       "coordinates": [
+        [
+         -74.11864647587117,
+         40.8945631749093
+        ],
+        [
+         -73.83018781899293,
+         40.8945631749093
+        ],
+        [
+         -73.83018781899293,
+         40.62535829269312
+        ],
+        [
+         -74.11864647587117,
+         40.62535829269312
+        ]
+       ]
+      },
+      "likelihood_top": 0.1937
+     }
+    },
+    {
+     "years_ahead": 3,
+     "year": 2028,
+     "built_ha": 7701.3,
+     "low_ha": 7656.0,
+     "high_ha": 7746.5,
+     "change_ha": 8.8,
+     "change_pct": 0.1,
+     "interval": "80 %",
+     "tested_horizon": true,
+     "training": {
+      "trained_on": [
+       [
+        2018,
+        2021
+       ],
+       [
+        2019,
+        2022
+       ],
+       [
+        2020,
+        2023
+       ],
+       [
+        2021,
+        2024
+       ],
+       [
+        2022,
+        2025
+       ]
+      ],
+      "samples": 200000,
+      "span_years": 3
+     },
+     "sectors": [
+      {
+       "sector": "North west",
+       "new_ha": 3.04,
+       "mean_likelihood": 0.0212
+      },
+      {
+       "sector": "North centre",
+       "new_ha": 1.84,
+       "mean_likelihood": 0.0108
+      },
+      {
+       "sector": "North east",
+       "new_ha": 1.68,
+       "mean_likelihood": 0.0273
+      },
+      {
+       "sector": "Centre",
+       "new_ha": 0.88,
+       "mean_likelihood": 0.0212
+      },
+      {
+       "sector": "Middle west",
+       "new_ha": 0.44,
+       "mean_likelihood": 0.0031
+      },
+      {
+       "sector": "South west",
+       "new_ha": 0.36,
+       "mean_likelihood": 0.0052
+      },
+      {
+       "sector": "Middle east",
+       "new_ha": 0.28,
+       "mean_likelihood": 0.012
+      },
+      {
+       "sector": "South east",
+       "new_ha": 0.2,
+       "mean_likelihood": 0.0531
+      },
+      {
+       "sector": "South centre",
+       "new_ha": 0.12,
+       "mean_likelihood": 0.0066
+      }
+     ],
+     "layers": {
+      "likelihood": {
+       "file": "likelihood_3.png",
+       "bounds": [
+        -74.11864647587117,
+        40.62535829269312,
+        -73.83018781899293,
+        40.8945631749093
+       ],
+       "coordinates": [
+        [
+         -74.11864647587117,
+         40.8945631749093
+        ],
+        [
+         -73.83018781899293,
+         40.8945631749093
+        ],
+        [
+         -73.83018781899293,
+         40.62535829269312
+        ],
+        [
+         -74.11864647587117,
+         40.62535829269312
+        ]
+       ]
+      },
+      "new_built": {
+       "file": "new_built_3.png",
+       "bounds": [
+        -74.11864647587117,
+        40.62535829269312,
+        -73.83018781899293,
+        40.8945631749093
+       ],
+       "coordinates": [
+        [
+         -74.11864647587117,
+         40.8945631749093
+        ],
+        [
+         -73.83018781899293,
+         40.8945631749093
+        ],
+        [
+         -73.83018781899293,
+         40.62535829269312
+        ],
+        [
+         -74.11864647587117,
+         40.62535829269312
+        ]
+       ]
+      },
+      "likelihood_top": 0.2364
+     }
+    },
+    {
+     "years_ahead": 5,
+     "year": 2030,
+     "built_ha": 7705.8,
+     "low_ha": 7642.3,
+     "high_ha": 7769.3,
+     "change_ha": 13.3,
+     "change_pct": 0.2,
+     "interval": "80 %",
+     "tested_horizon": false,
+     "training": {
+      "trained_on": [
+       [
+        2018,
+        2022
+       ],
+       [
+        2019,
+        2023
+       ],
+       [
+        2020,
+        2024
+       ],
+       [
+        2021,
+        2025
+       ]
+      ],
+      "samples": 200000,
+      "span_years": 4
+     },
+     "sectors": [
+      {
+       "sector": "North west",
+       "new_ha": 3.72,
+       "mean_likelihood": 0.0218
+      },
+      {
+       "sector": "North centre",
+       "new_ha": 2.8,
+       "mean_likelihood": 0.0105
+      },
+      {
+       "sector": "Centre",
+       "new_ha": 2.6,
+       "mean_likelihood": 0.0222
+      },
+      {
+       "sector": "North east",
+       "new_ha": 2.36,
+       "mean_likelihood": 0.0305
+      },
+      {
+       "sector": "South east",
+       "new_ha": 0.8,
+       "mean_likelihood": 0.0569
+      },
+      {
+       "sector": "South west",
+       "new_ha": 0.44,
+       "mean_likelihood": 0.0057
+      },
+      {
+       "sector": "Middle east",
+       "new_ha": 0.32,
+       "mean_likelihood": 0.0123
+      },
+      {
+       "sector": "Middle west",
+       "new_ha": 0.24,
+       "mean_likelihood": 0.0029
+      },
+      {
+       "sector": "South centre",
+       "new_ha": 0.08,
+       "mean_likelihood": 0.0059
+      }
+     ],
+     "layers": {
+      "likelihood": {
+       "file": "likelihood_5.png",
+       "bounds": [
+        -74.11864647587117,
+        40.62535829269312,
+        -73.83018781899293,
+        40.8945631749093
+       ],
+       "coordinates": [
+        [
+         -74.11864647587117,
+         40.8945631749093
+        ],
+        [
+         -73.83018781899293,
+         40.8945631749093
+        ],
+        [
+         -73.83018781899293,
+         40.62535829269312
+        ],
+        [
+         -74.11864647587117,
+         40.62535829269312
+        ]
+       ]
+      },
+      "new_built": {
+       "file": "new_built_5.png",
+       "bounds": [
+        -74.11864647587117,
+        40.62535829269312,
+        -73.83018781899293,
+        40.8945631749093
+       ],
+       "coordinates": [
+        [
+         -74.11864647587117,
+         40.8945631749093
+        ],
+        [
+         -73.83018781899293,
+         40.8945631749093
+        ],
+        [
+         -73.83018781899293,
+         40.62535829269312
+        ],
+        [
+         -74.11864647587117,
+         40.62535829269312
+        ]
+       ]
+      },
+      "likelihood_top": 0.2506
+     }
+    }
+   ],
+   "status": "ok"
+  },
+  "monitoring": [
+   {
+    "trigger": "schedule",
+    "status": "succeeded",
+    "started": "2026-12-24T09:29:37+00:00",
+    "finished": "2026-12-24T09:38:01+00:00",
+    "images": 47,
+    "patches": 140,
+    "created": 82,
+    "updated": 23
+   }
+  ]
+ }
+}

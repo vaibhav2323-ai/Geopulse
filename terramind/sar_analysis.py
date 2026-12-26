@@ -1,0 +1,89 @@
+"""Radar change detection between two Sentinel-1 composites of the same orbit track (log-ratio in dB).
+
+Radar works through cloud, so it can fill monsoon gaps. An increase in backscatter often means new structures or rougher
+ground; a strong decrease often means water or smooth cleared ground. Neither proves the cause."""
+from __future__ import annotations
+
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, timedelta
+from typing import Any
+
+import numpy as np
+from scipy.ndimage import uniform_filter
+
+from .config import MAX_PATCHES
+from .mask_detections import detections_from_mask
+from .raster_analysis import Grid, roi_mask
+from .sar_service import SarCatalog, SarScene, composite
+
+DETECTOR = "sar-logratio-v1"
+DEFAULT_THRESHOLD_DB = 3.0
+
+
+def combined_change(before: dict[str, np.ndarray], after: dict[str, np.ndarray], smooth: int = 3) -> np.ndarray:
+    """Mean of the VV and VH changes in dB, smoothed over a small window (after - before)."""
+    d = np.mean([after[p] - before[p] for p in before], axis=0)
+    ok = np.isfinite(d)
+    if smooth > 1:
+        w = np.maximum(uniform_filter(ok.astype(np.float32), smooth), 1e-6)
+        d = np.where(ok, uniform_filter(np.where(ok, d, 0).astype(np.float32), smooth) / w, np.nan)
+    return d.astype(np.float32)
+
+
+def pick_scenes(scenes: list[SarScene], around: date, looks: int = 4, window_days: int = 36) -> list[SarScene]:
+    near = [s for s in scenes if abs((date.fromisoformat(s.date) - around).days) <= window_days]
+    return sorted(sorted(near, key=lambda s: abs((date.fromisoformat(s.date) - around).days))[:looks], key=lambda s: s.date)
+
+
+def _ref(scenes: list[SarScene]) -> dict[str, Any]:
+    mid = scenes[len(scenes) // 2]
+    return {"item_id": mid.product_id, "date": mid.date, "cloud_cover_pct": None, "collection": "sentinel-1-grd", "platform": mid.platform,
+            "composite_of": [s.product_id for s in scenes], "track": mid.track}
+
+
+def detect(before: list[SarScene], after: list[SarScene], grid: Grid, roi_geometry: dict, *, threshold_db: float = DEFAULT_THRESHOLD_DB,
+           min_pixels: int = 8, max_detections: int = MAX_PATCHES, composites: dict | None = None) -> dict:
+    if not before or not after:
+        raise RuntimeError("Radar comparison needs at least one scene on both sides.")
+    if before[0].track != after[0].track:
+        raise ValueError("Radar scenes of different orbit tracks must not be compared: the viewing geometry differs.")
+    cache = composites if composites is not None else {}
+    for sc in (before, after):
+        k = tuple(s.product_id for s in sc)
+        if k not in cache:
+            cache[k] = composite(sc, grid)
+    cb, ca = (cache[tuple(s.product_id for s in sc)] for sc in (before, after))
+    d = combined_change(cb, ca)
+    valid = np.isfinite(d) & roi_mask(roi_geometry, grid)
+    dets = []
+    for sign, direction, cat in ((1, "increase", "radar_backscatter_increase_signal"), (-1, "decrease", "radar_backscatter_decrease_signal")):
+        dets += detections_from_mask(valid & (sign * np.nan_to_num(d) >= threshold_db), d, grid, category=cat, direction=direction, detector=DETECTOR,
+                                     index="sar", threshold=threshold_db, before=_ref(before), after=_ref(after), min_pixels=min_pixels,
+                                     max_detections=max_detections,
+                                     score_fn=lambda m, n: 0.5 * min(1, abs(m) / (2 * threshold_db)) + 0.25 * min(1, n / (4 * min_pixels)) + 0.25 * min(1, min(len(before), len(after)) / 4),
+                                     score_method="sar_heuristic_v1 (uncalibrated)",
+                                     flags=["few_radar_looks"] if min(len(before), len(after)) < 3 else [])
+    return {"change_db": d, "valid": valid, "detections": dets, "threshold_db": threshold_db, "before": cb, "after": ca}
+
+
+def series(geometry: dict, dates: list[date], *, catalog: SarCatalog | None = None, direction: str | None = None, looks: int = 4) -> dict:
+    """Same-track scene groups around each requested date. Dates without radar scenes are listed in `missing`."""
+    cat = catalog or SarCatalog()
+    best, seen = None, set()
+    # The acquisition plan changes over the years, so the track that passes near the first date can be absent near the others.
+    for start in dict.fromkeys((dates[0], dates[-1], dates[len(dates) // 2])):
+        anchor = cat.find_anchor(geometry, start - timedelta(days=6), direction=direction)
+        if anchor is None or anchor.track in seen:
+            continue
+        seen.add(anchor.track)
+        with ThreadPoolExecutor(3) as pool:
+            found = list(pool.map(lambda d: pick_scenes(cat.same_track(anchor, geometry, d - timedelta(days=36), d + timedelta(days=36)), d, looks), dates))
+        groups = [{"date": d.isoformat(), "scenes": sc} for d, sc in zip(dates, found) if sc]
+        res = {"track": anchor.track, "groups": groups, "missing": [d.isoformat() for d, sc in zip(dates, found) if not sc]}
+        if best is None or len(groups) > len(best["groups"]):
+            best = res
+        if not best["missing"]:
+            break
+    if best is None:
+        raise RuntimeError("No Sentinel-1 pass covers the whole area near these dates.")
+    return best

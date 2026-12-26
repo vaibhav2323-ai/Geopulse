@@ -1,0 +1,1228 @@
+[
+ {
+  "event_id": "TM-53AC2792C7",
+  "generated_at": "2026-12-24T10:23:40+00:00",
+  "model": {
+   "model": "qwen3-4b-instruct-2507-q4.gguf",
+   "seconds": 117.0,
+   "prompt_tokens": 1715,
+   "completion_tokens": 475,
+   "finish": "stop"
+  },
+  "observations": [
+   {
+    "text": "Greenness (NDVI) decreased steadily from 2020 to 2026 in the Akurdi/Pimpri area.",
+    "evidence": [
+     "E1",
+     "E2",
+     "E3",
+     "E4"
+    ]
+   },
+   {
+    "text": "The change occurred at 18.6782\u00b0 N, 73.7918\u00b0 E, about 6.3 km from Pimpri, India.",
+    "evidence": [
+     "E1"
+    ]
+   },
+   {
+    "text": "NDVI fell by 0.39 in 2020, then 0.34 in 2021, 0.35 in 2022, 0.28 in 2023, 0.32 in 2025, and 0.32 in 2026.",
+    "evidence": [
+     "E2",
+     "E3",
+     "E4",
+     "E5",
+     "E8"
+    ],
+    "citation_completed": true
+   },
+   {
+    "text": "Land-cover maps show the area changed from mostly crops in 2017 to fully built-up by 2025.",
+    "evidence": [
+     "E14"
+    ]
+   }
+  ],
+  "interpretations": [
+   {
+    "text": "Possible explanation, not confirmed: radar backscatter increased from -9.79 dB in 2018 to -5.13 dB in 2026, indicating rougher or built-up ground.",
+    "evidence": [
+     "E11"
+    ],
+    "moved": "states a cause or activity that the satellite evidence does not show directly"
+   },
+   {
+    "text": "The vegetation loss may be due to land conversion from crops to built-up areas.",
+    "evidence": [
+     "E14",
+     "E6"
+    ]
+   }
+  ],
+  "predictions": [
+   {
+    "text": "The vegetation loss may continue if current trends persist, as predicted for 2027.",
+    "evidence": [
+     "E12"
+    ]
+   }
+  ],
+  "rejected": [],
+  "evidence": [
+   {
+    "kind": "observation",
+    "text": "Change event of type 'Vegetation-loss signal (NDVI decrease)' at 18.6782\u00b0 N, 73.7918\u00b0 E, about 6.3 km from Pimpri, India, in the area 'Akurdi / Pimpri'. Affected area 2.86 ha. First seen on 2020-01-30, last supported on 2026-12-19. The change began after 2019-01-25 and by 2020-01-30. Supported by 8 detections on 8 dates.",
+    "source": "GeoPulse event TM-53AC2792C7",
+    "date": "2026-12-19",
+    "ref": {
+     "event_id": "TM-53AC2792C7"
+    },
+    "id": "E1"
+   },
+   {
+    "kind": "observation",
+    "text": "Vegetation-loss signal (NDVI decrease) between 2019-01-25 and 2020-01-30: greenness (vegetation index NDVI) fell by 0.39 on average (threshold 0.2), on 0.40 ha.",
+    "source": "S2B_43QCA_20190125_1_L2A and S2B_43QCA_20200130_1_L2A",
+    "date": "2020-01-30",
+    "ref": {
+     "event_id": "TM-53AC2792C7",
+     "detection_id": "DET-D91A49DE24",
+     "item_ids": [
+      "S2B_43QCA_20190125_1_L2A",
+      "S2B_43QCA_20200130_1_L2A"
+     ]
+    },
+    "id": "E2"
+   },
+   {
+    "kind": "observation",
+    "text": "Vegetation-loss signal (NDVI decrease) between 2020-01-30 and 2021-01-24: greenness (vegetation index NDVI) fell by 0.34 on average (threshold 0.2), on 0.72 ha.",
+    "source": "S2B_43QCA_20200130_1_L2A and S2B_43QCA_20210124_1_L2A",
+    "date": "2021-01-24",
+    "ref": {
+     "event_id": "TM-53AC2792C7",
+     "detection_id": "DET-A2E1E537FC",
+     "item_ids": [
+      "S2B_43QCA_20200130_1_L2A",
+      "S2B_43QCA_20210124_1_L2A"
+     ]
+    },
+    "id": "E3"
+   },
+   {
+    "kind": "observation",
+    "text": "Vegetation-loss signal (NDVI decrease) between 2021-01-24 and 2022-01-29: greenness (vegetation index NDVI) fell by 0.35 on average (threshold 0.2), on 0.50 ha.",
+    "source": "S2B_43QCA_20210124_1_L2A and S2B_43QCA_20220129_0_L2A",
+    "date": "2022-01-29",
+    "ref": {
+     "event_id": "TM-53AC2792C7",
+     "detection_id": "DET-15C456A986",
+     "item_ids": [
+      "S2B_43QCA_20210124_1_L2A",
+      "S2B_43QCA_20220129_0_L2A"
+     ]
+    },
+    "id": "E4"
+   },
+   {
+    "kind": "observation",
+    "text": "Vegetation-loss signal (NDVI decrease) between 2022-01-29 and 2023-01-19: greenness (vegetation index NDVI) fell by 0.28 on average (threshold 0.2), on 0.45 ha. Caution: cross platform pair.",
+    "source": "S2B_43QCA_20220129_0_L2A and S2A_43QCA_20230119_0_L2A",
+    "date": "2023-01-19",
+    "ref": {
+     "event_id": "TM-53AC2792C7",
+     "detection_id": "DET-AA9F523F61",
+     "item_ids": [
+      "S2B_43QCA_20220129_0_L2A",
+      "S2A_43QCA_20230119_0_L2A"
+     ]
+    },
+    "id": "E5"
+   },
+   {
+    "kind": "observation",
+    "text": "New-construction signal (neural network) between 2023-01-19 and 2024-02-03: the neural network gave a mean score of 0.41 for new buildings (threshold 0.33), on 0.04 ha. Caution: small relative to pixel size.",
+    "source": "S2A_43QCA_20230119_0_L2A and S2A_43QCA_20240203_0_L2A",
+    "date": "2024-02-03",
+    "ref": {
+     "event_id": "TM-53AC2792C7",
+     "detection_id": "DET-EA77AB9555",
+     "item_ids": [
+      "S2A_43QCA_20230119_0_L2A",
+      "S2A_43QCA_20240203_0_L2A"
+     ]
+    },
+    "id": "E6"
+   },
+   {
+    "kind": "observation",
+    "text": "Vegetation-loss signal (NDVI decrease) between 2024-02-03 and 2025-01-18: greenness (vegetation index NDVI) fell by 0.32 on average (threshold 0.2), on 0.34 ha.",
+    "source": "S2A_43QCA_20240203_0_L2A and S2A_43QCA_20250118_0_L2A",
+    "date": "2025-01-18",
+    "ref": {
+     "event_id": "TM-53AC2792C7",
+     "detection_id": "DET-66A477D9E1",
+     "item_ids": [
+      "S2A_43QCA_20240203_0_L2A",
+      "S2A_43QCA_20250118_0_L2A"
+     ]
+    },
+    "id": "E7"
+   },
+   {
+    "kind": "observation",
+    "text": "Vegetation-loss signal (NDVI decrease) between 2025-01-18 and 2026-01-08: greenness (vegetation index NDVI) fell by 0.32 on average (threshold 0.2), on 0.51 ha. Caution: cross platform pair.",
+    "source": "S2A_43QCA_20250118_0_L2A and S2B_43QCA_20260108_0_L2A",
+    "date": "2026-01-08",
+    "ref": {
+     "event_id": "TM-53AC2792C7",
+     "detection_id": "DET-96D74C3752",
+     "item_ids": [
+      "S2A_43QCA_20250118_0_L2A",
+      "S2B_43QCA_20260108_0_L2A"
+     ]
+    },
+    "id": "E8"
+   },
+   {
+    "kind": "observation",
+    "text": "Vegetation-loss signal (NDVI decrease) between 2026-12-09 and 2026-12-19: greenness (vegetation index NDVI) fell by 0.23 on average (threshold 0.2), on 0.10 ha. Caution: small relative to pixel size.",
+    "source": "S2C_43QCA_20261209_0_L2A and S2C_43QCA_20261219_0_L2A",
+    "date": "2026-12-19",
+    "ref": {
+     "event_id": "TM-53AC2792C7",
+     "detection_id": "DET-438D90F324",
+     "item_ids": [
+      "S2C_43QCA_20261209_0_L2A",
+      "S2C_43QCA_20261219_0_L2A"
+     ]
+    },
+    "id": "E9"
+   },
+   {
+    "kind": "observation",
+    "text": "Level of the greenness (vegetation index NDVI) inside the outline on 13 dates: 0.47 on 2018-03-06 at first and 0.27 on 2026-12-24 at last, which is lower. Lowest 0.23 on 2026-01-08, highest 0.62 on 2019-01-25.",
+    "source": "Satellite series of this event",
+    "date": "2026-12-24",
+    "ref": {
+     "event_id": "TM-53AC2792C7",
+     "series": "ndvi"
+    },
+    "id": "E10"
+   },
+   {
+    "kind": "observation",
+    "text": "Level of the radar backscatter VV in dB inside the outline on 9 dates: -9.79 on 2018-03-06 at first and -5.13 on 2026-01-08 at last, which is higher. Lowest -9.79 on 2018-03-06, highest -5.13 on 2026-01-08.",
+    "source": "Satellite series of this event",
+    "date": "2026-01-08",
+    "ref": {
+     "event_id": "TM-53AC2792C7",
+     "series": "sar_vv_db"
+    },
+    "id": "E11"
+   },
+   {
+    "kind": "prediction",
+    "text": "Forecast for 2027-12-24: mean NDVI inside the event outline 0.23, 80 % range 0.17 to 0.29, if the past pattern continues (robust trend model).",
+    "source": "GeoPulse event forecast",
+    "date": "2027-12-24",
+    "ref": {
+     "event_id": "TM-53AC2792C7"
+    },
+    "id": "E12"
+   },
+   {
+    "kind": "context",
+    "text": "Caution flags of this event: cross platform pair, small relative to pixel size.",
+    "source": "GeoPulse event TM-53AC2792C7",
+    "date": null,
+    "ref": {
+     "event_id": "TM-53AC2792C7"
+    },
+    "id": "E13"
+   },
+   {
+    "kind": "context",
+    "text": "Annual land-cover maps inside the event outline. 2017: crops 81.5 %, built-up 18.5 %; 2021: built-up 100 %; 2025: built-up 100 %. The main class changed in 2018 (crops to built-up).",
+    "source": "Impact Observatory annual land cover (CC BY 4.0), itself a model output",
+    "date": "2025",
+    "ref": {
+     "event_id": "TM-53AC2792C7"
+    },
+    "id": "E14"
+   },
+   {
+    "kind": "context",
+    "text": "Events within 500 m: Vegetation-loss signal (NDVI decrease), 0 m away, first seen 2020-01-30; Vegetation-loss signal (NDVI decrease), 0 m away, first seen 2020-01-30; Radar backscatter increase (Sentinel-1), 0 m away, first seen 2020-02-10. Being near does not prove a common cause.",
+    "source": "GeoPulse event database",
+    "date": null,
+    "ref": {
+     "event_ids": [
+      "TM-0DB88506FD",
+      "TM-B44E4661CB",
+      "TM-A546F2816D"
+     ]
+    },
+    "id": "E15"
+   }
+  ],
+  "notes": [],
+  "supporting_detections": 8,
+  "uncertainty": "medium",
+  "reasons": [
+   "2 independent detectors",
+   "8 supporting dates",
+   "a detection also fitted another event",
+   "2 caution flags"
+  ],
+  "roi_name": "Akurdi / Pimpri",
+  "without_evidence": {
+   "text": "A significant decrease in vegetation cover (NDVI) was detected in Akurdi/Pimpri, India, covering 2.86 hectares. This vegetation loss began on January 30, 2020, and was observed through 2026, indicating a sustained trend over seven years. The change developed gradually, with a consistent decline in greenness, suggesting long-term environmental stress. The most likely causes include urban expansion, land conversion for infrastructure, or increased land use pressure from development activities. This shift reflects human-induced land-use change, likely driven by urbanization and construction in the region.",
+   "unsupported": [
+    "7 years"
+   ],
+   "model": {
+    "seconds": 45.6,
+    "completion_tokens": 126
+   }
+  }
+ },
+ {
+  "event_id": "TM-90BD648936",
+  "generated_at": "2026-12-24T10:29:12+00:00",
+  "model": {
+   "model": "qwen3-4b-instruct-2507-q4.gguf",
+   "seconds": 285.6,
+   "prompt_tokens": 1626,
+   "completion_tokens": 569,
+   "finish": "stop"
+  },
+  "observations": [
+   {
+    "text": "Greenness (NDVI) increased in a 17.13 ha area near Akurdi/Pimpri, India, from 2018 to 2021.",
+    "evidence": [
+     "E1"
+    ]
+   },
+   {
+    "text": "The change occurred at 18.6367\u00b0 N, 73.7537\u00b0 E, about 5.6 km from Pimpri-Chinchwad, India.",
+    "evidence": [
+     "E1"
+    ]
+   },
+   {
+    "text": "NDVI rose by 0.35 (2018\u20132019), then 0.28\u20130.30 (2019\u20132020), and 0.54 (2020\u20132021), with a peak greenness of 0.74 in 2021.",
+    "evidence": [
+     "E2",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E8"
+    ],
+    "citation_completed": true
+   }
+  ],
+  "interpretations": [
+   {
+    "text": "Possible explanation, not confirmed: land-cover maps show a shift from crops to water in 2018, then back to crops in 2021, with increasing built-up area by 2025.",
+    "evidence": [
+     "E13"
+    ]
+   },
+   {
+    "text": "The greenness increase may reflect re-growth of vegetation after a crop or water change.",
+    "evidence": [
+     "E13"
+    ]
+   },
+   {
+    "text": "The greenness rise may be due to land-use change from water to crops, which supports plant growth.",
+    "evidence": [
+     "E13"
+    ]
+   }
+  ],
+  "predictions": [
+   {
+    "text": "A prediction for 2027 shows NDVI around 0.28, with a range of 0.05 to 0.51, assuming past trends continue.",
+    "evidence": [
+     "E11"
+    ]
+   }
+  ],
+  "rejected": [
+   {
+    "text": "Radar backscatter (VV) decreased slightly over time, from -11.23 to -10.61 dB, suggesting less surface roughness or change in ground type.",
+    "evidence": [
+     "E9"
+    ],
+    "reason": "says 'decreased' for -11.23 to -10.61"
+   }
+  ],
+  "evidence": [
+   {
+    "kind": "observation",
+    "text": "Change event of type 'Vegetation-gain signal (NDVI increase)' at 18.6367\u00b0 N, 73.7537\u00b0 E, about 5.6 km from Pimpri-Chinchwad, India, in the area 'Akurdi / Pimpri'. Affected area 17.13 ha. First seen on 2019-01-25, last supported on 2021-01-24. The change began after 2018-03-06 and by 2019-01-25. Supported by 6 detections on 3 dates.",
+    "source": "GeoPulse event TM-90BD648936",
+    "date": "2021-01-24",
+    "ref": {
+     "event_id": "TM-90BD648936"
+    },
+    "id": "E1"
+   },
+   {
+    "kind": "observation",
+    "text": "Vegetation-gain signal (NDVI increase) between 2018-03-06 and 2019-01-25: greenness (vegetation index NDVI) rose by 0.35 on average (threshold 0.2), on 0.56 ha. Caution: cross platform pair.",
+    "source": "S2A_43QCA_20180306_1_L2A and S2B_43QCA_20190125_1_L2A",
+    "date": "2019-01-25",
+    "ref": {
+     "event_id": "TM-90BD648936",
+     "detection_id": "DET-E3EBA499B0",
+     "item_ids": [
+      "S2A_43QCA_20180306_1_L2A",
+      "S2B_43QCA_20190125_1_L2A"
+     ]
+    },
+    "id": "E2"
+   },
+   {
+    "kind": "observation",
+    "text": "Vegetation-gain signal (NDVI increase) between 2018-03-06 and 2019-01-25: greenness (vegetation index NDVI) rose by 0.24 on average (threshold 0.2), on 0.55 ha. Caution: cross platform pair.",
+    "source": "S2A_43QCA_20180306_1_L2A and S2B_43QCA_20190125_1_L2A",
+    "date": "2019-01-25",
+    "ref": {
+     "event_id": "TM-90BD648936",
+     "detection_id": "DET-0AB8195D94",
+     "item_ids": [
+      "S2A_43QCA_20180306_1_L2A",
+      "S2B_43QCA_20190125_1_L2A"
+     ]
+    },
+    "id": "E3"
+   },
+   {
+    "kind": "observation",
+    "text": "Vegetation-gain signal (NDVI increase) between 2019-01-25 and 2020-01-30: greenness (vegetation index NDVI) rose by 0.28 on average (threshold 0.2), on 0.99 ha.",
+    "source": "S2B_43QCA_20190125_1_L2A and S2B_43QCA_20200130_1_L2A",
+    "date": "2020-01-30",
+    "ref": {
+     "event_id": "TM-90BD648936",
+     "detection_id": "DET-D0D7015F0D",
+     "item_ids": [
+      "S2B_43QCA_20190125_1_L2A",
+      "S2B_43QCA_20200130_1_L2A"
+     ]
+    },
+    "id": "E4"
+   },
+   {
+    "kind": "observation",
+    "text": "Vegetation-gain signal (NDVI increase) between 2019-01-25 and 2020-01-30: greenness (vegetation index NDVI) rose by 0.30 on average (threshold 0.2), on 0.60 ha.",
+    "source": "S2B_43QCA_20190125_1_L2A and S2B_43QCA_20200130_1_L2A",
+    "date": "2020-01-30",
+    "ref": {
+     "event_id": "TM-90BD648936",
+     "detection_id": "DET-E13E34A192",
+     "item_ids": [
+      "S2B_43QCA_20190125_1_L2A",
+      "S2B_43QCA_20200130_1_L2A"
+     ]
+    },
+    "id": "E5"
+   },
+   {
+    "kind": "observation",
+    "text": "Vegetation-gain signal (NDVI increase) between 2020-01-30 and 2021-01-24: greenness (vegetation index NDVI) rose by 0.54 on average (threshold 0.2), on 14.37 ha.",
+    "source": "S2B_43QCA_20200130_1_L2A and S2B_43QCA_20210124_1_L2A",
+    "date": "2021-01-24",
+    "ref": {
+     "event_id": "TM-90BD648936",
+     "detection_id": "DET-281996D9A3",
+     "item_ids": [
+      "S2B_43QCA_20200130_1_L2A",
+      "S2B_43QCA_20210124_1_L2A"
+     ]
+    },
+    "id": "E6"
+   },
+   {
+    "kind": "observation",
+    "text": "Vegetation-gain signal (NDVI increase) between 2020-01-30 and 2021-01-24: greenness (vegetation index NDVI) rose by 0.25 on average (threshold 0.2), on 0.49 ha.",
+    "source": "S2B_43QCA_20200130_1_L2A and S2B_43QCA_20210124_1_L2A",
+    "date": "2021-01-24",
+    "ref": {
+     "event_id": "TM-90BD648936",
+     "detection_id": "DET-54FDFDF308",
+     "item_ids": [
+      "S2B_43QCA_20200130_1_L2A",
+      "S2B_43QCA_20210124_1_L2A"
+     ]
+    },
+    "id": "E7"
+   },
+   {
+    "kind": "observation",
+    "text": "Level of the greenness (vegetation index NDVI) inside the outline on 9 dates: 0.27 on 2018-03-06 at first and 0.28 on 2026-01-08 at last, which is about the same. Lowest 0.27 on 2018-03-06, highest 0.74 on 2021-01-24.",
+    "source": "Satellite series of this event",
+    "date": "2026-01-08",
+    "ref": {
+     "event_id": "TM-90BD648936",
+     "series": "ndvi"
+    },
+    "id": "E8"
+   },
+   {
+    "kind": "observation",
+    "text": "Level of the radar backscatter VV in dB inside the outline on 9 dates: -11.23 on 2018-03-06 at first and -10.61 on 2026-01-08 at last, which is about the same. Lowest -11.24 on 2019-01-25, highest -8.74 on 2021-01-24.",
+    "source": "Satellite series of this event",
+    "date": "2026-01-08",
+    "ref": {
+     "event_id": "TM-90BD648936",
+     "series": "sar_vv_db"
+    },
+    "id": "E9"
+   },
+   {
+    "kind": "context",
+    "text": "Event TM-CB0265BBCF overlaps this one with the opposite signal direction.",
+    "source": "GeoPulse event TM-90BD648936",
+    "date": null,
+    "ref": {
+     "event_id": "TM-CB0265BBCF"
+    },
+    "id": "E10"
+   },
+   {
+    "kind": "prediction",
+    "text": "Forecast for 2027-01-08: mean NDVI inside the event outline 0.28, 80 % range 0.05 to 0.51, if the past pattern continues (seasonal naive model).",
+    "source": "GeoPulse event forecast",
+    "date": "2027-01-08",
+    "ref": {
+     "event_id": "TM-90BD648936"
+    },
+    "id": "E11"
+   },
+   {
+    "kind": "context",
+    "text": "Caution flags of this event: cross platform pair.",
+    "source": "GeoPulse event TM-90BD648936",
+    "date": null,
+    "ref": {
+     "event_id": "TM-90BD648936"
+    },
+    "id": "E12"
+   },
+   {
+    "kind": "context",
+    "text": "Annual land-cover maps inside the event outline. 2017: crops 49.3 %, water 47.8 %, built-up 2.9 %; 2021: crops 72 %, water 22.7 %, built-up 5.3 %; 2025: water 54.2 %, built-up 24.9 %, rangeland 16.2 %. The main class changed in 2018 (crops to water), 2021 (water to crops), 2022 (crops to water).",
+    "source": "Impact Observatory annual land cover (CC BY 4.0), itself a model output",
+    "date": "2025",
+    "ref": {
+     "event_id": "TM-90BD648936"
+    },
+    "id": "E13"
+   },
+   {
+    "kind": "context",
+    "text": "Events within 500 m: Vegetation-loss signal (NDVI decrease), 0 m away, first seen 2019-01-25; Vegetation-gain signal (NDVI increase), 0 m away, first seen 2019-01-25; Vegetation-gain signal (NDVI increase), 0 m away, first seen 2019-01-25. Being near does not prove a common cause.",
+    "source": "GeoPulse event database",
+    "date": null,
+    "ref": {
+     "event_ids": [
+      "TM-4C2FA3718F",
+      "TM-B69EE0A76B",
+      "TM-E606109407"
+     ]
+    },
+    "id": "E14"
+   }
+  ],
+  "notes": [],
+  "supporting_detections": 6,
+  "uncertainty": "high",
+  "reasons": [
+   "1 independent detector",
+   "3 supporting dates",
+   "a detection also fitted another event"
+  ],
+  "roi_name": "Akurdi / Pimpri",
+  "without_evidence": {
+   "text": "Vegetation increased in Akurdi/Pimpri, India, with a detectable rise in NDVI (Normalized Difference Vegetation Index) over 17.13 hectares. This change was first observed on January 25, 2019, and persisted until January 24, 2021. The vegetation gain developed gradually, indicating a sustained improvement in plant cover over time. The development likely resulted from improved land management, reforestation efforts, or agricultural expansion in the area. This shift suggests enhanced ecosystem health and possibly increased green space due to human intervention or favorable environmental conditions.",
+   "unsupported": [],
+   "model": {
+    "seconds": 46.6,
+    "completion_tokens": 127
+   }
+  }
+ },
+ {
+  "event_id": "TM-99E994DC9D",
+  "generated_at": "2026-12-24T10:33:23+00:00",
+  "model": {
+   "model": "qwen3-4b-instruct-2507-q4.gguf",
+   "seconds": 203.9,
+   "prompt_tokens": 1081,
+   "completion_tokens": 466,
+   "finish": "stop"
+  },
+  "observations": [
+   {
+    "text": "A new construction signal was detected in Akurdi/Pimpri, India, on 2026-01-08.",
+    "evidence": [
+     "E1",
+     "E2"
+    ]
+   },
+   {
+    "text": "The change occurred at 18.6537\u00b0 N, 73.7684\u00b0 E, about 5.4 km from Pimpri-Chinchwad.",
+    "evidence": [
+     "E1"
+    ]
+   },
+   {
+    "text": "The signal began after 2025-01-18 and was first detected on 2026-01-08.",
+    "evidence": [
+     "E1",
+     "E2"
+    ]
+   },
+   {
+    "text": "Greenness (NDVI) fell from 0.42 in 2021 to 0.11 in 2026, indicating less vegetation.",
+    "evidence": [
+     "E3"
+    ]
+   },
+   {
+    "text": "Land-cover maps show 100% built-up area from 2017 to 2025, with no change in class.",
+    "evidence": [
+     "E7"
+    ]
+   }
+  ],
+  "interpretations": [
+   {
+    "text": "Possible explanation, not confirmed: radar backscatter increased from -5.50 to -2.02, suggesting rougher or built-up ground.",
+    "evidence": [
+     "E4"
+    ],
+    "moved": "states a cause or activity that the satellite evidence does not show directly"
+   },
+   {
+    "text": "The construction may have replaced vegetation with built-up surfaces.",
+    "evidence": [
+     "E1",
+     "E3",
+     "E4"
+    ]
+   }
+  ],
+  "predictions": [
+   {
+    "text": "A prediction for 2027 shows NDVI at 0.11, if the past trend continues.",
+    "evidence": [
+     "E5"
+    ]
+   }
+  ],
+  "rejected": [],
+  "evidence": [
+   {
+    "kind": "observation",
+    "text": "Change event of type 'New-construction signal (neural network)' at 18.6537\u00b0 N, 73.7684\u00b0 E, about 5.4 km from Pimpri-Chinchwad, India, in the area 'Akurdi / Pimpri'. Affected area 0.04 ha. First seen on 2026-01-08, last supported on 2026-01-08. The change began after 2025-01-18 and by 2026-01-08. Supported by 1 detections on 1 dates.",
+    "source": "GeoPulse event TM-99E994DC9D",
+    "date": "2026-01-08",
+    "ref": {
+     "event_id": "TM-99E994DC9D"
+    },
+    "id": "E1"
+   },
+   {
+    "kind": "observation",
+    "text": "New-construction signal (neural network) between 2025-01-18 and 2026-01-08: the neural network gave a mean score of 0.38 for new buildings (threshold 0.33), on 0.04 ha. Caution: small relative to pixel size.",
+    "source": "S2A_43QCA_20250118_0_L2A and S2B_43QCA_20260108_0_L2A",
+    "date": "2026-01-08",
+    "ref": {
+     "event_id": "TM-99E994DC9D",
+     "detection_id": "DET-2023835183",
+     "item_ids": [
+      "S2A_43QCA_20250118_0_L2A",
+      "S2B_43QCA_20260108_0_L2A"
+     ]
+    },
+    "id": "E2"
+   },
+   {
+    "kind": "observation",
+    "text": "Level of the greenness (vegetation index NDVI) inside the outline on 9 dates: 0.20 on 2018-03-06 at first and 0.11 on 2026-01-08 at last, which is lower. Lowest 0.11 on 2026-01-08, highest 0.42 on 2021-01-24.",
+    "source": "Satellite series of this event",
+    "date": "2026-01-08",
+    "ref": {
+     "event_id": "TM-99E994DC9D",
+     "series": "ndvi"
+    },
+    "id": "E3"
+   },
+   {
+    "kind": "observation",
+    "text": "Level of the radar backscatter VV in dB inside the outline on 9 dates: -5.50 on 2018-03-06 at first and -2.02 on 2026-01-08 at last, which is higher. Lowest -5.50 on 2018-03-06, highest -2.02 on 2026-01-08.",
+    "source": "Satellite series of this event",
+    "date": "2026-01-08",
+    "ref": {
+     "event_id": "TM-99E994DC9D",
+     "series": "sar_vv_db"
+    },
+    "id": "E4"
+   },
+   {
+    "kind": "prediction",
+    "text": "Forecast for 2027-01-08: mean NDVI inside the event outline 0.11, 80 % range -0.17 to 0.39, if the past pattern continues (persistence model).",
+    "source": "GeoPulse event forecast",
+    "date": "2027-01-08",
+    "ref": {
+     "event_id": "TM-99E994DC9D"
+    },
+    "id": "E5"
+   },
+   {
+    "kind": "context",
+    "text": "Caution flags of this event: small relative to pixel size, single pair support.",
+    "source": "GeoPulse event TM-99E994DC9D",
+    "date": null,
+    "ref": {
+     "event_id": "TM-99E994DC9D"
+    },
+    "id": "E6"
+   },
+   {
+    "kind": "context",
+    "text": "Annual land-cover maps inside the event outline. 2017: built-up 100 %; 2021: built-up 100 %; 2025: built-up 100 %. The main class did not change.",
+    "source": "Impact Observatory annual land cover (CC BY 4.0), itself a model output",
+    "date": "2025",
+    "ref": {
+     "event_id": "TM-99E994DC9D"
+    },
+    "id": "E7"
+   },
+   {
+    "kind": "context",
+    "text": "Events within 500 m: Radar backscatter decrease (Sentinel-1), 164 m away, first seen 2021-02-04; Radar backscatter increase (Sentinel-1), 170 m away, first seen 2019-01-22; Radar backscatter decrease (Sentinel-1), 228 m away, first seen 2019-01-22. Being near does not prove a common cause.",
+    "source": "GeoPulse event database",
+    "date": null,
+    "ref": {
+     "event_ids": [
+      "TM-516243F3EA",
+      "TM-C981076564",
+      "TM-1FBA8485D0"
+     ]
+    },
+    "id": "E8"
+   }
+  ],
+  "notes": [],
+  "supporting_detections": 1,
+  "uncertainty": "high",
+  "reasons": [
+   "1 independent detector",
+   "1 supporting date",
+   "2 caution flags"
+  ],
+  "roi_name": "Akurdi / Pimpri",
+  "without_evidence": {
+   "text": "A new construction site was detected in Akurdi/Pimpri, India, with a signal area of 0.04 hectares. This change was first identified on January 8, 2026, and was observed only on that single date, with no subsequent detections. The development appears to be a sudden, isolated event, suggesting a single construction activity or initial land clearing. The change was detected using a neural network analysis of satellite imagery, which identifies patterns indicative of new construction. This likely reflects a short-term development project, possibly for residential or commercial use, in a rapidly urbanizing area.",
+   "unsupported": [],
+   "model": {
+    "seconds": 13.5,
+    "completion_tokens": 124
+   }
+  }
+ },
+ {
+  "event_id": "TM-31B564EE2F",
+  "generated_at": "2026-12-24T10:35:11+00:00",
+  "model": {
+   "model": "qwen3-4b-instruct-2507-q4.gguf",
+   "seconds": 92.1,
+   "prompt_tokens": 1670,
+   "completion_tokens": 517,
+   "finish": "stop"
+  },
+  "observations": [
+   {
+    "text": "A new construction signal was detected in Manhattan, New York, starting after 2018-07-07 and confirmed on 2019-07-25.",
+    "evidence": [
+     "E1",
+     "E2"
+    ]
+   },
+   {
+    "text": "The change occurred at 40.7371\u00b0 N, 73.9661\u00b0 W, about 4.2 km from New York City, in the Manhattan area.",
+    "evidence": [
+     "E1"
+    ]
+   },
+   {
+    "text": "The construction signal first appeared in 2019-07-25, with vegetation greenness falling by 0.42 on 2020-07-06, and radar echo strength increasing steadily from 2019-07-25 to 2021-06-08.",
+    "evidence": [
+     "E2",
+     "E3",
+     "E4",
+     "E5",
+     "E1"
+    ],
+    "citation_completed": true
+   },
+   {
+    "text": "Radar backscatter increased by up to 7.42 dB between 2020-07-07 and 2021-06-08, showing stronger ground signals over time.",
+    "evidence": [
+     "E7",
+     "E8",
+     "E9"
+    ]
+   },
+   {
+    "text": "Land-cover maps show water remains dominant (91.9%) and built-up area unchanged at 8.1% from 2017 to 2025.",
+    "evidence": [
+     "E14"
+    ]
+   }
+  ],
+  "interpretations": [
+   {
+    "text": "The increase in radar backscatter may be due to new buildings or ground roughness from construction activity.",
+    "evidence": [
+     "E1",
+     "E4",
+     "E5",
+     "E6"
+    ]
+   },
+   {
+    "text": "The drop in greenness may reflect vegetation loss from construction or seasonal changes, though no harvest is confirmed.",
+    "evidence": [
+     "E3",
+     "E10"
+    ]
+   }
+  ],
+  "predictions": [],
+  "rejected": [],
+  "evidence": [
+   {
+    "kind": "observation",
+    "text": "Change event of type 'New-construction signal (neural network)' at 40.7371\u00b0 N, 73.9661\u00b0 W, about 4.2 km from New York City, New York, United States, in the area 'Manhattan'. Affected area 291.18 ha. First seen on 2019-07-25, last supported on 2021-06-08. The change began after 2018-07-07 and by 2019-07-25. Supported by 13 detections on 5 dates.",
+    "source": "GeoPulse event TM-31B564EE2F",
+    "date": "2021-06-08",
+    "ref": {
+     "event_id": "TM-31B564EE2F"
+    },
+    "id": "E1"
+   },
+   {
+    "kind": "observation",
+    "text": "New-construction signal (neural network) between 2018-07-07 and 2019-07-25: the neural network gave a mean score of 0.58 for new buildings (threshold 0.33), on 0.54 ha.",
+    "source": "S2A_18TWL_20180707_1_L2A and S2A_18TWL_20190725_1_L2A",
+    "date": "2019-07-25",
+    "ref": {
+     "event_id": "TM-31B564EE2F",
+     "detection_id": "DET-E8E5B00CD5",
+     "item_ids": [
+      "S2A_18TWL_20180707_1_L2A",
+      "S2A_18TWL_20190725_1_L2A"
+     ]
+    },
+    "id": "E2"
+   },
+   {
+    "kind": "observation",
+    "text": "Vegetation-loss signal (NDVI decrease) between 2019-07-25 and 2020-07-06: greenness (vegetation index NDVI) fell by 0.42 on average (threshold 0.2), on 263.71 ha.",
+    "source": "S2A_18TWL_20190725_1_L2A and S2A_18TWL_20200706_1_L2A",
+    "date": "2020-07-06",
+    "ref": {
+     "event_id": "TM-31B564EE2F",
+     "detection_id": "DET-FD057DFEAA",
+     "item_ids": [
+      "S2A_18TWL_20190725_1_L2A",
+      "S2A_18TWL_20200706_1_L2A"
+     ]
+    },
+    "id": "E3"
+   },
+   {
+    "kind": "observation",
+    "text": "Radar backscatter increase (Sentinel-1) between 2019-07-25 and 2020-07-07: the radar echo became stronger by 5.41 dB on average (threshold 3 dB), on 8.38 ha.",
+    "source": "S1A_IW_GRDH_1SDV_20190725T225109_20190725T225134_028280_0331DD_0808 and S1A_IW_GRDH_1SDV_20200707T225114_20200707T225139_033355_03DD4F_0946",
+    "date": "2020-07-07",
+    "ref": {
+     "event_id": "TM-31B564EE2F",
+     "detection_id": "DET-F38602214A",
+     "item_ids": [
+      "S1A_IW_GRDH_1SDV_20190725T225109_20190725T225134_028280_0331DD_0808",
+      "S1A_IW_GRDH_1SDV_20200707T225114_20200707T225139_033355_03DD4F_0946"
+     ]
+    },
+    "id": "E4"
+   },
+   {
+    "kind": "observation",
+    "text": "Radar backscatter increase (Sentinel-1) between 2019-07-25 and 2020-07-07: the radar echo became stronger by 6.99 dB on average (threshold 3 dB), on 4.99 ha.",
+    "source": "S1A_IW_GRDH_1SDV_20190725T225109_20190725T225134_028280_0331DD_0808 and S1A_IW_GRDH_1SDV_20200707T225114_20200707T225139_033355_03DD4F_0946",
+    "date": "2020-07-07",
+    "ref": {
+     "event_id": "TM-31B564EE2F",
+     "detection_id": "DET-E92193F428",
+     "item_ids": [
+      "S1A_IW_GRDH_1SDV_20190725T225109_20190725T225134_028280_0331DD_0808",
+      "S1A_IW_GRDH_1SDV_20200707T225114_20200707T225139_033355_03DD4F_0946"
+     ]
+    },
+    "id": "E5"
+   },
+   {
+    "kind": "observation",
+    "text": "Radar backscatter increase (Sentinel-1) between 2019-07-25 and 2020-07-07: the radar echo became stronger by 7.20 dB on average (threshold 3 dB), on 3.43 ha.",
+    "source": "S1A_IW_GRDH_1SDV_20190725T225109_20190725T225134_028280_0331DD_0808 and S1A_IW_GRDH_1SDV_20200707T225114_20200707T225139_033355_03DD4F_0946",
+    "date": "2020-07-07",
+    "ref": {
+     "event_id": "TM-31B564EE2F",
+     "detection_id": "DET-0124586144",
+     "item_ids": [
+      "S1A_IW_GRDH_1SDV_20190725T225109_20190725T225134_028280_0331DD_0808",
+      "S1A_IW_GRDH_1SDV_20200707T225114_20200707T225139_033355_03DD4F_0946"
+     ]
+    },
+    "id": "E6"
+   },
+   {
+    "kind": "observation",
+    "text": "Radar backscatter increase (Sentinel-1) between 2020-07-07 and 2021-06-08: the radar echo became stronger by 7.42 dB on average (threshold 3 dB), on 5.94 ha.",
+    "source": "S1A_IW_GRDH_1SDV_20200707T225114_20200707T225139_033355_03DD4F_0946 and S1A_IW_GRDH_1SDV_20210608T225118_20210608T225143_038255_0483B4_05EE",
+    "date": "2021-06-08",
+    "ref": {
+     "event_id": "TM-31B564EE2F",
+     "detection_id": "DET-4C41FDF345",
+     "item_ids": [
+      "S1A_IW_GRDH_1SDV_20200707T225114_20200707T225139_033355_03DD4F_0946",
+      "S1A_IW_GRDH_1SDV_20210608T225118_20210608T225143_038255_0483B4_05EE"
+     ]
+    },
+    "id": "E7"
+   },
+   {
+    "kind": "observation",
+    "text": "Radar backscatter increase (Sentinel-1) between 2020-07-07 and 2021-06-08: the radar echo became stronger by 6.30 dB on average (threshold 3 dB), on 3.29 ha.",
+    "source": "S1A_IW_GRDH_1SDV_20200707T225114_20200707T225139_033355_03DD4F_0946 and S1A_IW_GRDH_1SDV_20210608T225118_20210608T225143_038255_0483B4_05EE",
+    "date": "2021-06-08",
+    "ref": {
+     "event_id": "TM-31B564EE2F",
+     "detection_id": "DET-B158C17EC1",
+     "item_ids": [
+      "S1A_IW_GRDH_1SDV_20200707T225114_20200707T225139_033355_03DD4F_0946",
+      "S1A_IW_GRDH_1SDV_20210608T225118_20210608T225143_038255_0483B4_05EE"
+     ]
+    },
+    "id": "E8"
+   },
+   {
+    "kind": "observation",
+    "text": "Radar backscatter increase (Sentinel-1) between 2020-07-07 and 2021-06-08: the radar echo became stronger by 5.55 dB on average (threshold 3 dB), on 0.90 ha.",
+    "source": "S1A_IW_GRDH_1SDV_20200707T225114_20200707T225139_033355_03DD4F_0946 and S1A_IW_GRDH_1SDV_20210608T225118_20210608T225143_038255_0483B4_05EE",
+    "date": "2021-06-08",
+    "ref": {
+     "event_id": "TM-31B564EE2F",
+     "detection_id": "DET-E8AC200745",
+     "item_ids": [
+      "S1A_IW_GRDH_1SDV_20200707T225114_20200707T225139_033355_03DD4F_0946",
+      "S1A_IW_GRDH_1SDV_20210608T225118_20210608T225143_038255_0483B4_05EE"
+     ]
+    },
+    "id": "E9"
+   },
+   {
+    "kind": "observation",
+    "text": "Level of the greenness (vegetation index NDVI) inside the outline on 8 dates: -0.26 on 2018-07-07 at first and -0.12 on 2026-08-12 at last, which is higher. Lowest -0.44 on 2020-07-06, highest -0.06 on 2024-06-28.",
+    "source": "Satellite series of this event",
+    "date": "2026-08-12",
+    "ref": {
+     "event_id": "TM-31B564EE2F",
+     "series": "ndvi"
+    },
+    "id": "E10"
+   },
+   {
+    "kind": "observation",
+    "text": "Level of the radar backscatter VV in dB inside the outline on 8 dates: -13.60 on 2018-07-07 at first and -13.02 on 2026-08-12 at last, which is about the same. Lowest -13.60 on 2018-07-07, highest -12.48 on 2024-06-28.",
+    "source": "Satellite series of this event",
+    "date": "2026-08-12",
+    "ref": {
+     "event_id": "TM-31B564EE2F",
+     "series": "sar_vv_db"
+    },
+    "id": "E11"
+   },
+   {
+    "kind": "prediction",
+    "text": "Forecast for 2027-08-12: mean NDVI inside the event outline -0.14, 80 % range -0.31 to 0.04, if the past pattern continues (exponential smoothing model).",
+    "source": "GeoPulse event forecast",
+    "date": "2027-08-12",
+    "ref": {
+     "event_id": "TM-31B564EE2F"
+    },
+    "id": "E12"
+   },
+   {
+    "kind": "context",
+    "text": "Caution flags of this event: small relative to pixel size.",
+    "source": "GeoPulse event TM-31B564EE2F",
+    "date": null,
+    "ref": {
+     "event_id": "TM-31B564EE2F"
+    },
+    "id": "E13"
+   },
+   {
+    "kind": "context",
+    "text": "Annual land-cover maps inside the event outline. 2017: water 91.9 %, built-up 8.1 %; 2021: water 91.9 %, built-up 8.1 %; 2025: water 91.9 %, built-up 8.1 %. The main class did not change.",
+    "source": "Impact Observatory annual land cover (CC BY 4.0), itself a model output",
+    "date": "2025",
+    "ref": {
+     "event_id": "TM-31B564EE2F"
+    },
+    "id": "E14"
+   },
+   {
+    "kind": "context",
+    "text": "Events within 500 m: Radar backscatter decrease (Sentinel-1), 0 m away, first seen 2020-07-07; Radar backscatter decrease (Sentinel-1), 0 m away, first seen 2020-07-07; Radar backscatter decrease (Sentinel-1), 0 m away, first seen 2020-07-07. Being near does not prove a common cause.",
+    "source": "GeoPulse event database",
+    "date": null,
+    "ref": {
+     "event_ids": [
+      "TM-17FDDF5308",
+      "TM-BE96C525AB",
+      "TM-663FFD9D52"
+     ]
+    },
+    "id": "E15"
+   }
+  ],
+  "notes": [],
+  "supporting_detections": 13,
+  "uncertainty": "medium",
+  "reasons": [
+   "3 independent detectors",
+   "5 supporting dates",
+   "a detection also fitted another event"
+  ],
+  "roi_name": "Manhattan",
+  "without_evidence": {
+   "text": "A new-construction signal was detected in Manhattan, New York, covering an area of 291.18 hectares. This change first appeared on July 25, 2019, and was last observed on June 8, 2021. The signal indicates the development of new built-up areas, likely from urban construction projects. The development likely progressed gradually over time, consistent with phased construction and land use changes in a dense urban environment. This change may reflect infrastructure expansion, housing development, or commercial projects driven by population growth and urban planning initiatives.",
+   "unsupported": [],
+   "model": {
+    "seconds": 12.9,
+    "completion_tokens": 119
+   }
+  }
+ },
+ {
+  "event_id": "TM-9D6F817DBA",
+  "generated_at": "2026-12-24T10:36:49+00:00",
+  "model": {
+   "model": "qwen3-4b-instruct-2507-q4.gguf",
+   "seconds": 83.3,
+   "prompt_tokens": 1212,
+   "completion_tokens": 555,
+   "finish": "stop"
+  },
+  "observations": [
+   {
+    "text": "Greenness (NDVI) decreased from -0.11 in 2019 to -0.52 in 2020, then rose to -0.13 by 2026.",
+    "evidence": [
+     "E4"
+    ]
+   },
+   {
+    "text": "Change occurred at 40.7750\u00b0 N, 73.9973\u00b0 W, near Manhattan, New York, in an area of 1042.43 ha.",
+    "evidence": [
+     "E1"
+    ]
+   },
+   {
+    "text": "NDVI dropped after 2019-07-25, peaked at -0.52 in 2020-07-06, then improved to -0.13 by 2026-08-12.",
+    "evidence": [
+     "E2",
+     "E4"
+    ]
+   },
+   {
+    "text": "Radar backscatter (VV) decreased from -15.22 in 2018 to -16.26 in 2026, indicating a change in surface roughness or structure.",
+    "evidence": [
+     "E5"
+    ]
+   },
+   {
+    "text": "A small signal of new construction (neural network score 0.61) was detected between 2020-07-06 and 2021-06-06 on 0.20 ha.",
+    "evidence": [
+     "E3"
+    ]
+   }
+  ],
+  "interpretations": [
+   {
+    "text": "Possible explanation, not confirmed: land-cover maps show water remains dominant (99.8%) with no change in built-up area from 2017 to 2025.",
+    "evidence": [
+     "E9"
+    ]
+   },
+   {
+    "text": "The vegetation loss may be due to seasonal dryness or reduced plant growth, not construction.",
+    "evidence": [
+     "E2",
+     "E4"
+    ]
+   },
+   {
+    "text": "The radar signal change could reflect surface changes like soil compaction or urban development, though no built-up increase is seen.",
+    "evidence": [
+     "E5",
+     "E9"
+    ]
+   }
+  ],
+  "predictions": [],
+  "rejected": [],
+  "evidence": [
+   {
+    "kind": "observation",
+    "text": "Change event of type 'Vegetation-loss signal (NDVI decrease)' at 40.7750\u00b0 N, 73.9973\u00b0 W, about 2.8 km from Manhattan, New York, United States, in the area 'Manhattan'. Affected area 1042.43 ha. First seen on 2020-07-06, last supported on 2021-06-06. The change began after 2019-07-25 and by 2020-07-06. Supported by 2 detections on 2 dates.",
+    "source": "GeoPulse event TM-9D6F817DBA",
+    "date": "2021-06-06",
+    "ref": {
+     "event_id": "TM-9D6F817DBA"
+    },
+    "id": "E1"
+   },
+   {
+    "kind": "observation",
+    "text": "Vegetation-loss signal (NDVI decrease) between 2019-07-25 and 2020-07-06: greenness (vegetation index NDVI) fell by 0.42 on average (threshold 0.2), on 1042.43 ha.",
+    "source": "S2A_18TWL_20190725_1_L2A and S2A_18TWL_20200706_1_L2A",
+    "date": "2020-07-06",
+    "ref": {
+     "event_id": "TM-9D6F817DBA",
+     "detection_id": "DET-4A18E0F68A",
+     "item_ids": [
+      "S2A_18TWL_20190725_1_L2A",
+      "S2A_18TWL_20200706_1_L2A"
+     ]
+    },
+    "id": "E2"
+   },
+   {
+    "kind": "observation",
+    "text": "New-construction signal (neural network) between 2020-07-06 and 2021-06-06: the neural network gave a mean score of 0.61 for new buildings (threshold 0.33), on 0.20 ha. Caution: small relative to pixel size.",
+    "source": "S2A_18TWL_20200706_1_L2A and S2B_18TWL_20210606_1_L2A",
+    "date": "2021-06-06",
+    "ref": {
+     "event_id": "TM-9D6F817DBA",
+     "detection_id": "DET-2C07D0AFF7",
+     "item_ids": [
+      "S2A_18TWL_20200706_1_L2A",
+      "S2B_18TWL_20210606_1_L2A"
+     ]
+    },
+    "id": "E3"
+   },
+   {
+    "kind": "observation",
+    "text": "Level of the greenness (vegetation index NDVI) inside the outline on 8 dates: -0.31 on 2018-07-07 at first and -0.13 on 2026-08-12 at last, which is higher. Lowest -0.52 on 2020-07-06, highest -0.11 on 2019-07-25.",
+    "source": "Satellite series of this event",
+    "date": "2026-08-12",
+    "ref": {
+     "event_id": "TM-9D6F817DBA",
+     "series": "ndvi"
+    },
+    "id": "E4"
+   },
+   {
+    "kind": "observation",
+    "text": "Level of the radar backscatter VV in dB inside the outline on 8 dates: -15.22 on 2018-07-07 at first and -16.26 on 2026-08-12 at last, which is lower. Lowest -16.26 on 2026-08-12, highest -15.22 on 2018-07-07.",
+    "source": "Satellite series of this event",
+    "date": "2026-08-12",
+    "ref": {
+     "event_id": "TM-9D6F817DBA",
+     "series": "sar_vv_db"
+    },
+    "id": "E5"
+   },
+   {
+    "kind": "context",
+    "text": "Event TM-95A124F1EA overlaps this one with the opposite signal direction.",
+    "source": "GeoPulse event TM-9D6F817DBA",
+    "date": null,
+    "ref": {
+     "event_id": "TM-95A124F1EA"
+    },
+    "id": "E6"
+   },
+   {
+    "kind": "prediction",
+    "text": "Forecast for 2027-08-12: mean NDVI inside the event outline -0.14, 80 % range -0.25 to -0.03, if the past pattern continues (exponential smoothing model).",
+    "source": "GeoPulse event forecast",
+    "date": "2027-08-12",
+    "ref": {
+     "event_id": "TM-9D6F817DBA"
+    },
+    "id": "E7"
+   },
+   {
+    "kind": "context",
+    "text": "Caution flags of this event: small relative to pixel size.",
+    "source": "GeoPulse event TM-9D6F817DBA",
+    "date": null,
+    "ref": {
+     "event_id": "TM-9D6F817DBA"
+    },
+    "id": "E8"
+   },
+   {
+    "kind": "context",
+    "text": "Annual land-cover maps inside the event outline. 2017: water 99.8 %, built-up 0.2 %; 2021: water 99.8 %, built-up 0.2 %; 2025: water 99.8 %, built-up 0.2 %. The main class did not change.",
+    "source": "Impact Observatory annual land cover (CC BY 4.0), itself a model output",
+    "date": "2025",
+    "ref": {
+     "event_id": "TM-9D6F817DBA"
+    },
+    "id": "E9"
+   },
+   {
+    "kind": "context",
+    "text": "Events within 500 m: Vegetation-loss signal (NDVI decrease), 0 m away, first seen 2025-08-22; Radar backscatter decrease (Sentinel-1), 0 m away, first seen 2025-09-03; Radar backscatter decrease (Sentinel-1), 0 m away, first seen 2025-09-03. Being near does not prove a common cause.",
+    "source": "GeoPulse event database",
+    "date": null,
+    "ref": {
+     "event_ids": [
+      "TM-76C781D7F9",
+      "TM-3763AC292C",
+      "TM-3A397C63E3"
+     ]
+    },
+    "id": "E10"
+   }
+  ],
+  "notes": [],
+  "supporting_detections": 2,
+  "uncertainty": "medium",
+  "reasons": [
+   "2 independent detectors",
+   "2 supporting dates"
+  ],
+  "roi_name": "Manhattan",
+  "without_evidence": {
+   "text": "A significant decrease in vegetation health (NDVI) was detected in Manhattan between July 2020 and June 2021, covering an area of 1,042.43 hectares. This vegetation loss occurred primarily in urban green spaces, parks, and possibly disturbed or under-maintained areas. The signal developed gradually over time, with a consistent decline in vegetation index from mid-2020 through mid-2021, indicating sustained stress. The change is likely due to factors such as reduced maintenance, increased urban development pressure, or climate-related stress like heat and drought. However, given Manhattan's dense urban environment and limited green space, such a large-scale vegetation loss may reflect data anomalies or misclassification, and further investigation is needed to confirm the actual cause.",
+   "unsupported": [],
+   "model": {
+    "seconds": 17.2,
+    "completion_tokens": 164
+   }
+  }
+ }
+]

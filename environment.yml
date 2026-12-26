@@ -1,9 +1,9 @@
-# conda env create -f environment.yml   (then: conda activate terramind)
-name: terramind
+# conda env create -f environment.yml   (then: conda activate geopulse). An alternative to venv; not covered by the verification report.
+name: geopulse
 channels:
   - conda-forge
 dependencies:
-  - python=3.11
+  - python=3.12
   - rasterio>=1.4
   - pyproj>=3.6
   - shapely>=2

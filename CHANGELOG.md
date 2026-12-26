@@ -1,5 +1,143 @@
 # Changelog
 
+## Unreleased
+
+Preparation of the repository. The functions and results of version 1.1.0 are unchanged.
+
+### Added
+- The linking study: code, protocol and saved results in `experiments/linking_study/`.
+- Pages on the data workflow, Change Event, database, modules, configuration, research and linking study; use of AI, citation file, third-party notices, state of the licence, contribution guide, audit and verification reports.
+
+### Changed
+- `research/` and its raw results moved to `experiments/platform/`; fixed paths in the scripts were replaced by settings. Documents are sorted into folders below `docs/`.
+- `.env.example` lists every setting. Its comment on cross-origin access was wrong: the default is none, not all.
+- Pillow 13 is now required, because earlier versions have published security problems.
+- Messages, reports and file names of the application now say GeoPulse where the old working name TerraMind was left. The Python packages keep their old name.
+
+### Removed
+- Working notes, progress lists and documents of version 0.6.0. 
+- `scripts/capture_screenshots.py`, which did not work any more since the sign-in was added.
+
+
+## 1.1.0 — 2026-12-24
+
+The map becomes the start page, and an assistant runs the tools from plain sentences.
+
+### Added
+- Map workspace: all changes of the world on one map, filters, year bar, drawing, comparison of any two dates with real satellite pictures, event panel, predictions as a layer. Works on phones.
+- Assistant with twelve real tools, live state of every step, follow-up questions, and a question back before regular or long work.
+- Priority for every event, history of a place, relations, similar events, exact questions by distance, year, size and order.
+- One-step analysis: images, season, detectors and tiles are chosen automatically.
+- Area reports as web page, PDF and data file.
+- Agent: collects what the question needs first, compares optical with radar results, looks for similar events, uses stored predictions, and stops with a clear message when the evidence is not enough.
+- Suggestions with their numbers, alerts that say what, where and why, rules for automatic investigations and reports.
+- A saved copy of the app for looking around without a server (`frontend/demo`).
+- Outlook for crops, bare ground, trees, water and grass, and a table of what became what.
+
+### Fixed
+- **Areas wider than 15 km were analysed with 20 m cells, which switched the building detector off, and the result looked like "no building change".** Such areas are now split into tiles with full 10 m detail, and a method that could not run is never counted as "nothing found". The same fix applies to large areas and to regular checks.
+- Loading the events of one analysis took 20 seconds with 200,000 events. It takes 3 milliseconds now.
+- Wide tables made some pages wider than a phone screen. They scroll inside their card now.
+- The agent retold counted numbers and sometimes mixed them up. Numbers that a question asks for are now quoted from the stored count, and sentences that tell years backwards are removed.
+- Search looked through all records in memory. It now filters by place first.
+
+### Changed
+- One person can have three open assistant requests at a time, so the language model stays free for others.
+- Seven menu entries instead of 28. All earlier pages are still there under More.
+- Database schema 6. Older databases are copied and upgraded by themselves.
+
+## 1.0.0 — 2026-12-24
+
+First complete version, under the name GeoPulse. All functions of 0.6.0 are kept.
+
+### Added
+- Search and analysis anywhere in the world: 235,000 places offline, custom areas, large regions in tiles.
+- Sentinel-2 and yearly land cover from open data on AWS, without an account. Land cover now reaches 2025.
+- Neural network for new buildings (three runs, ONNX), and radar change detection with Sentinel-1.
+- Event linking with a measured confidence, automatic split, possible merges for a person to decide, full history.
+- Search and answers with evidence, explanations, and an investigation agent, all with a language model on the own server.
+- Forecast for each event and prediction of built-up land for the coming years, both with 80 % ranges.
+- Scheduled monitoring in a background worker, with alerts in the app, by email or webhook.
+- Accounts with three roles, audit log, system page, daily backup, Docker files, numbered database changes.
+
+### Fixed
+- Long periods lost their older images: only the newest 500 images were looked at before the season was chosen.
+- Scenes whose brightness offset flag is wrong in the archive are now recognised from their pixels.
+- Scenes at the edge of a map tile band were not found in some places.
+- A few scenes of 2022 that exist only as JPEG 2000 files are skipped instead of failing.
+- Asking about an event by its number did not find it.
+- Changes of NDVI on open water were reported as loss or gain of vegetation. A change now counts only where plants were present on one of the two dates.
+- The language model server kept up to 8 GB of old prompts in memory, and the worker kept several GB after an analysis. Both are given back now.
+- ONNX Runtime no longer sends usage reports to its maker.
+- The search index pauses while the language model answers, because both use the same processor cores.
+
+### Changed
+- The rules that linked changes to events were replaced, because they chained many separate sites together. The old rules can still be chosen.
+- The documents of 0.6.0 are in `docs/history/`.
+
+## 0.6.0 — 2026-12-06
+
+Real-data validation for four regions, land-cover transition analysis, a redesigned report, a region dashboard and a full
+technical explanation. Prototype scope only: no RAG, LLM, agent, radar-analysis or forecasting features were added.
+
+### Added
+- **Land-cover transition analysis** (`terramind/landcover_transition.py`, `terramind_api/landcover_job.py`): two annual
+  Impact Observatory / Esri 10 m maps compared class by class over the area (all intersecting tiles mosaicked). Output:
+  transition matrix, transition groups, class area per year, deterministic findings, three GeoTIFFs, CSV and an HTML report.
+  It is run as `analysis_type: "landcover"` through the normal investigation job, and does not create Change Events.
+- **Six analysis options** with data source, bands, outputs and limitations for each. The OpenStreetMap context option is
+  shown as not configured when no ohsome key is set.
+- **Report v2** (`terramind_api/report_v2.py`): sections A–K plus collapsible Detailed data, real before/after images,
+  change map over the later image, SVG charts (one scale each), a statistics table with unit, denominator, interpretation
+  and limitation, sector grid, events, data quality, and method/provenance (states that no CNN is used). It is rendered from
+  the manifest on request, so older runs get it too. The previous layout is kept as `report_pairs.html`.
+- **Region dashboard** (`/regions`, `GET /api/regions/summary`): the latest result per analysis and source for each area;
+  side-by-side only for the same analysis and source; listed alphabetically, never ranked.
+- **Provenance label** `data_origin` (`live` / `test`) in manifests, results header, report banner and dashboard.
+- **Thane Creek preset** (bbox of the OSM Thane Creek Flamingo Sanctuary relation 15073373, from Nominatim).
+- `scripts/four_roi_validation.py`: real catalogue searches and analyses through the API, writing JSON and Markdown.
+- Docs: `TERRAMIND_PROTOTYPE_THEORY_AND_WORKFLOW.md`, `FOUR_ROI_VALIDATION.md`, `REPORT_METHODOLOGY.md`; provider
+  audit in `DATA_SOURCES.md`; new glossary terms.
+- Tests: 7 land-cover tests, 2 API tests (report sections, region summary), 1 selection regression test, 3 e2e tests.
+
+### Fixed
+- **Scene selection picked slivers.** Automatic selection ranked by scene cloud cover before area coverage, so a
+  cloud-free scene on a neighbouring tile covering 0.18 % of Navi Mumbai beat full-coverage scenes. This was found by the
+  four-region validation. Scenes covering less than 80 % of the area are now skipped, and ≥ 95 % coverage is preferred.
+- A wording bug in the findings ("stayed from 0.778 to 0.778").
+- The catalogue search limit can now be raised to 1000 items (the Navi Mumbai Copernicus search reached 500).
+
+## 0.5.0 — 2026-12-06
+
+Web interface, web API and deployment path. The analysis pipeline is unchanged apart from one bug fix; the Streamlit
+dashboard is kept as a fallback.
+
+### Added
+- **FastAPI backend** `terramind_api/`: geometry validation, ROIs, catalogue search (cached as `search_id`), investigations
+  as background jobs with progress and explained failures, results manifest, PNG map layers, file exports, any-two-date
+  comparison, per-pixel change history, pixel inspection, Change Event register (filters, pagination), review / lifecycle /
+  merge / split / land-cover evidence, context (land cover, OSM), Copernicus status and Sentinel-1 search, image-pair tool,
+  health and provider diagnostics. One error shape `{error: {code, message, hint, detail}}`, JSON request logs, CORS and
+  Private Network Access headers, OpenAPI docs at `/api/docs`. Serves the built frontend at `/`.
+- **Next.js 16 web interface** `frontend/` (React 19, TypeScript, Tailwind 4, MapLibre GL 6), static export:
+  Prototype Mode (five-step wizard, results with overview / map / before-after / timeline / events / report) and Advanced
+  Workspace (15 pages). Mode switch keeps data. Tooltips, "What does this mean?" panels, Help page and glossary. Colour-blind
+  safe and high-contrast palettes; every chart has a table view.
+- `event_store`: `tm_jobs` table and job functions; event counting and offset/category/review/run filters (additive).
+- Tests: 17 API tests; 10 frontend unit tests; 25 Playwright end-to-end tests against a synthetic-data server.
+- Deployment: `requirements-api.txt`, `Dockerfile`, `.dockerignore`, `frontend/vercel.json`, new `.env.example` entries.
+- Docs: UI_GUIDE, FEATURE_DICTIONARY, INPUT_OUTPUT_REFERENCE, GLOSSARY and API_REFERENCE (generated from code),
+  DEPLOYMENT_GUIDE, MIGRATION_LOG, TEST_REPORT, four architecture diagrams; ARCHITECTURE and IMPLEMENTATION_STATUS updated.
+
+### Fixed
+- **Repeated runs double-counted detections.** Re-running an analysis over the same images attached the same patches to
+  the existing Change Events again (detection IDs are random per run), inflating supporting detections and evidence
+  scores. `event_engine.find_duplicate` now skips a detection from the same image pair, index and direction with IoU ≥ 0.9
+  and records a `DUPLICATE` association decision. Applies to Streamlit too. Existing events are not rewritten.
+
+### Unchanged
+- `app.py` and all other analysis modules; the same settings give the same numbers.
+
 ## 0.4.1 — 2026-12-04
 
 Fixes from the v0.4.0 laptop check (results unchanged: Akurdi PC and CDSE numbers matched v0.3.4 exactly).

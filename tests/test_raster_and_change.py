@@ -97,3 +97,13 @@ def test_pairing_modes_and_doy():
     assert build_pairs([1, 2, 3], "baseline") == [(1, 2), (1, 3)]
     assert build_pairs([1, 2, 3], "first_last") == [(1, 3)]
     assert day_of_year_gap("2022-12-28", "2023-01-03") == 6
+
+
+def test_ndvi_change_over_water_is_not_a_vegetation_signal():
+    grid = Grid(None, None, 4, 4, 100.0)
+    v = np.ones((4, 4), bool)
+    scene = lambda top, rest: {"indices": {"ndvi": np.vstack([np.full((1, 4), top, np.float32), np.full((3, 4), rest, np.float32)])}, "valid": v}
+    r = compare_scenes(scene(0.6, -0.11), scene(0.1, -0.52), grid, threshold=0.2)
+    assert r["loss_pixels"] == 4 and r["gain_pixels"] == 0  # only the row that had plants
+    assert r["meaningful"].sum() == 4
+    assert compare_scenes(scene(-0.2, -0.5), scene(0.4, -0.1), grid, threshold=0.2)["gain_pixels"] == 4

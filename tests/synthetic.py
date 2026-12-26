@@ -14,6 +14,7 @@ from rasterio.transform import from_origin
 from datetime import datetime, timezone
 
 from terramind.models import Observation
+from terramind.sensors import SENTINEL2_L2A
 
 EPSG = 32643
 ORIGIN_X, ORIGIN_Y = 370000.0, 2065000.0  # inside UTM 43N near Pune
@@ -38,7 +39,7 @@ def _write(path: Path, arr: np.ndarray, res: float = RES) -> None:
 
 
 def make_scene(tmp: Path, name: str, when: str, cleared: list[tuple[int, int, int, int]], cloud_box=None,
-               baseline: str = "05.11", tile: str = "43QCA") -> Observation:
+               baseline: str = "05.11", tile: str = "43QCA", profile=SENTINEL2_L2A) -> Observation:
     """Vegetated scene; `cleared` boxes (r0, r1, c0, c1) become bare/built (low NDVI, higher SWIR)."""
     d = tmp / name
     d.mkdir(parents=True, exist_ok=True)
@@ -51,6 +52,8 @@ def make_scene(tmp: Path, name: str, when: str, cleared: list[tuple[int, int, in
         refl["B08"][r0:r1, c0:c1] = 0.22
         refl["B11"][r0:r1, c0:c1] = 0.30
     offset = 1000 if float(baseline) >= 4.0 else 0
+    b = profile.band_assets  # every archive names its files differently
+    names = {"B02": b["blue"], "B03": b["green"], "B04": b["red"], "B08": b["nir"], "B11": b["swir16"]}
     assets = {}
     for band, arr in refl.items():
         dn = (arr * 10000 + offset).astype(np.uint16)
@@ -59,13 +62,13 @@ def make_scene(tmp: Path, name: str, when: str, cleared: list[tuple[int, int, in
             _write(d / f"{band}.tif", dn, RES * 2)
         else:
             _write(d / f"{band}.tif", dn)
-        assets[band] = pystac.Asset(href=str(d / f"{band}.tif"), media_type=pystac.MediaType.COG)
+        assets[names[band]] = pystac.Asset(href=str(d / f"{band}.tif"), media_type=pystac.MediaType.COG)
     scl = np.full((SIZE // 2, SIZE // 2), 4, dtype=np.uint8)  # 4 = vegetation
     if cloud_box:
         r0, r1, c0, c1 = cloud_box
         scl[r0 // 2:r1 // 2, c0 // 2:c1 // 2] = 9
     _write(d / "SCL.tif", scl, RES * 2)
-    assets["SCL"] = pystac.Asset(href=str(d / "SCL.tif"), media_type=pystac.MediaType.COG)
+    assets[profile.mask_asset] = pystac.Asset(href=str(d / "SCL.tif"), media_type=pystac.MediaType.COG)
     geom = roi_geometry(margin_px=0)
     dt = datetime.fromisoformat(when).replace(tzinfo=timezone.utc)
     item = pystac.Item(id=name, geometry=geom, bbox=None, datetime=dt,
@@ -75,9 +78,8 @@ def make_scene(tmp: Path, name: str, when: str, cleared: list[tuple[int, int, in
     for k, a in assets.items():
         item.add_asset(k, a)
     from terramind.stac_service import item_to_observation
-    from terramind.sensors import SENTINEL2_L2A
 
-    return item_to_observation(item, SENTINEL2_L2A, roi_geometry())
+    return item_to_observation(item, profile, roi_geometry())
 
 
 def local_loader(obs: Observation):

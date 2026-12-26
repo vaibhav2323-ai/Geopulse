@@ -1,0 +1,196 @@
+"""Users, sign-in sessions, roles and the audit log. Passwords are stored as scrypt hashes, session tokens as SHA-256 hashes."""
+from __future__ import annotations
+
+from datetime import datetime, timedelta, timezone
+import base64
+import hashlib
+import hmac
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import uuid
+
+from . import event_store
+
+ROLES = ("viewer", "analyst", "admin")
+SESSION_DAYS = 14
+MAX_FAILED, LOCK_MINUTES = 6, 15
+_N, _R, _P = 2 ** 14, 8, 1
+
+
+class AccountError(ValueError):
+    pass
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _iso(t: datetime) -> str:
+    return t.isoformat(timespec="seconds")
+
+
+def hash_password(password: str) -> str:
+    salt = secrets.token_bytes(16)
+    h = hashlib.scrypt(password.encode(), salt=salt, n=_N, r=_R, p=_P, dklen=32)
+    return f"scrypt${_N}${_R}${_P}${base64.b64encode(salt).decode()}${base64.b64encode(h).decode()}"
+
+
+def verify_password(password: str, stored: str) -> bool:
+    _, n, r, p, salt, h = stored.split("$")
+    got = hashlib.scrypt(password.encode(), salt=base64.b64decode(salt), n=int(n), r=int(r), p=int(p), dklen=32)
+    return hmac.compare_digest(got, base64.b64decode(h))
+
+
+_DUMMY = None
+
+
+def check_new_password(password: str, username: str = "") -> None:
+    if len(password) < 10:
+        raise AccountError("The password needs at least 10 characters.")
+    if username and username.lower() in password.lower():
+        raise AccountError("The password must not contain the user name.")
+    if len(set(password)) < 5:
+        raise AccountError("The password is too simple.")
+
+
+def public(u: dict) -> dict:
+    return {k: u[k] for k in ("user_id", "username", "role", "email", "disabled", "created_at", "last_login_at")} | {"disabled": bool(u["disabled"])}
+
+
+def count_users() -> int:
+    with event_store._connect() as c:
+        return c.execute("SELECT COUNT(*) FROM gp_users").fetchone()[0]
+
+
+def create_user(username: str, password: str, role: str = "viewer", email: str | None = None, *, only_if_first: bool = False) -> dict:
+    username = username.strip()
+    if not re.fullmatch(r"[A-Za-z0-9_.\-]{3,40}", username):
+        raise AccountError("User names have 3 to 40 letters, digits, dots, dashes or underscores.")
+    if role not in ROLES:
+        raise AccountError(f"Unknown role '{role}'.")
+    check_new_password(password, username)
+    uid = "USR-" + uuid.uuid4().hex[:10].upper()
+    with event_store._connect() as c:
+        if c.execute("SELECT 1 FROM gp_users WHERE username=?", (username,)).fetchone():
+            raise AccountError("This user name is already taken.")
+        n = c.execute(f"INSERT INTO gp_users(user_id, username, password_hash, role, email, created_at) SELECT ?,?,?,?,?,? "
+                      f"{'WHERE NOT EXISTS (SELECT 1 FROM gp_users)' if only_if_first else ''}",
+                      (uid, username, hash_password(password), role, email, _iso(_now()))).rowcount
+        if not n:
+            raise AccountError("The first account already exists. Sign in instead.")
+    return get_user(uid)
+
+
+def get_user(user_id: str) -> dict | None:
+    with event_store._connect() as c:
+        r = c.execute("SELECT * FROM gp_users WHERE user_id=?", (user_id,)).fetchone()
+    return public(dict(r)) if r else None
+
+
+def list_users() -> list[dict]:
+    with event_store._connect() as c:
+        return [public(dict(r)) for r in c.execute("SELECT * FROM gp_users ORDER BY created_at")]
+
+
+def update_user(user_id: str, *, role: str | None = None, disabled: bool | None = None, password: str | None = None, email: str | None = None) -> dict:
+    with event_store._connect() as c:
+        c.execute("BEGIN IMMEDIATE")
+        u = c.execute("SELECT * FROM gp_users WHERE user_id=?", (user_id,)).fetchone()
+        if not u:
+            raise AccountError("This user does not exist.")
+        if role is not None and role not in ROLES:
+            raise AccountError(f"Unknown role '{role}'.")
+        if u["role"] == "admin" and ((role and role != "admin") or disabled):
+            if c.execute("SELECT COUNT(*) FROM gp_users WHERE role='admin' AND disabled=0 AND user_id!=?", (user_id,)).fetchone()[0] == 0:
+                raise AccountError("At least one active admin must remain.")
+        if password is not None:
+            check_new_password(password, u["username"])
+            c.execute("UPDATE gp_users SET password_hash=?, failed_logins=0, locked_until=NULL WHERE user_id=?", (hash_password(password), user_id))
+        if role is not None:
+            c.execute("UPDATE gp_users SET role=? WHERE user_id=?", (role, user_id))
+        if email is not None:
+            c.execute("UPDATE gp_users SET email=? WHERE user_id=?", (email or None, user_id))
+        if disabled is not None:
+            c.execute("UPDATE gp_users SET disabled=? WHERE user_id=?", (int(disabled), user_id))
+        if password is not None or disabled:
+            c.execute("DELETE FROM gp_sessions WHERE user_id=?", (user_id,))
+    return get_user(user_id)
+
+
+def login(username: str, password: str, user_agent: str = "") -> tuple[str, dict]:
+    global _DUMMY
+    with event_store._connect() as c:
+        r = c.execute("SELECT * FROM gp_users WHERE username=?", (username.strip(),)).fetchone()
+    if r is None:
+        _DUMMY = _DUMMY or hash_password("no such user")
+        verify_password(password, _DUMMY)  # same time as a real check, so names cannot be guessed from timing
+        raise AccountError("The user name or password is wrong.")
+    if r["locked_until"] and r["locked_until"] > _iso(_now()):
+        raise AccountError(f"Too many wrong passwords. Try again in {LOCK_MINUTES} minutes.")
+    if not verify_password(password, r["password_hash"]):
+        with event_store._connect() as c:
+            c.execute("UPDATE gp_users SET failed_logins=failed_logins+1 WHERE user_id=?", (r["user_id"],))
+            c.execute("UPDATE gp_users SET locked_until=?, failed_logins=0 WHERE user_id=? AND failed_logins>=?",
+                      (_iso(_now() + timedelta(minutes=LOCK_MINUTES)), r["user_id"], MAX_FAILED))
+        raise AccountError("The user name or password is wrong.")
+    if r["disabled"]:
+        raise AccountError("This account is switched off. Ask an admin.")
+    token = secrets.token_urlsafe(32)
+    with event_store._connect() as c:
+        c.execute("DELETE FROM gp_sessions WHERE expires_at < ?", (_iso(_now()),))
+        c.execute("INSERT INTO gp_sessions(token_hash, user_id, created_at, expires_at, user_agent) VALUES (?,?,?,?,?)",
+                  (_token_hash(token), r["user_id"], _iso(_now()), _iso(_now() + timedelta(days=SESSION_DAYS)), user_agent[:200]))
+        c.execute("UPDATE gp_users SET failed_logins=0, locked_until=NULL, last_login_at=? WHERE user_id=?", (_iso(_now()), r["user_id"]))
+    return token, get_user(r["user_id"])
+
+
+def _token_hash(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def user_for_token(token: str) -> dict | None:
+    with event_store._connect() as c:
+        r = c.execute("SELECT u.* FROM gp_sessions s JOIN gp_users u ON u.user_id=s.user_id WHERE s.token_hash=? AND s.expires_at>? AND u.disabled=0",
+                      (_token_hash(token), _iso(_now()))).fetchone()
+    return public(dict(r)) if r else None
+
+
+def logout(token: str) -> None:
+    with event_store._connect() as c:
+        c.execute("DELETE FROM gp_sessions WHERE token_hash=?", (_token_hash(token),))
+
+
+def audit(username: str | None, action: str, target: str | None = None, **detail) -> None:
+    with event_store._connect() as c:
+        c.execute("INSERT INTO gp_audit(at, username, action, target, detail_json) VALUES (?,?,?,?,?)",
+                  (_iso(_now()), username, action, target, json.dumps(detail, default=str) if detail else None))
+
+
+def audit_log(limit: int = 100, offset: int = 0) -> list[dict]:
+    with event_store._connect() as c:
+        rows = c.execute("SELECT * FROM gp_audit ORDER BY id DESC LIMIT ? OFFSET ?", (limit, offset)).fetchall()
+    return [{k: r[k] for k in ("id", "at", "username", "action", "target")} | {"detail": json.loads(r["detail_json"]) if r["detail_json"] else None} for r in rows]
+
+
+def setup_code(data_dir: Path) -> str:
+    """One-time code for creating the first admin in the browser. Only someone who can read the server's files or log has it."""
+    p = data_dir / "setup_code.txt"
+    if not p.exists():
+        fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "w") as f:
+            f.write(secrets.token_hex(4))
+    return p.read_text().strip()
+
+
+def bootstrap(data_dir: Path) -> str | None:
+    """Create the first admin from GEOPULSE_ADMIN_USER / GEOPULSE_ADMIN_PASSWORD, or return a setup code to show in the log."""
+    if count_users():
+        return None
+    user, pw = os.environ.get("GEOPULSE_ADMIN_USER"), os.environ.get("GEOPULSE_ADMIN_PASSWORD")
+    if user and pw:
+        create_user(user, pw, "admin", only_if_first=True)
+        return None
+    return setup_code(data_dir)

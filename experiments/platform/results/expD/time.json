@@ -1,0 +1,26 @@
+{
+ "Akurdi / Pimpri": {
+  "status": "succeeded",
+  "seconds": 162.4,
+  "peak_gb": 2.07,
+  "before_gb": 0.12
+ },
+ "Navi Mumbai": {
+  "status": "succeeded",
+  "seconds": 277.8,
+  "peak_gb": 3.26,
+  "before_gb": 2.01
+ },
+ "Thane Creek": {
+  "status": "succeeded",
+  "seconds": 210.7,
+  "peak_gb": 3.31,
+  "before_gb": 3.08
+ },
+ "Manhattan": {
+  "status": "succeeded",
+  "seconds": 228.9,
+  "peak_gb": 4.34,
+  "before_gb": 3.18
+ }
+}

@@ -1,0 +1,13 @@
+Search method: question type,Questions,Precision at 5,Recall at 10,First hit (reciprocal rank)
+"1.0 way, 768 numbers: all",91,0.8131868131868132,0.8824175824175824,0.7316500959358101
+"1.0 way, 768 numbers: place, period and signal",40,0.85,0.8324999999999999,0.88125
+"1.0 way, 768 numbers: one event",40,0.725,0.9,0.5499206349206349
+"1.0 way, 768 numbers: method",11,1.0,1.0,0.8484848484848484
+"1.1 with positions, 256 numbers: all",91,0.9318681318681319,0.9241758241758241,0.9380952380952382
+"1.1 with positions, 256 numbers: place, period and signal",40,0.845,0.8274999999999999,0.8916666666666668
+"1.1 with positions, 256 numbers: one event",40,1.0,1.0,1.0
+"1.1 with positions, 256 numbers: method",11,1.0,1.0,0.8818181818181817
+words only: all,91,0.7754578754578754,0.7681318681318682,0.7789028431885574
+"words only: place, period and signal",40,0.5141666666666668,0.4725,0.5645039682539682
+words only: one event,40,1.0,1.0,1.0
+words only: method,11,0.9090909090909091,1.0,0.7545454545454546

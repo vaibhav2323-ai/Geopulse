@@ -48,7 +48,25 @@ SIGNAL_LABELS = {
     "water_increase_signal": "Water-increase signal",
     "builtup_or_bare_increase_signal": "Built-up / bare-surface increase signal (NDBI)",
     "builtup_or_bare_decrease_signal": "Built-up / bare-surface decrease signal (NDBI)",
+    # v0.7.0 detectors
+    "new_construction_signal": "New-construction signal (neural network)",
+    "radar_backscatter_increase_signal": "Radar backscatter increase (Sentinel-1)",
+    "radar_backscatter_decrease_signal": "Radar backscatter decrease (Sentinel-1)",
 }
+# Signals of different detectors that can describe the same change on the ground. Only cross-detector pairs are listed, so
+# associations between index signals are exactly those of v0.6.0.
+COMPATIBLE_SIGNALS: set[frozenset[str]] = {
+    frozenset(p) for p in (
+        ("new_construction_signal", "builtup_or_bare_increase_signal"), ("new_construction_signal", "vegetation_loss_signal"),
+        ("new_construction_signal", "radar_backscatter_increase_signal"),
+        ("radar_backscatter_increase_signal", "builtup_or_bare_increase_signal"),
+        ("radar_backscatter_decrease_signal", "water_increase_signal"),
+    )
+}
+
+
+def signals_compatible(a: str, b: str) -> bool:
+    return a == b or frozenset((a, b)) in COMPATIBLE_SIGNALS
 
 
 @dataclass(frozen=True)
@@ -73,6 +91,8 @@ class SensorProfile:
 
     def scale_offset(self, item_properties: dict, role: str) -> tuple[float, float]:
         """Return (scale, offset) so that reflectance = DN * scale + offset."""
+        if self.key == "sentinel-2-l2a-aws" and item_properties.get("earthsearch:boa_offset_applied"):
+            return 1.0 / 10000.0, 0.0  # the archive already subtracted the baseline 04.00 offset from the DNs
         if self.key.startswith("sentinel-2-l2a"):
             # ESA processing baseline >= 04.00 (from 25 Jan 2022) adds BOA_ADD_OFFSET = -1000.
             # Planetary Computer exposes it as s2:processing_baseline, CDSE as processing:version.
@@ -145,6 +165,24 @@ SENTINEL2_L2A_CDSE = SensorProfile(
     ],
 )
 
+SENTINEL2_L2A_AWS = SensorProfile(
+    key="sentinel-2-l2a-aws",
+    provider="aws-open-data",
+    collection="sentinel-2-l2a",
+    display_name="Sentinel-2 L2A via AWS Open Data (no account needed)",
+    platform_hint="Sentinel-2A/2B/2C",
+    native_resolution_m=10.0,
+    band_assets={"blue": "blue", "green": "green", "red": "red", "nir": "nir", "swir16": "swir16"},
+    band_resolution_m={"blue": 10, "green": 10, "red": 10, "nir": 10, "swir16": 20},
+    mask_asset="scl",
+    mask_method="s2_scl",
+    license="Copernicus Sentinel data terms (free, full and open)",
+    notes=[
+        "Same ESA Sentinel-2 L2A products, stored as Cloud-Optimised GeoTIFFs in the public bucket sentinel-cogs (Element 84).",
+        "The reflectance offset of processing baseline >= 04.00 is already applied where the item says so (earthsearch:boa_offset_applied).",
+    ],
+)
+
 LANDSAT_C2_L2 = SensorProfile(
     key="landsat-c2-l2",
     provider="planetary-computer",
@@ -164,9 +202,9 @@ LANDSAT_C2_L2 = SensorProfile(
     ],
 )
 
-PROFILES: dict[str, SensorProfile] = {p.key: p for p in (SENTINEL2_L2A, LANDSAT_C2_L2, SENTINEL2_L2A_CDSE)}
+PROFILES: dict[str, SensorProfile] = {p.key: p for p in (SENTINEL2_L2A, LANDSAT_C2_L2, SENTINEL2_L2A_CDSE, SENTINEL2_L2A_AWS)}
 # Optical profiles reachable through a STAC catalogue (Planetary Computer or Copernicus Data Space).
-STAC_PROVIDERS = ("planetary-computer", "copernicus-dataspace")
+STAC_PROVIDERS = ("planetary-computer", "copernicus-dataspace", "aws-open-data")
 STAC_PROFILES: dict[str, SensorProfile] = {k: v for k, v in PROFILES.items() if v.provider in STAC_PROVIDERS}
 
 

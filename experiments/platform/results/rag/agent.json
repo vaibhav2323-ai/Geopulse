@@ -1,0 +1,2662 @@
+[
+ {
+  "question": "Which places changed from open land to buildings, and how sure is that?",
+  "steps": [
+   {
+    "n": 1,
+    "action": "list_events",
+    "arguments": {},
+    "reason": "Start with what is already known.",
+    "planned_by": "fixed first step",
+    "started_at": "2026-12-24T13:27:22+00:00",
+    "status": "ok",
+    "result": "8 evidence items",
+    "evidence": [
+     "E1",
+     "E2",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7",
+     "E8"
+    ],
+    "seconds": 0.1
+   },
+   {
+    "n": 2,
+    "action": "radar_check",
+    "arguments": {
+     "event_id": "TM-4C936D5D59"
+    },
+    "reason": "The question asks specifically about places that changed from open land to buildings, and how sure that change is. The evidence so far includes multiple new-con",
+    "planned_by": "language model",
+    "started_at": "2026-12-24T13:27:53+00:00",
+    "status": "ok",
+    "result": "1 evidence items",
+    "evidence": [
+     "E9"
+    ],
+    "seconds": 17.1
+   },
+   {
+    "n": 3,
+    "action": "radar_check",
+    "arguments": {
+     "event_id": "TM-4C936D5D59"
+    },
+    "reason": "The question asks specifically about places that changed from open land to buildings and the confidence in that change. While we have multiple new-construction ",
+    "planned_by": "language model",
+    "started_at": "2026-12-24T13:28:28+00:00",
+    "status": "skipped",
+    "result": "already done",
+    "seconds": 0.0
+   },
+   {
+    "n": 4,
+    "action": "event_history",
+    "arguments": {
+     "event_id": "TM-4C936D5D59"
+    },
+    "reason": "The report needs the dates and detections of the main events.",
+    "planned_by": "required check before the report",
+    "started_at": "2026-12-24T13:28:28+00:00",
+    "status": "ok",
+    "result": "9 evidence items",
+    "evidence": [
+     "E10",
+     "E11",
+     "E12",
+     "E13",
+     "E14",
+     "E15",
+     "E16",
+     "E17",
+     "E18"
+    ],
+    "seconds": 0.0
+   },
+   {
+    "n": 5,
+    "action": "event_history",
+    "arguments": {
+     "event_id": "TM-A8AF2AD1E7"
+    },
+    "reason": "The report needs the dates and detections of the main events.",
+    "planned_by": "required check before the report",
+    "started_at": "2026-12-24T13:28:28+00:00",
+    "status": "ok",
+    "result": "8 evidence items",
+    "evidence": [
+     "E19",
+     "E20",
+     "E21",
+     "E22",
+     "E23",
+     "E24",
+     "E25",
+     "E26"
+    ],
+    "seconds": 0.0
+   },
+   {
+    "n": 6,
+    "action": "landcover_history",
+    "arguments": {
+     "event_id": "TM-4C936D5D59"
+    },
+    "reason": "The report needs an independent source for the main events.",
+    "planned_by": "required check before the report",
+    "started_at": "2026-12-24T13:28:28+00:00",
+    "status": "ok",
+    "result": "1 evidence items",
+    "evidence": [
+     "E27"
+    ],
+    "seconds": 1.7
+   },
+   {
+    "n": 7,
+    "action": "landcover_history",
+    "arguments": {
+     "event_id": "TM-A8AF2AD1E7"
+    },
+    "reason": "The report needs an independent source for the main events.",
+    "planned_by": "required check before the report",
+    "started_at": "2026-12-24T13:28:30+00:00",
+    "status": "ok",
+    "result": "1 evidence items",
+    "evidence": [
+     "E28"
+    ],
+    "seconds": 0.7
+   }
+  ],
+  "evidence": [
+   {
+    "kind": "observation",
+    "text": "873 change events are stored for this area: 233 of type 'Radar backscatter increase (Sentinel-1)' with 164.34 ha in total; 135 of type 'Vegetation-gain signal (NDVI increase)' with 139.41 ha in total; 137 of type 'Vegetation-loss signal (NDVI decrease)' with 132.88 ha in total; 293 of type 'Radar backscatter decrease (Sentinel-1)' with 116.52 ha in total; 75 of type 'New-construction signal (neural network)' with 28.30 ha in total.",
+    "source": "GeoPulse event database",
+    "date": null,
+    "ref": {
+     "count": 873
+    },
+    "id": "E1"
+   },
+   {
+    "kind": "observation",
+    "text": "Event TM-4C936D5D59: New-construction signal (neural network), 3.94 ha, at 18.6335\u00b0 N, 73.7953\u00b0 E, first seen 2024-02-03, last supported 2026-01-09, seen on 4 dates by 2 detectors.",
+    "source": "GeoPulse event TM-4C936D5D59",
+    "date": "2026-01-09",
+    "ref": {
+     "event_id": "TM-4C936D5D59"
+    },
+    "id": "E2"
+   },
+   {
+    "kind": "observation",
+    "text": "Event TM-A8AF2AD1E7: New-construction signal (neural network), 3.93 ha, at 18.6617\u00b0 N, 73.7510\u00b0 E, first seen 2020-01-30, last supported 2026-12-19, seen on 10 dates by 3 detectors.",
+    "source": "GeoPulse event TM-A8AF2AD1E7",
+    "date": "2026-12-19",
+    "ref": {
+     "event_id": "TM-A8AF2AD1E7"
+    },
+    "id": "E3"
+   },
+   {
+    "kind": "observation",
+    "text": "Event TM-72EEC0581C: New-construction signal (neural network), 1.90 ha, at 18.6618\u00b0 N, 73.7840\u00b0 E, first seen 2023-01-19, last supported 2025-01-26, seen on 5 dates by 2 detectors.",
+    "source": "GeoPulse event TM-72EEC0581C",
+    "date": "2025-01-26",
+    "ref": {
+     "event_id": "TM-72EEC0581C"
+    },
+    "id": "E4"
+   },
+   {
+    "kind": "observation",
+    "text": "Event TM-4BA2914996: New-construction signal (neural network), 1.27 ha, at 18.6346\u00b0 N, 73.7995\u00b0 E, first seen 2021-01-24, last supported 2023-01-19, seen on 3 dates by 2 detectors.",
+    "source": "GeoPulse event TM-4BA2914996",
+    "date": "2023-01-19",
+    "ref": {
+     "event_id": "TM-4BA2914996"
+    },
+    "id": "E5"
+   },
+   {
+    "kind": "observation",
+    "text": "Event TM-3A3A56D3AE: New-construction signal (neural network), 1.13 ha, at 18.6787\u00b0 N, 73.7934\u00b0 E, first seen 2023-01-19, last supported 2024-02-25, seen on 3 dates by 2 detectors.",
+    "source": "GeoPulse event TM-3A3A56D3AE",
+    "date": "2024-02-25",
+    "ref": {
+     "event_id": "TM-3A3A56D3AE"
+    },
+    "id": "E6"
+   },
+   {
+    "kind": "observation",
+    "text": "Event TM-E9D5CC5AFD: Vegetation-loss signal (NDVI decrease), 17.93 ha, at 18.6361\u00b0 N, 73.7537\u00b0 E, first seen 2021-01-24, last supported 2026-12-24, seen on 8 dates by 1 detector.",
+    "source": "GeoPulse event TM-E9D5CC5AFD",
+    "date": "2026-12-24",
+    "ref": {
+     "event_id": "TM-E9D5CC5AFD"
+    },
+    "id": "E7"
+   },
+   {
+    "kind": "observation",
+    "text": "Event TM-168FA09B3F: Vegetation-gain signal (NDVI increase), 17.01 ha, at 18.6363\u00b0 N, 73.7542\u00b0 E, first seen 2019-01-25, last supported 2021-01-24, seen on 3 dates by 1 detector.",
+    "source": "GeoPulse event TM-168FA09B3F",
+    "date": "2021-01-24",
+    "ref": {
+     "event_id": "TM-168FA09B3F"
+    },
+    "id": "E8"
+   },
+   {
+    "kind": "observation",
+    "text": "Radar inside event TM-4C936D5D59 changed by +6.1 dB on average between 2023-01-07 and 2026-01-21, against a median of +0.2 dB around it; 73 % of the outline changed by at least 3 dB. This supports a real change of the surface.",
+    "source": "Sentinel-1 radar (Copernicus, AWS open data)",
+    "date": "2026-02-02",
+    "ref": {
+     "event_id": "TM-4C936D5D59",
+     "item_ids": [
+      "S1A_IW_GRDH_1SDV_20221220T005525_20221220T005550_046408_058F3B_F47D",
+      "S1A_IW_GRDH_1SDV_20230101T005524_20230101T005549_046583_059524_B5A4",
+      "S1A_IW_GRDH_1SDV_20230125T005523_20230125T005548_046933_05A0F3_52DF",
+      "S1A_IW_GRDH_1SDV_20251228T005513_20251228T005538_062508_07D53B_5206",
+      "S1A_IW_GRDH_1SDV_20260109T005512_20260109T005537_062683_07DBF9_2E32",
+      "S1A_IW_GRDH_1SDV_20260121T005511_20260121T005536_062858_07E290_E0FD",
+      "S1A_IW_GRDH_1SDV_20260202T005511_20260202T005536_063033_07E8F7_C031"
+     ]
+    },
+    "id": "E9"
+   },
+   {
+    "kind": "observation",
+    "text": "Change event of type 'New-construction signal (neural network)' at 18.6335\u00b0 N, 73.7955\u00b0 E, about 1.9 km from Pimpri-Chinchwad, India, in the area 'Akurdi / Pimpri'. Affected area 3.94 ha. First seen on 2024-02-03, last supported on 2026-01-09. The change began after 2023-01-19 and by 2024-02-03. Supported by 5 detections on 4 dates.",
+    "source": "GeoPulse event TM-4C936D5D59",
+    "date": "2026-01-09",
+    "ref": {
+     "event_id": "TM-4C936D5D59"
+    },
+    "id": "E10"
+   },
+   {
+    "kind": "observation",
+    "text": "New-construction signal (neural network) between 2023-01-19 and 2024-02-03: the neural network gave a mean score of 0.63 for new buildings (threshold 0.33), on 0.11 ha. Caution: small relative to pixel size.",
+    "source": "S2A_43QCA_20230119_0_L2A and S2A_43QCA_20240203_0_L2A",
+    "date": "2024-02-03",
+    "ref": {
+     "event_id": "TM-4C936D5D59",
+     "detection_id": "DET-DEA8DCBD0F",
+     "item_ids": [
+      "S2A_43QCA_20230119_0_L2A",
+      "S2A_43QCA_20240203_0_L2A"
+     ]
+    },
+    "id": "E11"
+   },
+   {
+    "kind": "observation",
+    "text": "Radar backscatter increase (Sentinel-1) between 2023-01-25 and 2024-02-25: the radar echo became stronger by 6.03 dB on average (threshold 3 dB), on 2.38 ha.",
+    "source": "S1A_IW_GRDH_1SDV_20230125T005523_20230125T005548_046933_05A0F3_52DF and S1A_IW_GRDH_1SDV_20240225T005527_20240225T005552_052708_06609F_7D0B",
+    "date": "2024-02-25",
+    "ref": {
+     "event_id": "TM-4C936D5D59",
+     "detection_id": "DET-2E0C2E06C1",
+     "item_ids": [
+      "S1A_IW_GRDH_1SDV_20230125T005523_20230125T005548_046933_05A0F3_52DF",
+      "S1A_IW_GRDH_1SDV_20240225T005527_20240225T005552_052708_06609F_7D0B"
+     ]
+    },
+    "id": "E12"
+   },
+   {
+    "kind": "observation",
+    "text": "Radar backscatter increase (Sentinel-1) between 2024-02-25 and 2025-01-26: the radar echo became stronger by 6.03 dB on average (threshold 3 dB), on 1.33 ha.",
+    "source": "S1A_IW_GRDH_1SDV_20240225T005527_20240225T005552_052708_06609F_7D0B and S1A_IW_GRDH_1SDV_20250126T005522_20250126T005547_057608_07190D_663D",
+    "date": "2025-01-26",
+    "ref": {
+     "event_id": "TM-4C936D5D59",
+     "detection_id": "DET-B15F0A41E8",
+     "item_ids": [
+      "S1A_IW_GRDH_1SDV_20240225T005527_20240225T005552_052708_06609F_7D0B",
+      "S1A_IW_GRDH_1SDV_20250126T005522_20250126T005547_057608_07190D_663D"
+     ]
+    },
+    "id": "E13"
+   },
+   {
+    "kind": "observation",
+    "text": "Radar backscatter increase (Sentinel-1) between 2025-01-26 and 2026-01-09: the radar echo became stronger by 7.27 dB on average (threshold 3 dB), on 0.80 ha.",
+    "source": "S1A_IW_GRDH_1SDV_20250126T005522_20250126T005547_057608_07190D_663D and S1A_IW_GRDH_1SDV_20260109T005512_20260109T005537_062683_07DBF9_2E32",
+    "date": "2026-01-09",
+    "ref": {
+     "event_id": "TM-4C936D5D59",
+     "detection_id": "DET-3363EBFCE0",
+     "item_ids": [
+      "S1A_IW_GRDH_1SDV_20250126T005522_20250126T005547_057608_07190D_663D",
+      "S1A_IW_GRDH_1SDV_20260109T005512_20260109T005537_062683_07DBF9_2E32"
+     ]
+    },
+    "id": "E14"
+   },
+   {
+    "kind": "observation",
+    "text": "Radar backscatter increase (Sentinel-1) between 2025-01-26 and 2026-01-09: the radar echo became stronger by 6.35 dB on average (threshold 3 dB), on 0.73 ha.",
+    "source": "S1A_IW_GRDH_1SDV_20250126T005522_20250126T005547_057608_07190D_663D and S1A_IW_GRDH_1SDV_20260109T005512_20260109T005537_062683_07DBF9_2E32",
+    "date": "2026-01-09",
+    "ref": {
+     "event_id": "TM-4C936D5D59",
+     "detection_id": "DET-C9D6D23229",
+     "item_ids": [
+      "S1A_IW_GRDH_1SDV_20250126T005522_20250126T005547_057608_07190D_663D",
+      "S1A_IW_GRDH_1SDV_20260109T005512_20260109T005537_062683_07DBF9_2E32"
+     ]
+    },
+    "id": "E15"
+   },
+   {
+    "kind": "observation",
+    "text": "Level of the greenness (vegetation index NDVI) inside the outline on 9 dates: 0.14 on 2018-03-06 at first and 0.09 on 2026-01-08 at last, which is lower. Lowest 0.06 on 2025-01-18, highest 0.16 on 2019-01-25.",
+    "source": "Satellite series of this event",
+    "date": "2026-01-08",
+    "ref": {
+     "event_id": "TM-4C936D5D59",
+     "series": "ndvi"
+    },
+    "id": "E16"
+   },
+   {
+    "kind": "observation",
+    "text": "Level of the radar backscatter VV in dB inside the outline on 9 dates: -0.51 on 2018-03-06 at first and 0.90 on 2026-01-08 at last, which is higher. Lowest -9.10 on 2020-01-30, highest 0.90 on 2026-01-08.",
+    "source": "Satellite series of this event",
+    "date": "2026-01-08",
+    "ref": {
+     "event_id": "TM-4C936D5D59",
+     "series": "sar_vv_db"
+    },
+    "id": "E17"
+   },
+   {
+    "kind": "context",
+    "text": "Caution flags of this event: small relative to pixel size.",
+    "source": "GeoPulse event TM-4C936D5D59",
+    "date": null,
+    "ref": {
+     "event_id": "TM-4C936D5D59"
+    },
+    "id": "E18"
+   },
+   {
+    "kind": "observation",
+    "text": "Change event of type 'New-construction signal (neural network)' at 18.6616\u00b0 N, 73.7509\u00b0 E, about 3.0 km from Dehu Road, India, in the area 'Akurdi / Pimpri'. Affected area 3.93 ha. First seen on 2020-01-30, last supported on 2026-12-19. The change began after 2019-01-25 and by 2020-01-30. Supported by 12 detections on 10 dates.",
+    "source": "GeoPulse event TM-A8AF2AD1E7",
+    "date": "2026-12-19",
+    "ref": {
+     "event_id": "TM-A8AF2AD1E7"
+    },
+    "id": "E19"
+   },
+   {
+    "kind": "observation",
+    "text": "New-construction signal (neural network) between 2019-01-25 and 2020-01-30: the neural network gave a mean score of 0.52 for new buildings (threshold 0.33), on 0.05 ha. Caution: small relative to pixel size.",
+    "source": "S2B_43QCA_20190125_1_L2A and S2B_43QCA_20200130_1_L2A",
+    "date": "2020-01-30",
+    "ref": {
+     "event_id": "TM-A8AF2AD1E7",
+     "detection_id": "DET-B49D466F62",
+     "item_ids": [
+      "S2B_43QCA_20190125_1_L2A",
+      "S2B_43QCA_20200130_1_L2A"
+     ]
+    },
+    "id": "E20"
+   },
+   {
+    "kind": "observation",
+    "text": "Radar backscatter increase (Sentinel-1) between 2019-01-22 and 2020-02-10: the radar echo became stronger by 5.09 dB on average (threshold 3 dB), on 1.09 ha.",
+    "source": "S1A_IW_GRDH_1SDV_20190122T005458_20190122T005534_025583_02D6D3_5BC2 and S1A_IW_GRDH_1SDV_20200210T005503_20200210T005540_031183_0395E0_1E12",
+    "date": "2020-02-10",
+    "ref": {
+     "event_id": "TM-A8AF2AD1E7",
+     "detection_id": "DET-BFEB95E37B",
+     "item_ids": [
+      "S1A_IW_GRDH_1SDV_20190122T005458_20190122T005534_025583_02D6D3_5BC2",
+      "S1A_IW_GRDH_1SDV_20200210T005503_20200210T005540_031183_0395E0_1E12"
+     ]
+    },
+    "id": "E21"
+   },
+   {
+    "kind": "observation",
+    "text": "Radar backscatter increase (Sentinel-1) between 2022-01-30 and 2023-01-25: the radar echo became stronger by 4.50 dB on average (threshold 3 dB), on 1.31 ha.",
+    "source": "S1A_IW_GRDH_1SDV_20220130T005513_20220130T005538_041683_04F595_B59C and S1A_IW_GRDH_1SDV_20230125T005523_20230125T005548_046933_05A0F3_52DF",
+    "date": "2023-01-25",
+    "ref": {
+     "event_id": "TM-A8AF2AD1E7",
+     "detection_id": "DET-1EF96497DD",
+     "item_ids": [
+      "S1A_IW_GRDH_1SDV_20220130T005513_20220130T005538_041683_04F595_B59C",
+      "S1A_IW_GRDH_1SDV_20230125T005523_20230125T005548_046933_05A0F3_52DF"
+     ]
+    },
+    "id": "E22"
+   },
+   {
+    "kind": "observation",
+    "text": "Radar backscatter increase (Sentinel-1) between 2023-01-25 and 2024-02-25: the radar echo became stronger by 4.86 dB on average (threshold 3 dB), on 0.95 ha.",
+    "source": "S1A_IW_GRDH_1SDV_20230125T005523_20230125T005548_046933_05A0F3_52DF and S1A_IW_GRDH_1SDV_20240225T005527_20240225T005552_052708_06609F_7D0B",
+    "date": "2024-02-25",
+    "ref": {
+     "event_id": "TM-A8AF2AD1E7",
+     "detection_id": "DET-EFB73B4DB1",
+     "item_ids": [
+      "S1A_IW_GRDH_1SDV_20230125T005523_20230125T005548_046933_05A0F3_52DF",
+      "S1A_IW_GRDH_1SDV_20240225T005527_20240225T005552_052708_06609F_7D0B"
+     ]
+    },
+    "id": "E23"
+   },
+   {
+    "kind": "observation",
+    "text": "Vegetation-loss signal (NDVI decrease) between 2026-12-09 and 2026-12-19: greenness (vegetation index NDVI) fell by 0.24 on average (threshold 0.2), on 0.07 ha. Caution: small relative to pixel size.",
+    "source": "S2C_43QCA_20261209_0_L2A and S2C_43QCA_20261219_0_L2A",
+    "date": "2026-12-19",
+    "ref": {
+     "event_id": "TM-A8AF2AD1E7",
+     "detection_id": "DET-C93C22DC9A",
+     "item_ids": [
+      "S2C_43QCA_20261209_0_L2A",
+      "S2C_43QCA_20261219_0_L2A"
+     ]
+    },
+    "id": "E24"
+   },
+   {
+    "kind": "observation",
+    "text": "Level of the greenness (vegetation index NDVI) inside the outline on 13 dates: 0.16 on 2018-03-06 at first and 0.11 on 2026-12-24 at last, which is lower. Lowest 0.11 on 2026-12-19, highest 0.20 on 2020-01-30.",
+    "source": "Satellite series of this event",
+    "date": "2026-12-24",
+    "ref": {
+     "event_id": "TM-A8AF2AD1E7",
+     "series": "ndvi"
+    },
+    "id": "E25"
+   },
+   {
+    "kind": "observation",
+    "text": "Level of the radar backscatter VV in dB inside the outline on 9 dates: -11.13 on 2018-03-06 at first and -0.81 on 2026-01-08 at last, which is higher. Lowest -11.21 on 2019-01-25, highest -0.81 on 2026-01-08.",
+    "source": "Satellite series of this event",
+    "date": "2026-01-08",
+    "ref": {
+     "event_id": "TM-A8AF2AD1E7",
+     "series": "sar_vv_db"
+    },
+    "id": "E26"
+   },
+   {
+    "kind": "context",
+    "text": "Annual land-cover maps inside event TM-4C936D5D59. 2017: built-up 100 %; 2021: built-up 100 %; 2025: built-up 100 %. The main class did not change.",
+    "source": "Impact Observatory annual land cover (CC BY 4.0), itself a model output",
+    "date": "2025",
+    "ref": {
+     "event_id": "TM-4C936D5D59"
+    },
+    "id": "E27"
+   },
+   {
+    "kind": "context",
+    "text": "Annual land-cover maps inside event TM-A8AF2AD1E7. 2017: crops 56.1 %, rangeland 29.7 %, built-up 14.2 %; 2021: built-up 98.8 %, crops 1.2 %; 2025: built-up 100 %. The main class changed in 2019 (crops to built-up).",
+    "source": "Impact Observatory annual land cover (CC BY 4.0), itself a model output",
+    "date": "2025",
+    "ref": {
+     "event_id": "TM-A8AF2AD1E7"
+    },
+    "id": "E28"
+   }
+  ],
+  "events_examined": [
+   "TM-4C936D5D59",
+   "TM-A8AF2AD1E7"
+  ],
+  "generated_at": "2026-12-24T13:28:30+00:00",
+  "model_calls": [
+   {
+    "model": "qwen3-4b-instruct-2507-q4.gguf",
+    "seconds": 31.1,
+    "prompt_tokens": 1223,
+    "completion_tokens": 130,
+    "finish": "stop"
+   },
+   {
+    "model": "qwen3-4b-instruct-2507-q4.gguf",
+    "seconds": 17.9,
+    "prompt_tokens": 1355,
+    "completion_tokens": 139,
+    "finish": "stop"
+   },
+   {
+    "model": "qwen3-4b-instruct-2507-q4.gguf",
+    "seconds": 199.1,
+    "prompt_tokens": 3236,
+    "completion_tokens": 812,
+    "finish": "stop"
+   }
+  ],
+  "observations": [
+   {
+    "text": "Event TM-4C936D5D59 (3.94 ha) first detected in 2024-02-03, with radar backscatter increasing by 6.1 dB between 2023-01-07 and 2026-01-21, and supported by 5 detections on 4 dates. Event TM-A8AF2AD1E7 (3.93 ha) first detected in 2020-01-30, with a shift from crops and rangeland to 100% built-up by 2025.",
+    "evidence": [
+     "E2",
+     "E3",
+     "E28",
+     "E9",
+     "E10"
+    ],
+    "citation_completed": true,
+    "section": "timeline"
+   },
+   {
+    "text": "Event TM-72EEC0581C (1.90 ha) first detected in 2023-01-19, with new-construction signal detected on 5 dates by 2 detectors, and radar backscatter increased by 6.03 dB between 2023-01-25 and 2025-01-26.",
+    "evidence": [
+     "E4",
+     "E12",
+     "E13"
+    ],
+    "section": "timeline"
+   },
+   {
+    "text": "Event TM-3A3A56D3AE (1.13 ha) first detected in 2023-01-19, with new-construction signal detected on 3 dates by 2 detectors, and radar backscatter increased by 6.03 dB between 2023-01-25 and 2024-02-25.",
+    "evidence": [
+     "E6",
+     "E12",
+     "E13"
+    ],
+    "section": "timeline"
+   }
+  ],
+  "predictions": [],
+  "interpretations": [
+   {
+    "text": "Possible explanation, not confirmed: all new-construction signals and radar backscatter increases occurred in the same general region (Akurdi/Pimpri), with a consistent pattern of increasing built-up area and decreasing vegetation, suggesting a transition from open land to built-up surfaces.",
+    "evidence": [
+     "E2",
+     "E3",
+     "E4",
+     "E5"
+    ],
+    "section": null
+   },
+   {
+    "text": "The shift from crops and rangeland to 100% built-up in Event TM-A8AF2AD1E7 (2021\u20132025) indicates a complete transformation of land use, likely due to construction activity.",
+    "evidence": [
+     "E28"
+    ],
+    "section": "connection"
+   }
+  ],
+  "rejected": [
+   {
+    "text": "The area at 18.6335\u00b0 N, 73.7953\u00b0 E (Event TM-4C936D5D59) and 18.6617\u00b0 N, 73.7510\u00b0 E (Event TM-A8AF2AD1E7) changed from open land to built-up areas, as indicated by new-construction signals and consistent radar backscatter increases over time.",
+    "evidence": [
+     "E2",
+     "E3",
+     "E4",
+     "E5"
+    ],
+    "reason": "names radar, but its evidence comes from another source",
+    "section": "finding"
+   },
+   {
+    "text": "Radar backscatter increases and vegetation loss signals coincide with new-construction signals, suggesting that construction is associated with surface changes detectable by radar and vegetation indices.",
+    "evidence": [
+     "E12",
+     "E13",
+     "E14",
+     "E15"
+    ],
+    "reason": "names the neural network, but its evidence comes from another source",
+    "section": "connection"
+   }
+  ],
+  "uncertainty": "medium",
+  "reasons": [
+   "2 independent detectors",
+   "4 supporting dates",
+   "a detection also fitted another event"
+  ],
+  "main_event": "TM-4C936D5D59",
+  "not_available": [],
+  "limits": [
+   "Satellite evidence shows that something changed, not why. Possible explanations are not confirmed.",
+   "No visit on the ground was made."
+  ],
+  "roi_name": "Akurdi / Pimpri",
+  "seconds": 267.9,
+  "after_final_rule_check": {
+   "observations": [
+    {
+     "text": "Event TM-4C936D5D59 (3.94 ha) first detected in 2024-02-03, with radar backscatter increasing by 6.1 dB between 2023-01-07 and 2026-01-21, and supported by 5 detections on 4 dates. Event TM-A8AF2AD1E7 (3.93 ha) first detected in 2020-01-30, with a shift from crops and rangeland to 100% built-up by 2025.",
+     "evidence": [
+      "E2",
+      "E3",
+      "E28",
+      "E9",
+      "E10"
+     ]
+    }
+   ],
+   "predictions": [],
+   "interpretations": [
+    {
+     "text": "Possible explanation, not confirmed: all new-construction signals and radar backscatter increases occurred in the same general region (Akurdi/Pimpri), with a consistent pattern of increasing built-up area and decreasing vegetation, suggesting a transition from open land to built-up surfaces.",
+     "evidence": [
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E9"
+     ]
+    },
+    {
+     "text": "The shift from crops and rangeland to 100% built-up in Event TM-A8AF2AD1E7 (2021\u20132025) indicates a complete transformation of land use, likely due to construction activity.",
+     "evidence": [
+      "E28"
+     ]
+    },
+    {
+     "text": "Possible explanation, not confirmed: the area at 18.6335\u00b0 N, 73.7953\u00b0 E (Event TM-4C936D5D59) and 18.6617\u00b0 N, 73.7510\u00b0 E (Event TM-A8AF2AD1E7) changed from open land to built-up areas, as indicated by new-construction signals and consistent radar backscatter increases over time.",
+     "evidence": [
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E9"
+     ],
+     "moved": "states a cause or activity that the satellite evidence does not show directly"
+    },
+    {
+     "text": "Possible explanation, not confirmed: radar backscatter increases and vegetation loss signals coincide with new-construction signals, suggesting that construction is associated with surface changes detectable by radar and vegetation indices.",
+     "evidence": [
+      "E12",
+      "E13",
+      "E14",
+      "E15",
+      "E2"
+     ],
+     "moved": "states a cause or activity that the satellite evidence does not show directly"
+    }
+   ],
+   "rejected": [
+    {
+     "text": "Event TM-72EEC0581C (1.90 ha) first detected in 2023-01-19, with new-construction signal detected on 5 dates by 2 detectors, and radar backscatter increased by 6.03 dB between 2023-01-25 and 2025-01-26.",
+     "evidence": [
+      "E4",
+      "E12",
+      "E13"
+     ],
+     "reason": "contains facts that are not in its evidence (2023-01-25, 6.03)"
+    },
+    {
+     "text": "Event TM-3A3A56D3AE (1.13 ha) first detected in 2023-01-19, with new-construction signal detected on 3 dates by 2 detectors, and radar backscatter increased by 6.03 dB between 2023-01-25 and 2024-02-25.",
+     "evidence": [
+      "E6",
+      "E12",
+      "E13"
+     ],
+     "reason": "contains facts that are not in its evidence (2023-01-25, 6.03)"
+    }
+   ]
+  }
+ },
+ {
+  "question": "What is the largest lasting change in this area and how did it develop?",
+  "steps": [
+   {
+    "n": 1,
+    "action": "list_events",
+    "arguments": {},
+    "reason": "Start with what is already known.",
+    "planned_by": "fixed first step",
+    "started_at": "2026-12-24T13:31:50+00:00",
+    "status": "ok",
+    "result": "7 evidence items",
+    "evidence": [
+     "E1",
+     "E2",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7"
+    ],
+    "seconds": 0.2
+   },
+   {
+    "n": 2,
+    "action": "event_history",
+    "arguments": {
+     "event_id": "TM-3A5EADE9AA"
+    },
+    "reason": "To determine the largest lasting change and its development, we need to identify which event has both the largest area and a long duration (i.e., sustained over",
+    "planned_by": "language model",
+    "started_at": "2026-12-24T13:32:21+00:00",
+    "status": "ok",
+    "result": "8 evidence items",
+    "evidence": [
+     "E8",
+     "E9",
+     "E10",
+     "E11",
+     "E12",
+     "E13",
+     "E14",
+     "E15"
+    ],
+    "seconds": 0.0
+   },
+   {
+    "n": 3,
+    "action": "radar_check",
+    "arguments": {
+     "event_id": "TM-3A5EADE9AA"
+    },
+    "reason": "The question asks for the largest lasting change and its development. While vegetation-loss signals are large in total area (1949.17 ha), the radar backscatter ",
+    "planned_by": "language model",
+    "started_at": "2026-12-24T13:32:51+00:00",
+    "status": "ok",
+    "result": "1 evidence items",
+    "evidence": [
+     "E16"
+    ],
+    "seconds": 41.2
+   },
+   {
+    "n": 4,
+    "action": "landcover_history",
+    "arguments": {
+     "event_id": "TM-3A5EADE9AA"
+    },
+    "reason": "The question asks for the largest lasting change and its development. While multiple events exist, the radar backscatter increase (Sentinel-1) events, such as E",
+    "planned_by": "language model",
+    "started_at": "2026-12-24T13:33:53+00:00",
+    "status": "ok",
+    "result": "1 evidence items",
+    "evidence": [
+     "E17"
+    ],
+    "seconds": 1.4
+   },
+   {
+    "n": 5,
+    "action": "compare_dates",
+    "arguments": {
+     "event_id": "TM-3A5EADE9AA",
+     "date_a": "2022-01-23",
+     "date_b": "2026-01-14"
+    },
+    "reason": "The question asks for the largest lasting change and its development. While multiple events exist, the radar backscatter increase (Sentinel-1) in Event TM-3A5EA",
+    "planned_by": "language model",
+    "started_at": "2026-12-24T13:34:21+00:00",
+    "status": "ok",
+    "result": "1 evidence items",
+    "evidence": [
+     "E18"
+    ],
+    "seconds": 0.0
+   },
+   {
+    "n": 6,
+    "action": "radar_check",
+    "arguments": {
+     "event_id": "TM-3A5EADE9AA"
+    },
+    "reason": "The question asks for the largest lasting change and its development. While multiple events exist, the radar backscatter increase (Sentinel-1) in Event TM-3A5EA",
+    "planned_by": "language model",
+    "started_at": "2026-12-24T13:34:45+00:00",
+    "status": "skipped",
+    "result": "already done",
+    "seconds": 0.0
+   },
+   {
+    "n": 7,
+    "action": "event_history",
+    "arguments": {
+     "event_id": "TM-9F897CEA23"
+    },
+    "reason": "The report needs the dates and detections of the main events.",
+    "planned_by": "required check before the report",
+    "started_at": "2026-12-24T13:34:45+00:00",
+    "status": "ok",
+    "result": "6 evidence items",
+    "evidence": [
+     "E19",
+     "E20",
+     "E21",
+     "E22",
+     "E23",
+     "E24"
+    ],
+    "seconds": 0.0
+   },
+   {
+    "n": 8,
+    "action": "landcover_history",
+    "arguments": {
+     "event_id": "TM-9F897CEA23"
+    },
+    "reason": "The report needs an independent source for the main events.",
+    "planned_by": "required check before the report",
+    "started_at": "2026-12-24T13:34:45+00:00",
+    "status": "ok",
+    "result": "1 evidence items",
+    "evidence": [
+     "E25"
+    ],
+    "seconds": 0.8
+   }
+  ],
+  "evidence": [
+   {
+    "kind": "observation",
+    "text": "817 change events are stored for this area: 182 of type 'Vegetation-loss signal (NDVI decrease)' with 1949.17 ha in total; 227 of type 'Radar backscatter increase (Sentinel-1)' with 1046.36 ha in total; 244 of type 'Radar backscatter decrease (Sentinel-1)' with 898.41 ha in total; 136 of type 'Vegetation-gain signal (NDVI increase)' with 606.90 ha in total; 28 of type 'New-construction signal (neural network)' with 16.69 ha in total.",
+    "source": "GeoPulse event database",
+    "date": null,
+    "ref": {
+     "count": 817
+    },
+    "id": "E1"
+   },
+   {
+    "kind": "observation",
+    "text": "Event TM-9F897CEA23: Vegetation-loss signal (NDVI decrease), 243.19 ha, at 18.9966\u00b0 N, 73.0774\u00b0 E, first seen 2019-03-29, last supported 2019-03-29, seen on 1 date by 1 detector.",
+    "source": "GeoPulse event TM-9F897CEA23",
+    "date": "2019-03-29",
+    "ref": {
+     "event_id": "TM-9F897CEA23"
+    },
+    "id": "E2"
+   },
+   {
+    "kind": "observation",
+    "text": "Event TM-3A5EADE9AA: Radar backscatter increase (Sentinel-1), 199.10 ha, at 18.9910\u00b0 N, 73.0653\u00b0 E, first seen 2023-01-18, last supported 2026-01-14, seen on 4 dates by 1 detector.",
+    "source": "GeoPulse event TM-3A5EADE9AA",
+    "date": "2026-01-14",
+    "ref": {
+     "event_id": "TM-3A5EADE9AA"
+    },
+    "id": "E3"
+   },
+   {
+    "kind": "observation",
+    "text": "Event TM-9B7F4787B7: Vegetation-loss signal (NDVI decrease), 156.66 ha, at 19.0030\u00b0 N, 73.0892\u00b0 E, first seen 2019-03-29, last supported 2019-03-29, seen on 1 date by 1 detector.",
+    "source": "GeoPulse event TM-9B7F4787B7",
+    "date": "2019-03-29",
+    "ref": {
+     "event_id": "TM-9B7F4787B7"
+    },
+    "id": "E4"
+   },
+   {
+    "kind": "observation",
+    "text": "Event TM-E3C1A00552: Vegetation-loss signal (NDVI decrease), 143.33 ha, at 18.9860\u00b0 N, 73.0826\u00b0 E, first seen 2019-03-29, last supported 2019-03-29, seen on 1 date by 1 detector.",
+    "source": "GeoPulse event TM-E3C1A00552",
+    "date": "2019-03-29",
+    "ref": {
+     "event_id": "TM-E3C1A00552"
+    },
+    "id": "E5"
+   },
+   {
+    "kind": "observation",
+    "text": "Event TM-A3900056DD: Radar backscatter increase (Sentinel-1), 138.65 ha, at 18.9932\u00b0 N, 73.0816\u00b0 E, first seen 2022-02-04, last supported 2026-01-14, seen on 7 dates by 2 detectors.",
+    "source": "GeoPulse event TM-A3900056DD",
+    "date": "2026-01-14",
+    "ref": {
+     "event_id": "TM-A3900056DD"
+    },
+    "id": "E6"
+   },
+   {
+    "kind": "observation",
+    "text": "Event TM-08BEB8A41B: Vegetation-gain signal (NDVI increase), 135.77 ha, at 19.0095\u00b0 N, 73.0512\u00b0 E, first seen 2019-03-29, last supported 2020-02-17, seen on 2 dates by 1 detector.",
+    "source": "GeoPulse event TM-08BEB8A41B",
+    "date": "2020-02-17",
+    "ref": {
+     "event_id": "TM-08BEB8A41B"
+    },
+    "id": "E7"
+   },
+   {
+    "kind": "observation",
+    "text": "Change event of type 'Radar backscatter increase (Sentinel-1)' at 18.9911\u00b0 N, 73.0647\u00b0 E, about 1.7 km from Vovale, India, in the area 'Navi Mumbai'. Affected area 199.10 ha. First seen on 2023-01-18, last supported on 2026-01-14. The change began after 2022-02-04 and by 2023-01-18. Supported by 9 detections on 4 dates.",
+    "source": "GeoPulse event TM-3A5EADE9AA",
+    "date": "2026-01-14",
+    "ref": {
+     "event_id": "TM-3A5EADE9AA"
+    },
+    "id": "E8"
+   },
+   {
+    "kind": "observation",
+    "text": "Radar backscatter increase (Sentinel-1) between 2022-02-04 and 2023-01-18: the radar echo became stronger by 5.05 dB on average (threshold 3 dB), on 195.12 ha.",
+    "source": "S1A_IW_GRDH_1SDV_20220204T010320_20220204T010345_041756_04F80E_E740 and S1A_IW_GRDH_1SDV_20230118T010325_20230118T010350_046831_059D80_B474",
+    "date": "2023-01-18",
+    "ref": {
+     "event_id": "TM-3A5EADE9AA",
+     "detection_id": "DET-229625BCA6",
+     "item_ids": [
+      "S1A_IW_GRDH_1SDV_20220204T010320_20220204T010345_041756_04F80E_E740",
+      "S1A_IW_GRDH_1SDV_20230118T010325_20230118T010350_046831_059D80_B474"
+     ]
+    },
+    "id": "E9"
+   },
+   {
+    "kind": "observation",
+    "text": "Radar backscatter increase (Sentinel-1) between 2023-01-18 and 2024-02-06: the radar echo became stronger by 5.32 dB on average (threshold 3 dB), on 1.56 ha.",
+    "source": "S1A_IW_GRDH_1SDV_20230118T010325_20230118T010350_046831_059D80_B474 and S1A_IW_GRDH_1SDV_20240206T010330_20240206T010355_052431_06573A_3409",
+    "date": "2024-02-06",
+    "ref": {
+     "event_id": "TM-3A5EADE9AA",
+     "detection_id": "DET-D3FF1EFD7B",
+     "item_ids": [
+      "S1A_IW_GRDH_1SDV_20230118T010325_20230118T010350_046831_059D80_B474",
+      "S1A_IW_GRDH_1SDV_20240206T010330_20240206T010355_052431_06573A_3409"
+     ]
+    },
+    "id": "E10"
+   },
+   {
+    "kind": "observation",
+    "text": "Radar backscatter increase (Sentinel-1) between 2025-01-07 and 2026-01-14: the radar echo became stronger by 4.95 dB on average (threshold 3 dB), on 3.01 ha.",
+    "source": "S1A_IW_GRDH_1SDV_20250107T010325_20250107T010350_057331_070E12_3A51 and S1A_IW_GRDH_1SDV_20260114T010314_20260114T010339_062756_07DEB8_6652",
+    "date": "2026-01-14",
+    "ref": {
+     "event_id": "TM-3A5EADE9AA",
+     "detection_id": "DET-A42D6C798C",
+     "item_ids": [
+      "S1A_IW_GRDH_1SDV_20250107T010325_20250107T010350_057331_070E12_3A51",
+      "S1A_IW_GRDH_1SDV_20260114T010314_20260114T010339_062756_07DEB8_6652"
+     ]
+    },
+    "id": "E11"
+   },
+   {
+    "kind": "observation",
+    "text": "Radar backscatter increase (Sentinel-1) between 2025-01-07 and 2026-01-14: the radar echo became stronger by 7.57 dB on average (threshold 3 dB), on 0.81 ha.",
+    "source": "S1A_IW_GRDH_1SDV_20250107T010325_20250107T010350_057331_070E12_3A51 and S1A_IW_GRDH_1SDV_20260114T010314_20260114T010339_062756_07DEB8_6652",
+    "date": "2026-01-14",
+    "ref": {
+     "event_id": "TM-3A5EADE9AA",
+     "detection_id": "DET-6F3A0B5BDE",
+     "item_ids": [
+      "S1A_IW_GRDH_1SDV_20250107T010325_20250107T010350_057331_070E12_3A51",
+      "S1A_IW_GRDH_1SDV_20260114T010314_20260114T010339_062756_07DEB8_6652"
+     ]
+    },
+    "id": "E12"
+   },
+   {
+    "kind": "observation",
+    "text": "Level of the greenness (vegetation index NDVI) inside the outline on 9 dates: 0.25 on 2018-01-03 at first and 0.09 on 2026-01-11 at last, which is lower. Lowest 0.05 on 2024-02-06, highest 0.25 on 2018-01-03.",
+    "source": "Satellite series of this event",
+    "date": "2026-01-11",
+    "ref": {
+     "event_id": "TM-3A5EADE9AA",
+     "series": "ndvi"
+    },
+    "id": "E13"
+   },
+   {
+    "kind": "observation",
+    "text": "Level of the radar backscatter VV in dB inside the outline on 9 dates: -10.83 on 2018-01-03 at first and -10.56 on 2026-01-11 at last, which is about the same. Lowest -13.41 on 2020-02-17, highest -7.75 on 2023-01-17.",
+    "source": "Satellite series of this event",
+    "date": "2026-01-11",
+    "ref": {
+     "event_id": "TM-3A5EADE9AA",
+     "series": "sar_vv_db"
+    },
+    "id": "E14"
+   },
+   {
+    "kind": "context",
+    "text": "Event TM-CC02E81F73 overlaps this one with the opposite signal direction.",
+    "source": "GeoPulse event TM-3A5EADE9AA",
+    "date": null,
+    "ref": {
+     "event_id": "TM-CC02E81F73"
+    },
+    "id": "E15"
+   },
+   {
+    "kind": "observation",
+    "text": "Radar inside event TM-3A5EADE9AA changed by +2.6 dB on average between 2022-01-23 and 2026-01-26, against a median of -0.2 dB around it; 55 % of the outline changed by at least 3 dB. This supports a real change of the surface.",
+    "source": "Sentinel-1 radar (Copernicus, AWS open data)",
+    "date": "2026-02-19",
+    "ref": {
+     "event_id": "TM-3A5EADE9AA",
+     "item_ids": [
+      "S1A_IW_GRDH_1SDV_20211230T010322_20211230T010347_041231_04E66E_B6AF",
+      "S1A_IW_GRDH_1SDV_20220111T010322_20220111T010347_041406_04EC5C_1431",
+      "S1A_IW_GRDH_1SDV_20220123T010321_20220123T010346_041581_04F21E_41F0",
+      "S1A_IW_GRDH_1SDV_20220204T010320_20220204T010345_041756_04F80E_E740",
+      "S1A_IW_GRDH_1SDV_20260102T010315_20260102T010340_062581_07D800_79DC",
+      "S1A_IW_GRDH_1SDV_20260114T010314_20260114T010339_062756_07DEB8_6652",
+      "S1A_IW_GRDH_1SDV_20260126T010313_20260126T010338_062931_07E50B_45CD",
+      "S1A_IW_GRDH_1SDV_20260219T010312_20260219T010337_063281_07F235_63D3"
+     ]
+    },
+    "id": "E16"
+   },
+   {
+    "kind": "context",
+    "text": "Annual land-cover maps inside event TM-3A5EADE9AA. 2017: flooded vegetation 62.5 %, crops 32.1 %, water 4.4 %; 2021: rangeland 100 %; 2025: rangeland 88.2 %, built-up 11.7 %, bare ground 0.1 %. The main class changed in 2018 (flooded vegetation to rangeland).",
+    "source": "Impact Observatory annual land cover (CC BY 4.0), itself a model output",
+    "date": "2025",
+    "ref": {
+     "event_id": "TM-3A5EADE9AA"
+    },
+    "id": "E17"
+   },
+   {
+    "kind": "observation",
+    "text": "Inside event TM-3A5EADE9AA: NDVI 0.09 on 2022-01-27 and 0.09 on 2026-01-11; NDBI 0.09 on 2022-01-27 and 0.06 on 2026-01-11; SAR_VV_DB -13.28 on 2022-01-27 and -10.56 on 2026-01-11; SAR_VH_DB -21.26 on 2022-01-27 and -18.22 on 2026-01-11.",
+    "source": "Satellite series of this event",
+    "date": null,
+    "ref": {
+     "event_id": "TM-3A5EADE9AA"
+    },
+    "id": "E18"
+   },
+   {
+    "kind": "observation",
+    "text": "Change event of type 'Vegetation-loss signal (NDVI decrease)' at 18.9977\u00b0 N, 73.0744\u00b0 E, about 3.9 km from Panvel, India, in the area 'Navi Mumbai'. Affected area 243.19 ha. First seen on 2019-03-29, last supported on 2019-03-29. The change began after 2018-01-03 and by 2019-03-29. Supported by 1 detections on 1 dates.",
+    "source": "GeoPulse event TM-9F897CEA23",
+    "date": "2019-03-29",
+    "ref": {
+     "event_id": "TM-9F897CEA23"
+    },
+    "id": "E19"
+   },
+   {
+    "kind": "observation",
+    "text": "Vegetation-loss signal (NDVI decrease) between 2018-01-03 and 2019-03-29: greenness (vegetation index NDVI) fell by 0.50 on average (threshold 0.2), on 243.19 ha. Caution: season mismatch 85d.",
+    "source": "S2B_43QBB_20180103_3_L2A and S2B_43QBB_20190329_1_L2A",
+    "date": "2019-03-29",
+    "ref": {
+     "event_id": "TM-9F897CEA23",
+     "detection_id": "DET-1E43DBFC3C",
+     "item_ids": [
+      "S2B_43QBB_20180103_3_L2A",
+      "S2B_43QBB_20190329_1_L2A"
+     ]
+    },
+    "id": "E20"
+   },
+   {
+    "kind": "observation",
+    "text": "Level of the greenness (vegetation index NDVI) inside the outline on 9 dates: 0.59 on 2018-01-03 at first and 0.14 on 2026-01-11 at last, which is lower. Lowest 0.09 on 2019-03-29, highest 0.59 on 2018-01-03.",
+    "source": "Satellite series of this event",
+    "date": "2026-01-11",
+    "ref": {
+     "event_id": "TM-9F897CEA23",
+     "series": "ndvi"
+    },
+    "id": "E21"
+   },
+   {
+    "kind": "observation",
+    "text": "Level of the radar backscatter VV in dB inside the outline on 9 dates: -11.16 on 2018-01-03 at first and -9.00 on 2026-01-11 at last, which is higher. Lowest -11.16 on 2018-01-03, highest -7.84 on 2023-01-17.",
+    "source": "Satellite series of this event",
+    "date": "2026-01-11",
+    "ref": {
+     "event_id": "TM-9F897CEA23",
+     "series": "sar_vv_db"
+    },
+    "id": "E22"
+   },
+   {
+    "kind": "context",
+    "text": "Event TM-3648F8977D overlaps this one with the opposite signal direction.",
+    "source": "GeoPulse event TM-9F897CEA23",
+    "date": null,
+    "ref": {
+     "event_id": "TM-3648F8977D"
+    },
+    "id": "E23"
+   },
+   {
+    "kind": "context",
+    "text": "Caution flags of this event: season mismatch 85d, single pair support.",
+    "source": "GeoPulse event TM-9F897CEA23",
+    "date": null,
+    "ref": {
+     "event_id": "TM-9F897CEA23"
+    },
+    "id": "E24"
+   },
+   {
+    "kind": "context",
+    "text": "Annual land-cover maps inside event TM-9F897CEA23. 2017: flooded vegetation 92 %, crops 5.3 %, water 2.7 %; 2021: rangeland 83 %, water 8.9 %, flooded vegetation 7.5 %; 2025: rangeland 78.3 %, built-up 9.8 %, flooded vegetation 5.5 %. The main class changed in 2019 (flooded vegetation to rangeland).",
+    "source": "Impact Observatory annual land cover (CC BY 4.0), itself a model output",
+    "date": "2025",
+    "ref": {
+     "event_id": "TM-9F897CEA23"
+    },
+    "id": "E25"
+   }
+  ],
+  "events_examined": [
+   "TM-3A5EADE9AA",
+   "TM-9F897CEA23"
+  ],
+  "generated_at": "2026-12-24T13:34:46+00:00",
+  "model_calls": [
+   {
+    "model": "qwen3-4b-instruct-2507-q4.gguf",
+    "seconds": 31.2,
+    "prompt_tokens": 1129,
+    "completion_tokens": 145,
+    "finish": "stop"
+   },
+   {
+    "model": "qwen3-4b-instruct-2507-q4.gguf",
+    "seconds": 30.1,
+    "prompt_tokens": 1916,
+    "completion_tokens": 140,
+    "finish": "stop"
+   },
+   {
+    "model": "qwen3-4b-instruct-2507-q4.gguf",
+    "seconds": 20.3,
+    "prompt_tokens": 2043,
+    "completion_tokens": 127,
+    "finish": "stop"
+   },
+   {
+    "model": "qwen3-4b-instruct-2507-q4.gguf",
+    "seconds": 26.8,
+    "prompt_tokens": 2196,
+    "completion_tokens": 166,
+    "finish": "stop"
+   },
+   {
+    "model": "qwen3-4b-instruct-2507-q4.gguf",
+    "seconds": 24.4,
+    "prompt_tokens": 2434,
+    "completion_tokens": 130,
+    "finish": "stop"
+   },
+   {
+    "model": "qwen3-4b-instruct-2507-q4.gguf",
+    "seconds": 223.1,
+    "prompt_tokens": 3017,
+    "completion_tokens": 1026,
+    "finish": "stop"
+   }
+  ],
+  "observations": [
+   {
+    "text": "The largest lasting change is a radar backscatter increase (Sentinel-1) of 199.10 ha at 18.9910\u00b0 N, 73.0653\u00b0 E, first detected in 2023-01-18 and sustained through 2026-01-14.",
+    "evidence": [
+     "E3",
+     "E6",
+     "E8",
+     "E9"
+    ],
+    "section": "finding"
+   },
+   {
+    "text": "Event TM-3A5EADE9AA (199.10 ha, 18.9910\u00b0 N, 73.0653\u00b0 E): first seen 2023-01-18, last supported 2026-01-14, with radar backscatter increasing by 5.05 dB (2022-02-04\u20132023-01-18), 5.32 dB (2023-01-18\u20132024-02-06), and 7.57 dB (2025-01-07\u20132026-01-14).",
+    "evidence": [
+     "E3",
+     "E6",
+     "E8",
+     "E9",
+     "E10",
+     "E12"
+    ],
+    "citation_completed": true,
+    "section": "timeline"
+   },
+   {
+    "text": "Event TM-9F897CEA23 (243.19 ha, 18.9966\u00b0 N, 73.0774\u00b0 E): first seen 2019-03-29, last supported 2019-03-29, with vegetation loss (NDVI decrease) from 0.25 to 0.09, a drop of 0.50, observed in a single date with season mismatch.",
+    "evidence": [
+     "E2",
+     "E19",
+     "E20",
+     "E13"
+    ],
+    "citation_completed": true,
+    "section": "timeline"
+   },
+   {
+    "text": "Event TM-9B7F4787B7 (156.66 ha, 19.0030\u00b0 N, 73.0892\u00b0 E): first and last seen 2019-03-29, vegetation loss (NDVI decrease) with no further data.",
+    "evidence": [
+     "E4"
+    ],
+    "section": "timeline"
+   },
+   {
+    "text": "Event TM-E3C1A00552 (143.33 ha, 18.9860\u00b0 N, 73.0826\u00b0 E): first and last seen 2019-03-29, vegetation loss (NDVI decrease) with no further data.",
+    "evidence": [
+     "E5"
+    ],
+    "section": "timeline"
+   }
+  ],
+  "predictions": [],
+  "interpretations": [],
+  "rejected": [
+   {
+    "text": "Event TM-08BEB8A41B (135.77 ha, 19.0095\u00b0 N, 73.0512\u00b0 E): first seen 2019-03-29, last supported 2020-02-17, with vegetation gain (NDVI increase) from 0.25 to 0.14, a rise of 0.11.",
+    "evidence": [
+     "E7",
+     "E21"
+    ],
+    "reason": "says 'increase' for 0.25 to 0.14",
+    "section": "timeline"
+   },
+   {
+    "text": "Event TM-A3900056DD (138.65 ha, 18.9932\u00b0 N, 73.0816\u00b0 E): first seen 2022-02-04, last supported 2026-01-14, with radar backscatter increase from -13.28 to -10.56, a rise of 2.72 dB.",
+    "evidence": [
+     "E6",
+     "E18"
+    ],
+    "reason": "contains facts that are not in its evidence (2.72)",
+    "section": "timeline"
+   }
+  ],
+  "uncertainty": "medium",
+  "reasons": [
+   "1 independent detector",
+   "4 supporting dates"
+  ],
+  "main_event": "TM-3A5EADE9AA",
+  "not_available": [],
+  "limits": [
+   "Satellite evidence shows that something changed, not why. Possible explanations are not confirmed.",
+   "No visit on the ground was made."
+  ],
+  "roi_name": "Navi Mumbai",
+  "seconds": 399.7,
+  "after_final_rule_check": {
+   "observations": [
+    {
+     "text": "The largest lasting change is a radar backscatter increase (Sentinel-1) of 199.10 ha at 18.9910\u00b0 N, 73.0653\u00b0 E, first detected in 2023-01-18 and sustained through 2026-01-14.",
+     "evidence": [
+      "E3",
+      "E6",
+      "E8",
+      "E9"
+     ]
+    },
+    {
+     "text": "Event TM-3A5EADE9AA (199.10 ha, 18.9910\u00b0 N, 73.0653\u00b0 E): first seen 2023-01-18, last supported 2026-01-14, with radar backscatter increasing by 5.05 dB (2022-02-04\u20132023-01-18), 5.32 dB (2023-01-18\u20132024-02-06), and 7.57 dB (2025-01-07\u20132026-01-14).",
+     "evidence": [
+      "E3",
+      "E6",
+      "E8",
+      "E9",
+      "E10",
+      "E12"
+     ]
+    },
+    {
+     "text": "Event TM-9B7F4787B7 (156.66 ha, 19.0030\u00b0 N, 73.0892\u00b0 E): first and last seen 2019-03-29, vegetation loss (NDVI decrease) with no further data.",
+     "evidence": [
+      "E4"
+     ]
+    },
+    {
+     "text": "Event TM-E3C1A00552 (143.33 ha, 18.9860\u00b0 N, 73.0826\u00b0 E): first and last seen 2019-03-29, vegetation loss (NDVI decrease) with no further data.",
+     "evidence": [
+      "E5"
+     ]
+    }
+   ],
+   "predictions": [],
+   "interpretations": [],
+   "rejected": [
+    {
+     "text": "Event TM-9F897CEA23 (243.19 ha, 18.9966\u00b0 N, 73.0774\u00b0 E): first seen 2019-03-29, last supported 2019-03-29, with vegetation loss (NDVI decrease) from 0.25 to 0.09, a drop of 0.50, observed in a single date with season mismatch.",
+     "evidence": [
+      "E2",
+      "E19",
+      "E20",
+      "E13"
+     ],
+     "reason": "contains facts that are not in its evidence (0.25)"
+    },
+    {
+     "text": "Event TM-08BEB8A41B (135.77 ha, 19.0095\u00b0 N, 73.0512\u00b0 E): first seen 2019-03-29, last supported 2020-02-17, with vegetation gain (NDVI increase) from 0.25 to 0.14, a rise of 0.11.",
+     "evidence": [
+      "E7",
+      "E21"
+     ],
+     "reason": "says 'increase' for 0.25 to 0.14"
+    },
+    {
+     "text": "Event TM-A3900056DD (138.65 ha, 18.9932\u00b0 N, 73.0816\u00b0 E): first seen 2022-02-04, last supported 2026-01-14, with radar backscatter increase from -13.28 to -10.56, a rise of 2.72 dB.",
+     "evidence": [
+      "E6",
+      "E18"
+     ],
+     "reason": "contains facts that are not in its evidence (-13.28, -10.56, 2.72)"
+    }
+   ]
+  }
+ },
+ {
+  "question": "Did the plants along the creek change for good or only with the seasons?",
+  "steps": [
+   {
+    "n": 1,
+    "action": "list_events",
+    "arguments": {},
+    "reason": "Start with what is already known.",
+    "planned_by": "fixed first step",
+    "started_at": "2026-12-24T13:38:29+00:00",
+    "status": "ok",
+    "result": "8 evidence items",
+    "evidence": [
+     "E1",
+     "E2",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7",
+     "E8"
+    ],
+    "seconds": 0.2
+   },
+   {
+    "n": 2,
+    "action": "event_history",
+    "arguments": {
+     "event_id": "TM-7DBCF4628D"
+    },
+    "reason": "The question asks whether plant changes along the creek are seasonal or permanent. To determine if changes are seasonal (recurring annually) or permanent (long-",
+    "planned_by": "language model",
+    "started_at": "2026-12-24T13:38:58+00:00",
+    "status": "ok",
+    "result": "9 evidence items",
+    "evidence": [
+     "E9",
+     "E10",
+     "E11",
+     "E12",
+     "E13",
+     "E14",
+     "E15",
+     "E16",
+     "E17"
+    ],
+    "seconds": 0.0
+   },
+   {
+    "n": 3,
+    "action": "landcover_history",
+    "arguments": {
+     "event_id": "TM-7DBCF4628D"
+    },
+    "reason": "The question asks whether plant changes along the creek are seasonal or permanent. While we have NDVI data showing vegetation-loss signals over multiple years (",
+    "planned_by": "language model",
+    "started_at": "2026-12-24T13:39:30+00:00",
+    "status": "ok",
+    "result": "1 evidence items",
+    "evidence": [
+     "E18"
+    ],
+    "seconds": 1.5
+   },
+   {
+    "n": 4,
+    "action": "radar_check",
+    "arguments": {
+     "event_id": "TM-7DBCF4628D"
+    },
+    "reason": "The question is whether plant changes along the creek are seasonal or permanent. While NDVI signals show recurring vegetation-loss and gain events, the land-use",
+    "planned_by": "language model",
+    "started_at": "2026-12-24T13:39:53+00:00",
+    "status": "ok",
+    "result": "1 evidence items",
+    "evidence": [
+     "E19"
+    ],
+    "seconds": 82.7
+   },
+   {
+    "n": 5,
+    "action": "related_events",
+    "arguments": {
+     "event_id": "TM-7DBCF4628D"
+    },
+    "reason": "The question is whether plant changes along the creek are seasonal or permanent. While NDVI signals show recurring vegetation-loss and gain events, the land-use",
+    "planned_by": "language model",
+    "started_at": "2026-12-24T13:41:37+00:00",
+    "status": "ok",
+    "result": "1 evidence items",
+    "evidence": [
+     "E20"
+    ],
+    "seconds": 0.2
+   },
+   {
+    "n": 6,
+    "action": "compare_dates",
+    "arguments": {
+     "event_id": "TM-7DBCF4628D",
+     "date_a": "2018-03-04",
+     "date_b": "2026-01-11"
+    },
+    "reason": "The question asks whether plant changes along the creek are seasonal or permanent. While NDVI signals show recurring vegetation-loss and gain events, the land-c",
+    "planned_by": "language model",
+    "started_at": "2026-12-24T13:42:14+00:00",
+    "status": "ok",
+    "result": "1 evidence items",
+    "evidence": [
+     "E21"
+    ],
+    "seconds": 0.0
+   },
+   {
+    "n": 7,
+    "action": "landcover_history",
+    "arguments": {
+     "event_id": "TM-7DBCF4628D"
+    },
+    "reason": "The question asks whether plant changes along the creek are seasonal or permanent. While NDVI signals show recurring vegetation-loss and gain events, the land-c",
+    "planned_by": "language model",
+    "started_at": "2026-12-24T13:42:36+00:00",
+    "status": "skipped",
+    "result": "already done",
+    "seconds": 0.0
+   },
+   {
+    "n": 8,
+    "action": "event_history",
+    "arguments": {
+     "event_id": "TM-F2F65B123D"
+    },
+    "reason": "The report needs the dates and detections of the main events.",
+    "planned_by": "required check before the report",
+    "started_at": "2026-12-24T13:42:36+00:00",
+    "status": "ok",
+    "result": "9 evidence items",
+    "evidence": [
+     "E22",
+     "E23",
+     "E24",
+     "E25",
+     "E26",
+     "E27",
+     "E28",
+     "E29",
+     "E30"
+    ],
+    "seconds": 0.0
+   },
+   {
+    "n": 9,
+    "action": "landcover_history",
+    "arguments": {
+     "event_id": "TM-F2F65B123D"
+    },
+    "reason": "The report needs an independent source for the main events.",
+    "planned_by": "required check before the report",
+    "started_at": "2026-12-24T13:42:36+00:00",
+    "status": "ok",
+    "result": "1 evidence items",
+    "evidence": [
+     "E31"
+    ],
+    "seconds": 2.0
+   }
+  ],
+  "evidence": [
+   {
+    "kind": "observation",
+    "text": "844 change events are stored for this area: 174 of type 'Vegetation-loss signal (NDVI decrease)' with 1881.54 ha in total; 169 of type 'Vegetation-gain signal (NDVI increase)' with 1440.79 ha in total; 240 of type 'Radar backscatter increase (Sentinel-1)' with 455.17 ha in total; 250 of type 'Radar backscatter decrease (Sentinel-1)' with 432.25 ha in total; 11 of type 'New-construction signal (neural network)' with 36.28 ha in total.",
+    "source": "GeoPulse event database",
+    "date": null,
+    "ref": {
+     "count": 844
+    },
+    "id": "E1"
+   },
+   {
+    "kind": "observation",
+    "text": "Event TM-7DBCF4628D: Vegetation-loss signal (NDVI decrease), 366.52 ha, at 19.1126\u00b0 N, 72.9557\u00b0 E, first seen 2019-03-29, last supported 2022-01-27, seen on 4 dates by 1 detector.",
+    "source": "GeoPulse event TM-7DBCF4628D",
+    "date": "2022-01-27",
+    "ref": {
+     "event_id": "TM-7DBCF4628D"
+    },
+    "id": "E2"
+   },
+   {
+    "kind": "observation",
+    "text": "Event TM-F2F65B123D: Vegetation-gain signal (NDVI increase), 114.67 ha, at 19.1110\u00b0 N, 72.9785\u00b0 E, first seen 2025-01-06, last supported 2026-12-12, seen on 3 dates by 1 detector.",
+    "source": "GeoPulse event TM-F2F65B123D",
+    "date": "2026-12-12",
+    "ref": {
+     "event_id": "TM-F2F65B123D"
+    },
+    "id": "E3"
+   },
+   {
+    "kind": "observation",
+    "text": "Event TM-EEC3A553C7: Vegetation-loss signal (NDVI decrease), 11.88 ha, at 19.0605\u00b0 N, 72.9809\u00b0 E, first seen 2025-01-06, last supported 2026-12-07, seen on 3 dates by 1 detector.",
+    "source": "GeoPulse event TM-EEC3A553C7",
+    "date": "2026-12-07",
+    "ref": {
+     "event_id": "TM-EEC3A553C7"
+    },
+    "id": "E4"
+   },
+   {
+    "kind": "observation",
+    "text": "Event TM-FBBB68BA74: Vegetation-gain signal (NDVI increase), 5.24 ha, at 19.0644\u00b0 N, 72.9593\u00b0 E, first seen 2023-01-17, last supported 2025-01-06, seen on 3 dates by 1 detector.",
+    "source": "GeoPulse event TM-FBBB68BA74",
+    "date": "2025-01-06",
+    "ref": {
+     "event_id": "TM-FBBB68BA74"
+    },
+    "id": "E5"
+   },
+   {
+    "kind": "observation",
+    "text": "Event TM-B5902F3DB7: Vegetation-loss signal (NDVI decrease), 362.27 ha, at 19.0773\u00b0 N, 72.9506\u00b0 E, first seen 2019-03-29, last supported 2020-02-17, seen on 2 dates by 1 detector.",
+    "source": "GeoPulse event TM-B5902F3DB7",
+    "date": "2020-02-17",
+    "ref": {
+     "event_id": "TM-B5902F3DB7"
+    },
+    "id": "E6"
+   },
+   {
+    "kind": "observation",
+    "text": "Event TM-22F28F76EA: Vegetation-gain signal (NDVI increase), 295.87 ha, at 19.1238\u00b0 N, 72.9542\u00b0 E, first seen 2025-01-06, last supported 2025-01-06, seen on 1 date by 1 detector.",
+    "source": "GeoPulse event TM-22F28F76EA",
+    "date": "2025-01-06",
+    "ref": {
+     "event_id": "TM-22F28F76EA"
+    },
+    "id": "E7"
+   },
+   {
+    "kind": "observation",
+    "text": "Event TM-67491C45B3: Vegetation-loss signal (NDVI decrease), 224.22 ha, at 19.1234\u00b0 N, 72.9729\u00b0 E, first seen 2026-12-12, last supported 2026-12-12, seen on 1 date by 1 detector.",
+    "source": "GeoPulse event TM-67491C45B3",
+    "date": "2026-12-12",
+    "ref": {
+     "event_id": "TM-67491C45B3"
+    },
+    "id": "E8"
+   },
+   {
+    "kind": "observation",
+    "text": "Change event of type 'Vegetation-loss signal (NDVI decrease)' at 19.1127\u00b0 N, 72.9513\u00b0 E, about 8.5 km from Mumbai, India, in the area 'Thane Creek'. Affected area 366.52 ha. First seen on 2019-03-29, last supported on 2022-01-27. The change began after 2018-03-04 and by 2019-03-29. Supported by 15 detections on 4 dates.",
+    "source": "GeoPulse event TM-7DBCF4628D",
+    "date": "2022-01-27",
+    "ref": {
+     "event_id": "TM-7DBCF4628D"
+    },
+    "id": "E9"
+   },
+   {
+    "kind": "observation",
+    "text": "Vegetation-loss signal (NDVI decrease) between 2018-03-04 and 2019-03-29: greenness (vegetation index NDVI) fell by 0.27 on average (threshold 0.2), on 329.59 ha.",
+    "source": "S2B_43QBB_20180304_2_L2A and S2B_43QBB_20190329_1_L2A",
+    "date": "2019-03-29",
+    "ref": {
+     "event_id": "TM-7DBCF4628D",
+     "detection_id": "DET-5F57D040E3",
+     "item_ids": [
+      "S2B_43QBB_20180304_2_L2A",
+      "S2B_43QBB_20190329_1_L2A"
+     ]
+    },
+    "id": "E10"
+   },
+   {
+    "kind": "observation",
+    "text": "Vegetation-loss signal (NDVI decrease) between 2020-02-17 and 2021-01-27: greenness (vegetation index NDVI) fell by 0.27 on average (threshold 0.2), on 32.21 ha. Caution: cross platform pair.",
+    "source": "S2A_43QBB_20200217_1_L2A and S2B_43QBB_20210127_1_L2A",
+    "date": "2021-01-27",
+    "ref": {
+     "event_id": "TM-7DBCF4628D",
+     "detection_id": "DET-DD8CE335BA",
+     "item_ids": [
+      "S2A_43QBB_20200217_1_L2A",
+      "S2B_43QBB_20210127_1_L2A"
+     ]
+    },
+    "id": "E11"
+   },
+   {
+    "kind": "observation",
+    "text": "Vegetation-loss signal (NDVI decrease) between 2020-02-17 and 2021-01-27: greenness (vegetation index NDVI) fell by 0.30 on average (threshold 0.2), on 30.62 ha. Caution: cross platform pair.",
+    "source": "S2A_43QBB_20200217_1_L2A and S2B_43QBB_20210127_1_L2A",
+    "date": "2021-01-27",
+    "ref": {
+     "event_id": "TM-7DBCF4628D",
+     "detection_id": "DET-8A87C09001",
+     "item_ids": [
+      "S2A_43QBB_20200217_1_L2A",
+      "S2B_43QBB_20210127_1_L2A"
+     ]
+    },
+    "id": "E12"
+   },
+   {
+    "kind": "observation",
+    "text": "Vegetation-loss signal (NDVI decrease) between 2021-01-27 and 2022-01-27: greenness (vegetation index NDVI) fell by 0.24 on average (threshold 0.2), on 3.85 ha. Caution: cross platform pair.",
+    "source": "S2B_43QBB_20210127_1_L2A and S2A_43QBB_20220127_0_L2A",
+    "date": "2022-01-27",
+    "ref": {
+     "event_id": "TM-7DBCF4628D",
+     "detection_id": "DET-86E8E90D5E",
+     "item_ids": [
+      "S2B_43QBB_20210127_1_L2A",
+      "S2A_43QBB_20220127_0_L2A"
+     ]
+    },
+    "id": "E13"
+   },
+   {
+    "kind": "observation",
+    "text": "Level of the greenness (vegetation index NDVI) inside the outline on 9 dates: 0.79 on 2018-03-04 at first and 0.63 on 2026-01-11 at last, which is lower. Lowest 0.46 on 2021-01-27, highest 0.79 on 2018-03-04.",
+    "source": "Satellite series of this event",
+    "date": "2026-01-11",
+    "ref": {
+     "event_id": "TM-7DBCF4628D",
+     "series": "ndvi"
+    },
+    "id": "E14"
+   },
+   {
+    "kind": "observation",
+    "text": "Level of the radar backscatter VV in dB inside the outline on 9 dates: -8.95 on 2018-03-04 at first and -8.38 on 2026-01-11 at last, which is about the same. Lowest -9.16 on 2019-03-29, highest -7.45 on 2021-01-27.",
+    "source": "Satellite series of this event",
+    "date": "2026-01-11",
+    "ref": {
+     "event_id": "TM-7DBCF4628D",
+     "series": "sar_vv_db"
+    },
+    "id": "E15"
+   },
+   {
+    "kind": "context",
+    "text": "Event TM-ADD88D3913 overlaps this one with the opposite signal direction.",
+    "source": "GeoPulse event TM-7DBCF4628D",
+    "date": null,
+    "ref": {
+     "event_id": "TM-ADD88D3913"
+    },
+    "id": "E16"
+   },
+   {
+    "kind": "context",
+    "text": "Caution flags of this event: cross platform pair.",
+    "source": "GeoPulse event TM-7DBCF4628D",
+    "date": null,
+    "ref": {
+     "event_id": "TM-7DBCF4628D"
+    },
+    "id": "E17"
+   },
+   {
+    "kind": "context",
+    "text": "Annual land-cover maps inside event TM-7DBCF4628D. 2017: trees 86.2 %, flooded vegetation 11.2 %, water 2 %; 2021: trees 77.6 %, flooded vegetation 14.9 %, rangeland 4.9 %; 2025: trees 92.5 %, flooded vegetation 4.5 %, water 1.9 %. The main class did not change.",
+    "source": "Impact Observatory annual land cover (CC BY 4.0), itself a model output",
+    "date": "2025",
+    "ref": {
+     "event_id": "TM-7DBCF4628D"
+    },
+    "id": "E18"
+   },
+   {
+    "kind": "observation",
+    "text": "Radar inside event TM-7DBCF4628D changed by +0.9 dB on average between 2018-02-20 and 2022-02-08, against a median of +0.4 dB around it; 3 % of the outline changed by at least 3 dB. This does not clearly support a real change of the surface.",
+    "source": "Sentinel-1 radar (Copernicus, AWS open data)",
+    "date": "2022-02-28",
+    "ref": {
+     "event_id": "TM-7DBCF4628D",
+     "item_ids": [
+      "S1A_IW_GRDH_1SDV_20180201T010247_20180201T010312_020406_022DF1_4371",
+      "S1A_IW_GRDH_1SDV_20180213T010247_20180213T010312_020581_023391_204F",
+      "S1A_IW_GRDH_1SDV_20180225T010247_20180225T010312_020756_023926_071C",
+      "S1A_IW_GRDH_1SDV_20180309T010246_20180309T010311_020931_023EAC_DD6D",
+      "S1A_IW_GRDH_1SDV_20220123T010321_20220123T010346_041581_04F21E_41F0",
+      "S1A_IW_GRDH_1SDV_20220204T010320_20220204T010345_041756_04F80E_E740",
+      "S1A_IW_GRDH_1SDV_20220216T010320_20220216T010345_041931_04FE37_1F89",
+      "S1A_IW_GRDH_1SDV_20220228T010320_20220228T010345_042106_050437_B865"
+     ]
+    },
+    "id": "E19"
+   },
+   {
+    "kind": "observation",
+    "text": "Within 500 m of TM-7DBCF4628D: TM-562B3620D2 (New-construction signal (neural network)), 0 m away, first seen 2019-03-29; TM-D817D263A4 (Vegetation-gain signal (NDVI increase)), 0 m away, first seen 2019-03-29; TM-1BD4409C40 (Radar backscatter increase (Sentinel-1)), 0 m away, first seen 2019-05-03; TM-3D6C31864F (Radar backscatter decrease (Sentinel-1)), 0 m away, first seen 2019-05-03; TM-44F630A7F3 (Radar backscatter decrease (Sentinel-1)), 0 m away, first seen 2019-05-03. Being near does not prove a common cause.",
+    "source": "GeoPulse event database",
+    "date": null,
+    "ref": {
+     "event_id": "TM-7DBCF4628D",
+     "related": [
+      "TM-562B3620D2",
+      "TM-D817D263A4",
+      "TM-1BD4409C40",
+      "TM-3D6C31864F",
+      "TM-44F630A7F3",
+      "TM-E811E78D70",
+      "TM-167B6B43E3",
+      "TM-2D8A857780"
+     ]
+    },
+    "id": "E20"
+   },
+   {
+    "kind": "observation",
+    "text": "Inside event TM-7DBCF4628D: NDVI 0.79 on 2018-03-04 and 0.63 on 2026-01-11; NDBI -0.34 on 2018-03-04 and -0.32 on 2026-01-11; SAR_VV_DB -8.95 on 2018-03-04 and -8.38 on 2026-01-11; SAR_VH_DB -14.30 on 2018-03-04 and -13.86 on 2026-01-11.",
+    "source": "Satellite series of this event",
+    "date": null,
+    "ref": {
+     "event_id": "TM-7DBCF4628D"
+    },
+    "id": "E21"
+   },
+   {
+    "kind": "observation",
+    "text": "Change event of type 'Vegetation-gain signal (NDVI increase)' at 19.1125\u00b0 N, 72.9797\u00b0 E, about 4.6 km from Airoli, India, in the area 'Thane Creek'. Affected area 114.67 ha. First seen on 2025-01-06, last supported on 2026-12-12. The change began after 2024-02-06 and by 2025-01-06. Supported by 6 detections on 3 dates.",
+    "source": "GeoPulse event TM-F2F65B123D",
+    "date": "2026-12-12",
+    "ref": {
+     "event_id": "TM-F2F65B123D"
+    },
+    "id": "E22"
+   },
+   {
+    "kind": "observation",
+    "text": "Vegetation-gain signal (NDVI increase) between 2024-02-06 and 2025-01-06: greenness (vegetation index NDVI) rose by 0.24 on average (threshold 0.2), on 95.46 ha. Caution: cross platform pair.",
+    "source": "S2A_43QBB_20240206_0_L2A and S2B_43QBB_20250106_0_L2A",
+    "date": "2025-01-06",
+    "ref": {
+     "event_id": "TM-F2F65B123D",
+     "detection_id": "DET-1C9C22385E",
+     "item_ids": [
+      "S2A_43QBB_20240206_0_L2A",
+      "S2B_43QBB_20250106_0_L2A"
+     ]
+    },
+    "id": "E23"
+   },
+   {
+    "kind": "observation",
+    "text": "Vegetation-gain signal (NDVI increase) between 2025-01-06 and 2026-01-11: greenness (vegetation index NDVI) rose by 0.23 on average (threshold 0.2), on 18.13 ha.",
+    "source": "S2B_43QBB_20250106_0_L2A and S2B_43QBB_20260111_0_L2A",
+    "date": "2026-01-11",
+    "ref": {
+     "event_id": "TM-F2F65B123D",
+     "detection_id": "DET-BDD890852A",
+     "item_ids": [
+      "S2B_43QBB_20250106_0_L2A",
+      "S2B_43QBB_20260111_0_L2A"
+     ]
+    },
+    "id": "E24"
+   },
+   {
+    "kind": "observation",
+    "text": "Vegetation-gain signal (NDVI increase) between 2026-12-07 and 2026-12-12: greenness (vegetation index NDVI) rose by 0.24 on average (threshold 0.2), on 3.19 ha. Caution: cross platform pair.",
+    "source": "S2B_43QBB_20261207_0_L2A and S2C_43QBB_20261212_0_L2A",
+    "date": "2026-12-12",
+    "ref": {
+     "event_id": "TM-F2F65B123D",
+     "detection_id": "DET-A5FC0FD867",
+     "item_ids": [
+      "S2B_43QBB_20261207_0_L2A",
+      "S2C_43QBB_20261212_0_L2A"
+     ]
+    },
+    "id": "E25"
+   },
+   {
+    "kind": "observation",
+    "text": "Vegetation-gain signal (NDVI increase) between 2026-12-07 and 2026-12-12: greenness (vegetation index NDVI) rose by 0.21 on average (threshold 0.2), on 0.20 ha. Caution: cross platform pair, small relative to pixel size.",
+    "source": "S2B_43QBB_20261207_0_L2A and S2C_43QBB_20261212_0_L2A",
+    "date": "2026-12-12",
+    "ref": {
+     "event_id": "TM-F2F65B123D",
+     "detection_id": "DET-BB0C879646",
+     "item_ids": [
+      "S2B_43QBB_20261207_0_L2A",
+      "S2C_43QBB_20261212_0_L2A"
+     ]
+    },
+    "id": "E26"
+   },
+   {
+    "kind": "observation",
+    "text": "Level of the greenness (vegetation index NDVI) inside the outline on 11 dates: 0.38 on 2018-03-04 at first and 0.51 on 2026-12-12 at last, which is higher. Lowest 0.31 on 2021-01-27, highest 0.62 on 2025-01-06.",
+    "source": "Satellite series of this event",
+    "date": "2026-12-12",
+    "ref": {
+     "event_id": "TM-F2F65B123D",
+     "series": "ndvi"
+    },
+    "id": "E27"
+   },
+   {
+    "kind": "observation",
+    "text": "Level of the radar backscatter VV in dB inside the outline on 9 dates: -11.64 on 2018-03-04 at first and -10.74 on 2026-01-11 at last, which is about the same. Lowest -11.64 on 2018-03-04, highest -9.88 on 2020-02-17.",
+    "source": "Satellite series of this event",
+    "date": "2026-01-11",
+    "ref": {
+     "event_id": "TM-F2F65B123D",
+     "series": "sar_vv_db"
+    },
+    "id": "E28"
+   },
+   {
+    "kind": "context",
+    "text": "Event TM-F92E012DD5 overlaps this one with the opposite signal direction.",
+    "source": "GeoPulse event TM-F2F65B123D",
+    "date": null,
+    "ref": {
+     "event_id": "TM-F92E012DD5"
+    },
+    "id": "E29"
+   },
+   {
+    "kind": "context",
+    "text": "Caution flags of this event: cross platform pair, small relative to pixel size.",
+    "source": "GeoPulse event TM-F2F65B123D",
+    "date": null,
+    "ref": {
+     "event_id": "TM-F2F65B123D"
+    },
+    "id": "E30"
+   },
+   {
+    "kind": "context",
+    "text": "Annual land-cover maps inside event TM-F2F65B123D. 2017: trees 68.6 %, water 29.5 %, flooded vegetation 1.6 %; 2021: trees 64.3 %, water 29.9 %, flooded vegetation 5.7 %; 2025: trees 68.9 %, water 30 %, rangeland 1.2 %. The main class did not change.",
+    "source": "Impact Observatory annual land cover (CC BY 4.0), itself a model output",
+    "date": "2025",
+    "ref": {
+     "event_id": "TM-F2F65B123D"
+    },
+    "id": "E31"
+   }
+  ],
+  "events_examined": [
+   "TM-7DBCF4628D",
+   "TM-F2F65B123D"
+  ],
+  "generated_at": "2026-12-24T13:42:38+00:00",
+  "model_calls": [
+   {
+    "model": "qwen3-4b-instruct-2507-q4.gguf",
+    "seconds": 28.8,
+    "prompt_tokens": 1235,
+    "completion_tokens": 111,
+    "finish": "stop"
+   },
+   {
+    "model": "qwen3-4b-instruct-2507-q4.gguf",
+    "seconds": 32.2,
+    "prompt_tokens": 2075,
+    "completion_tokens": 139,
+    "finish": "stop"
+   },
+   {
+    "model": "qwen3-4b-instruct-2507-q4.gguf",
+    "seconds": 21.0,
+    "prompt_tokens": 2228,
+    "completion_tokens": 126,
+    "finish": "stop"
+   },
+   {
+    "model": "qwen3-4b-instruct-2507-q4.gguf",
+    "seconds": 21.4,
+    "prompt_tokens": 2359,
+    "completion_tokens": 124,
+    "finish": "stop"
+   },
+   {
+    "model": "qwen3-4b-instruct-2507-q4.gguf",
+    "seconds": 37.0,
+    "prompt_tokens": 2631,
+    "completion_tokens": 172,
+    "finish": "stop"
+   },
+   {
+    "model": "qwen3-4b-instruct-2507-q4.gguf",
+    "seconds": 22.2,
+    "prompt_tokens": 2690,
+    "completion_tokens": 137,
+    "finish": "stop"
+   },
+   {
+    "model": "qwen3-4b-instruct-2507-q4.gguf",
+    "seconds": 175.0,
+    "prompt_tokens": 3691,
+    "completion_tokens": 607,
+    "finish": "stop"
+   }
+  ],
+  "observations": [
+   {
+    "text": "Plants along the creek showed both vegetation loss and gain signals, indicating changes beyond seasonal cycles.",
+    "evidence": [
+     "E2",
+     "E3",
+     "E4",
+     "E5"
+    ],
+    "section": "finding"
+   },
+   {
+    "text": "Event TM-7DBCF4628D (vegetation-loss, 366.52 ha, 19.1126\u00b0 N, 72.9557\u00b0 E) began in 2019 and persisted through 2022, with a greenness drop from 0.79 to 0.63 by 2026.",
+    "evidence": [
+     "E2",
+     "E9",
+     "E10",
+     "E11",
+     "E14"
+    ],
+    "citation_completed": true,
+    "section": "timeline"
+   },
+   {
+    "text": "Event TM-F2F65B123D (vegetation-gain, 114.67 ha, 19.1110\u00b0 N, 72.9785\u00b0 E) started in 2025 and continued through 2026, with greenness rising from 0.38 to 0.51.",
+    "evidence": [
+     "E3",
+     "E22",
+     "E23",
+     "E24",
+     "E27"
+    ],
+    "citation_completed": true,
+    "section": "timeline"
+   },
+   {
+    "text": "Event TM-EEC3A553C7 (vegetation-loss, 11.88 ha, 19.0605\u00b0 N, 72.9809\u00b0 E) began in 2025 and lasted until 2026, showing a localized decline in greenness.",
+    "evidence": [
+     "E4"
+    ],
+    "section": "timeline"
+   },
+   {
+    "text": "Event TM-22F28F76EA (vegetation-gain, 295.87 ha, 19.1238\u00b0 N, 72.9542\u00b0 E) occurred in 2025, with a sudden greenness increase on a single date.",
+    "evidence": [
+     "E7"
+    ],
+    "section": "timeline"
+   },
+   {
+    "text": "Event TM-67491C45B3 (vegetation-loss, 224.22 ha, 19.1234\u00b0 N, 72.9729\u00b0 E) began in 2026, showing a new localized loss of greenness.",
+    "evidence": [
+     "E8"
+    ],
+    "section": "timeline"
+   }
+  ],
+  "predictions": [],
+  "interpretations": [],
+  "rejected": [],
+  "uncertainty": "high",
+  "reasons": [
+   "1 independent detector",
+   "4 supporting dates",
+   "radar did not show a clear change at the same place"
+  ],
+  "main_event": "TM-7DBCF4628D",
+  "not_available": [],
+  "limits": [
+   "Satellite evidence shows that something changed, not why. Possible explanations are not confirmed.",
+   "No visit on the ground was made."
+  ],
+  "roi_name": "Thane Creek",
+  "seconds": 424.1,
+  "after_final_rule_check": {
+   "observations": [
+    {
+     "text": "Plants along the creek showed both vegetation loss and gain signals, indicating changes beyond seasonal cycles.",
+     "evidence": [
+      "E2",
+      "E3",
+      "E4",
+      "E5"
+     ]
+    },
+    {
+     "text": "Event TM-7DBCF4628D (vegetation-loss, 366.52 ha, 19.1126\u00b0 N, 72.9557\u00b0 E) began in 2019 and persisted through 2022, with a greenness drop from 0.79 to 0.63 by 2026.",
+     "evidence": [
+      "E2",
+      "E9",
+      "E10",
+      "E11",
+      "E14"
+     ]
+    },
+    {
+     "text": "Event TM-F2F65B123D (vegetation-gain, 114.67 ha, 19.1110\u00b0 N, 72.9785\u00b0 E) started in 2025 and continued through 2026, with greenness rising from 0.38 to 0.51.",
+     "evidence": [
+      "E3",
+      "E22",
+      "E23",
+      "E24",
+      "E27"
+     ]
+    },
+    {
+     "text": "Event TM-EEC3A553C7 (vegetation-loss, 11.88 ha, 19.0605\u00b0 N, 72.9809\u00b0 E) began in 2025 and lasted until 2026, showing a localized decline in greenness.",
+     "evidence": [
+      "E4"
+     ]
+    },
+    {
+     "text": "Event TM-22F28F76EA (vegetation-gain, 295.87 ha, 19.1238\u00b0 N, 72.9542\u00b0 E) occurred in 2025, with a sudden greenness increase on a single date.",
+     "evidence": [
+      "E7"
+     ]
+    },
+    {
+     "text": "Event TM-67491C45B3 (vegetation-loss, 224.22 ha, 19.1234\u00b0 N, 72.9729\u00b0 E) began in 2026, showing a new localized loss of greenness.",
+     "evidence": [
+      "E8"
+     ]
+    }
+   ],
+   "predictions": [],
+   "interpretations": [],
+   "rejected": []
+  }
+ },
+ {
+  "question": "Is there evidence of new buildings, and does an independent source agree?",
+  "steps": [
+   {
+    "n": 1,
+    "action": "list_events",
+    "arguments": {},
+    "reason": "Start with what is already known.",
+    "planned_by": "fixed first step",
+    "started_at": "2026-12-24T13:45:33+00:00",
+    "status": "ok",
+    "result": "8 evidence items",
+    "evidence": [
+     "E1",
+     "E2",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7",
+     "E8"
+    ],
+    "seconds": 0.2
+   },
+   {
+    "n": 2,
+    "action": "radar_check",
+    "arguments": {
+     "event_id": "TM-A7F61399BE"
+    },
+    "reason": "The question asks whether there is evidence of new buildings and if an independent source agrees. While multiple events (E2\u2013E6) show 'New-construction signal (n",
+    "planned_by": "language model",
+    "started_at": "2026-12-24T13:46:07+00:00",
+    "status": "ok",
+    "result": "1 evidence items",
+    "evidence": [
+     "E9"
+    ],
+    "seconds": 60.7
+   },
+   {
+    "n": 3,
+    "action": "radar_check",
+    "arguments": {
+     "event_id": "TM-A7F61399BE"
+    },
+    "reason": "The question asks whether there is evidence of new buildings and if an independent source agrees. While E2\u2013E6 show multiple new-construction signals detected by",
+    "planned_by": "language model",
+    "started_at": "2026-12-24T13:47:28+00:00",
+    "status": "skipped",
+    "result": "already done",
+    "seconds": 0.0
+   },
+   {
+    "n": 4,
+    "action": "event_history",
+    "arguments": {
+     "event_id": "TM-A7F61399BE"
+    },
+    "reason": "The report needs the dates and detections of the main events.",
+    "planned_by": "required check before the report",
+    "started_at": "2026-12-24T13:47:28+00:00",
+    "status": "ok",
+    "result": "7 evidence items",
+    "evidence": [
+     "E10",
+     "E11",
+     "E12",
+     "E13",
+     "E14",
+     "E15",
+     "E16"
+    ],
+    "seconds": 0.0
+   },
+   {
+    "n": 5,
+    "action": "event_history",
+    "arguments": {
+     "event_id": "TM-5C4BFBB465"
+    },
+    "reason": "The report needs the dates and detections of the main events.",
+    "planned_by": "required check before the report",
+    "started_at": "2026-12-24T13:47:28+00:00",
+    "status": "ok",
+    "result": "7 evidence items",
+    "evidence": [
+     "E17",
+     "E18",
+     "E19",
+     "E20",
+     "E21",
+     "E22",
+     "E23"
+    ],
+    "seconds": 0.0
+   },
+   {
+    "n": 6,
+    "action": "landcover_history",
+    "arguments": {
+     "event_id": "TM-A7F61399BE"
+    },
+    "reason": "The report needs an independent source for the main events.",
+    "planned_by": "required check before the report",
+    "started_at": "2026-12-24T13:47:28+00:00",
+    "status": "ok",
+    "result": "1 evidence items",
+    "evidence": [
+     "E24"
+    ],
+    "seconds": 1.9
+   },
+   {
+    "n": 7,
+    "action": "landcover_history",
+    "arguments": {
+     "event_id": "TM-5C4BFBB465"
+    },
+    "reason": "The report needs an independent source for the main events.",
+    "planned_by": "required check before the report",
+    "started_at": "2026-12-24T13:47:30+00:00",
+    "status": "ok",
+    "result": "1 evidence items",
+    "evidence": [
+     "E25"
+    ],
+    "seconds": 0.8
+   }
+  ],
+  "evidence": [
+   {
+    "kind": "observation",
+    "text": "1110 change events are stored for this area: 286 of type 'Radar backscatter decrease (Sentinel-1)' with 657.85 ha in total; 254 of type 'Radar backscatter increase (Sentinel-1)' with 514.75 ha in total; 221 of type 'Vegetation-loss signal (NDVI decrease)' with 212.11 ha in total; 212 of type 'New-construction signal (neural network)' with 128.14 ha in total; 137 of type 'Vegetation-gain signal (NDVI increase)' with 104.12 ha in total.",
+    "source": "GeoPulse event database",
+    "date": null,
+    "ref": {
+     "count": 1110
+    },
+    "id": "E1"
+   },
+   {
+    "kind": "observation",
+    "text": "Event TM-A7F61399BE: New-construction signal (neural network), 37.85 ha, at 40.7273\u00b0 N, 74.0116\u00b0 W, first seen 2020-07-06, last supported 2021-06-08, seen on 3 dates by 2 detectors.",
+    "source": "GeoPulse event TM-A7F61399BE",
+    "date": "2021-06-08",
+    "ref": {
+     "event_id": "TM-A7F61399BE"
+    },
+    "id": "E2"
+   },
+   {
+    "kind": "observation",
+    "text": "Event TM-5C4BFBB465: New-construction signal (neural network), 9.21 ha, at 40.7538\u00b0 N, 73.9983\u00b0 W, first seen 2020-07-06, last supported 2022-06-15, seen on 4 dates by 2 detectors.",
+    "source": "GeoPulse event TM-5C4BFBB465",
+    "date": "2022-06-15",
+    "ref": {
+     "event_id": "TM-5C4BFBB465"
+    },
+    "id": "E3"
+   },
+   {
+    "kind": "observation",
+    "text": "Event TM-294CBCB04F: New-construction signal (neural network), 3.88 ha, at 40.7400\u00b0 N, 73.9589\u00b0 W, first seen 2023-06-01, last supported 2024-06-28, seen on 3 dates by 2 detectors.",
+    "source": "GeoPulse event TM-294CBCB04F",
+    "date": "2024-06-28",
+    "ref": {
+     "event_id": "TM-294CBCB04F"
+    },
+    "id": "E4"
+   },
+   {
+    "kind": "observation",
+    "text": "Event TM-E3C0DA6455: New-construction signal (neural network), 2.75 ha, at 40.7698\u00b0 N, 73.9343\u00b0 W, first seen 2021-06-06, last supported 2022-06-15, seen on 3 dates by 2 detectors.",
+    "source": "GeoPulse event TM-E3C0DA6455",
+    "date": "2022-06-15",
+    "ref": {
+     "event_id": "TM-E3C0DA6455"
+    },
+    "id": "E5"
+   },
+   {
+    "kind": "observation",
+    "text": "Event TM-E9B05D4800: New-construction signal (neural network), 1.80 ha, at 40.7268\u00b0 N, 73.9614\u00b0 W, first seen 2021-06-06, last supported 2023-06-10, seen on 4 dates by 2 detectors.",
+    "source": "GeoPulse event TM-E9B05D4800",
+    "date": "2023-06-10",
+    "ref": {
+     "event_id": "TM-E9B05D4800"
+    },
+    "id": "E6"
+   },
+   {
+    "kind": "observation",
+    "text": "Event TM-1DAE7B7C93: Radar backscatter decrease (Sentinel-1), 42.26 ha, at 40.8031\u00b0 N, 73.9718\u00b0 W, first seen 2020-07-07, last supported 2020-07-07, seen on 1 date by 1 detector.",
+    "source": "GeoPulse event TM-1DAE7B7C93",
+    "date": "2020-07-07",
+    "ref": {
+     "event_id": "TM-1DAE7B7C93"
+    },
+    "id": "E7"
+   },
+   {
+    "kind": "observation",
+    "text": "Event TM-217BDAC057: Radar backscatter decrease (Sentinel-1), 25.91 ha, at 40.7270\u00b0 N, 74.0118\u00b0 W, first seen 2023-06-10, last supported 2024-06-28, seen on 2 dates by 1 detector.",
+    "source": "GeoPulse event TM-217BDAC057",
+    "date": "2024-06-28",
+    "ref": {
+     "event_id": "TM-217BDAC057"
+    },
+    "id": "E8"
+   },
+   {
+    "kind": "observation",
+    "text": "Radar inside event TM-A7F61399BE changed by +5.0 dB on average between 2019-07-13 and 2021-06-20, against a median of +0.3 dB around it; 77 % of the outline changed by at least 3 dB. This supports a real change of the surface.",
+    "source": "Sentinel-1 radar (Copernicus, AWS open data)",
+    "date": "2021-07-02",
+    "ref": {
+     "event_id": "TM-A7F61399BE",
+     "item_ids": [
+      "S1A_IW_GRDH_1SDV_20190619T225106_20190619T225131_027755_032203_28C6",
+      "S1A_IW_GRDH_1SDV_20190701T225107_20190701T225132_027930_032743_6719",
+      "S1A_IW_GRDH_1SDV_20190713T225108_20190713T225133_028105_032C8F_1CBB",
+      "S1A_IW_GRDH_1SDV_20190725T225109_20190725T225134_028280_0331DD_0808",
+      "S1A_IW_GRDH_1SDV_20210527T225118_20210527T225143_038080_047E81_0122",
+      "S1A_IW_GRDH_1SDV_20210608T225118_20210608T225143_038255_0483B4_05EE",
+      "S1A_IW_GRDH_1SDV_20210620T225119_20210620T225144_038430_0488EA_0D65",
+      "S1A_IW_GRDH_1SDV_20210702T225120_20210702T225145_038605_048E26_60F3"
+     ]
+    },
+    "id": "E9"
+   },
+   {
+    "kind": "observation",
+    "text": "Change event of type 'New-construction signal (neural network)' at 40.7226\u00b0 N, 74.0142\u00b0 W, about 1.2 km from New York City, New York, United States, in the area 'Manhattan'. Affected area 37.85 ha. First seen on 2020-07-06, last supported on 2021-06-08. The change began after 2019-07-25 and by 2020-07-06. Supported by 3 detections on 3 dates.",
+    "source": "GeoPulse event TM-A7F61399BE",
+    "date": "2021-06-08",
+    "ref": {
+     "event_id": "TM-A7F61399BE"
+    },
+    "id": "E10"
+   },
+   {
+    "kind": "observation",
+    "text": "New-construction signal (neural network) between 2019-07-25 and 2020-07-06: the neural network gave a mean score of 0.50 for new buildings (threshold 0.33), on 0.09 ha. Caution: small relative to pixel size.",
+    "source": "S2A_18TWL_20190725_1_L2A and S2A_18TWL_20200706_1_L2A",
+    "date": "2020-07-06",
+    "ref": {
+     "event_id": "TM-A7F61399BE",
+     "detection_id": "DET-D5E38757AA",
+     "item_ids": [
+      "S2A_18TWL_20190725_1_L2A",
+      "S2A_18TWL_20200706_1_L2A"
+     ]
+    },
+    "id": "E11"
+   },
+   {
+    "kind": "observation",
+    "text": "Radar backscatter increase (Sentinel-1) between 2019-07-25 and 2020-07-07: the radar echo became stronger by 8.60 dB on average (threshold 3 dB), on 3.88 ha.",
+    "source": "S1A_IW_GRDH_1SDV_20190725T225109_20190725T225134_028280_0331DD_0808 and S1A_IW_GRDH_1SDV_20200707T225114_20200707T225139_033355_03DD4F_0946",
+    "date": "2020-07-07",
+    "ref": {
+     "event_id": "TM-A7F61399BE",
+     "detection_id": "DET-284DBB76B1",
+     "item_ids": [
+      "S1A_IW_GRDH_1SDV_20190725T225109_20190725T225134_028280_0331DD_0808",
+      "S1A_IW_GRDH_1SDV_20200707T225114_20200707T225139_033355_03DD4F_0946"
+     ]
+    },
+    "id": "E12"
+   },
+   {
+    "kind": "observation",
+    "text": "Radar backscatter increase (Sentinel-1) between 2020-07-07 and 2021-06-08: the radar echo became stronger by 5.13 dB on average (threshold 3 dB), on 36.88 ha.",
+    "source": "S1A_IW_GRDH_1SDV_20200707T225114_20200707T225139_033355_03DD4F_0946 and S1A_IW_GRDH_1SDV_20210608T225118_20210608T225143_038255_0483B4_05EE",
+    "date": "2021-06-08",
+    "ref": {
+     "event_id": "TM-A7F61399BE",
+     "detection_id": "DET-D77DEDE40A",
+     "item_ids": [
+      "S1A_IW_GRDH_1SDV_20200707T225114_20200707T225139_033355_03DD4F_0946",
+      "S1A_IW_GRDH_1SDV_20210608T225118_20210608T225143_038255_0483B4_05EE"
+     ]
+    },
+    "id": "E13"
+   },
+   {
+    "kind": "observation",
+    "text": "Level of the greenness (vegetation index NDVI) inside the outline on 9 dates: -0.04 on 2018-07-07 at first and 0.04 on 2026-08-12 at last, which is higher. Lowest -0.13 on 2020-07-06, highest 0.06 on 2024-06-28.",
+    "source": "Satellite series of this event",
+    "date": "2026-08-12",
+    "ref": {
+     "event_id": "TM-A7F61399BE",
+     "series": "ndvi"
+    },
+    "id": "E14"
+   },
+   {
+    "kind": "observation",
+    "text": "Level of the radar backscatter VV in dB inside the outline on 9 dates: -5.84 on 2018-07-07 at first and -4.83 on 2026-08-12 at last, which is higher. Lowest -5.84 on 2018-07-07, highest 1.35 on 2022-06-06.",
+    "source": "Satellite series of this event",
+    "date": "2026-08-12",
+    "ref": {
+     "event_id": "TM-A7F61399BE",
+     "series": "sar_vv_db"
+    },
+    "id": "E15"
+   },
+   {
+    "kind": "context",
+    "text": "Caution flags of this event: small relative to pixel size.",
+    "source": "GeoPulse event TM-A7F61399BE",
+    "date": null,
+    "ref": {
+     "event_id": "TM-A7F61399BE"
+    },
+    "id": "E16"
+   },
+   {
+    "kind": "observation",
+    "text": "Change event of type 'New-construction signal (neural network)' at 40.7535\u00b0 N, 73.9982\u00b0 W, about 4.4 km from New York City, New York, United States, in the area 'Manhattan'. Affected area 9.21 ha. First seen on 2020-07-06, last supported on 2022-06-15. The change began after 2019-07-25 and by 2020-07-06. Supported by 4 detections on 4 dates.",
+    "source": "GeoPulse event TM-5C4BFBB465",
+    "date": "2022-06-15",
+    "ref": {
+     "event_id": "TM-5C4BFBB465"
+    },
+    "id": "E17"
+   },
+   {
+    "kind": "observation",
+    "text": "New-construction signal (neural network) between 2019-07-25 and 2020-07-06: the neural network gave a mean score of 0.52 for new buildings (threshold 0.33), on 0.13 ha. Caution: small relative to pixel size.",
+    "source": "S2A_18TWL_20190725_1_L2A and S2A_18TWL_20200706_1_L2A",
+    "date": "2020-07-06",
+    "ref": {
+     "event_id": "TM-5C4BFBB465",
+     "detection_id": "DET-988A7FD44E",
+     "item_ids": [
+      "S2A_18TWL_20190725_1_L2A",
+      "S2A_18TWL_20200706_1_L2A"
+     ]
+    },
+    "id": "E18"
+   },
+   {
+    "kind": "observation",
+    "text": "Radar backscatter increase (Sentinel-1) between 2019-07-25 and 2020-07-07: the radar echo became stronger by 6.47 dB on average (threshold 3 dB), on 5.06 ha.",
+    "source": "S1A_IW_GRDH_1SDV_20190725T225109_20190725T225134_028280_0331DD_0808 and S1A_IW_GRDH_1SDV_20200707T225114_20200707T225139_033355_03DD4F_0946",
+    "date": "2020-07-07",
+    "ref": {
+     "event_id": "TM-5C4BFBB465",
+     "detection_id": "DET-EDD10406FF",
+     "item_ids": [
+      "S1A_IW_GRDH_1SDV_20190725T225109_20190725T225134_028280_0331DD_0808",
+      "S1A_IW_GRDH_1SDV_20200707T225114_20200707T225139_033355_03DD4F_0946"
+     ]
+    },
+    "id": "E19"
+   },
+   {
+    "kind": "observation",
+    "text": "Radar backscatter increase (Sentinel-1) between 2020-07-07 and 2021-06-08: the radar echo became stronger by 7.63 dB on average (threshold 3 dB), on 3.20 ha.",
+    "source": "S1A_IW_GRDH_1SDV_20200707T225114_20200707T225139_033355_03DD4F_0946 and S1A_IW_GRDH_1SDV_20210608T225118_20210608T225143_038255_0483B4_05EE",
+    "date": "2021-06-08",
+    "ref": {
+     "event_id": "TM-5C4BFBB465",
+     "detection_id": "DET-0BF6FD5A99",
+     "item_ids": [
+      "S1A_IW_GRDH_1SDV_20200707T225114_20200707T225139_033355_03DD4F_0946",
+      "S1A_IW_GRDH_1SDV_20210608T225118_20210608T225143_038255_0483B4_05EE"
+     ]
+    },
+    "id": "E20"
+   },
+   {
+    "kind": "observation",
+    "text": "Radar backscatter increase (Sentinel-1) between 2021-06-08 and 2022-06-15: the radar echo became stronger by 4.76 dB on average (threshold 3 dB), on 1.24 ha.",
+    "source": "S1A_IW_GRDH_1SDV_20210608T225118_20210608T225143_038255_0483B4_05EE and S1A_IW_GRDH_1SDV_20220615T225125_20220615T225150_043680_053706_6268",
+    "date": "2022-06-15",
+    "ref": {
+     "event_id": "TM-5C4BFBB465",
+     "detection_id": "DET-7AE79A6D43",
+     "item_ids": [
+      "S1A_IW_GRDH_1SDV_20210608T225118_20210608T225143_038255_0483B4_05EE",
+      "S1A_IW_GRDH_1SDV_20220615T225125_20220615T225150_043680_053706_6268"
+     ]
+    },
+    "id": "E21"
+   },
+   {
+    "kind": "observation",
+    "text": "Level of the greenness (vegetation index NDVI) inside the outline on 9 dates: 0.08 on 2018-07-07 at first and 0.12 on 2026-08-12 at last, which is about the same. Lowest 0.06 on 2020-07-06, highest 0.17 on 2025-08-22.",
+    "source": "Satellite series of this event",
+    "date": "2026-08-12",
+    "ref": {
+     "event_id": "TM-5C4BFBB465",
+     "series": "ndvi"
+    },
+    "id": "E22"
+   },
+   {
+    "kind": "observation",
+    "text": "Level of the radar backscatter VV in dB inside the outline on 9 dates: 1.04 on 2018-07-07 at first and 6.27 on 2026-08-12 at last, which is higher. Lowest 0.45 on 2019-07-25, highest 7.41 on 2023-06-01.",
+    "source": "Satellite series of this event",
+    "date": "2026-08-12",
+    "ref": {
+     "event_id": "TM-5C4BFBB465",
+     "series": "sar_vv_db"
+    },
+    "id": "E23"
+   },
+   {
+    "kind": "context",
+    "text": "Annual land-cover maps inside event TM-A7F61399BE. 2017: water 53.1 %, built-up 46.9 %; 2021: water 53.2 %, built-up 46.8 %; 2025: water 53.3 %, built-up 46.7 %. The main class did not change.",
+    "source": "Impact Observatory annual land cover (CC BY 4.0), itself a model output",
+    "date": "2025",
+    "ref": {
+     "event_id": "TM-A7F61399BE"
+    },
+    "id": "E24"
+   },
+   {
+    "kind": "context",
+    "text": "Annual land-cover maps inside event TM-5C4BFBB465. 2017: built-up 100 %; 2021: built-up 100 %; 2025: built-up 100 %. The main class did not change.",
+    "source": "Impact Observatory annual land cover (CC BY 4.0), itself a model output",
+    "date": "2025",
+    "ref": {
+     "event_id": "TM-5C4BFBB465"
+    },
+    "id": "E25"
+   }
+  ],
+  "events_examined": [
+   "TM-5C4BFBB465",
+   "TM-A7F61399BE"
+  ],
+  "generated_at": "2026-12-24T13:47:31+00:00",
+  "model_calls": [
+   {
+    "model": "qwen3-4b-instruct-2507-q4.gguf",
+    "seconds": 33.6,
+    "prompt_tokens": 1224,
+    "completion_tokens": 152,
+    "finish": "stop"
+   },
+   {
+    "model": "qwen3-4b-instruct-2507-q4.gguf",
+    "seconds": 19.8,
+    "prompt_tokens": 1352,
+    "completion_tokens": 145,
+    "finish": "stop"
+   },
+   {
+    "model": "qwen3-4b-instruct-2507-q4.gguf",
+    "seconds": 191.5,
+    "prompt_tokens": 2958,
+    "completion_tokens": 838,
+    "finish": "stop"
+   }
+  ],
+  "observations": [
+   {
+    "text": "Event TM-A7F61399BE (37.85 ha): first seen 2020-07-06, last supported 2021-06-08; detected on 3 dates by 2 detectors. Event TM-5C4BFBB465 (9.21 ha): first seen 2020-07-06, last supported 2022-06-15; detected on 4 dates by 2 detectors.",
+    "evidence": [
+     "E2",
+     "E3",
+     "E4"
+    ],
+    "section": "timeline"
+   },
+   {
+    "text": "Event TM-E3C0DA6455 (2.75 ha): first seen 2021-06-06, last supported 2022-06-15; seen on 3 dates. Event TM-E9B05D4800 (1.80 ha): first seen 2021-06-06, last supported 2023-06-10; seen on 4 dates.",
+    "evidence": [
+     "E5",
+     "E6"
+    ],
+    "section": "timeline"
+   }
+  ],
+  "predictions": [],
+  "interpretations": [
+   {
+    "text": "Possible explanation, not confirmed: all new-construction signals began after 2019-07-25 and were first detected in 2020-07-06, with consistent detection over multiple years, suggesting ongoing or repeated development.",
+    "evidence": [
+     "E2",
+     "E3",
+     "E4",
+     "E5",
+     "E10"
+    ],
+    "citation_completed": true,
+    "section": null
+   },
+   {
+    "text": "Possible explanation, not confirmed: the land-cover maps show built-up areas remained stable at around 46.7\u201346.9 % from 2017 to 2025, with no major shift, indicating that new construction is not replacing natural land but occurring within existing built-up zones.",
+    "evidence": [
+     "E24",
+     "E25"
+    ],
+    "section": null
+   },
+   {
+    "text": "The neural network signals for new construction may be due to actual building development, especially given the consistent detection and location patterns over time.",
+    "evidence": [
+     "E2",
+     "E3",
+     "E4",
+     "E5"
+    ],
+    "section": "explanation"
+   },
+   {
+    "text": "Radar backscatter increases observed between 2019 and 2026 may support construction-related changes, such as surface roughness or material changes, though they could also be due to other surface changes.",
+    "evidence": [
+     "E12",
+     "E13",
+     "E19",
+     "E20",
+     "E14"
+    ],
+    "citation_completed": true,
+    "section": "explanation"
+   }
+  ],
+  "rejected": [
+   {
+    "text": "Yes, there is evidence of new buildings: multiple radar and neural network signals indicate new-construction events at specific locations, including 37.85 ha at 40.7273\u00b0 N, 74.0116\u00b0 W, 9.21 ha at 40.7538\u00b0 N, 73.9983\u00b0 W, and smaller areas in 2021\u20132024.",
+    "evidence": [
+     "E2",
+     "E3",
+     "E4",
+     "E5"
+    ],
+    "reason": "names radar, but its evidence comes from another source",
+    "section": null
+   }
+  ],
+  "uncertainty": "medium",
+  "reasons": [
+   "2 independent detectors",
+   "3 supporting dates",
+   "a detection also fitted another event"
+  ],
+  "main_event": "TM-A7F61399BE",
+  "not_available": [],
+  "limits": [
+   "Satellite evidence shows that something changed, not why. Possible explanations are not confirmed.",
+   "No visit on the ground was made."
+  ],
+  "roi_name": "Manhattan",
+  "seconds": 308.6,
+  "after_final_rule_check": {
+   "observations": [
+    {
+     "text": "Event TM-A7F61399BE (37.85 ha): first seen 2020-07-06, last supported 2021-06-08; detected on 3 dates by 2 detectors. Event TM-5C4BFBB465 (9.21 ha): first seen 2020-07-06, last supported 2022-06-15; detected on 4 dates by 2 detectors.",
+     "evidence": [
+      "E2",
+      "E3",
+      "E4"
+     ]
+    },
+    {
+     "text": "Event TM-E3C0DA6455 (2.75 ha): first seen 2021-06-06, last supported 2022-06-15; seen on 3 dates. Event TM-E9B05D4800 (1.80 ha): first seen 2021-06-06, last supported 2023-06-10; seen on 4 dates.",
+     "evidence": [
+      "E5",
+      "E6"
+     ]
+    },
+    {
+     "text": "Yes, there is evidence of new buildings: multiple radar and neural network signals indicate new-construction events at specific locations, including 37.85 ha at 40.7273\u00b0 N, 74.0116\u00b0 W, 9.21 ha at 40.7538\u00b0 N, 73.9983\u00b0 W, and smaller areas in 2021\u20132024.",
+     "evidence": [
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E9"
+     ]
+    }
+   ],
+   "predictions": [],
+   "interpretations": [
+    {
+     "text": "Possible explanation, not confirmed: all new-construction signals began after 2019-07-25 and were first detected in 2020-07-06, with consistent detection over multiple years, suggesting ongoing or repeated development.",
+     "evidence": [
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E10"
+     ]
+    },
+    {
+     "text": "Possible explanation, not confirmed: the land-cover maps show built-up areas remained stable at around 46.7\u201346.9 % from 2017 to 2025, with no major shift, indicating that new construction is not replacing natural land but occurring within existing built-up zones.",
+     "evidence": [
+      "E24",
+      "E25"
+     ]
+    },
+    {
+     "text": "The neural network signals for new construction may be due to actual building development, especially given the consistent detection and location patterns over time.",
+     "evidence": [
+      "E2",
+      "E3",
+      "E4",
+      "E5"
+     ]
+    },
+    {
+     "text": "Radar backscatter increases observed between 2019 and 2026 may support construction-related changes, such as surface roughness or material changes, though they could also be due to other surface changes.",
+     "evidence": [
+      "E12",
+      "E13",
+      "E19",
+      "E20",
+      "E14"
+     ]
+    }
+   ],
+   "rejected": []
+  }
+ }
+]

@@ -16,6 +16,7 @@ import numpy as np
 from rasterio.features import shapes, sieve
 from shapely.geometry import shape as shp_shape
 
+from .config import MAX_PATCHES
 from .geo import make_valid_geom, to_wgs84_geojson
 from .models import Observation
 from .raster_analysis import Grid, compare_scenes, load_scene
@@ -77,6 +78,20 @@ def load_observation(
     return scene
 
 
+def _load_with_retry(*args, attempts: int = 2, delay_s: float = 3.0) -> dict:
+    """v0.6.0: retry one failed read. During the four-region validation a few Planetary Computer range reads returned
+    HTTP 403 mid-run; the item is rebuilt and re-signed on every attempt (`observation_to_item`)."""
+    import time
+    for i in range(attempts):
+        try:
+            return load_observation(*args)
+        except Exception:
+            if i == attempts - 1:
+                raise
+            time.sleep(delay_s)
+    raise RuntimeError("unreachable")
+
+
 def load_sequence(
     observations: list[Observation],
     grid: Grid,
@@ -97,7 +112,7 @@ def load_sequence(
     done = 0
     with ThreadPoolExecutor(max_workers=max_workers) as pool:
         futures = {
-            pool.submit(load_observation, o, grid, profile, indices, roi_geometry, item_loader, same_day_loader): o
+            pool.submit(_load_with_retry, o, grid, profile, indices, roi_geometry, item_loader, same_day_loader): o
             for o in observations
         }
         for fut in as_completed(futures):
@@ -172,7 +187,7 @@ def extract_detections(
     clear_before: float,
     clear_after: float,
     min_pixels: int = 6,
-    max_detections: int = 40,
+    max_detections: int = MAX_PATCHES,
     season_gap_days: int = 60,
 ) -> list[dict]:
     """Vectorise loss/gain masks into candidate change polygons (WGS84 GeoJSON)."""

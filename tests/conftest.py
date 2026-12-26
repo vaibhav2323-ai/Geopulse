@@ -4,6 +4,11 @@ from pathlib import Path
 
 import pytest
 
+os.environ.setdefault("GEOPULSE_AUTH", "off")                         # sign-in has its own tests in test_platform.py
+os.environ.setdefault("GEOPULSE_LLM_URL", "http://127.0.0.1:9")      # unit tests never use a running AI model
+os.environ.setdefault("GEOPULSE_EMBED_URL", "http://127.0.0.1:9")
+os.environ.setdefault("GEOPULSE_ONLINE_GEOCODER", "0")
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))

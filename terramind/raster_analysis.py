@@ -253,10 +253,15 @@ def _index_array(scene: dict, index: str) -> np.ndarray | None:
     return arr if arr is not None else scene.get(index)
 
 
+# NDVI only says something about plants where there are plants. Water, wet ground and shadow also change their NDVI strongly from date to date.
+VEGETATION_MIN_NDVI = 0.2
+
+
 def compare_scenes(before: dict, after: dict, grid: Grid, threshold: float = 0.18, index: str = "ndvi") -> dict:
     """Pixel-wise index difference between two co-registered scenes on the same grid.
 
     `changed_mask` uses |delta| >= threshold; `loss_mask` / `gain_mask` separate direction.
+    For NDVI a pixel must also have been vegetated (NDVI >= 0.2) on at least one of the two dates.
     """
     b_arr, a_arr = _index_array(before, index), _index_array(after, index)
     if b_arr is None or a_arr is None:
@@ -267,6 +272,10 @@ def compare_scenes(before: dict, after: dict, grid: Grid, threshold: float = 0.1
     signed = np.where(valid, a_arr - b_arr, np.nan).astype(np.float32)
     delta = np.abs(signed)
     changed = valid & (delta >= threshold)
+    meaningful = valid
+    if index == "ndvi":
+        meaningful = valid & (np.maximum(np.nan_to_num(b_arr, nan=-1), np.nan_to_num(a_arr, nan=-1)) >= VEGETATION_MIN_NDVI)
+        changed &= meaningful
     loss = changed & (signed < 0)
     gain = changed & (signed > 0)
     valid_count = int(valid.sum())
@@ -283,6 +292,7 @@ def compare_scenes(before: dict, after: dict, grid: Grid, threshold: float = 0.1
     return {
         "index": index,
         "valid": valid,
+        "meaningful": meaningful,
         "delta": delta,
         "signed_delta": signed,
         "changed_mask": changed,

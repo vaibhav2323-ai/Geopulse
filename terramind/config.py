@@ -1,7 +1,7 @@
 """Typed runtime configuration loaded from environment variables / a local .env file.
 
 Secrets (ohsome API key, Copernicus keys) are read from the environment only and
-are never written to disk by TerraMind. `.env` is git-ignored; `.env.example`
+are never written to disk by GeoPulse. `.env` is git-ignored; `.env.example`
 contains placeholders only.
 """
 from __future__ import annotations
@@ -77,3 +77,7 @@ def get_settings() -> Settings:
         ohsome_api_url=os.environ.get("OHSOME_API_URL", "https://api.heigit.org/ohsome-api/v2"),
         ohsome_api_key=os.environ.get("OHSOME_API_KEY") or None,
     )
+
+
+# Patches kept per image pair and signal, largest first. A higher value shows more small patches and makes more events.
+MAX_PATCHES = max(1, int(os.environ.get("GEOPULSE_MAX_PATCHES", "40")))

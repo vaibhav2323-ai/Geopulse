@@ -1,0 +1,79 @@
+"""Background worker: runs queued jobs and starts due monitoring checks.
+
+    python -m terramind_api.worker            one process, TERRAMIND_JOB_WORKERS threads, plus the monitoring scheduler
+
+Several workers may run beside each other on the same data folder; database claims keep every job and check unique."""
+from __future__ import annotations
+
+import logging
+import os
+import signal
+import threading
+import time
+
+from terramind import automation, event_store, llm, monitoring, rag
+
+log = logging.getLogger("terramind.worker")
+STATE: dict = {"last_tick": None, "started_checks": 0}
+
+
+def scheduler_loop(stop: threading.Event, wake=None, every_s: float | None = None) -> None:
+    every_s = every_s or float(os.environ.get("GEOPULSE_SCHEDULER_SECONDS", "30"))
+    while not stop.is_set():
+        try:
+            ids = monitoring.tick()
+            now = monitoring._now()
+            STATE.update(last_tick=now, started_checks=STATE["started_checks"] + len(ids))
+            with event_store._connect() as c:
+                c.execute("INSERT INTO tm_meta(key, value) VALUES ('scheduler_heartbeat', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (now,))
+            if automation.due():
+                for s in automation.refresh()["new_unusual"]:
+                    monitoring.notify({"monitor_id": None, "created_by": None}, "unusual", s["title"], s["why"], "/monitoring/?tab=suggestions")
+            if ids:
+                log.info("Started %s monitoring check(s): %s", len(ids), ", ".join(ids))
+                if wake:
+                    wake.set()
+        except Exception:
+            log.exception("The monitoring scheduler failed once and goes on")
+        stop.wait(every_s)
+
+
+def index_loop(stop: threading.Event, every_s: float = 10) -> None:
+    """Gives new records their meaning vector in the background, so that no analysis waits for the search index. One process at a time."""
+    try:
+        rag.index_knowledge()  # method notes are searchable from the first question on
+    except Exception:
+        log.exception("The method notes could not be indexed")
+    me = f"{os.getpid()}-{threading.get_ident()}"
+    while not stop.is_set():
+        n, mine = 0, 0
+        try:
+            now = time.time()
+            with event_store._connect() as c:
+                mine = c.execute("INSERT INTO tm_meta(key, value) VALUES ('index_lease', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value "
+                                 "WHERE CAST(substr(value, 1, instr(value, ' ')) AS REAL) < ? OR value LIKE ?", (f"{now + 120:.0f} {me}", now, f"% {me}")).rowcount
+            n = rag.embed_missing(limit=16) if mine and not llm.writing() else 0
+        except Exception:
+            log.exception("The search index update failed once and goes on")
+        stop.wait(0.2 if n else 3 if mine else every_s)
+
+
+def main() -> None:
+    from .main import _configure_db
+    from . import storage
+    from .jobs import RUNNER
+
+    _configure_db()
+    storage.SCENES.max_runs = 0   # only the web process shows images again, so the worker does not keep them in memory
+    stop = threading.Event()
+    for s in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(s, lambda *_: stop.set())
+    RUNNER.start()
+    threading.Thread(target=index_loop, args=(stop,), daemon=True).start()
+    log.info("Worker %s started with %s thread(s)", RUNNER.name, RUNNER.workers)
+    scheduler_loop(stop, RUNNER._wake)
+    RUNNER.stop()
+
+
+if __name__ == "__main__":
+    main()

@@ -5,7 +5,7 @@ v0.2's `change_events` table and its functions (`init_db`, `save_event`, `list_e
 with indexed columns (state, category, dates, bbox) for filtering.
 
 PostGIS migration path: `tm_events.geometry_geojson` -> `geometry(MultiPolygon, 4326)` with a
-GiST index; bbox columns become unnecessary; `doc_json` -> JSONB. See docs/ARCHITECTURE.md.
+GiST index; bbox columns become unnecessary; `doc_json` -> JSONB. See docs/architecture/DATABASE.md.
 """
 from __future__ import annotations
 
@@ -15,14 +15,27 @@ from pathlib import Path
 import sqlite3
 import uuid
 
+from . import intelligence, migrations
+
 DB_PATH = Path(__file__).resolve().parents[1] / "data" / "events.sqlite"
+
+
+class _Connection(sqlite3.Connection):
+    """`with conn:` commits or rolls back (as in sqlite3) and also closes, so worker processes do not collect open files."""
+
+    def __exit__(self, *exc):
+        try:
+            return super().__exit__(*exc)
+        finally:
+            self.close()
 
 
 def _connect():
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH, timeout=30, factory=_Connection)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA synchronous = NORMAL")
     return conn
 
 
@@ -32,6 +45,7 @@ def _now() -> str:
 
 def init_db() -> None:
     with _connect() as conn:
+        conn.execute("PRAGMA journal_mode = WAL")  # readers never block the writer (API and workers share the file)
         conn.execute("""
             CREATE TABLE IF NOT EXISTS change_events (
                 event_id TEXT PRIMARY KEY,
@@ -107,8 +121,33 @@ def init_db() -> None:
                 summary_json TEXT NOT NULL
             );
             CREATE TABLE IF NOT EXISTS tm_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS tm_jobs (
+                job_id TEXT PRIMARY KEY,
+                kind TEXT NOT NULL,
+                status TEXT NOT NULL,
+                progress REAL NOT NULL DEFAULT 0,
+                message TEXT,
+                params_json TEXT NOT NULL,
+                run_id TEXT,
+                roi_id TEXT,
+                error_json TEXT,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                finished_at TEXT
+            );
+            CREATE INDEX IF NOT EXISTS idx_tm_jobs_created ON tm_jobs(created_at);
         """)
         conn.execute("INSERT OR IGNORE INTO tm_meta(key, value) VALUES ('db_schema_version', '2')")
+        if migrations.MIGRATIONS and migrations.current_version(conn) < migrations.LATEST and conn.execute("SELECT EXISTS(SELECT 1 FROM tm_events) OR EXISTS(SELECT 1 FROM tm_jobs)").fetchone()[0]:
+            conn.commit()
+            copy = Path(f"{DB_PATH}.before_v{migrations.LATEST}")
+            if not copy.exists():  # a filled database is copied once before its schema changes
+                with sqlite3.connect(copy) as dst:
+                    conn.backup(dst)
+        migrations.apply(conn)
+        ready = migrations.current_version(conn) >= 4
+    if ready:
+        intelligence.rebuild(only_missing=True)
 
 
 # ---------------------------------------------------------------- v0.2 legacy API
@@ -169,6 +208,8 @@ def upsert_change_event(event: dict) -> None:
                 (event["event_id"], entry["at"], entry["action"], entry.get("actor", "system"),
                  json.dumps(entry.get("details", {}), sort_keys=True, default=str)),
             )
+        if migrations.current_version(conn) >= 4:
+            intelligence.index_event(conn, event)
 
 
 def get_event_history(event_id: str) -> list[dict]:
@@ -188,11 +229,18 @@ def get_change_event(event_id: str, with_history: bool = True) -> dict | None:
     return doc
 
 
-def list_change_events(roi_id: str | None = None, state: str | None = None, *, include_resolved: bool = True,
-                       bbox: tuple[float, float, float, float] | None = None, with_history: bool = False,
-                       limit: int = 1000) -> list[dict]:
-    sql = "SELECT event_id, doc_json FROM tm_events WHERE 1=1"
+def _event_filters(roi_id, state, include_resolved, bbox, category=None, review_status=None, run_id=None):
+    sql = " WHERE 1=1"
     args: list = []
+    if category:
+        sql += " AND change_category=?"
+        args.append(category)
+    if review_status:
+        sql += " AND review_status=?"
+        args.append(review_status)
+    if run_id:
+        sql += " AND event_id IN (SELECT event_id FROM gp_run_events WHERE run_id=?)"  # events touched by a run
+        args.append(run_id)
     if roi_id:
         sql += " AND roi_id=?"
         args.append(roi_id)
@@ -203,10 +251,29 @@ def list_change_events(roi_id: str | None = None, state: str | None = None, *, i
         sql += " AND lifecycle_state != 'resolved'"
     if bbox:
         west, south, east, north = bbox
-        sql += " AND max_lon >= ? AND min_lon <= ? AND max_lat >= ? AND min_lat <= ?"
+        # R-tree lookup: stays fast with events from many countries in one database. Boxes are stored in 32 bit and rounded outwards.
+        sql += " AND rowid IN (SELECT id FROM tm_events_rtree WHERE max_lon >= ? AND min_lon <= ? AND max_lat >= ? AND min_lat <= ?)"
         args += [west, east, south, north]
-    sql += " ORDER BY last_observed_at DESC, event_id LIMIT ?"
-    args.append(limit)
+    return sql, args
+
+
+def count_change_events(roi_id: str | None = None, state: str | None = None, *, include_resolved: bool = True,
+                        bbox: tuple[float, float, float, float] | None = None, category: str | None = None,
+                        review_status: str | None = None, run_id: str | None = None) -> int:
+    """v0.5.0: number of events matching the same filters as `list_change_events` (for API pagination)."""
+    where, args = _event_filters(roi_id, state, include_resolved, bbox, category, review_status, run_id)
+    with _connect() as conn:
+        return int(conn.execute("SELECT COUNT(*) FROM tm_events" + where, args).fetchone()[0])
+
+
+def list_change_events(roi_id: str | None = None, state: str | None = None, *, include_resolved: bool = True,
+                       bbox: tuple[float, float, float, float] | None = None, with_history: bool = False,
+                       limit: int = 1000, offset: int = 0, category: str | None = None,
+                       review_status: str | None = None, run_id: str | None = None) -> list[dict]:
+    where, args = _event_filters(roi_id, state, include_resolved, bbox, category, review_status, run_id)
+    sql = "SELECT event_id, doc_json FROM tm_events" + where
+    sql += " ORDER BY last_observed_at DESC, event_id LIMIT ? OFFSET ?"
+    args += [limit, max(0, offset)]
     with _connect() as conn:
         rows = conn.execute(sql, args).fetchall()
     out = []
@@ -316,3 +383,134 @@ def events_to_geojson(events: list[dict]) -> dict:
             },
         })
     return {"type": "FeatureCollection", "features": feats}
+
+
+# ---------------------------------------------------------------- v0.5.0 asynchronous jobs (FastAPI service layer)
+
+JOB_STATUSES = ["queued", "running", "succeeded", "failed", "interrupted", "cancelled"]
+
+
+def _job_row(r) -> dict:
+    d = dict(r)
+    d["params"] = json.loads(d.pop("params_json"))
+    err = d.pop("error_json")
+    d["error"] = json.loads(err) if err else None
+    return d
+
+
+def create_job(job_id: str, kind: str, params: dict, *, parent_id: str | None = None, created_by: str | None = None) -> dict:
+    now = _now()
+    with _connect() as conn:
+        conn.execute("INSERT INTO tm_jobs(job_id, kind, status, progress, message, params_json, created_at, updated_at, parent_id, created_by) "
+                     "VALUES (?,?,?,?,?,?,?,?,?,?)", (job_id, kind, "queued", 0.0, "Waiting to start", json.dumps(params, default=str), now, now, parent_id, created_by))
+    return get_job(job_id)
+
+
+def claim_job(worker: str, kinds: list[str] | None = None) -> dict | None:
+    """Take the oldest queued job. The status check inside the UPDATE makes the claim atomic across threads and processes."""
+    flt = f" AND kind IN ({','.join('?' * len(kinds))})" if kinds else ""
+    with _connect() as conn:
+        row = conn.execute(
+            f"""UPDATE tm_jobs SET status='running', worker=?, heartbeat_at=?, updated_at=?, attempts=attempts+1, message='Starting'
+                WHERE job_id=(SELECT job_id FROM tm_jobs WHERE status='queued'{flt} ORDER BY parent_id IS NOT NULL, created_at, rowid LIMIT 1)
+                  AND status='queued' RETURNING *""", (worker, _now(), _now(), *(kinds or []))).fetchone()
+    return _job_row(row) if row else None
+
+
+def heartbeat(worker: str) -> None:
+    with _connect() as conn:
+        conn.execute("UPDATE tm_jobs SET heartbeat_at=? WHERE worker=? AND status='running'", (_now(), worker))
+
+
+def recover_stale_jobs(stale_seconds: int = 180, max_attempts: int = 2) -> tuple[int, int]:
+    """Jobs whose worker stopped sending heartbeats go back to the queue once, then count as interrupted."""
+    limit = datetime.fromtimestamp(datetime.now(timezone.utc).timestamp() - stale_seconds, timezone.utc).isoformat(timespec="seconds")
+    with _connect() as conn:
+        where = "status='running' AND COALESCE(worker, '')!='children' AND COALESCE(heartbeat_at, updated_at) < ?"
+        lost = conn.execute(f"UPDATE tm_jobs SET status='interrupted', finished_at=?, updated_at=?, message='The worker stopped before this job finished. Run it again.' "
+                            f"WHERE {where} AND attempts >= ?", (_now(), _now(), limit, max_attempts)).rowcount
+        again = conn.execute(f"UPDATE tm_jobs SET status='queued', worker=NULL, updated_at=?, message='The worker stopped; the job was queued again' "
+                             f"WHERE {where}", (_now(), limit)).rowcount
+    return again, lost
+
+
+def child_jobs(parent_id: str) -> list[dict]:
+    with _connect() as conn:
+        return [_job_row(r) for r in conn.execute("SELECT * FROM tm_jobs WHERE parent_id=? ORDER BY created_at, rowid", (parent_id,)).fetchall()]
+
+
+def job_counts() -> dict[str, int]:
+    with _connect() as conn:
+        return {r["status"]: r["n"] for r in conn.execute("SELECT status, COUNT(*) AS n FROM tm_jobs GROUP BY status")}
+
+
+def cancel_job(job_id: str) -> bool:
+    """Queued jobs (and queued children) are cancelled; a running step finishes its current read and then stops."""
+    with _connect() as conn:
+        n = conn.execute("UPDATE tm_jobs SET status='cancelled', message='Cancelled by the user', finished_at=?, updated_at=? "
+                         "WHERE (job_id=? OR parent_id=?) AND status IN ('queued','running')", (_now(), _now(), job_id, job_id)).rowcount
+    return n > 0
+
+
+def update_job(job_id: str, **fields) -> None:
+    allowed = {"worker", "status", "progress", "message", "run_id", "roi_id", "error", "finished_at"}
+    sets, args = [], []
+    for k, v in fields.items():
+        if k not in allowed:
+            raise ValueError(f"Unknown job field {k}")
+        if k == "error":
+            sets.append("error_json=?")
+            args.append(json.dumps(v, default=str) if v is not None else None)
+        else:
+            sets.append(f"{k}=?")
+            args.append(v)
+    sets.append("updated_at=?")
+    args.append(_now())
+    args.append(job_id)
+    with _connect() as conn:
+        conn.execute(f"UPDATE tm_jobs SET {', '.join(sets)} WHERE job_id=?", args)
+
+
+def get_job(job_id: str) -> dict | None:
+    with _connect() as conn:
+        row = conn.execute("SELECT * FROM tm_jobs WHERE job_id=?", (job_id,)).fetchone()
+    return _job_row(row) if row else None
+
+
+def list_jobs(kind: str | None = None, limit: int = 50, offset: int = 0) -> list[dict]:
+    sql = "SELECT * FROM tm_jobs" + (" WHERE kind=?" if kind else "") + " ORDER BY created_at DESC, job_id LIMIT ? OFFSET ?"
+    args = ([kind] if kind else []) + [limit, max(0, offset)]
+    with _connect() as conn:
+        return [_job_row(r) for r in conn.execute(sql, args).fetchall()]
+
+
+def count_jobs(kind: str | None = None) -> int:
+    with _connect() as conn:
+        return int(conn.execute("SELECT COUNT(*) FROM tm_jobs" + (" WHERE kind=?" if kind else ""), ([kind] if kind else [])).fetchone()[0])
+
+
+def mark_unfinished_jobs_interrupted() -> int:
+    """Running jobs without a worker heartbeat (started by v0.6 or synchronously) can never finish: mark them interrupted.
+    Queued jobs simply stay queued, and `recover_stale_jobs` handles jobs of workers that died."""
+    with _connect() as conn:
+        cur = conn.execute("UPDATE tm_jobs SET status='interrupted', message='The server restarted before this job finished. Run it again.', "
+                           "updated_at=? WHERE status='running' AND heartbeat_at IS NULL AND COALESCE(worker, '')!='children'", (_now(),))
+        return cur.rowcount
+
+
+def get_run(run_id: str) -> dict | None:
+    with _connect() as conn:
+        r = conn.execute("SELECT * FROM tm_runs WHERE run_id=?", (run_id,)).fetchone()
+    if not r:
+        return None
+    d = dict(r)
+    for k in ("params_json", "observations_json", "summary_json"):
+        d[k.replace("_json", "")] = json.loads(d.pop(k))
+    return d
+
+
+def get_roi(roi_id: str) -> dict | None:
+    for roi in list_rois():
+        if roi["roi_id"] == roi_id:
+            return roi
+    return None

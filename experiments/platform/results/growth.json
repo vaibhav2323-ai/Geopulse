@@ -1,0 +1,1970 @@
+{
+ "akurdi": {
+  "series": {
+   "2017": 2302.844639435325,
+   "2018": 2336.772884101366,
+   "2019": 2362.6286842178893,
+   "2020": 2370.2615402028287,
+   "2021": 2383.089533769141,
+   "2022": 2395.398013577316,
+   "2023": 2408.5057453210866,
+   "2024": 2420.174823580785,
+   "2025": 2429.366220840136
+  },
+  "rows": [
+   {
+    "cutoff": 2020,
+    "test_year": 2021,
+    "horizon": 1,
+    "observed_ha": 2369.1425874929946,
+    "persistence_ha": 2364.187225492301,
+    "predicted_ha": 2384.6347541779596,
+    "low": 2347.949168799717,
+    "high": 2421.3203395562023,
+    "err_persistence": 4.95536200069364,
+    "err_model": 15.492166684965014,
+    "covered": true,
+    "observed_gain_cells": 693,
+    "predicted_cells": 512,
+    "fom_model": 0.2435500515995872,
+    "fom_neighbour": 0.22833843017329256,
+    "fom_random": 0.02465986394557823,
+    "fom_model_true_amount": 0.2785977859778598,
+    "fom_neighbour_true_amount": 0.24528301886792453,
+    "fom_random_true_amount": 0.03664921465968586,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2019
+      ],
+      [
+       2019,
+       2020
+      ]
+     ],
+     "samples": 200000,
+     "span_years": 1
+    }
+   },
+   {
+    "cutoff": 2020,
+    "test_year": 2022,
+    "horizon": 2,
+    "observed_ha": 2388.124820963394,
+    "persistence_ha": 2364.187225492301,
+    "predicted_ha": 2403.0375299950524,
+    "low": 2345.0325264491444,
+    "high": 2461.0425335409604,
+    "err_persistence": 23.93759547109312,
+    "err_model": 14.912709031658324,
+    "covered": true,
+    "observed_gain_cells": 1040,
+    "predicted_cells": 972,
+    "fom_model": 0.3245556287030941,
+    "fom_neighbour": 0.2512437810945274,
+    "fom_random": 0.03925619834710744,
+    "fom_model_true_amount": 0.33590237636480413,
+    "fom_neighbour_true_amount": 0.25150421179302046,
+    "fom_random_true_amount": 0.03896103896103896,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2019
+      ],
+      [
+       2019,
+       2020
+      ]
+     ],
+     "samples": 200000,
+     "span_years": 1
+    }
+   },
+   {
+    "cutoff": 2020,
+    "test_year": 2023,
+    "horizon": 3,
+    "observed_ha": 2402.311542820219,
+    "persistence_ha": 2364.187225492301,
+    "predicted_ha": 2419.600028230436,
+    "low": 2341.7781496521757,
+    "high": 2497.421906808696,
+    "err_persistence": 38.12431732791811,
+    "err_model": 17.28848541021671,
+    "covered": true,
+    "observed_gain_cells": 1287,
+    "predicted_cells": 1387,
+    "fom_model": 0.384774728120145,
+    "fom_neighbour": 0.3505050505050505,
+    "fom_random": 0.05608214849921011,
+    "fom_model_true_amount": 0.3742658836091831,
+    "fom_neighbour_true_amount": 0.35331230283911674,
+    "fom_random_true_amount": 0.0433725172274017,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2019
+      ],
+      [
+       2019,
+       2020
+      ]
+     ],
+     "samples": 200000,
+     "span_years": 1
+    }
+   },
+   {
+    "cutoff": 2021,
+    "test_year": 2022,
+    "horizon": 1,
+    "observed_ha": 2388.124820963394,
+    "persistence_ha": 2369.1425874929946,
+    "predicted_ha": 2385.717074507412,
+    "low": 2356.1864226707917,
+    "high": 2415.247726344032,
+    "err_persistence": 18.98223347039948,
+    "err_model": 2.4077464559823056,
+    "covered": true,
+    "observed_gain_cells": 814,
+    "predicted_cells": 415,
+    "fom_model": 0.2025440313111546,
+    "fom_neighbour": 0.1671415004748338,
+    "fom_random": 0.022462562396006656,
+    "fom_model_true_amount": 0.24655436447166923,
+    "fom_neighbour_true_amount": 0.1961792799412197,
+    "fom_random_true_amount": 0.02132998745294856,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2019
+      ],
+      [
+       2019,
+       2020
+      ],
+      [
+       2020,
+       2021
+      ]
+     ],
+     "samples": 199998,
+     "span_years": 1
+    }
+   },
+   {
+    "cutoff": 2021,
+    "test_year": 2023,
+    "horizon": 2,
+    "observed_ha": 2402.311542820219,
+    "persistence_ha": 2369.1425874929946,
+    "predicted_ha": 2400.6341128203876,
+    "low": 2354.885423714036,
+    "high": 2446.3828019267394,
+    "err_persistence": 33.16895532722447,
+    "err_model": 1.6774299998314746,
+    "covered": true,
+    "observed_gain_cells": 1103,
+    "predicted_cells": 788,
+    "fom_model": 0.30144528561596695,
+    "fom_neighbour": 0.27856659905341447,
+    "fom_random": 0.03730115194733955,
+    "fom_model_true_amount": 0.3233353329334133,
+    "fom_neighbour_true_amount": 0.3146603098927294,
+    "fom_random_true_amount": 0.027958993476234855,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2020
+      ],
+      [
+       2019,
+       2021
+      ]
+     ],
+     "samples": 200000,
+     "span_years": 2
+    }
+   },
+   {
+    "cutoff": 2021,
+    "test_year": 2024,
+    "horizon": 3,
+    "observed_ha": 2412.3021920151664,
+    "persistence_ha": 2369.1425874929946,
+    "predicted_ha": 2414.0594473020656,
+    "low": 2353.539620210757,
+    "high": 2474.579274393374,
+    "err_persistence": 43.159604522171776,
+    "err_model": 1.7572552868991806,
+    "covered": true,
+    "observed_gain_cells": 1390,
+    "predicted_cells": 1124,
+    "fom_model": 0.2614149523331661,
+    "fom_neighbour": 0.2735562310030395,
+    "fom_random": 0.05100334448160535,
+    "fom_model_true_amount": 0.27289377289377287,
+    "fom_neighbour_true_amount": 0.283471837488458,
+    "fom_random_true_amount": 0.047080979284369114,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2020
+      ],
+      [
+       2019,
+       2021
+      ]
+     ],
+     "samples": 200000,
+     "span_years": 2
+    }
+   },
+   {
+    "cutoff": 2022,
+    "test_year": 2023,
+    "horizon": 1,
+    "observed_ha": 2402.311542820219,
+    "persistence_ha": 2388.124820963394,
+    "predicted_ha": 2405.180857269008,
+    "low": 2384.38436790348,
+    "high": 2425.977346634536,
+    "err_persistence": 14.186721856824988,
+    "err_model": 2.8693144487888276,
+    "covered": true,
+    "observed_gain_cells": 641,
+    "predicted_cells": 427,
+    "fom_model": 0.24475524475524477,
+    "fom_neighbour": 0.2914147521160822,
+    "fom_random": 0.021032504780114723,
+    "fom_model_true_amount": 0.2832832832832833,
+    "fom_neighbour_true_amount": 0.310838445807771,
+    "fom_random_true_amount": 0.016653449643140365,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2019
+      ],
+      [
+       2019,
+       2020
+      ],
+      [
+       2020,
+       2021
+      ],
+      [
+       2021,
+       2022
+      ]
+     ],
+     "samples": 200000,
+     "span_years": 1
+    }
+   },
+   {
+    "cutoff": 2022,
+    "test_year": 2024,
+    "horizon": 2,
+    "observed_ha": 2412.3021920151664,
+    "persistence_ha": 2388.124820963394,
+    "predicted_ha": 2420.5312899440605,
+    "low": 2388.764127708435,
+    "high": 2452.298452179686,
+    "err_persistence": 24.177371051772298,
+    "err_model": 8.229097928894134,
+    "covered": true,
+    "observed_gain_cells": 995,
+    "predicted_cells": 811,
+    "fom_model": 0.22857142857142856,
+    "fom_neighbour": 0.24551724137931036,
+    "fom_random": 0.03793103448275862,
+    "fom_model_true_amount": 0.24608641202254228,
+    "fom_neighbour_true_amount": 0.25157232704402516,
+    "fom_random_true_amount": 0.03537981269510926,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2020
+      ],
+      [
+       2019,
+       2021
+      ],
+      [
+       2020,
+       2022
+      ]
+     ],
+     "samples": 199998,
+     "span_years": 2
+    }
+   },
+   {
+    "cutoff": 2022,
+    "test_year": 2025,
+    "horizon": 3,
+    "observed_ha": 2429.366220840136,
+    "persistence_ha": 2388.124820963394,
+    "predicted_ha": 2434.3466793516077,
+    "low": 2392.753700620551,
+    "high": 2475.939658082664,
+    "err_persistence": 41.24139987674198,
+    "err_model": 4.980458511471625,
+    "covered": true,
+    "observed_gain_cells": 1432,
+    "predicted_cells": 1157,
+    "fom_model": 0.2555771096023278,
+    "fom_neighbour": 0.2734874569601574,
+    "fom_random": 0.04945277665180381,
+    "fom_model_true_amount": 0.2583479789103691,
+    "fom_neighbour_true_amount": 0.2866127583108715,
+    "fom_random_true_amount": 0.05371596762325239,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2020
+      ],
+      [
+       2019,
+       2021
+      ],
+      [
+       2020,
+       2022
+      ]
+     ],
+     "samples": 199998,
+     "span_years": 2
+    }
+   },
+   {
+    "cutoff": 2023,
+    "test_year": 2024,
+    "horizon": 1,
+    "observed_ha": 2412.3021920151664,
+    "persistence_ha": 2402.311542820219,
+    "predicted_ha": 2418.8893600510346,
+    "low": 2401.5313017046683,
+    "high": 2436.247418397401,
+    "err_persistence": 9.99064919494731,
+    "err_model": 6.587168035868217,
+    "covered": true,
+    "observed_gain_cells": 760,
+    "predicted_cells": 415,
+    "fom_model": 0.16567460317460317,
+    "fom_neighbour": 0.14634146341463414,
+    "fom_random": 0.026200873362445413,
+    "fom_model_true_amount": 0.21115537848605578,
+    "fom_neighbour_true_amount": 0.20253164556962025,
+    "fom_random_true_amount": 0.03612815269256987,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2019
+      ],
+      [
+       2019,
+       2020
+      ],
+      [
+       2020,
+       2021
+      ],
+      [
+       2021,
+       2022
+      ],
+      [
+       2022,
+       2023
+      ]
+     ],
+     "samples": 200000,
+     "span_years": 1
+    }
+   },
+   {
+    "cutoff": 2023,
+    "test_year": 2025,
+    "horizon": 2,
+    "observed_ha": 2429.366220840136,
+    "persistence_ha": 2402.311542820219,
+    "predicted_ha": 2433.8093955587688,
+    "low": 2407.566478057378,
+    "high": 2460.0523130601596,
+    "err_persistence": 27.05467801991699,
+    "err_model": 4.44317471863269,
+    "covered": true,
+    "observed_gain_cells": 1123,
+    "predicted_cells": 788,
+    "fom_model": 0.22736030828516376,
+    "fom_neighbour": 0.21025965801139962,
+    "fom_random": 0.03858695652173913,
+    "fom_model_true_amount": 0.24916573971078976,
+    "fom_neighbour_true_amount": 0.23338824821526633,
+    "fom_random_true_amount": 0.044651162790697675,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2020
+      ],
+      [
+       2019,
+       2021
+      ],
+      [
+       2020,
+       2022
+      ],
+      [
+       2021,
+       2023
+      ]
+     ],
+     "samples": 200000,
+     "span_years": 2
+    }
+   },
+   {
+    "cutoff": 2024,
+    "test_year": 2025,
+    "horizon": 1,
+    "observed_ha": 2429.366220840136,
+    "persistence_ha": 2412.3021920151664,
+    "predicted_ha": 2427.938985240858,
+    "low": 2411.690960577004,
+    "high": 2444.1870099047123,
+    "err_persistence": 17.064028824969682,
+    "err_model": 1.4272355992779922,
+    "covered": true,
+    "observed_gain_cells": 635,
+    "predicted_cells": 391,
+    "fom_model": 0.2391304347826087,
+    "fom_neighbour": 0.1875,
+    "fom_random": 0.015841584158415842,
+    "fom_model_true_amount": 0.2828282828282828,
+    "fom_neighbour_true_amount": 0.22468659594985535,
+    "fom_random_true_amount": 0.02090032154340836,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2019
+      ],
+      [
+       2019,
+       2020
+      ],
+      [
+       2020,
+       2021
+      ],
+      [
+       2021,
+       2022
+      ],
+      [
+       2022,
+       2023
+      ],
+      [
+       2023,
+       2024
+      ]
+     ],
+     "samples": 199998,
+     "span_years": 1
+    }
+   }
+  ],
+  "seconds": 205.83514428138733
+ },
+ "navi_mumbai": {
+  "series": {
+   "2017": 963.1042305947949,
+   "2018": 1079.964075593906,
+   "2019": 1152.3668054240086,
+   "2020": 1208.6578289473575,
+   "2021": 1213.6152770417432,
+   "2022": 1265.0687907310542,
+   "2023": 1380.849191387033,
+   "2024": 1531.2517698634804,
+   "2025": 1654.2284661403417
+  },
+  "rows": [
+   {
+    "cutoff": 2020,
+    "test_year": 2021,
+    "horizon": 1,
+    "observed_ha": 1163.2811871156807,
+    "persistence_ha": 1200.9418008649666,
+    "predicted_ha": 1280.2209909550238,
+    "low": 1204.7595243395203,
+    "high": 1355.6824575705273,
+    "err_persistence": 37.66061374928586,
+    "err_model": 116.93980383934309,
+    "covered": false,
+    "observed_gain_cells": 1611,
+    "predicted_cells": 1983,
+    "fom_model": 0.062370676913981675,
+    "fom_neighbour": 0.052107728337236536,
+    "fom_random": 0.011254924029262802,
+    "fom_model_true_amount": 0.05604719764011799,
+    "fom_neighbour_true_amount": 0.048828125,
+    "fom_random_true_amount": 0.010031347962382446,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2019
+      ],
+      [
+       2019,
+       2020
+      ]
+     ],
+     "samples": 200000,
+     "span_years": 1
+    }
+   },
+   {
+    "cutoff": 2020,
+    "test_year": 2022,
+    "horizon": 2,
+    "observed_ha": 1251.7156644123054,
+    "persistence_ha": 1200.9418008649666,
+    "predicted_ha": 1351.5722620360752,
+    "low": 1232.257206995201,
+    "high": 1470.8873170769496,
+    "err_persistence": 50.773863547338806,
+    "err_model": 99.85659762376986,
+    "covered": true,
+    "observed_gain_cells": 3222,
+    "predicted_cells": 3768,
+    "fom_model": 0.12687409318071902,
+    "fom_neighbour": 0.10287156831808142,
+    "fom_random": 0.019842427779398892,
+    "fom_model_true_amount": 0.11972198088618592,
+    "fom_neighbour_true_amount": 0.09685106382978724,
+    "fom_random_true_amount": 0.019297690604239165,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2019
+      ],
+      [
+       2019,
+       2020
+      ]
+     ],
+     "samples": 200000,
+     "span_years": 1
+    }
+   },
+   {
+    "cutoff": 2020,
+    "test_year": 2023,
+    "horizon": 3,
+    "observed_ha": 1349.6652436965414,
+    "persistence_ha": 1200.9418008649666,
+    "predicted_ha": 1415.7884060090216,
+    "low": 1255.7104617227074,
+    "high": 1575.866350295336,
+    "err_persistence": 148.72344283157486,
+    "err_model": 66.12316231248019,
+    "covered": true,
+    "observed_gain_cells": 5887,
+    "predicted_cells": 5374,
+    "fom_model": 0.15841991564653843,
+    "fom_neighbour": 0.13816454416818275,
+    "fom_random": 0.03387807565185457,
+    "fom_model_true_amount": 0.16447433488280092,
+    "fom_neighbour_true_amount": 0.14310679611650484,
+    "fom_random_true_amount": 0.034985935302391,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2019
+      ],
+      [
+       2019,
+       2020
+      ]
+     ],
+     "samples": 200000,
+     "span_years": 1
+    }
+   },
+   {
+    "cutoff": 2021,
+    "test_year": 2022,
+    "horizon": 1,
+    "observed_ha": 1251.7156644123054,
+    "persistence_ha": 1163.2811871156807,
+    "predicted_ha": 1213.3254262459022,
+    "low": 1087.7573381292757,
+    "high": 1338.8935143625288,
+    "err_persistence": 88.43447729662466,
+    "err_model": 38.39023816640315,
+    "covered": true,
+    "observed_gain_cells": 3199,
+    "predicted_cells": 1252,
+    "fom_model": 0.1453937210499228,
+    "fom_neighbour": 0.12998222899213,
+    "fom_random": 0.01067211625794732,
+    "fom_model_true_amount": 0.23728485786114872,
+    "fom_neighbour_true_amount": 0.20535041446872646,
+    "fom_random_true_amount": 0.01976410583359898,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2019
+      ],
+      [
+       2019,
+       2020
+      ],
+      [
+       2020,
+       2021
+      ]
+     ],
+     "samples": 199998,
+     "span_years": 1
+    }
+   },
+   {
+    "cutoff": 2021,
+    "test_year": 2023,
+    "horizon": 2,
+    "observed_ha": 1349.6652436965414,
+    "persistence_ha": 1163.2811871156807,
+    "predicted_ha": 1258.3652414631015,
+    "low": 1063.8359958267815,
+    "high": 1452.8944870994214,
+    "err_persistence": 186.38405658086072,
+    "err_model": 91.30000223343995,
+    "covered": true,
+    "observed_gain_cells": 5845,
+    "predicted_cells": 2378,
+    "fom_model": 0.19537723506323593,
+    "fom_neighbour": 0.16275452488687783,
+    "fom_random": 0.018832858381860985,
+    "fom_model_true_amount": 0.29961089494163423,
+    "fom_neighbour_true_amount": 0.22395560674274945,
+    "fom_random_true_amount": 0.035613040396881644,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2020
+      ],
+      [
+       2019,
+       2021
+      ]
+     ],
+     "samples": 200000,
+     "span_years": 2
+    }
+   },
+   {
+    "cutoff": 2021,
+    "test_year": 2024,
+    "horizon": 3,
+    "observed_ha": 1521.0570177338966,
+    "persistence_ha": 1163.2811871156807,
+    "predicted_ha": 1298.9010751585809,
+    "low": 1041.563071817231,
+    "high": 1556.2390784999307,
+    "err_persistence": 357.7758306182159,
+    "err_model": 222.15594257531575,
+    "covered": true,
+    "observed_gain_cells": 9698,
+    "predicted_cells": 3392,
+    "fom_model": 0.1864406779661017,
+    "fom_neighbour": 0.1477422183252959,
+    "fom_random": 0.02811812755262331,
+    "fom_model_true_amount": 0.2926357880706431,
+    "fom_neighbour_true_amount": 0.23329306288548357,
+    "fom_random_true_amount": 0.058213759615909216,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2020
+      ],
+      [
+       2019,
+       2021
+      ]
+     ],
+     "samples": 200000,
+     "span_years": 2
+    }
+   },
+   {
+    "cutoff": 2022,
+    "test_year": 2023,
+    "horizon": 1,
+    "observed_ha": 1349.6652436965414,
+    "persistence_ha": 1251.7156644123054,
+    "predicted_ha": 1309.4379511758075,
+    "low": 1239.7623952328283,
+    "high": 1379.1135071187866,
+    "err_persistence": 97.94957928423605,
+    "err_model": 40.227292520733954,
+    "covered": true,
+    "observed_gain_cells": 3692,
+    "predicted_cells": 1444,
+    "fom_model": 0.17046490428441202,
+    "fom_neighbour": 0.12631578947368421,
+    "fom_random": 0.011222681630242174,
+    "fom_model_true_amount": 0.26872852233676975,
+    "fom_neighbour_true_amount": 0.1879021879021879,
+    "fom_random_true_amount": 0.023423423423423424,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2019
+      ],
+      [
+       2019,
+       2020
+      ],
+      [
+       2020,
+       2021
+      ],
+      [
+       2021,
+       2022
+      ]
+     ],
+     "samples": 200000,
+     "span_years": 1
+    }
+   },
+   {
+    "cutoff": 2022,
+    "test_year": 2024,
+    "horizon": 2,
+    "observed_ha": 1521.0570177338966,
+    "persistence_ha": 1251.7156644123054,
+    "predicted_ha": 1361.3880092629593,
+    "low": 1254.956839530682,
+    "high": 1467.8191789952366,
+    "err_persistence": 269.3413533215912,
+    "err_model": 159.66900847093734,
+    "covered": false,
+    "observed_gain_cells": 7473,
+    "predicted_cells": 2743,
+    "fom_model": 0.18970536858041226,
+    "fom_neighbour": 0.13751252644471662,
+    "fom_random": 0.02303224514320048,
+    "fom_model_true_amount": 0.27951374026196385,
+    "fom_neighbour_true_amount": 0.20707478597964787,
+    "fom_random_true_amount": 0.043715083798882684,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2020
+      ],
+      [
+       2019,
+       2021
+      ],
+      [
+       2020,
+       2022
+      ]
+     ],
+     "samples": 199998,
+     "span_years": 2
+    }
+   },
+   {
+    "cutoff": 2022,
+    "test_year": 2025,
+    "horizon": 3,
+    "observed_ha": 1654.2284661403417,
+    "persistence_ha": 1251.7156644123054,
+    "predicted_ha": 1408.143061541396,
+    "low": 1268.7919496554377,
+    "high": 1547.4941734273543,
+    "err_persistence": 402.51280172803627,
+    "err_model": 246.08540459894562,
+    "covered": false,
+    "observed_gain_cells": 11028,
+    "predicted_cells": 3913,
+    "fom_model": 0.18082668141942623,
+    "fom_neighbour": 0.12144411919237409,
+    "fom_random": 0.03262146658373073,
+    "fom_model_true_amount": 0.24920706841866788,
+    "fom_neighbour_true_amount": 0.19447603574329814,
+    "fom_random_true_amount": 0.06736353077816493,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2020
+      ],
+      [
+       2019,
+       2021
+      ],
+      [
+       2020,
+       2022
+      ]
+     ],
+     "samples": 199998,
+     "span_years": 2
+    }
+   },
+   {
+    "cutoff": 2023,
+    "test_year": 2024,
+    "horizon": 1,
+    "observed_ha": 1521.0570177338966,
+    "persistence_ha": 1349.6652436965414,
+    "predicted_ha": 1414.0920792134991,
+    "low": 1354.4843352465114,
+    "high": 1473.6998231804869,
+    "err_persistence": 171.39177403735516,
+    "err_model": 106.96493852039748,
+    "covered": false,
+    "observed_gain_cells": 5153,
+    "predicted_cells": 1611,
+    "fom_model": 0.17491749174917492,
+    "fom_neighbour": 0.11286607436656795,
+    "fom_random": 0.015006002400960384,
+    "fom_model_true_amount": 0.3143731666879225,
+    "fom_neighbour_true_amount": 0.20905678085405913,
+    "fom_random_true_amount": 0.0306,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2019
+      ],
+      [
+       2019,
+       2020
+      ],
+      [
+       2020,
+       2021
+      ],
+      [
+       2021,
+       2022
+      ],
+      [
+       2022,
+       2023
+      ]
+     ],
+     "samples": 200000,
+     "span_years": 1
+    }
+   },
+   {
+    "cutoff": 2023,
+    "test_year": 2025,
+    "horizon": 2,
+    "observed_ha": 1654.2284661403417,
+    "persistence_ha": 1349.6652436965414,
+    "predicted_ha": 1472.0762311787612,
+    "low": 1381.9577930357552,
+    "high": 1562.1946693217672,
+    "err_persistence": 304.5632224438002,
+    "err_model": 182.15223496158046,
+    "covered": false,
+    "observed_gain_cells": 8963,
+    "predicted_cells": 3062,
+    "fom_model": 0.16623023954999516,
+    "fom_neighbour": 0.10038433382137628,
+    "fom_random": 0.025324010914051842,
+    "fom_model_true_amount": 0.24055363321799308,
+    "fom_neighbour_true_amount": 0.1674373168349072,
+    "fom_random_true_amount": 0.05465670412425722,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2020
+      ],
+      [
+       2019,
+       2021
+      ],
+      [
+       2020,
+       2022
+      ],
+      [
+       2021,
+       2023
+      ]
+     ],
+     "samples": 200000,
+     "span_years": 2
+    }
+   },
+   {
+    "cutoff": 2024,
+    "test_year": 2025,
+    "horizon": 1,
+    "observed_ha": 1654.2284661403417,
+    "persistence_ha": 1521.0570177338966,
+    "predicted_ha": 1600.7645587537684,
+    "low": 1528.2184208115004,
+    "high": 1673.3106966960363,
+    "err_persistence": 133.17144840644505,
+    "err_model": 53.46390738657328,
+    "covered": true,
+    "observed_gain_cells": 5289,
+    "predicted_cells": 1994,
+    "fom_model": 0.12253390875462392,
+    "fom_neighbour": 0.07768570583012725,
+    "fom_random": 0.016468946266573622,
+    "fom_model_true_amount": 0.19836864166761073,
+    "fom_neighbour_true_amount": 0.12507977026164646,
+    "fom_random_true_amount": 0.03391652819861206,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2019
+      ],
+      [
+       2019,
+       2020
+      ],
+      [
+       2020,
+       2021
+      ],
+      [
+       2021,
+       2022
+      ],
+      [
+       2022,
+       2023
+      ],
+      [
+       2023,
+       2024
+      ]
+     ],
+     "samples": 199998,
+     "span_years": 1
+    }
+   }
+  ],
+  "seconds": 187.65545558929443
+ },
+ "thane_creek": {
+  "series": {
+   "2017": 606.4348118024196,
+   "2018": 659.4428909355778,
+   "2019": 678.4314562359173,
+   "2020": 711.571499675878,
+   "2021": 695.7410326044372,
+   "2022": 655.9250093641465,
+   "2023": 660.1224816936952,
+   "2024": 689.0250768771592,
+   "2025": 656.604600122264
+  },
+  "rows": [
+   {
+    "cutoff": 2020,
+    "test_year": 2021,
+    "horizon": 1,
+    "observed_ha": 690.9439213706672,
+    "persistence_ha": 709.0530162781488,
+    "predicted_ha": 743.2590844367252,
+    "low": 705.6116216156411,
+    "high": 780.9065472578093,
+    "err_persistence": 18.109094907481563,
+    "err_model": 52.31516306605795,
+    "covered": false,
+    "observed_gain_cells": 534,
+    "predicted_cells": 856,
+    "fom_model": 0.22144112478031636,
+    "fom_neighbour": 0.1729957805907173,
+    "fom_random": 0.0021629416005767843,
+    "fom_model_true_amount": 0.18272425249169436,
+    "fom_neighbour_true_amount": 0.14469453376205788,
+    "fom_random_true_amount": 0.0009372071227741331,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2019
+      ],
+      [
+       2019,
+       2020
+      ]
+     ],
+     "samples": 200000,
+     "span_years": 1
+    }
+   },
+   {
+    "cutoff": 2020,
+    "test_year": 2022,
+    "horizon": 2,
+    "observed_ha": 642.213266420954,
+    "persistence_ha": 709.0530162781488,
+    "predicted_ha": 774.044545779444,
+    "low": 714.518680458877,
+    "high": 833.5704111000109,
+    "err_persistence": 66.83974985719476,
+    "err_model": 131.83127935848995,
+    "covered": false,
+    "observed_gain_cells": 327,
+    "predicted_cells": 1626,
+    "fom_model": 0.13151796060254925,
+    "fom_neighbour": 0.0965749578888265,
+    "fom_random": 0.0005122950819672131,
+    "fom_model_true_amount": 0.08818635607321132,
+    "fom_neighbour_true_amount": 0.06341463414634146,
+    "fom_random_true_amount": 0.0015313935681470138,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2019
+      ],
+      [
+       2019,
+       2020
+      ]
+     ],
+     "samples": 200000,
+     "span_years": 1
+    }
+   },
+   {
+    "cutoff": 2020,
+    "test_year": 2023,
+    "horizon": 3,
+    "observed_ha": 653.2466222586249,
+    "persistence_ha": 709.0530162781488,
+    "predicted_ha": 801.7514609878908,
+    "low": 721.8891322221198,
+    "high": 881.6137897536619,
+    "err_persistence": 55.80639401952385,
+    "err_model": 148.50483872926588,
+    "covered": false,
+    "observed_gain_cells": 493,
+    "predicted_cells": 2319,
+    "fom_model": 0.13662085691188358,
+    "fom_neighbour": 0.1338709677419355,
+    "fom_random": 0.0017812611328820805,
+    "fom_model_true_amount": 0.07759562841530054,
+    "fom_neighbour_true_amount": 0.12428734321550741,
+    "fom_random_true_amount": 0.004073319755600814,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2019
+      ],
+      [
+       2019,
+       2020
+      ]
+     ],
+     "samples": 200000,
+     "span_years": 1
+    }
+   },
+   {
+    "cutoff": 2021,
+    "test_year": 2022,
+    "horizon": 1,
+    "observed_ha": 642.213266420954,
+    "persistence_ha": 690.9439213706672,
+    "predicted_ha": 712.0711987627292,
+    "low": 655.0557557076949,
+    "high": 769.0866418177635,
+    "err_persistence": 48.7306549497132,
+    "err_model": 69.85793234177515,
+    "covered": false,
+    "observed_gain_cells": 305,
+    "predicted_cells": 529,
+    "fom_model": 0.09305373525557012,
+    "fom_neighbour": 0.08311688311688312,
+    "fom_random": 0.0,
+    "fom_model_true_amount": 0.07583774250440917,
+    "fom_neighbour_true_amount": 0.07773851590106007,
+    "fom_random_true_amount": 0.0,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2019
+      ],
+      [
+       2019,
+       2020
+      ],
+      [
+       2020,
+       2021
+      ]
+     ],
+     "samples": 199998,
+     "span_years": 1
+    }
+   },
+   {
+    "cutoff": 2021,
+    "test_year": 2023,
+    "horizon": 2,
+    "observed_ha": 653.2466222586249,
+    "persistence_ha": 690.9439213706672,
+    "predicted_ha": 731.0857484155849,
+    "low": 642.7578038440708,
+    "high": 819.413692987099,
+    "err_persistence": 37.69729911204229,
+    "err_model": 77.83912615695999,
+    "covered": true,
+    "observed_gain_cells": 493,
+    "predicted_cells": 1004,
+    "fom_model": 0.11383928571428571,
+    "fom_neighbour": 0.14624808575803983,
+    "fom_random": 0.002008032128514056,
+    "fom_model_true_amount": 0.10662177328843996,
+    "fom_neighbour_true_amount": 0.1359447004608295,
+    "fom_random_true_amount": 0.004073319755600814,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2020
+      ],
+      [
+       2019,
+       2021
+      ]
+     ],
+     "samples": 200000,
+     "span_years": 2
+    }
+   },
+   {
+    "cutoff": 2021,
+    "test_year": 2024,
+    "horizon": 3,
+    "observed_ha": 687.9057509226129,
+    "persistence_ha": 690.9439213706672,
+    "predicted_ha": 748.198843103155,
+    "low": 631.3519555262931,
+    "high": 865.045730680017,
+    "err_persistence": 3.038170448054302,
+    "err_model": 60.29309218054209,
+    "covered": true,
+    "observed_gain_cells": 1245,
+    "predicted_cells": 1432,
+    "fom_model": 0.14352840666381889,
+    "fom_neighbour": 0.1357658039881205,
+    "fom_random": 0.005634861006761833,
+    "fom_model_true_amount": 0.1380255941499086,
+    "fom_neighbour_true_amount": 0.1292517006802721,
+    "fom_random_true_amount": 0.0036275695284159614,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2020
+      ],
+      [
+       2019,
+       2021
+      ]
+     ],
+     "samples": 200000,
+     "span_years": 2
+    }
+   },
+   {
+    "cutoff": 2022,
+    "test_year": 2023,
+    "horizon": 1,
+    "observed_ha": 653.2466222586249,
+    "persistence_ha": 642.213266420954,
+    "predicted_ha": 649.3689573446609,
+    "low": 578.4667101023934,
+    "high": 720.2712045869283,
+    "err_persistence": 11.03335583767091,
+    "err_model": 3.877664913964054,
+    "covered": true,
+    "observed_gain_cells": 659,
+    "predicted_cells": 179,
+    "fom_model": 0.062103929024081114,
+    "fom_neighbour": 0.06480304955527319,
+    "fom_random": 0.0023923444976076554,
+    "fom_model_true_amount": 0.13327601031814273,
+    "fom_neighbour_true_amount": 0.1342512908777969,
+    "fom_random_true_amount": 0.0030441400304414,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2019
+      ],
+      [
+       2019,
+       2020
+      ],
+      [
+       2020,
+       2021
+      ],
+      [
+       2021,
+       2022
+      ]
+     ],
+     "samples": 200000,
+     "span_years": 1
+    }
+   },
+   {
+    "cutoff": 2022,
+    "test_year": 2024,
+    "horizon": 2,
+    "observed_ha": 687.9057509226129,
+    "persistence_ha": 642.213266420954,
+    "predicted_ha": 655.8090791759971,
+    "low": 547.5041075326089,
+    "high": 764.1140508193853,
+    "err_persistence": 45.692484501658896,
+    "err_model": 32.09667174661581,
+    "covered": true,
+    "observed_gain_cells": 1456,
+    "predicted_cells": 340,
+    "fom_model": 0.05213825424721734,
+    "fom_neighbour": 0.06714200831847891,
+    "fom_random": 0.003912800447177194,
+    "fom_model_true_amount": 0.13263321664721897,
+    "fom_neighbour_true_amount": 0.12129380053908356,
+    "fom_random_true_amount": 0.003791795932437091,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2020
+      ],
+      [
+       2019,
+       2021
+      ],
+      [
+       2020,
+       2022
+      ]
+     ],
+     "samples": 199998,
+     "span_years": 2
+    }
+   },
+   {
+    "cutoff": 2022,
+    "test_year": 2025,
+    "horizon": 3,
+    "observed_ha": 656.604600122264,
+    "persistence_ha": 642.213266420954,
+    "predicted_ha": 661.6051888241997,
+    "low": 519.8006943396648,
+    "high": 803.4096833087345,
+    "err_persistence": 14.391333701309918,
+    "err_model": 5.000588701935726,
+    "covered": true,
+    "observed_gain_cells": 934,
+    "predicted_cells": 485,
+    "fom_model": 0.07826747720364742,
+    "fom_neighbour": 0.10686427457098284,
+    "fom_random": 0.003536067892503536,
+    "fom_model_true_amount": 0.10926365795724466,
+    "fom_neighbour_true_amount": 0.1280193236714976,
+    "fom_random_true_amount": 0.002145922746781116,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2020
+      ],
+      [
+       2019,
+       2021
+      ],
+      [
+       2020,
+       2022
+      ]
+     ],
+     "samples": 199998,
+     "span_years": 2
+    }
+   },
+   {
+    "cutoff": 2023,
+    "test_year": 2024,
+    "horizon": 1,
+    "observed_ha": 687.9057509226129,
+    "persistence_ha": 653.2466222586249,
+    "predicted_ha": 661.0485906679925,
+    "low": 607.0049800641212,
+    "high": 715.0922012718637,
+    "err_persistence": 34.659128663987985,
+    "err_model": 26.857160254620453,
+    "covered": true,
+    "observed_gain_cells": 1177,
+    "predicted_cells": 195,
+    "fom_model": 0.07607843137254902,
+    "fom_neighbour": 0.06356589147286822,
+    "fom_random": 0.0029239766081871343,
+    "fom_model_true_amount": 0.2010204081632653,
+    "fom_neighbour_true_amount": 0.14717348927875243,
+    "fom_random_true_amount": 0.0021285653469561515,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2019
+      ],
+      [
+       2019,
+       2020
+      ],
+      [
+       2020,
+       2021
+      ],
+      [
+       2021,
+       2022
+      ],
+      [
+       2022,
+       2023
+      ]
+     ],
+     "samples": 200000,
+     "span_years": 1
+    }
+   },
+   {
+    "cutoff": 2023,
+    "test_year": 2025,
+    "horizon": 2,
+    "observed_ha": 656.604600122264,
+    "persistence_ha": 653.2466222586249,
+    "predicted_ha": 668.0703622364233,
+    "low": 586.364103030791,
+    "high": 749.7766214420557,
+    "err_persistence": 3.3579778636390074,
+    "err_model": 11.46576211415936,
+    "covered": true,
+    "observed_gain_cells": 791,
+    "predicted_cells": 371,
+    "fom_model": 0.11516314779270634,
+    "fom_neighbour": 0.14708785784797632,
+    "fom_random": 0.0034542314335060447,
+    "fom_model_true_amount": 0.14970930232558138,
+    "fom_neighbour_true_amount": 0.15897435897435896,
+    "fom_random_true_amount": 0.0025348542458808617,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2020
+      ],
+      [
+       2019,
+       2021
+      ],
+      [
+       2020,
+       2022
+      ],
+      [
+       2021,
+       2023
+      ]
+     ],
+     "samples": 200000,
+     "span_years": 2
+    }
+   },
+   {
+    "cutoff": 2024,
+    "test_year": 2025,
+    "horizon": 1,
+    "observed_ha": 656.604600122264,
+    "persistence_ha": 687.9057509226129,
+    "predicted_ha": 699.5444565112119,
+    "low": 651.0916908203053,
+    "high": 747.9972222021186,
+    "err_persistence": 31.301150800348978,
+    "err_model": 42.93985638894799,
+    "covered": true,
+    "observed_gain_cells": 206,
+    "predicted_cells": 291,
+    "fom_model": 0.09230769230769231,
+    "fom_neighbour": 0.09713024282560706,
+    "fom_random": 0.0,
+    "fom_model_true_amount": 0.08421052631578947,
+    "fom_neighbour_true_amount": 0.09283819628647215,
+    "fom_random_true_amount": 0.0,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2019
+      ],
+      [
+       2019,
+       2020
+      ],
+      [
+       2020,
+       2021
+      ],
+      [
+       2021,
+       2022
+      ],
+      [
+       2022,
+       2023
+      ],
+      [
+       2023,
+       2024
+      ]
+     ],
+     "samples": 199998,
+     "span_years": 1
+    }
+   }
+  ],
+  "seconds": 197.77138662338257
+ },
+ "manhattan": {
+  "series": {
+   "2017": 7666.386862159344,
+   "2018": 7702.158244920849,
+   "2019": 7703.876870014418,
+   "2020": 7688.968796528338,
+   "2021": 7686.930427231315,
+   "2022": 7692.166238562887,
+   "2023": 7696.842497538413,
+   "2024": 7705.915239311443,
+   "2025": 7692.44601474091
+  },
+  "rows": [
+   {
+    "cutoff": 2020,
+    "test_year": 2021,
+    "horizon": 1,
+    "observed_ha": 7673.261362533622,
+    "persistence_ha": 7664.908045218365,
+    "predicted_ha": 7664.415106238039,
+    "low": 7582.941480983631,
+    "high": 7745.888731492447,
+    "err_persistence": 8.35331731525639,
+    "err_model": 8.846256295582862,
+    "covered": true,
+    "observed_gain_cells": 819,
+    "predicted_cells": 0,
+    "fom_model": 0.0,
+    "fom_neighbour": 0.0,
+    "fom_random": 0.0,
+    "fom_model_true_amount": 0.14305652477320308,
+    "fom_neighbour_true_amount": 0.13592233009708737,
+    "fom_random_true_amount": 0.0049079754601227,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2019
+      ],
+      [
+       2019,
+       2020
+      ]
+     ],
+     "samples": 200000,
+     "span_years": 1
+    }
+   },
+   {
+    "cutoff": 2020,
+    "test_year": 2022,
+    "horizon": 2,
+    "observed_ha": 7685.09189806145,
+    "persistence_ha": 7664.908045218365,
+    "predicted_ha": 7663.971461155746,
+    "low": 7535.1503486382735,
+    "high": 7792.792573673218,
+    "err_persistence": 20.183852843084424,
+    "err_model": 21.120436905704082,
+    "covered": true,
+    "observed_gain_cells": 953,
+    "predicted_cells": 0,
+    "fom_model": 0.0,
+    "fom_neighbour": 0.0,
+    "fom_random": 0.0,
+    "fom_model_true_amount": 0.17872603586889302,
+    "fom_neighbour_true_amount": 0.15096618357487923,
+    "fom_random_true_amount": 0.006867406233491812,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2019
+      ],
+      [
+       2019,
+       2020
+      ]
+     ],
+     "samples": 200000,
+     "span_years": 1
+    }
+   },
+   {
+    "cutoff": 2020,
+    "test_year": 2023,
+    "horizon": 3,
+    "observed_ha": 7681.2549676199915,
+    "persistence_ha": 7664.908045218365,
+    "predicted_ha": 7663.572180581681,
+    "low": 7490.740521865951,
+    "high": 7836.403839297411,
+    "err_persistence": 16.346922401626216,
+    "err_model": 17.68278703831038,
+    "covered": true,
+    "observed_gain_cells": 1007,
+    "predicted_cells": 0,
+    "fom_model": 0.0,
+    "fom_neighbour": 0.0,
+    "fom_random": 0.0,
+    "fom_model_true_amount": 0.1729761211415259,
+    "fom_neighbour_true_amount": 0.15680643308443423,
+    "fom_random_true_amount": 0.005994005994005994,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2019
+      ],
+      [
+       2019,
+       2020
+      ]
+     ],
+     "samples": 200000,
+     "span_years": 1
+    }
+   },
+   {
+    "cutoff": 2021,
+    "test_year": 2022,
+    "horizon": 1,
+    "observed_ha": 7685.09189806145,
+    "persistence_ha": 7673.261362533622,
+    "predicted_ha": 7674.979987627191,
+    "low": 7630.886110349497,
+    "high": 7719.073864904884,
+    "err_persistence": 11.830535527828033,
+    "err_model": 10.111910434258789,
+    "covered": true,
+    "observed_gain_cells": 744,
+    "predicted_cells": 43,
+    "fom_model": 0.03416557161629435,
+    "fom_neighbour": 0.019430051813471502,
+    "fom_random": 0.0,
+    "fom_model_true_amount": 0.24518828451882846,
+    "fom_neighbour_true_amount": 0.15527950310559005,
+    "fom_random_true_amount": 0.008813559322033898,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2019
+      ],
+      [
+       2019,
+       2020
+      ],
+      [
+       2020,
+       2021
+      ]
+     ],
+     "samples": 199998,
+     "span_years": 1
+    }
+   },
+   {
+    "cutoff": 2021,
+    "test_year": 2023,
+    "horizon": 2,
+    "observed_ha": 7681.2549676199915,
+    "persistence_ha": 7673.261362533622,
+    "predicted_ha": 7676.526750211404,
+    "low": 7608.216809264914,
+    "high": 7744.836691157893,
+    "err_persistence": 7.993605086369826,
+    "err_model": 4.728217408587625,
+    "covered": true,
+    "observed_gain_cells": 814,
+    "predicted_cells": 82,
+    "fom_model": 0.04428904428904429,
+    "fom_neighbour": 0.047953216374269005,
+    "fom_random": 0.0011173184357541898,
+    "fom_model_true_amount": 0.19267399267399268,
+    "fom_neighbour_true_amount": 0.1720662347012239,
+    "fom_random_true_amount": 0.007425742574257425,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2020
+      ],
+      [
+       2019,
+       2021
+      ]
+     ],
+     "samples": 200000,
+     "span_years": 2
+    }
+   },
+   {
+    "cutoff": 2021,
+    "test_year": 2024,
+    "horizon": 3,
+    "observed_ha": 7693.405247351274,
+    "persistence_ha": 7673.261362533622,
+    "predicted_ha": 7677.918836537195,
+    "low": 7587.553278628236,
+    "high": 7768.284394446154,
+    "err_persistence": 20.14388481765218,
+    "err_model": 15.486410814079136,
+    "covered": true,
+    "observed_gain_cells": 1113,
+    "predicted_cells": 117,
+    "fom_model": 0.07049608355091384,
+    "fom_neighbour": 0.028428093645484948,
+    "fom_random": 0.0032626427406199023,
+    "fom_model_true_amount": 0.25691699604743085,
+    "fom_neighbour_true_amount": 0.1872,
+    "fom_random_true_amount": 0.011818181818181818,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2020
+      ],
+      [
+       2019,
+       2021
+      ]
+     ],
+     "samples": 200000,
+     "span_years": 2
+    }
+   },
+   {
+    "cutoff": 2022,
+    "test_year": 2023,
+    "horizon": 1,
+    "observed_ha": 7681.2549676199915,
+    "persistence_ha": 7685.09189806145,
+    "predicted_ha": 7688.832905241871,
+    "low": 7656.939757092905,
+    "high": 7720.7260533908375,
+    "err_persistence": 3.8369304414582075,
+    "err_model": 7.577937621879755,
+    "covered": true,
+    "observed_gain_cells": 491,
+    "predicted_cells": 94,
+    "fom_model": 0.02631578947368421,
+    "fom_neighbour": 0.035398230088495575,
+    "fom_random": 0.003430531732418525,
+    "fom_model_true_amount": 0.17323775388291518,
+    "fom_neighbour_true_amount": 0.09843400447427293,
+    "fom_random_true_amount": 0.0020408163265306124,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2019
+      ],
+      [
+       2019,
+       2020
+      ],
+      [
+       2020,
+       2021
+      ],
+      [
+       2021,
+       2022
+      ]
+     ],
+     "samples": 200000,
+     "span_years": 1
+    }
+   },
+   {
+    "cutoff": 2022,
+    "test_year": 2024,
+    "horizon": 2,
+    "observed_ha": 7693.405247351274,
+    "persistence_ha": 7685.09189806145,
+    "predicted_ha": 7692.19981170425,
+    "low": 7643.482223189891,
+    "high": 7740.91740021861,
+    "err_persistence": 8.313349289824146,
+    "err_model": 1.205435647023478,
+    "covered": true,
+    "observed_gain_cells": 705,
+    "predicted_cells": 178,
+    "fom_model": 0.10651629072681704,
+    "fom_neighbour": 0.03882352941176471,
+    "fom_random": 0.003409090909090909,
+    "fom_model_true_amount": 0.2335958005249344,
+    "fom_neighbour_true_amount": 0.1111111111111111,
+    "fom_random_true_amount": 0.005706134094151213,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2020
+      ],
+      [
+       2019,
+       2021
+      ],
+      [
+       2020,
+       2022
+      ]
+     ],
+     "samples": 199998,
+     "span_years": 2
+    }
+   },
+   {
+    "cutoff": 2022,
+    "test_year": 2025,
+    "horizon": 3,
+    "observed_ha": 7692.44601474091,
+    "persistence_ha": 7685.09189806145,
+    "predicted_ha": 7695.230027520392,
+    "low": 7631.443731222459,
+    "high": 7759.016323818324,
+    "err_persistence": 7.354116679460276,
+    "err_model": 2.7840127794816,
+    "covered": true,
+    "observed_gain_cells": 622,
+    "predicted_cells": 254,
+    "fom_model": 0.1332470892626132,
+    "fom_neighbour": 0.09774436090225563,
+    "fom_random": 0.0045871559633027525,
+    "fom_model_true_amount": 0.20193236714975846,
+    "fom_neighbour_true_amount": 0.1340018231540565,
+    "fom_random_true_amount": 0.0024174053182917004,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2020
+      ],
+      [
+       2019,
+       2021
+      ],
+      [
+       2020,
+       2022
+      ]
+     ],
+     "samples": 199998,
+     "span_years": 2
+    }
+   },
+   {
+    "cutoff": 2023,
+    "test_year": 2024,
+    "horizon": 1,
+    "observed_ha": 7693.405247351274,
+    "persistence_ha": 7681.2549676199915,
+    "predicted_ha": 7683.732985196766,
+    "low": 7655.051123014697,
+    "high": 7712.4148473788355,
+    "err_persistence": 12.150279731282353,
+    "err_model": 9.672262154507735,
+    "covered": true,
+    "observed_gain_cells": 870,
+    "predicted_cells": 62,
+    "fom_model": 0.05668934240362812,
+    "fom_neighbour": 0.030973451327433628,
+    "fom_random": 0.002150537634408602,
+    "fom_model_true_amount": 0.29271916790490343,
+    "fom_neighbour_true_amount": 0.16543871399866042,
+    "fom_random_true_amount": 0.008695652173913044,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2019
+      ],
+      [
+       2019,
+       2020
+      ],
+      [
+       2020,
+       2021
+      ],
+      [
+       2021,
+       2022
+      ],
+      [
+       2022,
+       2023
+      ]
+     ],
+     "samples": 200000,
+     "span_years": 1
+    }
+   },
+   {
+    "cutoff": 2023,
+    "test_year": 2025,
+    "horizon": 2,
+    "observed_ha": 7692.44601474091,
+    "persistence_ha": 7681.2549676199915,
+    "predicted_ha": 7685.963201015863,
+    "low": 7642.600301317587,
+    "high": 7729.326100714139,
+    "err_persistence": 11.191047120918483,
+    "err_model": 6.482813725046981,
+    "covered": true,
+    "observed_gain_cells": 718,
+    "predicted_cells": 118,
+    "fom_model": 0.08010335917312661,
+    "fom_neighbour": 0.056890012642225034,
+    "fom_random": 0.002398081534772182,
+    "fom_model_true_amount": 0.2179813401187447,
+    "fom_neighbour_true_amount": 0.15806451612903225,
+    "fom_random_true_amount": 0.0070126227208976155,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2020
+      ],
+      [
+       2019,
+       2021
+      ],
+      [
+       2020,
+       2022
+      ],
+      [
+       2021,
+       2023
+      ]
+     ],
+     "samples": 200000,
+     "span_years": 2
+    }
+   },
+   {
+    "cutoff": 2024,
+    "test_year": 2025,
+    "horizon": 1,
+    "observed_ha": 7692.44601474091,
+    "persistence_ha": 7693.405247351274,
+    "predicted_ha": 7697.265016664407,
+    "low": 7673.208046799888,
+    "high": 7721.321986528927,
+    "err_persistence": 0.9592326103638698,
+    "err_model": 4.819001923497126,
+    "covered": true,
+    "observed_gain_cells": 530,
+    "predicted_cells": 97,
+    "fom_model": 0.05378151260504202,
+    "fom_neighbour": 0.08854166666666667,
+    "fom_random": 0.0032,
+    "fom_model_true_amount": 0.11696522655426765,
+    "fom_neighbour_true_amount": 0.16355653128430298,
+    "fom_random_true_amount": 0.002838221381267739,
+    "training": {
+     "trained_on": [
+      [
+       2018,
+       2019
+      ],
+      [
+       2019,
+       2020
+      ],
+      [
+       2020,
+       2021
+      ],
+      [
+       2021,
+       2022
+      ],
+      [
+       2022,
+       2023
+      ],
+      [
+       2023,
+       2024
+      ]
+     ],
+     "samples": 199998,
+     "span_years": 1
+    }
+   }
+  ],
+  "seconds": 208.48951768875122
+ }
+}

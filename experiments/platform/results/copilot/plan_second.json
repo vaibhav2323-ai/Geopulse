@@ -1,0 +1,574 @@
+{
+ "set": "test2",
+ "n": 30,
+ "steps_right": 0.8333333333333334,
+ "fields_right": 1.0,
+ "fields": 40,
+ "all_right": 0.8333333333333334,
+ "median_seconds": 4.8,
+ "slowest_seconds": 148.5,
+ "rows": [
+  {
+   "q": "Which buildings were added in Lucknow after 2021?",
+   "got": [
+    {
+     "tool": "show_changes",
+     "where": "named",
+     "place": "Lucknow",
+     "kinds": [
+      "building"
+     ],
+     "from": 2021,
+     "to": 2026
+    }
+   ],
+   "want": [
+    "show_changes"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 29.1
+  },
+  {
+   "q": "newest changes on this map",
+   "got": [
+    {
+     "tool": "show_changes",
+     "where": "selected",
+     "place": "Hinjawadi",
+     "sort": "newest"
+    }
+   ],
+   "want": [
+    "show_changes"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 3.1
+  },
+  {
+   "q": "Has the river near Guwahati changed since 2020?",
+   "got": [
+    {
+     "tool": "show_changes",
+     "where": "named",
+     "place": "Guwahati",
+     "kinds": [
+      "water"
+     ],
+     "from": 2020,
+     "to": 2026
+    }
+   ],
+   "want": [
+    "show_changes"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 5.6
+  },
+  {
+   "q": "Show the earliest vegetation loss here",
+   "got": [
+    {
+     "tool": "show_changes",
+     "where": "selected",
+     "place": "Hinjawadi",
+     "kinds": [
+      "vegetation"
+     ],
+     "sort": "first"
+    }
+   ],
+   "want": [
+    "show_changes"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 5.8
+  },
+  {
+   "q": "Where are farms being turned into houses in Ludhiana?",
+   "got": [
+    {
+     "tool": "show_changes",
+     "where": "named",
+     "place": "Ludhiana",
+     "kinds": [
+      "building",
+      "vegetation"
+     ]
+    },
+    {
+     "tool": "rank_places",
+     "where": "world",
+     "kinds": [
+      "building",
+      "vegetation"
+     ]
+    }
+   ],
+   "want": [
+    "show_changes"
+   ],
+   "tools_right": false,
+   "wrong_fields": {},
+   "seconds": 7.1
+  },
+  {
+   "q": "What happened in Kochi during 2023?",
+   "got": [
+    {
+     "tool": "show_changes",
+     "where": "named",
+     "place": "Kochi",
+     "from": 2023,
+     "to": 2023
+    }
+   ],
+   "want": [
+    "show_changes"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 5.6
+  },
+  {
+   "q": "changes in a radius of 8 km around Shimla",
+   "got": [
+    {
+     "tool": "show_changes",
+     "where": "world",
+     "place": "Shimla",
+     "km": 8.0
+    }
+   ],
+   "want": [
+    "show_changes"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 5.5
+  },
+  {
+   "q": "Which district of this area lost the most trees?",
+   "got": [
+    {
+     "tool": "analyse",
+     "where": "selected",
+     "kinds": [
+      "vegetation"
+     ]
+    }
+   ],
+   "want": [
+    "rank_places"
+   ],
+   "tools_right": false,
+   "wrong_fields": {},
+   "seconds": 5.4
+  },
+  {
+   "q": "Top places for new construction",
+   "got": [
+    {
+     "tool": "rank_places",
+     "where": "world",
+     "kinds": [
+      "building"
+     ]
+    }
+   ],
+   "want": [
+    "rank_places"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 5.1
+  },
+  {
+   "q": "Which region develops the quickest?",
+   "got": [
+    {
+     "tool": "rank_places",
+     "where": "world",
+     "kinds": [
+      "building"
+     ]
+    }
+   ],
+   "want": [
+    "rank_places"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 4.8
+  },
+  {
+   "q": "was there more change in 2024 than in 2020?",
+   "got": [
+    {
+     "tool": "compare_years",
+     "where": "selected",
+     "from": 2020,
+     "to": 2024
+    }
+   ],
+   "want": [
+    "compare_years"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 6.8
+  },
+  {
+   "q": "Compare Surat between 2019 and 2026",
+   "got": [
+    {
+     "tool": "compare_years",
+     "where": "named",
+     "place": "Surat",
+     "from": 2019,
+     "to": 2026
+    }
+   ],
+   "want": [
+    "compare_years"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 4.5
+  },
+  {
+   "q": "difference between now and three years ago",
+   "got": [
+    {
+     "tool": "compare_years",
+     "where": "selected",
+     "from": 2023,
+     "to": 2026
+    }
+   ],
+   "want": [
+    "compare_years"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 4.1
+  },
+  {
+   "q": "Satellite image of Kargil in 2019",
+   "got": [
+    {
+     "tool": "show_pictures",
+     "where": "named",
+     "place": "Kargil",
+     "from": 2019,
+     "to": 2019
+    }
+   ],
+   "want": [
+    "show_pictures"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 4.7
+  },
+  {
+   "q": "I want to see what this looked like from above",
+   "got": [
+    {
+     "tool": "show_pictures",
+     "where": "selected"
+    }
+   ],
+   "want": [
+    "show_pictures"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 46.8
+  },
+  {
+   "q": "Do we know other cases like this?",
+   "got": [
+    {
+     "tool": "similar_events",
+     "where": "selected"
+    },
+    {
+     "tool": "report",
+     "where": "selected"
+    }
+   ],
+   "want": [
+    "similar_events"
+   ],
+   "tools_right": false,
+   "wrong_fields": {},
+   "seconds": 148.5
+  },
+  {
+   "q": "What will Bengaluru look like in 2031?",
+   "got": [
+    {
+     "tool": "predict",
+     "where": "named",
+     "place": "Bengaluru",
+     "years_ahead": 5
+    }
+   ],
+   "want": [
+    "predict"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 3.4
+  },
+  {
+   "q": "Forecast the expansion of this town",
+   "got": [
+    {
+     "tool": "predict",
+     "where": "selected",
+     "place": "Hinjawadi",
+     "years_ahead": 5
+    }
+   ],
+   "want": [
+    "predict"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 2.6
+  },
+  {
+   "q": "Tell me every 2 weeks if something is built here",
+   "got": [
+    {
+     "tool": "monitor",
+     "where": "selected",
+     "every_days": 14,
+     "kinds": [
+      "building"
+     ]
+    }
+   ],
+   "want": [
+    "monitor"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 2.4
+  },
+  {
+   "q": "Start watching Dal Lake each month",
+   "got": [
+    {
+     "tool": "monitor",
+     "where": "named",
+     "place": "Dal Lake",
+     "every_days": 30,
+     "kinds": [
+      "water"
+     ]
+    }
+   ],
+   "want": [
+    "monitor"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 3.0
+  },
+  {
+   "q": "Look deeper into this one and explain the reasons",
+   "got": [
+    {
+     "tool": "investigate",
+     "where": "selected"
+    }
+   ],
+   "want": [
+    "investigate"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 4.8
+  },
+  {
+   "q": "Do a full investigation of vegetation loss in Ranchi",
+   "got": [
+    {
+     "tool": "investigate",
+     "where": "named",
+     "place": "Ranchi",
+     "kinds": [
+      "vegetation"
+     ]
+    }
+   ],
+   "want": [
+    "investigate"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 3.3
+  },
+  {
+   "q": "Export the results as PDF",
+   "got": [
+    {
+     "tool": "report",
+     "where": "selected"
+    }
+   ],
+   "want": [
+    "report"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 2.6
+  },
+  {
+   "q": "Please prepare a report about building activity in Patna since 2020",
+   "got": [
+    {
+     "tool": "show_changes",
+     "where": "named",
+     "place": "Patna",
+     "kinds": [
+      "building"
+     ],
+     "from": 2020,
+     "to": 2026
+    },
+    {
+     "tool": "report",
+     "where": "world",
+     "kinds": [
+      "building"
+     ],
+     "from": 2020,
+     "to": 2026
+    }
+   ],
+   "want": [
+    "report"
+   ],
+   "tools_right": false,
+   "wrong_fields": {},
+   "seconds": 5.4
+  },
+  {
+   "q": "Analyse this area again",
+   "got": [
+    {
+     "tool": "analyse",
+     "where": "selected"
+    }
+   ],
+   "want": [
+    "analyse"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 2.0
+  },
+  {
+   "q": "What is a change event?",
+   "got": [
+    {
+     "tool": "answer",
+     "where": "world"
+    }
+   ],
+   "want": [
+    "answer"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 2.2
+  },
+  {
+   "q": "Can clouds cause mistakes?",
+   "got": [
+    {
+     "tool": "answer",
+     "where": "world"
+    }
+   ],
+   "want": [
+    "answer"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 2.1
+  },
+  {
+   "q": "Is the report ready?",
+   "got": [
+    {
+     "tool": "report",
+     "where": "selected"
+    }
+   ],
+   "want": [
+    "status"
+   ],
+   "tools_right": false,
+   "wrong_fields": {},
+   "seconds": 1.8
+  },
+  {
+   "q": "Show changes in Mysuru since 2022 and then make a report",
+   "got": [
+    {
+     "tool": "show_changes",
+     "where": "named",
+     "place": "Mysuru",
+     "from": 2022,
+     "to": 2026
+    },
+    {
+     "tool": "report",
+     "where": "world",
+     "from": 2022,
+     "to": 2026
+    }
+   ],
+   "want": [
+    "show_changes",
+    "report"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 5.4
+  },
+  {
+   "q": "Compare 2021 with 2025 and predict the next 5 years",
+   "got": [
+    {
+     "tool": "compare_years",
+     "where": "selected",
+     "from": 2021,
+     "to": 2025
+    },
+    {
+     "tool": "predict",
+     "where": "selected",
+     "from": 2021,
+     "to": 2025,
+     "years_ahead": 5
+    }
+   ],
+   "want": [
+    "compare_years",
+    "predict"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 5.9
+  }
+ ]
+}

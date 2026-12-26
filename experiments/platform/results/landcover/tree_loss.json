@@ -1,0 +1,714 @@
+{
+ "mean": {
+  "learned": 0.226,
+  "forest edge": 0.237,
+  "next to recent loss": 0.2,
+  "lost_share": 0.094
+ },
+ "rows": [
+  {
+   "place": "Jammu",
+   "cut": 2021,
+   "lost_share": 0.01911220715166461,
+   "learned": 0.22258064516129034,
+   "forest edge": 0.1935483870967742,
+   "next to recent loss": 0.13870967741935483
+  },
+  {
+   "place": "Jammu",
+   "cut": 2022,
+   "lost_share": 0.018583787247677026,
+   "learned": 0.11724137931034483,
+   "forest edge": 0.2413793103448276,
+   "next to recent loss": 0.020689655172413793
+  },
+  {
+   "place": "Jammu",
+   "cut": 2023,
+   "lost_share": 0.029553526128868593,
+   "learned": 0.26609442060085836,
+   "forest edge": 0.2510729613733906,
+   "next to recent loss": 0.1781115879828326
+  },
+  {
+   "place": "Lucknow south",
+   "cut": 2023,
+   "lost_share": 0.1376610255114928,
+   "learned": 0.30091743119266057,
+   "forest edge": 0.26972477064220185,
+   "next to recent loss": 0.26422018348623855
+  },
+  {
+   "place": "Nusantara",
+   "cut": 2021,
+   "lost_share": 0.08089227499074528,
+   "learned": 0.13020372010628875,
+   "forest edge": 0.0755831118984352,
+   "next to recent loss": 0.07189253026276941
+  },
+  {
+   "place": "Nusantara",
+   "cut": 2022,
+   "lost_share": 0.09728223788947009,
+   "learned": 0.15745178258328463,
+   "forest edge": 0.09783752191700759,
+   "next to recent loss": 0.14389246054938631
+  },
+  {
+   "place": "Nusantara",
+   "cut": 2023,
+   "lost_share": 0.16114733310141285,
+   "learned": 0.20870473537604456,
+   "forest edge": 0.22841225626740946,
+   "next to recent loss": 0.2932451253481894
+  },
+  {
+   "place": "Riau",
+   "cut": 2021,
+   "lost_share": 0.01126170707060184,
+   "learned": 0.04995374653098982,
+   "forest edge": 0.09620721554116558,
+   "next to recent loss": 0.060129509713228495
+  },
+  {
+   "place": "Riau",
+   "cut": 2022,
+   "lost_share": 0.03592476489028213,
+   "learned": 0.1099476439790576,
+   "forest edge": 0.06108202443280977,
+   "next to recent loss": 0.04013961605584642
+  },
+  {
+   "place": "Riau",
+   "cut": 2023,
+   "lost_share": 0.06363365736986358,
+   "learned": 0.047588320696886593,
+   "forest edge": 0.06065494434586224,
+   "next to recent loss": 0.05307307630262945
+  },
+  {
+   "place": "Chengdu south",
+   "cut": 2021,
+   "lost_share": 0.14003634756127512,
+   "learned": 0.32620133286566116,
+   "forest edge": 0.34759733426867767,
+   "next to recent loss": 0.25324447562258856
+  },
+  {
+   "place": "Chengdu south",
+   "cut": 2022,
+   "lost_share": 0.1959028024122029,
+   "learned": 0.3395201448619285,
+   "forest edge": 0.3336351290176551,
+   "next to recent loss": 0.30081484834766864
+  },
+  {
+   "place": "Chengdu south",
+   "cut": 2023,
+   "lost_share": 0.21537602382725243,
+   "learned": 0.35350043215211757,
+   "forest edge": 0.3349178910976664,
+   "next to recent loss": 0.3452895419187554
+  },
+  {
+   "place": "Wuhan east",
+   "cut": 2021,
+   "lost_share": 0.12574807123801282,
+   "learned": 0.27293577981651373,
+   "forest edge": 0.35206422018348627,
+   "next to recent loss": 0.28841743119266056
+  },
+  {
+   "place": "Wuhan east",
+   "cut": 2022,
+   "lost_share": 0.1700210273355362,
+   "learned": 0.3763250883392226,
+   "forest edge": 0.3758833922261484,
+   "next to recent loss": 0.2963780918727915
+  },
+  {
+   "place": "Wuhan east",
+   "cut": 2023,
+   "lost_share": 0.18204740292486132,
+   "learned": 0.46062524732884846,
+   "forest edge": 0.4701226751088247,
+   "next to recent loss": 0.2706766917293233
+  },
+  {
+   "place": "Istanbul north",
+   "cut": 2021,
+   "lost_share": 0.05112319697327974,
+   "learned": 0.25809435707678074,
+   "forest edge": 0.2432932469935245,
+   "next to recent loss": 0.27104532839962997
+  },
+  {
+   "place": "Istanbul north",
+   "cut": 2022,
+   "lost_share": 0.05002141735281519,
+   "learned": 0.19695528068506185,
+   "forest edge": 0.25689819219790677,
+   "next to recent loss": 0.16270218839200762
+  },
+  {
+   "place": "Istanbul north",
+   "cut": 2023,
+   "lost_share": 0.04946865283771869,
+   "learned": 0.21857410881801126,
+   "forest edge": 0.20544090056285177,
+   "next to recent loss": 0.19418386491557224
+  },
+  {
+   "place": "Antalya",
+   "cut": 2021,
+   "lost_share": 0.04596716630977873,
+   "learned": 0.2453416149068323,
+   "forest edge": 0.2546583850931677,
+   "next to recent loss": 0.043478260869565216
+  },
+  {
+   "place": "Antalya",
+   "cut": 2022,
+   "lost_share": 0.038576512455516014,
+   "learned": 0.1918819188191882,
+   "forest edge": 0.2029520295202952,
+   "next to recent loss": 0.033210332103321034
+  },
+  {
+   "place": "Antalya",
+   "cut": 2023,
+   "lost_share": 0.06046776953793497,
+   "learned": 0.2028301886792453,
+   "forest edge": 0.23349056603773585,
+   "next to recent loss": 0.1509433962264151
+  },
+  {
+   "place": "Kampala",
+   "cut": 2021,
+   "lost_share": 0.30528554070473873,
+   "learned": 0.37711442786069654,
+   "forest edge": 0.5084577114427861,
+   "next to recent loss": 0.3333333333333333
+  },
+  {
+   "place": "Kampala",
+   "cut": 2022,
+   "lost_share": 0.23047699451245252,
+   "learned": 0.3516483516483517,
+   "forest edge": 0.3882783882783883,
+   "next to recent loss": 0.18681318681318682
+  },
+  {
+   "place": "Kampala",
+   "cut": 2023,
+   "lost_share": 0.2842465753424658,
+   "learned": 0.4079173838209983,
+   "forest edge": 0.49225473321858865,
+   "next to recent loss": 0.28399311531841653
+  },
+  {
+   "place": "Lagos east",
+   "cut": 2021,
+   "lost_share": 0.19941475169980205,
+   "learned": 0.4593583657027766,
+   "forest edge": 0.44928787224859734,
+   "next to recent loss": 0.4082865774708675
+  },
+  {
+   "place": "Lagos east",
+   "cut": 2022,
+   "lost_share": 0.1342863685432955,
+   "learned": 0.34007308160779537,
+   "forest edge": 0.3753958587088916,
+   "next to recent loss": 0.3848964677222899
+  },
+  {
+   "place": "Lagos east",
+   "cut": 2023,
+   "lost_share": 0.12599188539011166,
+   "learned": 0.33428327158734683,
+   "forest edge": 0.4197777144485608,
+   "next to recent loss": 0.35879167854089483
+  },
+  {
+   "place": "Abuja",
+   "cut": 2021,
+   "lost_share": 0.35885447106955,
+   "learned": 0.38843648208469056,
+   "forest edge": 0.500814332247557,
+   "next to recent loss": 0.5138436482084691
+  },
+  {
+   "place": "Abuja",
+   "cut": 2022,
+   "lost_share": 0.4322845417236662,
+   "learned": 0.5735759493670886,
+   "forest edge": 0.5759493670886076,
+   "next to recent loss": 0.46044303797468356
+  },
+  {
+   "place": "Abuja",
+   "cut": 2023,
+   "lost_share": 0.5889943074003795,
+   "learned": 0.6617268041237113,
+   "forest edge": 0.6378865979381443,
+   "next to recent loss": 0.6501288659793815
+  },
+  {
+   "place": "Gauteng north",
+   "cut": 2021,
+   "lost_share": 0.07353328071560115,
+   "learned": 0.09123434704830054,
+   "forest edge": 0.12164579606440072,
+   "next to recent loss": 0.09302325581395349
+  },
+  {
+   "place": "Gauteng north",
+   "cut": 2022,
+   "lost_share": 0.04669742320243052,
+   "learned": 0.20963855421686747,
+   "forest edge": 0.1927710843373494,
+   "next to recent loss": 0.14216867469879518
+  },
+  {
+   "place": "Gauteng north",
+   "cut": 2023,
+   "lost_share": 0.04992311635058944,
+   "learned": 0.026694045174537988,
+   "forest edge": 0.19917864476386038,
+   "next to recent loss": 0.014373716632443531
+  },
+  {
+   "place": "Western Cape",
+   "cut": 2021,
+   "lost_share": 0.2237688968717258,
+   "learned": 0.42207357859531774,
+   "forest edge": 0.21672240802675585,
+   "next to recent loss": 0.34448160535117056
+  },
+  {
+   "place": "Western Cape",
+   "cut": 2022,
+   "lost_share": 0.1877676659528908,
+   "learned": 0.33570919458303633,
+   "forest edge": 0.3036350677120456,
+   "next to recent loss": 0.30791161796151106
+  },
+  {
+   "place": "Western Cape",
+   "cut": 2023,
+   "lost_share": 0.15553354090008492,
+   "learned": 0.11555959963603275,
+   "forest edge": 0.3057324840764331,
+   "next to recent loss": 0.09008189262966333
+  },
+  {
+   "place": "Rondonia",
+   "cut": 2021,
+   "lost_share": 0.09224231155969569,
+   "learned": 0.2030028794734677,
+   "forest edge": 0.2437268613739202,
+   "next to recent loss": 0.29473467708761825
+  },
+  {
+   "place": "Rondonia",
+   "cut": 2022,
+   "lost_share": 0.06608800108499796,
+   "learned": 0.16094986807387862,
+   "forest edge": 0.13280562884784522,
+   "next to recent loss": 0.24655526238639694
+  },
+  {
+   "place": "Rondonia",
+   "cut": 2023,
+   "lost_share": 0.038357709819090216,
+   "learned": 0.1722689075630252,
+   "forest edge": 0.1486344537815126,
+   "next to recent loss": 0.2342436974789916
+  },
+  {
+   "place": "Para",
+   "cut": 2021,
+   "lost_share": 0.04038414996369717,
+   "learned": 0.20457640969763008,
+   "forest edge": 0.23672023971669845,
+   "next to recent loss": 0.21547262326341596
+  },
+  {
+   "place": "Para",
+   "cut": 2022,
+   "lost_share": 0.04215446347862513,
+   "learned": 0.23927824267782427,
+   "forest edge": 0.22306485355648537,
+   "next to recent loss": 0.3088389121338912
+  },
+  {
+   "place": "Para",
+   "cut": 2023,
+   "lost_share": 0.050176576094827494,
+   "learned": 0.2801953818827709,
+   "forest edge": 0.2841918294849023,
+   "next to recent loss": 0.3396980461811723
+  },
+  {
+   "place": "Mato Grosso",
+   "cut": 2021,
+   "lost_share": 0.020229780844040857,
+   "learned": 0.03081232492997199,
+   "forest edge": 0.14285714285714285,
+   "next to recent loss": 0.0273109243697479
+  },
+  {
+   "place": "Mato Grosso",
+   "cut": 2022,
+   "lost_share": 0.01311447549179283,
+   "learned": 0.06803455723542116,
+   "forest edge": 0.0734341252699784,
+   "next to recent loss": 0.020518358531317494
+  },
+  {
+   "place": "Mato Grosso",
+   "cut": 2023,
+   "lost_share": 0.010363217065436725,
+   "learned": 0.0737134909596662,
+   "forest edge": 0.04033379694019471,
+   "next to recent loss": 0.004172461752433936
+  },
+  {
+   "place": "Chaco",
+   "cut": 2021,
+   "lost_share": 0.054117997172829405,
+   "learned": 0.19494088534506462,
+   "forest edge": 0.29914764916139674,
+   "next to recent loss": 0.2735771240032994
+  },
+  {
+   "place": "Chaco",
+   "cut": 2022,
+   "lost_share": 0.03984991193812696,
+   "learned": 0.12336664104534974,
+   "forest edge": 0.19984627209838585,
+   "next to recent loss": 0.2156033820138355
+  },
+  {
+   "place": "Chaco",
+   "cut": 2023,
+   "lost_share": 0.009011558627264061,
+   "learned": 0.05950413223140496,
+   "forest edge": 0.08264462809917356,
+   "next to recent loss": 0.10413223140495868
+  },
+  {
+   "place": "Mexico Tulum",
+   "cut": 2021,
+   "lost_share": 0.05443819008443386,
+   "learned": 0.28136806522171404,
+   "forest edge": 0.3042354344800159,
+   "next to recent loss": 0.30363889441240804
+  },
+  {
+   "place": "Mexico Tulum",
+   "cut": 2022,
+   "lost_share": 0.04952310277844468,
+   "learned": 0.2379903040987219,
+   "forest edge": 0.25760246804759807,
+   "next to recent loss": 0.23182018510356986
+  },
+  {
+   "place": "Mexico Tulum",
+   "cut": 2023,
+   "lost_share": 0.03302499463513254,
+   "learned": 0.2055403556771546,
+   "forest edge": 0.2212722298221614,
+   "next to recent loss": 0.1409028727770178
+  },
+  {
+   "place": "Austin east",
+   "cut": 2021,
+   "lost_share": 0.1992887763055339,
+   "learned": 0.3131263749694451,
+   "forest edge": 0.32363725250549985,
+   "next to recent loss": 0.254705450989978
+  },
+  {
+   "place": "Austin east",
+   "cut": 2022,
+   "lost_share": 0.1364143103273538,
+   "learned": 0.2823179791976226,
+   "forest edge": 0.29791976225854383,
+   "next to recent loss": 0.27526002971768204
+  },
+  {
+   "place": "Austin east",
+   "cut": 2023,
+   "lost_share": 0.09019514516896716,
+   "learned": 0.20448548812664907,
+   "forest edge": 0.2262532981530343,
+   "next to recent loss": 0.14511873350923482
+  },
+  {
+   "place": "Paradise CA",
+   "cut": 2021,
+   "lost_share": 0.1070001479946722,
+   "learned": 0.20608575380359612,
+   "forest edge": 0.19640387275242047,
+   "next to recent loss": 0.1507607192254495
+  },
+  {
+   "place": "Paradise CA",
+   "cut": 2022,
+   "lost_share": 0.05076757339078912,
+   "learned": 0.1273209549071618,
+   "forest edge": 0.1856763925729443,
+   "next to recent loss": 0.029177718832891247
+  },
+  {
+   "place": "Paradise CA",
+   "cut": 2023,
+   "lost_share": 0.0223768115942029,
+   "learned": 0.24870466321243523,
+   "forest edge": 0.16062176165803108,
+   "next to recent loss": 0.08808290155440414
+  },
+  {
+   "place": "Alberta",
+   "cut": 2021,
+   "lost_share": 0.07399640503295386,
+   "learned": 0.2793522267206478,
+   "forest edge": 0.2813765182186235,
+   "next to recent loss": 0.15789473684210525
+  },
+  {
+   "place": "Alberta",
+   "cut": 2022,
+   "lost_share": 0.04229390681003584,
+   "learned": 0.21694915254237288,
+   "forest edge": 0.2576271186440678,
+   "next to recent loss": 0.06440677966101695
+  },
+  {
+   "place": "Alberta",
+   "cut": 2023,
+   "lost_share": 0.03189720332577475,
+   "learned": 0.1848341232227488,
+   "forest edge": 0.15639810426540285,
+   "next to recent loss": 0.05687203791469194
+  },
+  {
+   "place": "Madrid north",
+   "cut": 2021,
+   "lost_share": 0.037665346386667665,
+   "learned": 0.03571428571428571,
+   "forest edge": 0.2003968253968254,
+   "next to recent loss": 0.08928571428571429
+  },
+  {
+   "place": "Madrid north",
+   "cut": 2022,
+   "lost_share": 0.03595842307332147,
+   "learned": 0.013020833333333334,
+   "forest edge": 0.057291666666666664,
+   "next to recent loss": 0.049479166666666664
+  },
+  {
+   "place": "Madrid north",
+   "cut": 2023,
+   "lost_share": 0.3697784235379586,
+   "learned": 0.4403241650294695,
+   "forest edge": 0.375,
+   "next to recent loss": 0.412573673870334
+  },
+  {
+   "place": "Berlin east",
+   "cut": 2021,
+   "lost_share": 0.01509031323832025,
+   "learned": 0.1069023569023569,
+   "forest edge": 0.08417508417508418,
+   "next to recent loss": 0.4730639730639731
+  },
+  {
+   "place": "Berlin east",
+   "cut": 2022,
+   "lost_share": 0.011612968875208282,
+   "learned": 0.13143483023001096,
+   "forest edge": 0.05914567360350493,
+   "next to recent loss": 0.348302300109529
+  },
+  {
+   "place": "Berlin east",
+   "cut": 2023,
+   "lost_share": 0.005964240266334178,
+   "learned": 0.1939655172413793,
+   "forest edge": 0.10344827586206896,
+   "next to recent loss": 0.17025862068965517
+  },
+  {
+   "place": "Lusatia mine",
+   "cut": 2021,
+   "lost_share": 0.025829188661398102,
+   "learned": 0.4181925575900768,
+   "forest edge": 0.119314825753101,
+   "next to recent loss": 0.3106910809214412
+  },
+  {
+   "place": "Lusatia mine",
+   "cut": 2022,
+   "lost_share": 0.031607273169545126,
+   "learned": 0.5209235209235209,
+   "forest edge": 0.09668109668109669,
+   "next to recent loss": 0.25204425204425207
+  },
+  {
+   "place": "Lusatia mine",
+   "cut": 2023,
+   "lost_share": 0.03591038374374496,
+   "learned": 0.19610334603981364,
+   "forest edge": 0.12198221092757307,
+   "next to recent loss": 0.288860652265989
+  },
+  {
+   "place": "Warsaw",
+   "cut": 2021,
+   "lost_share": 0.06480617108043041,
+   "learned": 0.3252463987869598,
+   "forest edge": 0.3161485974222896,
+   "next to recent loss": 0.2001516300227445
+  },
+  {
+   "place": "Warsaw",
+   "cut": 2022,
+   "lost_share": 0.0313130294473578,
+   "learned": 0.2222222222222222,
+   "forest edge": 0.21739130434782608,
+   "next to recent loss": 0.2318840579710145
+  },
+  {
+   "place": "Warsaw",
+   "cut": 2023,
+   "lost_share": 0.025390829923407826,
+   "learned": 0.14669421487603307,
+   "forest edge": 0.2706611570247934,
+   "next to recent loss": 0.17148760330578514
+  },
+  {
+   "place": "Lapland",
+   "cut": 2021,
+   "lost_share": 0.018215114627912216,
+   "learned": 0.05967741935483871,
+   "forest edge": 0.11236559139784946,
+   "next to recent loss": 0.09032258064516129
+  },
+  {
+   "place": "Lapland",
+   "cut": 2022,
+   "lost_share": 0.009182890100588571,
+   "learned": 0.004287245444801715,
+   "forest edge": 0.05894962486602358,
+   "next to recent loss": 0.027867095391211148
+  },
+  {
+   "place": "Lapland",
+   "cut": 2023,
+   "lost_share": 0.017262517777450838,
+   "learned": 0.08352272727272728,
+   "forest edge": 0.08238636363636363,
+   "next to recent loss": 0.038636363636363635
+  },
+  {
+   "place": "Sydney west",
+   "cut": 2021,
+   "lost_share": 0.05483007543190851,
+   "learned": 0.17751479289940827,
+   "forest edge": 0.2677514792899408,
+   "next to recent loss": 0.14497041420118342
+  },
+  {
+   "place": "Sydney west",
+   "cut": 2022,
+   "lost_share": 0.05791505791505792,
+   "learned": 0.20952380952380953,
+   "forest edge": 0.26258503401360545,
+   "next to recent loss": 0.1891156462585034
+  },
+  {
+   "place": "Sydney west",
+   "cut": 2023,
+   "lost_share": 0.039728047182175624,
+   "learned": 0.1402061855670103,
+   "forest edge": 0.22268041237113403,
+   "next to recent loss": 0.2556701030927835
+  },
+  {
+   "place": "Black Summer NSW",
+   "cut": 2021,
+   "lost_share": 0.0037188772648572197,
+   "learned": 0.13442622950819672,
+   "forest edge": 0.12459016393442623,
+   "next to recent loss": 0.0
+  },
+  {
+   "place": "Black Summer NSW",
+   "cut": 2022,
+   "lost_share": 0.003904526810771238,
+   "learned": 0.1875,
+   "forest edge": 0.125,
+   "next to recent loss": 0.026442307692307692
+  },
+  {
+   "place": "Black Summer NSW",
+   "cut": 2023,
+   "lost_share": 0.0026015187739884763,
+   "learned": 0.14084507042253522,
+   "forest edge": 0.13380281690140844,
+   "next to recent loss": 0.0
+  },
+  {
+   "place": "Perth north",
+   "cut": 2021,
+   "lost_share": 0.20804042179261864,
+   "learned": 0.3306347530212366,
+   "forest edge": 0.3179631585122609,
+   "next to recent loss": 0.4315381907778951
+  },
+  {
+   "place": "Perth north",
+   "cut": 2022,
+   "lost_share": 0.1839175375153051,
+   "learned": 0.22325437374206533,
+   "forest edge": 0.34633844248335655,
+   "next to recent loss": 0.3189348196315219
+  },
+  {
+   "place": "Perth north",
+   "cut": 2023,
+   "lost_share": 0.0733563608688016,
+   "learned": 0.08459696727853153,
+   "forest edge": 0.20790103750997604,
+   "next to recent loss": 0.18994413407821228
+  },
+  {
+   "place": "Murray basin",
+   "cut": 2021,
+   "lost_share": 0.121870606516538,
+   "learned": 0.36247723132969034,
+   "forest edge": 0.36895365310665856,
+   "next to recent loss": 0.23659178303987047
+  },
+  {
+   "place": "Murray basin",
+   "cut": 2022,
+   "lost_share": 0.033826691967109426,
+   "learned": 0.08900523560209424,
+   "forest edge": 0.17726252804786835,
+   "next to recent loss": 0.04038893044128646
+  },
+  {
+   "place": "Murray basin",
+   "cut": 2023,
+   "lost_share": 0.012713300937959091,
+   "learned": 0.12222222222222222,
+   "forest edge": 0.16444444444444445,
+   "next to recent loss": 0.02
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+,Akurdi / Pimpri,Navi Mumbai,Thane Creek,Manhattan
+Images used,9,9,9,9
+First and last image,2018-03-06 to 2026-01-08,2018-01-03 to 2026-01-11,2018-03-04 to 2026-01-11,2018-07-07 to 2026-08-12
+"Area analysed, ha","2,929","4,910","5,770","10,149"
+Radar track,descending-136,descending-34,descending-34,ascending-33
+Patches: index,347,360,400,417
+Patches: neural network,109,53,13,261
+Patches: radar,640,640,595,640
+Events,873,817,844,1110
+Events seen on several dates,106,124,89,117
+Events seen by several detectors,44,19,4,60
+Possible merges shown to the user,19,32,17,23
+Events with a forecast,851,782,780,1029
+"Built-up land in 2025, ha","2,429","1,654",657,"7,692"
+"Predicted for 2026, ha (80 % range)","2,445 (2,432 to 2,459)","1,741 (1,668 to 1,813)",663 (613 to 713),"7,696 (7,672 to 7,719)"
+"Predicted for 2028, ha (80 % range)","2,472 (2,446 to 2,498)","1,888 (1,750 to 2,026)",674 (578 to 769),"7,701 (7,656 to 7,746)"
+"Predicted for 2030, ha (80 % range)","2,494 (2,457 to 2,531)","2,008 (1,814 to 2,202)",682 (549 to 816),"7,706 (7,642 to 7,769)"
+Scheduled check: new images,17,27,20,46
+Scheduled check: new and updated events,22 and 9,35 and 2,64 and 17,77 and 14

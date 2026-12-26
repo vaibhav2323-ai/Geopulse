@@ -1,0 +1,458 @@
+[
+ {
+  "q": "Where was there weaker radar echo in Thane Creek in 2022?",
+  "kind": "place, period and signal",
+  "relevant": [
+   "TM-4C2BACF896",
+   "TM-5C1BEEDE5D",
+   "TM-06C4677276",
+   "TM-27CCFB185C",
+   "TM-EB4E5C9A1A",
+   "TM-ECCA77A845",
+   "TM-0588429AA3",
+   "TM-0790DFA673",
+   "TM-122CA71303",
+   "TM-14A710D31E",
+   "TM-17A82583C6",
+   "TM-18F34386C5",
+   "TM-20140838EF",
+   "TM-23246B357B",
+   "TM-27547F00B8",
+   "TM-4E2B78A2A7",
+   "TM-5244401184",
+   "TM-67643405F1",
+   "TM-72CE89B4CC",
+   "TM-743A56B3AC",
+   "TM-78F671E5A8",
+   "TM-8607571EAD",
+   "TM-8672443C94",
+   "TM-8885472F32",
+   "TM-97E676848E",
+   "TM-98FB18C4A8",
+   "TM-9927A231B4",
+   "TM-9A41D1EE1A",
+   "TM-9BFEEB4DC5",
+   "TM-A7FC84D176",
+   "TM-A830FBB893",
+   "TM-A8DF9CCCD1",
+   "TM-C52B36A12D",
+   "TM-C597067DE4",
+   "TM-CE128A47DE",
+   "TM-CF58183780",
+   "TM-DDAEDD2450",
+   "TM-E336417479",
+   "TM-E7380E87B1",
+   "TM-F13531B6DF",
+   "TM-041B748B50",
+   "TM-0FA2F74C15",
+   "TM-24C41A50D3",
+   "TM-2D1F5B145A",
+   "TM-36B1D06C85",
+   "TM-3B0E581ECB",
+   "TM-5044E90235",
+   "TM-6BE70FF061",
+   "TM-6D67A7D160",
+   "TM-7970DA28C4",
+   "TM-84719F2EB2",
+   "TM-87290635DA",
+   "TM-91B3A36200",
+   "TM-9F1DC82FD9",
+   "TM-BD44D84CEE",
+   "TM-D4A83AD5B0",
+   "TM-DE8AC16973",
+   "TM-E38CEB142B",
+   "TM-E4A12CE3FF",
+   "TM-E6474ED281",
+   "TM-E8456199F7",
+   "TM-EB75651198",
+   "TM-F4A235CBAF"
+  ],
+  "grounded": {
+   "question": "Where was there weaker radar echo in Thane Creek in 2022?",
+   "understood": {
+    "place": "Thane Creek",
+    "bbox": [
+     72.9425,
+     19.0543,
+     72.9833,
+     19.1752
+    ],
+    "start": "2022-01-01",
+    "end": "2022-12-31",
+    "event_ids": []
+   },
+   "vector_search": "used",
+   "searched_documents": 221,
+   "answered": false,
+   "message": "The stored evidence does not answer this question.",
+   "evidence": [
+    {
+     "kind": "observation",
+     "text": "Radar backscatter decrease (Sentinel-1) event TM-BD44D84CEE in Thane Creek. Change event of type 'Radar backscatter decrease (Sentinel-1)' at 19.1658\u00b0 N, 72.9646\u00b0 E, about 3.4 km from Th\u0101ne, India, in the area 'Thane Creek'. Affected area 0.16 ha. First seen on 2022-02-04, last supported on 2022-02-04. The change began after 2021-01-28 and by 2022-02-04. Supported by 1 detections on 1 dates.\nRadar backscatter decrease (Sentinel-1) between 2021-01-28 and 2022-02-04: the radar echo became weaker by 3.81 dB on average (threshold 3 dB), on 0.16 ha. Caution: small relative to pixel size.\nLevel of the greenness (vegetation index NDVI) inside the outline on 9 dates: 0.04 on 2018-03-04 at first and 0.04 on 2026-01-11 at last, which is about the same. Lowest 0.02 on 2020-02-17, highest 0.09 on 2022",
+     "source": "GeoPulse event TM-BD44D84CEE",
+     "date": "2022-02-04",
+     "ref": {
+      "doc_id": "DOC-E9852E796D03",
+      "kind": "event",
+      "ref_id": "TM-BD44D84CEE",
+      "url": null
+     },
+     "id": "E1"
+    },
+    {
+     "kind": "observation",
+     "text": "Radar backscatter decrease (Sentinel-1) event TM-27CCFB185C in Thane Creek. Change event of type 'Radar backscatter decrease (Sentinel-1)' at 19.1599\u00b0 N, 72.9475\u00b0 E, about 4.4 km from Th\u0101ne, India, in the area 'Thane Creek'. Affected area 1.40 ha. First seen on 2022-02-04, last supported on 2024-02-06. The change began after 2021-01-28 and by 2022-02-04. Supported by 3 detections on 3 dates.\nRadar backscatter decrease (Sentinel-1) between 2021-01-28 and 2022-02-04: the radar echo became weaker by 4.63 dB on average (threshold 3 dB), on 0.27 ha. Caution: small relative to pixel size.\nRadar backscatter decrease (Sentinel-1) between 2022-02-04 and 2023-01-18: the radar echo became weaker by 3.98 dB on average (threshold 3 dB), on 0.22 ha. Caution: small relative to pixel size.\nRadar backscatt",
+     "source": "GeoPulse event TM-27CCFB185C",
+     "date": "2024-02-06",
+     "ref": {
+      "doc_id": "DOC-0F02B764DAB1",
+      "kind": "event",
+      "ref_id": "TM-27CCFB185C",
+      "url": null
+     },
+     "id": "E2"
+    },
+    {
+     "kind": "observation",
+     "text": "Radar backscatter decrease (Sentinel-1) event TM-84719F2EB2 in Thane Creek. Change event of type 'Radar backscatter decrease (Sentinel-1)' at 19.1580\u00b0 N, 72.9437\u00b0 E, about 4.8 km from Th\u0101ne, India, in the area 'Thane Creek'. Affected area 0.14 ha. First seen on 2022-02-04, last supported on 2022-02-04. The change began after 2021-01-28 and by 2022-02-04. Supported by 1 detections on 1 dates.\nRadar backscatter decrease (Sentinel-1) between 2021-01-28 and 2022-02-04: the radar echo became weaker by 3.60 dB on average (threshold 3 dB), on 0.14 ha. Caution: small relative to pixel size.\nLevel of the greenness (vegetation index NDVI) inside the outline on 9 dates: 0.12 on 2018-03-04 at first and 0.21 on 2026-01-11 at last, which is higher. Lowest 0.12 on 2018-03-04, highest 0.29 on 2025-01-06.\n",
+     "source": "GeoPulse event TM-84719F2EB2",
+     "date": "2022-02-04",
+     "ref": {
+      "doc_id": "DOC-645E9E46F69E",
+      "kind": "event",
+      "ref_id": "TM-84719F2EB2",
+      "url": null
+     },
+     "id": "E3"
+    },
+    {
+     "kind": "observation",
+     "text": "Radar backscatter decrease (Sentinel-1) event TM-F4A235CBAF in Thane Creek. Change event of type 'Radar backscatter decrease (Sentinel-1)' at 19.1672\u00b0 N, 72.9445\u00b0 E, about 3.9 km from Th\u0101ne, India, in the area 'Thane Creek'. Affected area 0.14 ha. First seen on 2022-02-04, last supported on 2022-02-04. The change began after 2021-01-28 and by 2022-02-04. Supported by 1 detections on 1 dates.\nRadar backscatter decrease (Sentinel-1) between 2021-01-28 and 2022-02-04: the radar echo became weaker by 3.65 dB on average (threshold 3 dB), on 0.14 ha. Caution: small relative to pixel size.\nLevel of the greenness (vegetation index NDVI) inside the outline on 9 dates: 0.35 on 2018-03-04 at first and 0.25 on 2026-01-11 at last, which is lower. Lowest 0.25 on 2024-02-06, highest 0.35 on 2018-03-04.\nL",
+     "source": "GeoPulse event TM-F4A235CBAF",
+     "date": "2022-02-04",
+     "ref": {
+      "doc_id": "DOC-CA6C00EBCAA0",
+      "kind": "event",
+      "ref_id": "TM-F4A235CBAF",
+      "url": null
+     },
+     "id": "E4"
+    },
+    {
+     "kind": "observation",
+     "text": "Radar backscatter decrease (Sentinel-1) event TM-24C41A50D3 in Thane Creek. Change event of type 'Radar backscatter decrease (Sentinel-1)' at 19.1370\u00b0 N, 72.9436\u00b0 E, about 6.9 km from Th\u0101ne, India, in the area 'Thane Creek'. Affected area 0.45 ha. First seen on 2022-02-04, last supported on 2022-02-04. The change began after 2021-01-28 and by 2022-02-04. Supported by 1 detections on 1 dates.\nRadar backscatter decrease (Sentinel-1) between 2021-01-28 and 2022-02-04: the radar echo became weaker by 3.25 dB on average (threshold 3 dB), on 0.45 ha.\nLevel of the greenness (vegetation index NDVI) inside the outline on 9 dates: 0.91 on 2018-03-04 at first and 0.64 on 2026-01-11 at last, which is lower. Lowest 0.33 on 2023-01-17, highest 0.91 on 2018-03-04.\nLevel of the radar backscatter VV in dB ",
+     "source": "GeoPulse event TM-24C41A50D3",
+     "date": "2022-02-04",
+     "ref": {
+      "doc_id": "DOC-A5B9165B07AB",
+      "kind": "event",
+      "ref_id": "TM-24C41A50D3",
+      "url": null
+     },
+     "id": "E5"
+    },
+    {
+     "kind": "observation",
+     "text": "Radar backscatter decrease (Sentinel-1) event TM-7970DA28C4 in Thane Creek. Change event of type 'Radar backscatter decrease (Sentinel-1)' at 19.1565\u00b0 N, 72.9481\u00b0 E, about 4.7 km from Th\u0101ne, India, in the area 'Thane Creek'. Affected area 0.34 ha. First seen on 2022-02-04, last supported on 2022-02-04. The change began after 2021-01-28 and by 2022-02-04. Supported by 1 detections on 1 dates.\nRadar backscatter decrease (Sentinel-1) between 2021-01-28 and 2022-02-04: the radar echo became weaker by 5.62 dB on average (threshold 3 dB), on 0.34 ha. Caution: small relative to pixel size.\nLevel of the greenness (vegetation index NDVI) inside the outline on 9 dates: 0.15 on 2018-03-04 at first and 0.09 on 2026-01-11 at last, which is lower. Lowest 0.09 on 2026-01-11, highest 0.15 on 2018-03-04.\nL",
+     "source": "GeoPulse event TM-7970DA28C4",
+     "date": "2022-02-04",
+     "ref": {
+      "doc_id": "DOC-89DE623685AD",
+      "kind": "event",
+      "ref_id": "TM-7970DA28C4",
+      "url": null
+     },
+     "id": "E6"
+    },
+    {
+     "kind": "observation",
+     "text": "Radar backscatter decrease (Sentinel-1) event TM-6D67A7D160 in Thane Creek. Change event of type 'Radar backscatter decrease (Sentinel-1)' at 19.1524\u00b0 N, 72.9472\u00b0 E, about 5.3 km from Th\u0101ne, India, in the area 'Thane Creek'. Affected area 0.14 ha. First seen on 2022-02-04, last supported on 2022-02-04. The change began after 2021-01-28 and by 2022-02-04. Supported by 1 detections on 1 dates.\nRadar backscatter decrease (Sentinel-1) between 2021-01-28 and 2022-02-04: the radar echo became weaker by 3.84 dB on average (threshold 3 dB), on 0.14 ha. Caution: small relative to pixel size.\nLevel of the greenness (vegetation index NDVI) inside the outline on 9 dates: 0.30 on 2018-03-04 at first and 0.25 on 2026-01-11 at last, which is lower. Lowest 0.22 on 2019-03-29, highest 0.30 on 2018-03-04.\nL",
+     "source": "GeoPulse event TM-6D67A7D160",
+     "date": "2022-02-04",
+     "ref": {
+      "doc_id": "DOC-9AD19725AD22",
+      "kind": "event",
+      "ref_id": "TM-6D67A7D160",
+      "url": null
+     },
+     "id": "E7"
+    },
+    {
+     "kind": "observation",
+     "text": "Radar backscatter decrease (Sentinel-1) event TM-E8456199F7 in Thane Creek. Change event of type 'Radar backscatter decrease (Sentinel-1)' at 19.1558\u00b0 N, 72.9591\u00b0 E, about 4.6 km from Th\u0101ne, India, in the area 'Thane Creek'. Affected area 0.16 ha. First seen on 2022-02-04, last supported on 2022-02-04. The change began after 2021-01-28 and by 2022-02-04. Supported by 1 detections on 1 dates.\nRadar backscatter decrease (Sentinel-1) between 2021-01-28 and 2022-02-04: the radar echo became weaker by 4.32 dB on average (threshold 3 dB), on 0.16 ha. Caution: small relative to pixel size.\nLevel of the greenness (vegetation index NDVI) inside the outline on 9 dates: 0.36 on 2018-03-04 at first and -0.05 on 2026-01-11 at last, which is lower. Lowest -0.10 on 2022-01-27, highest 0.36 on 2018-03-04.",
+     "source": "GeoPulse event TM-E8456199F7",
+     "date": "2022-02-04",
+     "ref": {
+      "doc_id": "DOC-D9E1BF7C1FA5",
+      "kind": "event",
+      "ref_id": "TM-E8456199F7",
+      "url": null
+     },
+     "id": "E8"
+    }
+   ],
+   "observations": [],
+   "predictions": [],
+   "interpretations": [],
+   "rejected": [
+    {
+     "text": "Weaker radar echo in Thane Creek in 2022 was observed at 19.1658\u00b0 N, 72.9646\u00b0 E, 19.1599\u00b0 N, 72.9475\u00b0 E, 19.1580\u00b0 N, 72.9437\u00b0 E, 19.1672\u00b0 N, 72.9445\u00b0 E, 19.1370\u00b0 N, 72.9436\u00b0 E, 19.1565\u00b0 N, 72.9481\u00b0 E, 19.1524\u00b0 N, 72.9472\u00b0 E, and 19.1558\u00b0 N, 72.9591\u00b0 E.",
+     "evidence": [
+      "E1",
+      "E2",
+      "E3",
+      "E4"
+     ],
+     "reason": "contains facts that are not in its evidence (19.1558, 72.9591)"
+    },
+    {
+     "text": "The radar backscatter decreased by 3.81 dB, 4.63 dB, 3.60 dB, 3.65 dB, 3.25 dB, 5.62 dB, 3.84 dB, and 4.32 dB between 2021-01-28 and 2022-02-04.",
+     "evidence": [
+      "E1",
+      "E2",
+      "E3",
+      "E4"
+     ],
+     "reason": "contains facts that are not in its evidence (4.32)"
+    }
+   ],
+   "model": {
+    "model": "qwen3-4b-instruct-2507-q4.gguf",
+    "seconds": 126.1,
+    "prompt_tokens": 3105,
+    "completion_tokens": 408,
+    "finish": "stop"
+   }
+  },
+  "without_evidence": {
+   "text": "There is no publicly available data indicating weaker radar echoes specifically in Thane Creek in 2022. Radar echo patterns in such water bodies are typically influenced by factors like surface roughness, wind, and precipitation, and specific localized observations for Thane Creek in 2022 are not documented in accessible sources. For accurate information, detailed satellite or radar datasets from agencies like NASA or ISRO would need to be consulted. Therefore, the location of weaker radar echoes in Thane Creek in 2022 cannot be determined from current information.",
+   "unsupported": [],
+   "model": {
+    "seconds": 10.4,
+    "completion_tokens": 113
+   }
+  }
+ },
+ {
+  "q": "Where was there vegetation gain in Manhattan in 2020?",
+  "kind": "place, period and signal",
+  "relevant": [
+   "TM-0B03432A5B",
+   "TM-E6EE04D7C0",
+   "TM-0CB68C76F2",
+   "TM-15368A2DA0",
+   "TM-17C7BF16B5",
+   "TM-214FD1D741",
+   "TM-263E00B3E4",
+   "TM-3284579617",
+   "TM-34554AED27",
+   "TM-44FCD3B32D",
+   "TM-512F1541CC",
+   "TM-588F8A6ED4",
+   "TM-62D5F5A706",
+   "TM-66FC3524FC",
+   "TM-72D003EFBA",
+   "TM-7374FA6C3E",
+   "TM-7CB5F4AF2B",
+   "TM-87E5CBAC28",
+   "TM-9146526182",
+   "TM-A874D48B1B",
+   "TM-AA5B8D854E",
+   "TM-B0035A177B",
+   "TM-BCEBB4236B",
+   "TM-BE39C6BE98",
+   "TM-C2CFC49BCB",
+   "TM-C8F576861A",
+   "TM-CFAD1FEA76",
+   "TM-DD84A05F43",
+   "TM-EA7592C958",
+   "TM-F1E8180D40",
+   "TM-0A57E38ACB",
+   "TM-0C5B201A24",
+   "TM-1BE7147EA0",
+   "TM-2E7950F852",
+   "TM-2ED8F75A84",
+   "TM-5557344ED1",
+   "TM-683764B387",
+   "TM-6EDC06D3E1",
+   "TM-79AB7AC49A",
+   "TM-844D714712",
+   "TM-931855301F",
+   "TM-9EADA73675",
+   "TM-A14C936A53",
+   "TM-BDB825CAD5",
+   "TM-C28DFFD8D6",
+   "TM-C37C95D8BC",
+   "TM-D55E82BBE4",
+   "TM-DA5894F6CE",
+   "TM-E0405D1504",
+   "TM-E67265B324",
+   "TM-F6E5D1500A",
+   "TM-F919D374EA",
+   "TM-FE7B52767F"
+  ],
+  "grounded": {
+   "question": "Where was there vegetation gain in Manhattan in 2020?",
+   "understood": {
+    "place": "Manhattan",
+    "bbox": [
+     -74.02,
+     40.7,
+     -73.93,
+     40.82
+    ],
+    "start": "2020-01-01",
+    "end": "2020-12-31",
+    "event_ids": []
+   },
+   "vector_search": "used",
+   "searched_documents": 298,
+   "answered": true,
+   "message": null,
+   "evidence": [
+    {
+     "kind": "observation",
+     "text": "Vegetation-gain signal (NDVI increase) event TM-0A57E38ACB in Manhattan. Change event of type 'Vegetation-gain signal (NDVI increase)' at 40.7860\u00b0 N, 73.9821\u00b0 W, about 1.4 km from Manhattan, New York, United States, in the area 'Manhattan'. Affected area 1.45 ha. First seen on 2020-07-06, last supported on 2020-07-06. The change began after 2019-07-25 and by 2020-07-06. Supported by 1 detections on 1 dates.\nVegetation-gain signal (NDVI increase) between 2019-07-25 and 2020-07-06: greenness (vegetation index NDVI) rose by 0.37 on average (threshold 0.2), on 1.45 ha.\nLevel of the greenness (vegetation index NDVI) inside the outline on 9 dates: 0.77 on 2018-07-07 at first and 0.62 on 2026-08-12 at last, which is lower. Lowest 0.36 on 2019-07-25, highest 0.78 on 2024-06-28.\nLevel of the radar ",
+     "source": "GeoPulse event TM-0A57E38ACB",
+     "date": "2020-07-06",
+     "ref": {
+      "doc_id": "DOC-58E2786E1B73",
+      "kind": "event",
+      "ref_id": "TM-0A57E38ACB",
+      "url": null
+     },
+     "id": "E1"
+    },
+    {
+     "kind": "observation",
+     "text": "Vegetation-gain signal (NDVI increase) event TM-C28DFFD8D6 in Manhattan. Change event of type 'Vegetation-gain signal (NDVI increase)' at 40.8005\u00b0 N, 73.9738\u00b0 W, about 1.9 km from Manhattan, New York, United States, in the area 'Manhattan'. Affected area 1.22 ha. First seen on 2020-07-06, last supported on 2020-07-06. The change began after 2019-07-25 and by 2020-07-06. Supported by 1 detections on 1 dates.\nVegetation-gain signal (NDVI increase) between 2019-07-25 and 2020-07-06: greenness (vegetation index NDVI) rose by 0.24 on average (threshold 0.2), on 1.22 ha.\nLevel of the greenness (vegetation index NDVI) inside the outline on 9 dates: 0.80 on 2018-07-07 at first and 0.67 on 2026-08-12 at last, which is lower. Lowest 0.53 on 2019-07-25, highest 0.85 on 2024-06-28.\nLevel of the radar ",
+     "source": "GeoPulse event TM-C28DFFD8D6",
+     "date": "2020-07-06",
+     "ref": {
+      "doc_id": "DOC-709F32190197",
+      "kind": "event",
+      "ref_id": "TM-C28DFFD8D6",
+      "url": null
+     },
+     "id": "E2"
+    },
+    {
+     "kind": "observation",
+     "text": "Vegetation-gain signal (NDVI increase) event TM-C37C95D8BC in Manhattan. Change event of type 'Vegetation-gain signal (NDVI increase)' at 40.7762\u00b0 N, 73.9429\u00b0 W, about 2.1 km from Manhattan, New York, United States, in the area 'Manhattan'. Affected area 1.83 ha. First seen on 2020-07-06, last supported on 2020-07-06. The change began after 2019-07-25 and by 2020-07-06. Supported by 1 detections on 1 dates.\nVegetation-gain signal (NDVI increase) between 2019-07-25 and 2020-07-06: greenness (vegetation index NDVI) rose by 0.44 on average (threshold 0.2), on 1.83 ha.\nLevel of the greenness (vegetation index NDVI) inside the outline on 9 dates: 0.67 on 2018-07-07 at first and 0.62 on 2026-08-12 at last, which is lower. Lowest 0.21 on 2019-07-25, highest 0.69 on 2025-08-22.\nLevel of the radar ",
+     "source": "GeoPulse event TM-C37C95D8BC",
+     "date": "2020-07-06",
+     "ref": {
+      "doc_id": "DOC-DB6BFAADEE42",
+      "kind": "event",
+      "ref_id": "TM-C37C95D8BC",
+      "url": null
+     },
+     "id": "E3"
+    },
+    {
+     "kind": "observation",
+     "text": "Vegetation-gain signal (NDVI increase) event TM-2E7950F852 in Manhattan. Change event of type 'Vegetation-gain signal (NDVI increase)' at 40.8061\u00b0 N, 73.9940\u00b0 W, about 3.4 km from Manhattan, New York, United States, in the area 'Manhattan'. Affected area 0.84 ha. First seen on 2020-07-06, last supported on 2020-07-06. The change began after 2019-07-25 and by 2020-07-06. Supported by 1 detections on 1 dates.\nVegetation-gain signal (NDVI increase) between 2019-07-25 and 2020-07-06: greenness (vegetation index NDVI) rose by 0.41 on average (threshold 0.2), on 0.84 ha.\nLevel of the greenness (vegetation index NDVI) inside the outline on 9 dates: 0.82 on 2018-07-07 at first and 0.65 on 2026-08-12 at last, which is lower. Lowest 0.36 on 2019-07-25, highest 0.82 on 2018-07-07.\nLevel of the radar ",
+     "source": "GeoPulse event TM-2E7950F852",
+     "date": "2020-07-06",
+     "ref": {
+      "doc_id": "DOC-2729E6C118B9",
+      "kind": "event",
+      "ref_id": "TM-2E7950F852",
+      "url": null
+     },
+     "id": "E4"
+    },
+    {
+     "kind": "observation",
+     "text": "Vegetation-gain signal (NDVI increase) event TM-0C5B201A24 in Manhattan. Change event of type 'Vegetation-gain signal (NDVI increase)' at 40.7742\u00b0 N, 73.9671\u00b0 W, about 1.0 km from Manhattan, New York, United States, in the area 'Manhattan'. Affected area 0.59 ha. First seen on 2020-07-06, last supported on 2020-07-06. The change began after 2019-07-25 and by 2020-07-06. Supported by 1 detections on 1 dates.\nVegetation-gain signal (NDVI increase) between 2019-07-25 and 2020-07-06: greenness (vegetation index NDVI) rose by 0.31 on average (threshold 0.2), on 0.59 ha.\nLevel of the greenness (vegetation index NDVI) inside the outline on 9 dates: 0.78 on 2018-07-07 at first and 0.12 on 2026-08-12 at last, which is lower. Lowest 0.12 on 2026-08-12, highest 0.78 on 2018-07-07.\nLevel of the radar ",
+     "source": "GeoPulse event TM-0C5B201A24",
+     "date": "2020-07-06",
+     "ref": {
+      "doc_id": "DOC-44F54B3435CD",
+      "kind": "event",
+      "ref_id": "TM-0C5B201A24",
+      "url": null
+     },
+     "id": "E5"
+    },
+    {
+     "kind": "observation",
+     "text": "Vegetation-gain signal (NDVI increase) event TM-6EDC06D3E1 in Manhattan. Change event of type 'Vegetation-gain signal (NDVI increase)' at 40.7660\u00b0 N, 73.9745\u00b0 W, about 2.1 km from Manhattan, New York, United States, in the area 'Manhattan'. Affected area 0.56 ha. First seen on 2020-07-06, last supported on 2020-07-06. The change began after 2019-07-25 and by 2020-07-06. Supported by 1 detections on 1 dates.\nVegetation-gain signal (NDVI increase) between 2019-07-25 and 2020-07-06: greenness (vegetation index NDVI) rose by 0.26 on average (threshold 0.2), on 0.56 ha.\nLevel of the greenness (vegetation index NDVI) inside the outline on 9 dates: 0.77 on 2018-07-07 at first and 0.24 on 2026-08-12 at last, which is lower. Lowest 0.24 on 2026-08-12, highest 0.77 on 2018-07-07.\nLevel of the radar ",
+     "source": "GeoPulse event TM-6EDC06D3E1",
+     "date": "2020-07-06",
+     "ref": {
+      "doc_id": "DOC-FD84D7404F3C",
+      "kind": "event",
+      "ref_id": "TM-6EDC06D3E1",
+      "url": null
+     },
+     "id": "E6"
+    },
+    {
+     "kind": "observation",
+     "text": "Vegetation-gain signal (NDVI increase) event TM-9EADA73675 in Manhattan. Change event of type 'Vegetation-gain signal (NDVI increase)' at 40.8097\u00b0 N, 73.9916\u00b0 W, about 3.7 km from Manhattan, New York, United States, in the area 'Manhattan'. Affected area 0.70 ha. First seen on 2020-07-06, last supported on 2020-07-06. The change began after 2019-07-25 and by 2020-07-06. Supported by 1 detections on 1 dates.\nVegetation-gain signal (NDVI increase) between 2019-07-25 and 2020-07-06: greenness (vegetation index NDVI) rose by 0.29 on average (threshold 0.2), on 0.70 ha.\nLevel of the greenness (vegetation index NDVI) inside the outline on 9 dates: 0.85 on 2018-07-07 at first and 0.68 on 2026-08-12 at last, which is lower. Lowest 0.53 on 2019-07-25, highest 0.85 on 2018-07-07.\nLevel of the radar ",
+     "source": "GeoPulse event TM-9EADA73675",
+     "date": "2020-07-06",
+     "ref": {
+      "doc_id": "DOC-2A2E9C05C321",
+      "kind": "event",
+      "ref_id": "TM-9EADA73675",
+      "url": null
+     },
+     "id": "E7"
+    },
+    {
+     "kind": "observation",
+     "text": "Vegetation-gain signal (NDVI increase) event TM-BDB825CAD5 in Manhattan. Change event of type 'Vegetation-gain signal (NDVI increase)' at 40.8116\u00b0 N, 73.9894\u00b0 W, about 3.7 km from Manhattan, New York, United States, in the area 'Manhattan'. Affected area 0.56 ha. First seen on 2020-07-06, last supported on 2020-07-06. The change began after 2019-07-25 and by 2020-07-06. Supported by 1 detections on 1 dates.\nVegetation-gain signal (NDVI increase) between 2019-07-25 and 2020-07-06: greenness (vegetation index NDVI) rose by 0.27 on average (threshold 0.2), on 0.56 ha.\nLevel of the greenness (vegetation index NDVI) inside the outline on 9 dates: 0.83 on 2018-07-07 at first and 0.68 on 2026-08-12 at last, which is lower. Lowest 0.52 on 2019-07-25, highest 0.83 on 2018-07-07.\nLevel of the radar ",
+     "source": "GeoPulse event TM-BDB825CAD5",
+     "date": "2020-07-06",
+     "ref": {
+      "doc_id": "DOC-5A4473B923CB",
+      "kind": "event",
+      "ref_id": "TM-BDB825CAD5",
+      "url": null
+     },
+     "id": "E8"
+    }
+   ],
+   "observations": [
+    {
+     "text": "Vegetation gain was observed in Manhattan on 2020-07-06 at 40.8097\u00b0 N, 73.9916\u00b0 W (0.70 ha, ID E7), 40.8116\u00b0 N, 73.9894\u00b0 W (0.56 ha, ID E8).",
+     "evidence": [
+      "E7",
+      "E8"
+     ]
+    }
+   ],
+   "predictions": [],
+   "interpretations": [],
+   "rejected": [
+    {
+     "text": "Vegetation gain was observed in Manhattan on 2020-07-06 at 40.7860\u00b0 N, 73.9821\u00b0 W (1.45 ha, ID E1), 40.8005\u00b0 N, 73.9738\u00b0 W (1.22 ha, ID E2), 40.7762\u00b0 N, 73.9429\u00b0 W (1.83 ha, ID E3), 40.8061\u00b0 N, 73.9940\u00b0 W (0.84 ha, ID E4), 40.7742\u00b0 N, 73.9671\u00b0 W (0.59 ha, ID E5), 40.7660\u00b0 N, 73.9745\u00b0 W (0.56 ha, ID E6), 40.8097\u00b0 N, 73.",
+     "evidence": [
+      "E1",
+      "E2",
+      "E3",
+      "E4"
+     ],
+     "reason": "contains facts that are not in its evidence (73)"
+    }
+   ],
+   "model": {
+    "model": "qwen3-4b-instruct-2507-q4.gguf",
+    "seconds": 111.6,
+    "prompt_tokens": 3119,
+    "completion_tokens": 377,
+    "finish": "stop"
+   }
+  },
+  "without_evidence": {
+   "text": "There was no significant vegetation gain in Manhattan in 2020. Urban areas like Manhattan typically show minimal natural vegetation growth due to dense infrastructure and land use. Any reported changes are usually small and localized, such as in parks or green spaces. Therefore, no substantial vegetation gain occurred across Manhattan in 2020.",
+   "unsupported": [],
+   "model": {
+    "seconds": 6.4,
+    "completion_tokens": 67
+   }
+  }
+ }
+]

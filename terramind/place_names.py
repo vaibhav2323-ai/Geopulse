@@ -2,7 +2,7 @@
 
 Usage policy (https://operations.osmfoundation.org/policies/nominatim/, checked 4 Dec 2026):
 at most 1 request per second, an identifying User-Agent, no bulk or systematic queries, cache results and
-show the OSM attribution. TerraMind calls it only when a user clicks a point (one request per click, cached),
+show the OSM attribution. GeoPulse calls it only when a user clicks a point (one request per click, cached),
 never in loops. The User-Agent identifies the software only, not the user. Failures return None: the
 coordinates are always shown, so a missing name never blocks the analysis.
 """
@@ -17,7 +17,7 @@ import requests
 from . import __version__
 
 NOMINATIM_REVERSE = "https://nominatim.openstreetmap.org/reverse"
-USER_AGENT = f"TerraMind-ROI-prototype/{__version__} (research prototype; contact via project repository)"
+USER_AGENT = f"GeoPulse/{__version__} (research prototype; contact via project repository)"
 ATTRIBUTION = "Place names © OpenStreetMap contributors (Nominatim)"
 _LOCK = threading.Lock()
 _LAST_CALL = [0.0]

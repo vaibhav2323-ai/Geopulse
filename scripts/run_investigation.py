@@ -1,6 +1,6 @@
 """Command-line end-to-end ROI investigation on REAL imagery (needs internet).
 
-Example (Windows Anaconda Prompt, from the TerraMind_MVP folder):
+Example (Windows Anaconda Prompt, from the project folder):
     python scripts/run_investigation.py --preset akurdi --start 2022-01-01 --end 2026-11-30 --max-obs 6 --months 11 12 1 2
 
 Writes an HTML report, run JSON and event GeoJSON into outputs/<run_id>/ and stores events in data/events.sqlite.
@@ -26,6 +26,7 @@ from terramind.workflow import InvestigationParams, discover, run_investigation 
 PRESETS = {
     "akurdi": ("Akurdi / Pimpri", (73.75, 18.63, 73.80, 18.68)),
     "navi-mumbai-airport": ("Navi Mumbai airport area", (73.03, 18.97, 73.10, 19.03)),
+    "thane-creek": ("Thane Creek (Mumbai / Thane)", (72.9425, 19.0543, 72.9833, 19.1752)),
     "manhattan": ("Manhattan", (-74.02, 40.70, -73.93, 40.82)),
 }
 

@@ -1,0 +1,970 @@
+{
+ "points": 120,
+ "with_images": 120,
+ "with_full_cover": 120,
+ "median_images": 16.0,
+ "window": "2025-03-01 to 2025-04-30",
+ "without": [],
+ "rows": [
+  {
+   "lon": 145.8518,
+   "lat": -32.4665,
+   "images": 13,
+   "full_cover": 13,
+   "seconds": 1.7,
+   "near": "Lake Cargelligo, Australia"
+  },
+  {
+   "lon": 48.9135,
+   "lat": 32.0911,
+   "images": 27,
+   "full_cover": 27,
+   "seconds": 2.2,
+   "near": "Dasht-e Bozorg, Iran"
+  },
+  {
+   "lon": -104.6102,
+   "lat": 49.2472,
+   "images": 30,
+   "full_cover": 30,
+   "seconds": 1.6,
+   "near": "Plentywood, Montana, United States"
+  },
+  {
+   "lon": 107.0864,
+   "lat": 15.0823,
+   "images": 12,
+   "full_cover": 12,
+   "seconds": 1.7,
+   "near": "Sanaxy, Laos"
+  },
+  {
+   "lon": 22.8159,
+   "lat": -3.5943,
+   "images": 35,
+   "full_cover": 35,
+   "seconds": 1.9,
+   "near": "Lodja, Democratic Republic of the Congo"
+  },
+  {
+   "lon": 144.1619,
+   "lat": -15.8568,
+   "images": 16,
+   "full_cover": 16,
+   "seconds": 1.7,
+   "near": "Laura, Australia"
+  },
+  {
+   "lon": 28.8102,
+   "lat": -31.0215,
+   "images": 29,
+   "full_cover": 29,
+   "seconds": 1.6,
+   "near": "Qumbu, South Africa"
+  },
+  {
+   "lon": -10.8105,
+   "lat": 22.84,
+   "images": 15,
+   "full_cover": 15,
+   "seconds": 1.6,
+   "near": null
+  },
+  {
+   "lon": 27.7839,
+   "lat": -5.3538,
+   "images": 16,
+   "full_cover": 16,
+   "seconds": 1.8,
+   "near": "Kalima, Democratic Republic of the Congo"
+  },
+  {
+   "lon": 24.1379,
+   "lat": -5.3217,
+   "images": 17,
+   "full_cover": 17,
+   "seconds": 1.4,
+   "near": "Lusambo, Democratic Republic of the Congo"
+  },
+  {
+   "lon": -122.3012,
+   "lat": 63.1256,
+   "images": 36,
+   "full_cover": 36,
+   "seconds": 1.8,
+   "near": "Fort Simpson, Canada"
+  },
+  {
+   "lon": -3.066,
+   "lat": 14.4962,
+   "images": 16,
+   "full_cover": 16,
+   "seconds": 1.4,
+   "near": "Koro, Mali"
+  },
+  {
+   "lon": 23.0486,
+   "lat": 51.8994,
+   "images": 33,
+   "full_cover": 33,
+   "seconds": 1.4,
+   "near": "Łomazy, Poland"
+  },
+  {
+   "lon": 150.6229,
+   "lat": -31.1021,
+   "images": 13,
+   "full_cover": 13,
+   "seconds": 2.4,
+   "near": "Phillip, Australia"
+  },
+  {
+   "lon": 50.0495,
+   "lat": 21.0019,
+   "images": 13,
+   "full_cover": 13,
+   "seconds": 3.4,
+   "near": null
+  },
+  {
+   "lon": 16.5817,
+   "lat": 56.7916,
+   "images": 34,
+   "full_cover": 34,
+   "seconds": 3.8,
+   "near": "Borgholm, Sweden"
+  },
+  {
+   "lon": 38.4532,
+   "lat": 46.4659,
+   "images": 32,
+   "full_cover": 32,
+   "seconds": 3.5,
+   "near": "Novoshcherbinovskaya, Russia"
+  },
+  {
+   "lon": 57.445,
+   "lat": 50.3283,
+   "images": 25,
+   "full_cover": 25,
+   "seconds": 4.7,
+   "near": "Aktobe, Kazakhstan"
+  },
+  {
+   "lon": -52.178,
+   "lat": -15.9301,
+   "images": 16,
+   "full_cover": 16,
+   "seconds": 2.3,
+   "near": "Aragarças, Brazil"
+  },
+  {
+   "lon": -67.08,
+   "lat": -40.3355,
+   "images": 27,
+   "full_cover": 27,
+   "seconds": 1.3,
+   "near": "Ministro Ramos Mexía, Argentina"
+  },
+  {
+   "lon": 58.746,
+   "lat": 40.9571,
+   "images": 30,
+   "full_cover": 30,
+   "seconds": 1.5,
+   "near": "Yylanly, Turkmenistan"
+  },
+  {
+   "lon": -9.7183,
+   "lat": 9.8075,
+   "images": 17,
+   "full_cover": 17,
+   "seconds": 1.3,
+   "near": "Tokonou, Guinea"
+  },
+  {
+   "lon": 88.2126,
+   "lat": 51.7341,
+   "images": 29,
+   "full_cover": 29,
+   "seconds": 1.6,
+   "near": "Biyka, Russia"
+  },
+  {
+   "lon": -102.3154,
+   "lat": 19.9301,
+   "images": 13,
+   "full_cover": 13,
+   "seconds": 1.3,
+   "near": "Jacona de Plancarte, Mexico"
+  },
+  {
+   "lon": 78.262,
+   "lat": 44.2185,
+   "images": 29,
+   "full_cover": 29,
+   "seconds": 1.7,
+   "near": "Altynemel, Kazakhstan"
+  },
+  {
+   "lon": 37.5842,
+   "lat": -6.0923,
+   "images": 16,
+   "full_cover": 16,
+   "seconds": 1.3,
+   "near": "Madizini, Tanzania"
+  },
+  {
+   "lon": 30.9202,
+   "lat": -25.0143,
+   "images": 14,
+   "full_cover": 14,
+   "seconds": 1.6,
+   "near": "Graskop, South Africa"
+  },
+  {
+   "lon": 104.3314,
+   "lat": -4.6411,
+   "images": 13,
+   "full_cover": 13,
+   "seconds": 1.2,
+   "near": "Kasui, Indonesia"
+  },
+  {
+   "lon": -113.8823,
+   "lat": 32.7864,
+   "images": 14,
+   "full_cover": 14,
+   "seconds": 1.7,
+   "near": "Tacna, Arizona, United States"
+  },
+  {
+   "lon": 19.5417,
+   "lat": -3.0209,
+   "images": 16,
+   "full_cover": 16,
+   "seconds": 1.5,
+   "near": "Dungu, Democratic Republic of the Congo"
+  },
+  {
+   "lon": -93.3746,
+   "lat": 35.762,
+   "images": 30,
+   "full_cover": 30,
+   "seconds": 1.5,
+   "near": "Pelsor, Arkansas, United States"
+  },
+  {
+   "lon": 78.4204,
+   "lat": 27.9218,
+   "images": 15,
+   "full_cover": 15,
+   "seconds": 1.7,
+   "near": "Chharra, India"
+  },
+  {
+   "lon": 126.1985,
+   "lat": 72.2598,
+   "images": 47,
+   "full_cover": 47,
+   "seconds": 3.9,
+   "near": "Tiksi, Russia"
+  },
+  {
+   "lon": -13.7219,
+   "lat": 11.8414,
+   "images": 17,
+   "full_cover": 17,
+   "seconds": 1.7,
+   "near": "Koumbia, Guinea"
+  },
+  {
+   "lon": 145.8543,
+   "lat": -32.3958,
+   "images": 13,
+   "full_cover": 13,
+   "seconds": 1.1,
+   "near": "Cobar, Australia"
+  },
+  {
+   "lon": -76.035,
+   "lat": -11.8162,
+   "images": 16,
+   "full_cover": 16,
+   "seconds": 2.0,
+   "near": "San José de Andaychagua, Peru"
+  },
+  {
+   "lon": 98.7775,
+   "lat": 20.1488,
+   "images": 24,
+   "full_cover": 24,
+   "seconds": 1.6,
+   "near": "Fang, Thailand"
+  },
+  {
+   "lon": -105.6878,
+   "lat": 31.0561,
+   "images": 15,
+   "full_cover": 15,
+   "seconds": 1.7,
+   "near": "El Porvenir, Mexico"
+  },
+  {
+   "lon": 97.7533,
+   "lat": 34.3168,
+   "images": 25,
+   "full_cover": 25,
+   "seconds": 2.3,
+   "near": "Huanghe, China"
+  },
+  {
+   "lon": 142.3386,
+   "lat": 50.0369,
+   "images": 14,
+   "full_cover": 13,
+   "seconds": 1.8,
+   "near": "Boshnyakovo, Russia"
+  },
+  {
+   "lon": 19.0753,
+   "lat": 51.3091,
+   "images": 17,
+   "full_cover": 17,
+   "seconds": 1.5,
+   "near": "Szczerców, Poland"
+  },
+  {
+   "lon": -48.3354,
+   "lat": -3.3309,
+   "images": 15,
+   "full_cover": 15,
+   "seconds": 1.5,
+   "near": "Tailândia, Brazil"
+  },
+  {
+   "lon": 99.6654,
+   "lat": 62.9195,
+   "images": 35,
+   "full_cover": 35,
+   "seconds": 1.7,
+   "near": null
+  },
+  {
+   "lon": 43.9451,
+   "lat": 30.494,
+   "images": 15,
+   "full_cover": 15,
+   "seconds": 1.7,
+   "near": "As Salmān, Iraq"
+  },
+  {
+   "lon": -163.3727,
+   "lat": 61.0131,
+   "images": 19,
+   "full_cover": 19,
+   "seconds": 1.2,
+   "near": "Kasigluk, Alaska, United States"
+  },
+  {
+   "lon": -60.8402,
+   "lat": -5.8883,
+   "images": 17,
+   "full_cover": 17,
+   "seconds": 1.4,
+   "near": "Manicoré, Brazil"
+  },
+  {
+   "lon": 139.6916,
+   "lat": 50.0759,
+   "images": 15,
+   "full_cover": 15,
+   "seconds": 2.1,
+   "near": "Vysokogornyy, Russia"
+  },
+  {
+   "lon": 7.9532,
+   "lat": 34.863,
+   "images": 17,
+   "full_cover": 17,
+   "seconds": 2.1,
+   "near": "Bir el Ater, Algeria"
+  },
+  {
+   "lon": 3.6441,
+   "lat": 26.5919,
+   "images": 16,
+   "full_cover": 16,
+   "seconds": 1.4,
+   "near": "In Salah, Algeria"
+  },
+  {
+   "lon": 23.9217,
+   "lat": -7.9708,
+   "images": 17,
+   "full_cover": 17,
+   "seconds": 1.5,
+   "near": "Kanyama, Democratic Republic of the Congo"
+  },
+  {
+   "lon": -114.1145,
+   "lat": 44.1692,
+   "images": 14,
+   "full_cover": 14,
+   "seconds": 1.9,
+   "near": "Challis, Idaho, United States"
+  },
+  {
+   "lon": 4.2773,
+   "lat": 50.9879,
+   "images": 32,
+   "full_cover": 17,
+   "seconds": 1.7,
+   "near": "Steenhuffel, Belgium"
+  },
+  {
+   "lon": 128.6284,
+   "lat": -30.4938,
+   "images": 14,
+   "full_cover": 14,
+   "seconds": 1.3,
+   "near": null
+  },
+  {
+   "lon": 122.9352,
+   "lat": 41.9589,
+   "images": 29,
+   "full_cover": 29,
+   "seconds": 1.3,
+   "near": "Xinmin, China"
+  },
+  {
+   "lon": 6.4559,
+   "lat": 31.4557,
+   "images": 13,
+   "full_cover": 13,
+   "seconds": 1.4,
+   "near": "Hassi Messaoud, Algeria"
+  },
+  {
+   "lon": -66.5334,
+   "lat": 0.7979,
+   "images": 18,
+   "full_cover": 18,
+   "seconds": 1.8,
+   "near": "São Gabriel da Cachoeira, Brazil"
+  },
+  {
+   "lon": 141.4643,
+   "lat": 40.5345,
+   "images": 14,
+   "full_cover": 14,
+   "seconds": 1.3,
+   "near": "Hachinohe, Japan"
+  },
+  {
+   "lon": -68.413,
+   "lat": 50.4258,
+   "images": 28,
+   "full_cover": 28,
+   "seconds": 1.6,
+   "near": "Port-Cartier, Canada"
+  },
+  {
+   "lon": 165.8479,
+   "lat": 60.7813,
+   "images": 35,
+   "full_cover": 35,
+   "seconds": 1.2,
+   "near": "Tilichiki, Russia"
+  },
+  {
+   "lon": -74.5503,
+   "lat": 0.1239,
+   "images": 30,
+   "full_cover": 30,
+   "seconds": 1.2,
+   "near": "Puerto Leguízamo, Colombia"
+  },
+  {
+   "lon": -76.8785,
+   "lat": 5.2443,
+   "images": 14,
+   "full_cover": 14,
+   "seconds": 1.3,
+   "near": "Puerto Meluk, Colombia"
+  },
+  {
+   "lon": 99.7376,
+   "lat": 35.9128,
+   "images": 13,
+   "full_cover": 13,
+   "seconds": 1.5,
+   "near": "Heka, China"
+  },
+  {
+   "lon": 35.5862,
+   "lat": -9.2507,
+   "images": 16,
+   "full_cover": 16,
+   "seconds": 1.5,
+   "near": "Mlimba, Tanzania"
+  },
+  {
+   "lon": 49.8765,
+   "lat": 23.5688,
+   "images": 13,
+   "full_cover": 13,
+   "seconds": 1.6,
+   "near": "Abū Samrah, Qatar"
+  },
+  {
+   "lon": -77.9277,
+   "lat": 42.5833,
+   "images": 13,
+   "full_cover": 13,
+   "seconds": 1.6,
+   "near": "Nunda, New York, United States"
+  },
+  {
+   "lon": -102.8956,
+   "lat": 48.4276,
+   "images": 16,
+   "full_cover": 16,
+   "seconds": 1.6,
+   "near": "Tioga, North Dakota, United States"
+  },
+  {
+   "lon": 40.7724,
+   "lat": 38.6048,
+   "images": 32,
+   "full_cover": 32,
+   "seconds": 2.1,
+   "near": "Ağaçlı, Turkey"
+  },
+  {
+   "lon": 155.3398,
+   "lat": 50.2366,
+   "images": 27,
+   "full_cover": 27,
+   "seconds": 2.0,
+   "near": "Kasivobara, Russia"
+  },
+  {
+   "lon": -149.894,
+   "lat": 59.7907,
+   "images": 36,
+   "full_cover": 36,
+   "seconds": 2.3,
+   "near": "Seward, Alaska, United States"
+  },
+  {
+   "lon": 39.2068,
+   "lat": 14.4987,
+   "images": 16,
+   "full_cover": 16,
+   "seconds": 1.7,
+   "near": "Intich’o, Ethiopia"
+  },
+  {
+   "lon": -60.8762,
+   "lat": -38.854,
+   "images": 14,
+   "full_cover": 14,
+   "seconds": 2.0,
+   "near": "Coronel Dorrego, Argentina"
+  },
+  {
+   "lon": -109.8137,
+   "lat": 49.4836,
+   "images": 9,
+   "full_cover": 9,
+   "seconds": 1.7,
+   "near": "Maple Creek, Canada"
+  },
+  {
+   "lon": 117.9441,
+   "lat": 50.9478,
+   "images": 26,
+   "full_cover": 26,
+   "seconds": 1.5,
+   "near": "Aleksandrovskiy Zavod, Russia"
+  },
+  {
+   "lon": -86.8215,
+   "lat": 43.869,
+   "images": 13,
+   "full_cover": 13,
+   "seconds": 1.4,
+   "near": "Ludington, Michigan, United States"
+  },
+  {
+   "lon": -152.93,
+   "lat": 65.5267,
+   "images": 35,
+   "full_cover": 35,
+   "seconds": 2.2,
+   "near": null
+  },
+  {
+   "lon": 34.9567,
+   "lat": 6.8817,
+   "images": 16,
+   "full_cover": 16,
+   "seconds": 1.6,
+   "near": "Tēpī, Ethiopia"
+  },
+  {
+   "lon": 92.7132,
+   "lat": 25.5165,
+   "images": 27,
+   "full_cover": 27,
+   "seconds": 1.6,
+   "near": "Umrangso, India"
+  },
+  {
+   "lon": 117.0048,
+   "lat": 37.3399,
+   "images": 12,
+   "full_cover": 12,
+   "seconds": 1.9,
+   "near": "Shanghe, China"
+  },
+  {
+   "lon": 29.8296,
+   "lat": -12.497,
+   "images": 16,
+   "full_cover": 16,
+   "seconds": 1.8,
+   "near": "Kataba, Zambia"
+  },
+  {
+   "lon": 133.6347,
+   "lat": -21.7972,
+   "images": 14,
+   "full_cover": 14,
+   "seconds": 1.3,
+   "near": "Anmatjere, Australia"
+  },
+  {
+   "lon": 141.851,
+   "lat": -17.3279,
+   "images": 13,
+   "full_cover": 13,
+   "seconds": 1.0,
+   "near": "Normanton, Australia"
+  },
+  {
+   "lon": -1.5392,
+   "lat": 13.4044,
+   "images": 16,
+   "full_cover": 16,
+   "seconds": 1.3,
+   "near": "Kongoussi, Burkina Faso"
+  },
+  {
+   "lon": 77.8088,
+   "lat": 55.797,
+   "images": 28,
+   "full_cover": 28,
+   "seconds": 2.3,
+   "near": "Kuybyshev, Russia"
+  },
+  {
+   "lon": 82.9041,
+   "lat": 48.7952,
+   "images": 28,
+   "full_cover": 28,
+   "seconds": 1.9,
+   "near": "Kokpekty, Kazakhstan"
+  },
+  {
+   "lon": -119.7068,
+   "lat": 71.1159,
+   "images": 48,
+   "full_cover": 48,
+   "seconds": 4.7,
+   "near": null
+  },
+  {
+   "lon": 28.1834,
+   "lat": 44.9655,
+   "images": 33,
+   "full_cover": 33,
+   "seconds": 2.2,
+   "near": "Ostrov, Romania"
+  },
+  {
+   "lon": 3.3099,
+   "lat": 46.7394,
+   "images": 33,
+   "full_cover": 33,
+   "seconds": 2.3,
+   "near": "Dornes, France"
+  },
+  {
+   "lon": -95.4037,
+   "lat": 31.606,
+   "images": 16,
+   "full_cover": 16,
+   "seconds": 2.3,
+   "near": "Grapeland, Texas, United States"
+  },
+  {
+   "lon": 61.8656,
+   "lat": 60.1746,
+   "images": 37,
+   "full_cover": 37,
+   "seconds": 1.8,
+   "near": "Ous, Russia"
+  },
+  {
+   "lon": 77.8661,
+   "lat": 65.0006,
+   "images": 35,
+   "full_cover": 35,
+   "seconds": 2.1,
+   "near": "Tarko-Sale, Russia"
+  },
+  {
+   "lon": 11.3603,
+   "lat": 32.6583,
+   "images": 32,
+   "full_cover": 32,
+   "seconds": 1.9,
+   "near": "Zalţan, Libya"
+  },
+  {
+   "lon": 146.3532,
+   "lat": -25.031,
+   "images": 26,
+   "full_cover": 26,
+   "seconds": 1.5,
+   "near": "Blackall, Australia"
+  },
+  {
+   "lon": 35.4441,
+   "lat": 18.165,
+   "images": 32,
+   "full_cover": 30,
+   "seconds": 2.0,
+   "near": "Sinkat, Sudan"
+  },
+  {
+   "lon": 110.0593,
+   "lat": 23.7491,
+   "images": 14,
+   "full_cover": 14,
+   "seconds": 2.0,
+   "near": "Guiping, China"
+  },
+  {
+   "lon": 89.9874,
+   "lat": 39.9395,
+   "images": 14,
+   "full_cover": 14,
+   "seconds": 2.0,
+   "near": "Luobupo, China"
+  },
+  {
+   "lon": 83.7626,
+   "lat": 27.3036,
+   "images": 13,
+   "full_cover": 13,
+   "seconds": 1.8,
+   "near": "Nichlaul, India"
+  },
+  {
+   "lon": 75.8591,
+   "lat": 26.4987,
+   "images": 13,
+   "full_cover": 13,
+   "seconds": 1.8,
+   "near": "Banasthali, India"
+  },
+  {
+   "lon": 111.6525,
+   "lat": -7.0457,
+   "images": 14,
+   "full_cover": 14,
+   "seconds": 1.3,
+   "near": "Kedewan, Indonesia"
+  },
+  {
+   "lon": 116.1851,
+   "lat": 58.8425,
+   "images": 23,
+   "full_cover": 23,
+   "seconds": 1.6,
+   "near": "Kropotkin, Russia"
+  },
+  {
+   "lon": 146.9194,
+   "lat": -26.3035,
+   "images": 13,
+   "full_cover": 13,
+   "seconds": 1.9,
+   "near": "Charleville, Australia"
+  },
+  {
+   "lon": 9.2645,
+   "lat": 23.5491,
+   "images": 15,
+   "full_cover": 15,
+   "seconds": 1.7,
+   "near": "Djanet, Algeria"
+  },
+  {
+   "lon": 11.8787,
+   "lat": -17.812,
+   "images": 14,
+   "full_cover": 14,
+   "seconds": 1.8,
+   "near": "Iona, Angola"
+  },
+  {
+   "lon": -48.391,
+   "lat": -9.8062,
+   "images": 16,
+   "full_cover": 16,
+   "seconds": 1.7,
+   "near": "Lajeado, Brazil"
+  },
+  {
+   "lon": 98.683,
+   "lat": 13.1268,
+   "images": 12,
+   "full_cover": 12,
+   "seconds": 1.4,
+   "near": "Hta Min Ma Sar, Myanmar"
+  },
+  {
+   "lon": 14.7465,
+   "lat": 37.7845,
+   "images": 17,
+   "full_cover": 17,
+   "seconds": 1.4,
+   "near": "Bronte, Italy"
+  },
+  {
+   "lon": 38.58,
+   "lat": 57.5787,
+   "images": 28,
+   "full_cover": 28,
+   "seconds": 1.7,
+   "near": "Uglich, Russia"
+  },
+  {
+   "lon": 89.979,
+   "lat": 43.8942,
+   "images": 27,
+   "full_cover": 27,
+   "seconds": 1.7,
+   "near": "Qoren, China"
+  },
+  {
+   "lon": 80.7732,
+   "lat": 26.7893,
+   "images": 15,
+   "full_cover": 15,
+   "seconds": 1.7,
+   "near": "Kākori, India"
+  },
+  {
+   "lon": 102.7684,
+   "lat": 21.4547,
+   "images": 16,
+   "full_cover": 16,
+   "seconds": 1.9,
+   "near": "Dien Bien Phu, Vietnam"
+  },
+  {
+   "lon": 91.671,
+   "lat": 38.9452,
+   "images": 27,
+   "full_cover": 27,
+   "seconds": 1.8,
+   "near": "Huatugou, China"
+  },
+  {
+   "lon": 40.2119,
+   "lat": 6.4398,
+   "images": 34,
+   "full_cover": 34,
+   "seconds": 1.8,
+   "near": "Mena, Ethiopia"
+  },
+  {
+   "lon": 8.2197,
+   "lat": 18.7788,
+   "images": 17,
+   "full_cover": 17,
+   "seconds": 1.5,
+   "near": "Iferouâne, Niger"
+  },
+  {
+   "lon": 44.6159,
+   "lat": 5.757,
+   "images": 15,
+   "full_cover": 15,
+   "seconds": 1.5,
+   "near": "Fadhigaradle, Ethiopia"
+  },
+  {
+   "lon": 7.8258,
+   "lat": 47.4454,
+   "images": 16,
+   "full_cover": 16,
+   "seconds": 1.6,
+   "near": "Zunzgen, Switzerland"
+  },
+  {
+   "lon": 127.2103,
+   "lat": -25.928,
+   "images": 14,
+   "full_cover": 14,
+   "seconds": 1.5,
+   "near": "Warburton, Australia"
+  },
+  {
+   "lon": 102.3306,
+   "lat": 43.9423,
+   "images": 13,
+   "full_cover": 13,
+   "seconds": 1.4,
+   "near": "Saynshand, Mongolia"
+  },
+  {
+   "lon": 141.8503,
+   "lat": 58.8566,
+   "images": 33,
+   "full_cover": 25,
+   "seconds": 1.6,
+   "near": "Okhotsk, Russia"
+  },
+  {
+   "lon": 13.3787,
+   "lat": 17.9166,
+   "images": 17,
+   "full_cover": 17,
+   "seconds": 1.0,
+   "near": "Bilma, Niger"
+  },
+  {
+   "lon": 37.9734,
+   "lat": 2.1173,
+   "images": 17,
+   "full_cover": 17,
+   "seconds": 1.1,
+   "near": "Marsabit, Kenya"
+  },
+  {
+   "lon": 125.7425,
+   "lat": 9.2543,
+   "images": 13,
+   "full_cover": 13,
+   "seconds": 1.1,
+   "near": "Jagupit, Philippines"
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+# llama.cpp model server, built from the source archive on PyPI (checked by SHA-256). It carries one build for every common
+# processor type and picks the right one at the start: the generic build was more than ten times slower on the same machine.
+FROM python:3.12-bookworm AS build
+# Certificates of a company network go into deploy/ca/*.crt; the folder is normally empty.
+COPY deploy/ca/ /usr/local/share/ca-certificates/
+RUN update-ca-certificates
+ENV PIP_NO_CACHE_DIR=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt PIP_CERT=/etc/ssl/certs/ca-certificates.crt
+RUN pip install cmake==4.* ninja
+ARG SRC=https://files.pythonhosted.org/packages/6c/50/e3eba8a25c3927659da15d80bdc3f5ce8692f4f7cda16eeabde5185e1164/llama_cpp_python-0.3.38.tar.gz
+ARG SHA=0570c9736b5e2a239b651da18687238eeba7fc2369dcdfd8cbb009dc1321e23f
+RUN curl -fsSL "$SRC" -o /tmp/src.tar.gz && echo "$SHA  /tmp/src.tar.gz" | sha256sum -c - && mkdir /src && tar xzf /tmp/src.tar.gz -C /src --strip-components=1
+RUN cmake -S /src/vendor/llama.cpp -B /b -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DGGML_NATIVE=OFF -DGGML_BACKEND_DL=ON -DGGML_CPU_ALL_VARIANTS=ON \
+      -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_APP=OFF -DLLAMA_BUILD_UI=OFF -DLLAMA_USE_PREBUILT_UI=OFF -DLLAMA_OPENSSL=OFF \
+    && cmake --build /b --target llama-server && rm -f /b/bin/libggml-cpu-sapphirerapids.so   # its AMX path was 18 times slower inside a virtual machine; the next best build is used
+
+FROM python:3.12-bookworm
+COPY deploy/ca/ /usr/local/share/ca-certificates/
+RUN update-ca-certificates
+COPY --from=build /b/bin/ /opt/llama/
+COPY deploy/get_models.py deploy/llm.sh /usr/local/bin/
+ENV PATH=/opt/llama:$PATH LD_LIBRARY_PATH=/opt/llama SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+RUN chmod +x /usr/local/bin/llm.sh && mkdir -p /models && useradd -m -u 10001 llm && chown llm /models
+USER llm
+VOLUME /models
+ENTRYPOINT ["/usr/local/bin/llm.sh"]

@@ -1,0 +1,59 @@
+{
+ "intro": [
+  "The real local models wrote all texts: Qwen3-4B-Instruct-2507 (4-bit) and EmbeddingGemma 300M, on the 4 processor cores of the test machine. Test events and questions were drawn at random or by a fixed rule, and events that had been read while the text rules were written were left out.",
+  "**Who judged.** The AI coding assistant that was used to build this system read every sentence against its evidence. That is not an independent review, and nobody else has checked it. *Partly wrong* means that a number, date or place is right but the sentence says more than the evidence, for example \"steady decline\" when the value recovered. Possible reasons are marked as not confirmed in the app; *poor* reasons contradict the evidence or exclude something without support."
+ ],
+ "head": [
+  "Text",
+  "Texts",
+  "Factual statements",
+  "Right",
+  "Partly wrong",
+  "Possible reasons",
+  "Acceptable",
+  "Poor",
+  "Removed by the rule check"
+ ],
+ "rows": [
+  [
+   "Explanation of one event",
+   11,
+   57,
+   49,
+   8,
+   25,
+   21,
+   4,
+   0
+  ],
+  [
+   "Answer to a question",
+   17,
+   43,
+   41,
+   2,
+   6,
+   6,
+   0,
+   2
+  ],
+  [
+   "Report of the agent",
+   4,
+   14,
+   13,
+   1,
+   8,
+   6,
+   2,
+   5
+  ]
+ ],
+ "result": [
+  "**Questions.** 32 questions: 22 that the records can answer and 10 that they cannot, such as who owns the land. GeoPulse answered 17 of the 22. In 4 of the other 5 the search had found right records, but the model said that it had no answer. In the last one the search did not bring up the right record. It refused all 10 questions that cannot be answered. An answer took 88 seconds in the middle case.",
+  "**Same model without evidence.** Asked the same questions without the search, it named none of the places in the 16 questions about places and events. It invented a land owner, placed Manhattan at the Great Lakes and called 2025 the future. For 10 of the 11 events it named a likely cause, such as population growth or a building permit, that nothing in the data supports.",
+  "**What is not good.** About one in seven factual sentences of the explanations says a little too much. The rule check finds wrong numbers, dates, directions and sources, but not such wording. The agent once called a place open land before, although the land-cover map already showed buildings.",
+  "**What changed during the test.** Reading the texts led to two new checks: a sentence may not name a source that its evidence does not come from, and a sentence about one event may not use numbers of another. The table shows the same texts after these checks. They removed 4 statements, all wrong. The first agent run looked at the largest events instead of those the question was about, and the first answers were refused or removed although they were right. The events for the question are now chosen by rule, the model writes its statements before it decides whether it can answer, and long lists of places keep their sources. The answers were then tested again with newly drawn questions. The agent questions are the same as before, because there is one for each region, so the agent result is probably a little too good. A report took between 4.5 and 7 minutes.",
+  "<sub>Files: `experiments/platform/results/rag/` (all texts with evidence; earlier runs in `development_round/`). Script: `experiments/platform/exp_d_rag.py`.</sub>"
+ ]
+}

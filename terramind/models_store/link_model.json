@@ -1,0 +1,30 @@
+{
+ "version": "link-logit-v1",
+ "features": [
+  "iou",
+  "overlap_of_smaller",
+  "log_distance",
+  "gap_years",
+  "log_area_ratio",
+  "same_signal"
+ ],
+ "coef": [
+  -3.53463,
+  3.17086,
+  -3.2672,
+  0.10549,
+  -0.6595,
+  -1.12471
+ ],
+ "intercept": 6.28168,
+ "pairs": 5185,
+ "positives": 580,
+ "loao_auc": 0.9835194129319704,
+ "auc_distance_only": 0.9837382530233255,
+ "threshold": 0.94,
+ "merge_threshold": 0.99,
+ "auto_merge": false,
+ "search_m": 60,
+ "max_extent_m": 1500,
+ "chosen_on": "SpaceNet 7 validation areas"
+}

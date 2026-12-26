@@ -1,178 +1,144 @@
-# TerraMind — ROI Change Intelligence Prototype (v0.4.1)
+# GeoPulse
 
-**TerraMind: An Evidence-Grounded Agentic Platform for Continuous Multi-Temporal Geospatial Change Intelligence.**
+GeoPulse is a web platform that finds changes on the ground in free satellite images and keeps track of them over time. It was developed as a final-year engineering project in Artificial Intelligence and Data Science in Pune, India.
 
-This repository is the runnable prototype. It turns repeated satellite observations of a Region of Interest (ROI) into
-**persistent, provenance-linked Change Events**:
+Most change-detection tools compare two images and return a map of changed pixels. That map has no memory. If a quarry grows in 2021, rests in 2022 and grows again in 2024, three maps show three unrelated patches, and somebody has to notice that they are the same place. GeoPulse stores the place itself. Detections from many dates are linked into a *Change Event*, which keeps its outline, the period in which the change began, the images behind it and its history.
 
-```
-ROI + period ─► catalogue search (every observation) ─► de-duplication & quality ─► temporal sampling
-            ─► cloud-masked index stack on a common grid ─► index time series ─► pairwise change
-            ─► vector detections ─► Change Event association (create / update / merge / split) ─► report
-```
+This makes one step decisive: is a new detection part of a known place, or a new one? The research part of the project tests that step against data labelled by people.
 
-It is a research prototype. Change categories are **spectral signals** (e.g. *vegetation-loss signal*), not verified
-land-use classes or causes, and the evidence score is an **uncalibrated heuristic**, not an accuracy.
+![Navi Mumbai airport area in March 2019 and January 2026](docs/screenshots/compare_dates.jpg)
+*Two Sentinel-2 images of the Navi Mumbai airport area in GeoPulse, March 2019 and January 2026. Contains modified Copernicus Sentinel data.*
 
-## What works in v0.4.0
+GeoPulse is a research prototype. It is not ready for production use, and its results have been checked against reference data only for some kinds of change and some places.
 
-| Area | Capability |
-|---|---|
-| ROI | Presets, bounding box, **draw polygon/rectangle on the map**, **GeoJSON upload**, saved ROIs, watchlist |
-| Imagery | Microsoft Planetary Computer STAC: **Sentinel-2 L2A** (10 m) and **Landsat C2 L2** (30 m); all observations in the period (pagination, ≤500) |
-| Second provider | **Copernicus Data Space Ecosystem** (official EU service, free account with any email): Sentinel-2 L2A search (public) and analysis (with your free S3 keys), full original product download (with your account), **Sentinel-1 GRD radar catalogue search** |
-| Quality | Scene cloud filter, pixel masks (S2 SCL / Landsat QA_PIXEL), ROI coverage, duplicate/reprocessed item removal, same-day tile mosaicking, gap report |
-| Radiometry | Sentinel-2 processing-baseline ≥04.00 **−1000 DN offset corrected** (v0.2 bug), Landsat scale/offset |
-| Indices | NDVI, NDWI, MNDWI, NDBI — only where the sensor has the bands |
-| Change | Consecutive / baseline / first-vs-last comparisons, signed loss/gain maps, season-gap warnings, polygonised detections |
-| Detailed results view (v0.4.0) | Seven sections after every run: **Overview** (five headline numbers, short *key findings* computed from the results, time series), **Map** (image capture date with Prev/Next, natural / false colour / index layers, change since previous image or earlier date A, change outlines, **click-to-inspect** location details, **animated playback**), **Compare Dates** (side by side with EARLIER/LATER labels, swipe, difference map, change strength, change classes; image timeline showing used / skipped / not-selected images and empty quarters; several dates at once; *when did each place change?*), **Statistics**, **Area-wise Insights** (3 × 3 or 5 × 5 parts) , **Data Sources & Methods** and **Image Pairs**. Every map and chart has a legend table that follows the index, dates, change levels and colour scheme; tooltips explain NDVI/NDWI, cloud coverage and resolution |
-| Multi-temporal maps | **Map timeline** with date slider (true/false colour, index maps, change since previous date) and a **"when did each place change?"** map (most recent / first change period, number of changes) with per-period charts |
-| Comparison | **Any two dates side by side** on synchronised maps; decrease / increase / unchanged / not-comparable areas and %, median change, Δ histogram, **3 × 3 sector (region-wise) statistics and map**, all-index table, plain-language findings, JSON / GeoTIFF export |
-| Events | Versioned schema (1.0), explicit spatial/temporal/category association, ambiguity flags, lifecycle, review, merge, split, hypotheses, evidence, audit history, SQLite storage |
-| Context | Impact Observatory 10 m annual land cover (2017–2023) for ROI / event polygons; OSM road length via ohsome API v2 (needs free key) |
-| Outputs | Map overlays, timelines, self-contained HTML report, run JSON, GeoJSON, GeoTIFF change mask |
+## What it can do
 
-See [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md) for the exact implemented / partial / pending list and test log.
+A user picks an area and a period. GeoPulse looks up Sentinel-2 and Sentinel-1 images in public archives, reads only the part it needs and compares the dates with up to three detectors: vegetation, water and built-up indices, a small neural network for new buildings, and radar change. The results appear on a map as events that can be opened, compared, reviewed, merged or split.
 
-## Windows + Anaconda installation (exact steps)
+![A new-construction event on the map](docs/screenshots/event_on_map.jpg)
+*One event with its images from before and after. The street map in the background is missing because the test computer could not reach the OpenStreetMap server.*
 
-1. Extract `TerraMind_MVP_v0.4.1.zip`, e.g. to `C:\Users\<you>\Documents\TerraMind_MVP`.
-2. Open **Anaconda Prompt** (Start menu → Anaconda Prompt). Do not use PowerShell for the first setup.
-3. Go to the folder:
-   ```bat
-   cd /d C:\Users\<you>\Documents\TerraMind_MVP
-   ```
-4. Create the environment (geospatial binaries from conda-forge, the rest from pip):
-   ```bat
-   conda env create -f environment.yml
-   conda activate terramind
-   ```
-   If `environment.yml` fails on your network, or Windows **Smart App Control** blocks the conda-forge DLLs
-   (`ImportError: DLL load failed ... An Application Control policy has blocked this file`), see the troubleshooting table.
-   Manual alternative:
-   ```bat
-   conda create -n terramind -c conda-forge python=3.11 rasterio pyproj shapely -y
-   conda activate terramind
-   python -m pip install --upgrade pip
-   pip install -r requirements.txt
-   ```
-5. (Optional) copy the config template and fill only what you need:
-   ```bat
-   copy .env.example .env
-   notepad .env
-   ```
-6. Run the tests (offline, about 10 s):
-   ```bat
-   python -m pytest -q
-   ```
-   Expected: `86 passed, 5 skipped` (the 5 skipped are opt-in live API tests).
-7. Check live connectivity to Planetary Computer (needs internet):
-   ```bat
-   python scripts\check_stac.py
-   ```
-8. Start the dashboard:
-   ```bat
-   streamlit run app.py
-   ```
-   Your browser opens `http://localhost:8501`.
+On top of the events there are forecasts, scheduled monitoring with alerts, reports, and a search with written answers. The written parts use a small language model that runs on the same computer.
 
-### Demo walkthrough (real imagery, ~5 minutes)
+The table shows how far each part has been tested. "Measured" means compared with reference data; "runs" means that it was used on real data without measuring how correct it is.
 
-1. Sidebar: area = *Preset → Akurdi / Pimpri*, period 2022-01-01 → today, Sentinel-2 L2A, cloud ≤ 20 %.
-2. **🛰️ Satellite Images** tab → *Search catalogue*. You see every acquisition date, cloud cover, ROI coverage, duplicates and data gaps.
-3. Choose *Least cloudy per year* and restrict months to **Nov–Feb** (dry season) to reduce phenology effects; 4–6 observations.
-4. **📈 Analysis & Comparison** → NDVI, threshold 0.20 → *Run multi-temporal analysis*. Then:
-   - **📊 Overview**: the five headline numbers, *Key findings* and the change legend.
-   - **🗺️ Map**: Prev / Next or pick an image capture date; switch natural / false colour / NDVI map; click a place for its values.
-   - **🔀 Compare Dates**: earlier date (A) vs later date (B) side by side, swipe, difference map; *When did each place change?*
-   - **📈 Statistics**, **🧭 Area-wise Insights**, **📚 Data Sources & Methods**, **📋 Image Pairs**.
-5. **🧭 Detected Changes** → inspect events, timeline and association decisions; move one to *analyzing*, add a hypothesis, attach land-cover context.
-6. **Reports** → download the HTML report (Print → Save as PDF if needed), run JSON and GeoJSON.
+| Part | State | Evidence |
+|---|---|---|
+| New buildings (neural network) | measured | 15 areas with labels made by people; finds about 3 of 10 labelled pixels |
+| Vegetation, water and radar change | runs | accuracy unknown for vegetation and water; radar did not help to find buildings |
+| Linking detections into events | measured | weaker than a tuned distance rule, see below |
+| Event forecast | measured | past dates in four regions |
+| Growth of built-up land | measured | past years; good in some regions, worse than "no change" in one of four |
+| Search | measured | 91 constructed questions |
+| Written answers, explanations, agent, assistant | experimental | small samples, not judged by independent people |
+| Monitoring and alerts | partly tested | single scheduled checks; no long run, no real mail server |
+| Use on a public server, use by real users | not tested | |
 
-Command-line alternative (writes `outputs/<run_id>/report.html`):
-```bat
-python scripts\run_investigation.py --preset akurdi --start 2022-01-01 --end 2026-11-30 --strategy best_per_year --months 11 12 1 2 --max-obs 5
+## How it is built
+
+```mermaid
+flowchart LR
+  UI["Web app<br/>Next.js, MapLibre"] --> API["API<br/>FastAPI"]
+  API --> DB[("SQLite and files<br/>events, jobs, rasters")]
+  DB <--> W["Worker<br/>jobs and scheduler"]
+  W --> SRC["Open data on AWS<br/>Sentinel-2, Sentinel-1, land cover"]
+  API --> AI["Language models<br/>llama.cpp, optional"]
+  W --> AI
 ```
 
-### Copernicus Data Space (second provider, free)
+The server is written in Python with FastAPI, Rasterio, NumPy, scikit-learn and ONNX Runtime; PyTorch is used only for training. The web app uses Next.js, React, TypeScript and MapLibre. Data is kept in one SQLite database.
 
-Catalogue search works immediately with no account. To analyse Copernicus pixels or download full products:
+More detail: [architecture](docs/architecture/ARCHITECTURE.md), [from image to event](docs/architecture/DATA_WORKFLOW.md), [the Change Event](docs/architecture/CHANGE_EVENT.md), [database](docs/architecture/DATABASE.md), [modules](docs/architecture/MODULES.md), [API](docs/api/API_REFERENCE.md).
 
-1. Register at <https://dataspace.copernicus.eu/> (any email, including a personal one).
-2. Create S3 keys at <https://eodata-s3keysmanager.dataspace.copernicus.eu/> → *Add credentials* (the secret is shown once).
-3. Put them in your local `.env` (never in a chat, email or commit):
-   ```
-   CDSE_S3_ACCESS_KEY=...
-   CDSE_S3_SECRET_KEY=...
-   CDSE_USERNAME=...        (only for full product downloads)
-   CDSE_PASSWORD=...
-   ```
-4. Check, stage by stage (tells you exactly what is missing):
-   ```bat
-   python scripts\check_copernicus.py
-   ```
-5. In the dashboard choose *Sentinel-2 L2A via Copernicus Data Space* under **Satellite images** and use the normal
-   workflow. The **🇪🇺 Copernicus** tab shows key status, Sentinel-1 radar scenes and product downloads.
-   CLI: `python scripts\run_investigation.py --preset akurdi --sensor sentinel-2-l2a-cdse ...`
+## Try it
 
-### Optional live API tests
-```bat
-set TERRAMIND_LIVE_TESTS=1
-python -m pytest tests\live -v
-```
-ohsome live tests need `OHSOME_API_KEY`; Copernicus pixel/login tests need the `CDSE_*` values (public search runs without them).
+With Docker (16 GB of memory and about 60 GB of disk for everything; 8 GB of memory without the language models):
 
-### Troubleshooting
-
-| Symptom | Fix |
-|---|---|
-| `conda activate` fails in PowerShell | Use Anaconda Prompt, or run `conda init powershell` once and reopen. |
-| `DLL load failed ... Application Control policy has blocked this file` (Windows 11 Smart App Control) | Do not turn Smart App Control off. Inside the env, replace the blocked conda-forge builds with signed PyPI wheels: `pip install --force-reinstall rasterio==1.4.4 shapely==2.2.0 pyproj==3.7.2 pandas==2.2.3 matplotlib==3.9.4 numpy==2.2.6 Pillow==12.3.0` then `pip install -r requirements.txt`. Verified on a Windows 11 laptop on 4 Dec 2026. |
-| `ImportError: DLL load failed` for rasterio/pyproj | Recreate the env; install rasterio/pyproj/shapely from **conda-forge** before `pip install -r requirements.txt`; never mix `pip install rasterio` into a conda env that already has GDAL. |
-| `Catalogue search failed` / SSL / timeout | Check internet/proxy/firewall to `planetarycomputer.microsoft.com` and `*.blob.core.windows.net`. Corporate proxies may need `set HTTPS_PROXY=...`. |
-| Analysis is slow | Use a smaller ROI, fewer observations, or a 20/30 m analysis cell. Each observation reads 5–7 COG windows. |
-| `Fewer than two observations had enough clear pixels` | Raise the cloud limit, lower *Min clear fraction*, change months. |
-| Map overlays look misplaced | Overlays are reprojected to Web Mercator; if the basemap is missing, check internet access to OSM/Esri tiles. |
-| *Run multi-temporal analysis* is disabled with a "search again" warning | The ROI, dates, source or cloud limit changed after the last catalogue search. Search again in **🛰️ Satellite Images** (observations from one source cannot be analysed with another). |
-| ohsome: `requires an API key` | Create a free key at https://account.heigit.org/ and set `OHSOME_API_KEY` in `.env`. |
-| Copernicus: `needs free S3 keys` | Add `CDSE_S3_ACCESS_KEY` / `CDSE_S3_SECRET_KEY` to `.env` and restart. HTTP 403 on reads: keys expired (set a longer expiry in the key manager) or quota reached. |
-| Copernicus login HTTP 401 `invalid_grant` | Wrong `CDSE_USERNAME`/`CDSE_PASSWORD`, or two-factor login is on: use `check_copernicus.py --totp` / the 2FA field in the app. |
-
-## Repository map
-
-```
-app.py                         Streamlit dashboard (8 tabs, rendered lazily; results view has 7 sections)
-terramind/
-  config.py                    typed settings from env/.env (no secrets stored)
-  models.py                    provider-independent Observation / ROI
-  geo.py                       ROI validation, area, IoU, distances, CRS
-  sensors.py                   sensor profiles: bands, scaling, masks, indices
-  stac_service.py              STAC search (any provider), dedup, sampling, gaps
-  copernicus_service.py        Copernicus Data Space: STAC, S3 pixel access, login, product download, Sentinel-1 search
-  raster_analysis.py           grid, COG window reads, masks, indices, comparisons
-  change_analysis.py           sequence loading, time series, pairs, detections
-  comparison.py                two-date comparison (classes, sectors, findings) and per-pixel change timeline
-  event_engine.py              Change Event Engine (association, lifecycle, merge/split)
-  event_store.py               SQLite persistence (events, history, ROIs, runs; v0.2 table kept)
-  workflow.py                  end-to-end investigation used by app + CLI
-  landcover_service.py         io-lulc annual land-cover context
-  ohsome_service.py            OSM history statistics (ohsome API v2)
-  results_view.py              detailed results view (overview, map, compare dates, statistics, area-wise, methods, pairs)
-  legends.py                   dynamic legend tables, index explanations and tooltips
-  visualization.py, reporting.py
-scripts/                       check_stac.py, check_copernicus.py, run_investigation.py
-tests/                         86 offline tests + tests/live (opt-in)
-docs/                          architecture, data sources, API integration, status, roadmap, evaluation, security, handbook PDF
+```bash
+git clone https://github.com/vaibhav2323-ai/Geopulse.git geopulse
+cd geopulse
+cp .env.example .env                       # set GEOPULSE_ADMIN_PASSWORD in this file
+docker compose up -d --build api worker    # leave out "api worker" to start the language models too
 ```
 
-## Documentation
+Without Docker, with Python 3.12 or 3.13 and Node.js 20.9 or newer:
 
-`docs/PROJECT_BRIEF.md` · `docs/ARCHITECTURE.md` · `docs/DATA_SOURCES.md` · `docs/API_INTEGRATION.md` ·
-`docs/IMPLEMENTATION_STATUS.md` · `docs/ROADMAP.md` · `docs/EVALUATION_PLAN.md` · `docs/SECURITY.md` ·
-`docs/AI_EXTENSION_PROTOCOL.md` · `AI_HANDOFF.md` · `CHANGELOG.md` · `docs/TerraMind_Implementation_Handbook_v0.4.pdf`
+```bash
+python -m venv .venv
+source .venv/bin/activate                  # Windows: .venv\Scripts\activate
+pip install -r requirements-core.txt
+cd frontend && npm ci && npm run build && cd ..
+uvicorn terramind_api.main:app --port 8000
+```
 
-## Attribution
+Then open http://localhost:8000. Sign in with the account from `.env`; without one, the server log shows a setup code for the first account. Search for a town or draw a rectangle and press **Find changes**. A small area takes a minute or more, because the images are read from the public archives. No account is needed for the satellite data.
 
-Sentinel-2: contains modified Copernicus Sentinel data. Landsat: courtesy of the U.S. Geological Survey.
-Land cover: Impact Observatory, Microsoft and Esri, CC-BY-4.0. OSM: © OpenStreetMap contributors (ODbL).
-Catalogue and access via Microsoft Planetary Computer and the Copernicus Data Space Ecosystem.
+Settings are listed in [CONFIGURATION.md](docs/setup/CONFIGURATION.md). The [deployment guide](docs/setup/DEPLOYMENT_GUIDE.md) covers backup, updates and common problems, and the [user guide](docs/guide/USER_GUIDE.md) explains the screens.
+
+To run the tests:
+
+```bash
+pip install -r requirements.txt
+python -m pytest
+cd frontend && npm run typecheck && npm run lint && npm test
+```
+
+The [verification report](docs/reports/VERIFICATION_REPORT.md) says what was run on this version, what was only partly tested and what was not.
+
+## Research results
+
+The linking study compares a learned link probability with a simple rule, "join everything closer than *x* metres", whose limit was tuned with the same care. The truth comes from people: building identities in SpaceNet 7 and outlines of construction sites in IARPA SMART. AssA is the association accuracy; 1 is perfect.
+
+| Method | Buildings, 44 areas | Construction sites, 20 areas |
+|---|---|---|
+| Tuned distance | 0.923 | **0.760** |
+| Learned link | **0.935** | 0.740 |
+| Difference, 95 % interval | 0.002 to 0.022 | −0.041 to 0.001 |
+| Link score used in the application | 0.910 | 0.529 |
+
+For buildings the learned link is slightly better. For construction sites it has no advantage, and its probabilities are too high. The best limit was 0 to 5 m for buildings but 80 m for construction sites. The most likely reason is that the two datasets mean different things by "one place".
+
+The study came after the application was finished. Neither the learned link nor the tuned rule is in GeoPulse yet, and the score it uses now is weaker than both. Replacing it is the first point of future work.
+
+Other measurements:
+
+- **New buildings.** Pixel F1 of 0.297 for the network in the application on 15 areas, against 0.033 for index rules. The networks of the study reached 0.368 on 60 areas. These are different tests and not an improvement from one to the other.
+- **Event forecasts.** Mean error of 0.072 over 10,398 past forecasts, against 0.082 for repeating last year's season. One year ahead the gain is small.
+- **Search.** 92 % of the relevant records were among the first ten.
+
+The [research overview](docs/research/README.md) explains questions, data, method and all results, including the negative ones. Code and result files are in [experiments/](experiments/README.md).
+
+## Limitations
+
+One pixel is 10 m wide, so small houses and narrow roads are mostly missed. Clouds, harvest and floods can look like change, and the start of a change is known only as a range between two images. GeoPulse can analyse almost any place on land, but that does not mean its results were checked there. The evidence score of an event is a rule of thumb and not a probability. Generated texts can be wrong even after the built-in check.
+
+A detection is a reason to look closer, not proof, and should not be the basis for a decision about a person or a property. All limits are listed in [LIMITATIONS.md](docs/research/LIMITATIONS.md).
+
+## Finding your way around
+
+```
+terramind/        analysis: image access, detectors, event engine, forecasts, search
+terramind_api/    web API, job queue, worker, assistant
+frontend/         web application
+experiments/      research code and saved results
+tests/            automatic tests, with synthetic images
+scripts/, deploy/ command line tools, server set-up
+docs/             documentation, see docs/README.md
+app.py            older Streamlit dashboard, kept for reference
+```
+
+The packages are called `terramind` because that was the first name of the project. They were not renamed, so that older databases and scripts keep working.
+
+## Maintainer and credits
+
+This repository is owned and maintained by Vaibhav Langoo ([vaibhav2323-ai](https://github.com/vaibhav2323-ai)).
+
+The project is described in the thesis *GeoPulse: An Agentic Platform for Continuous Multi-Temporal Geospatial Change Intelligence* by Vaibhav Langoo, Manas Pardeshi, Aditya Gabale and Atharva Tudamwar, supervised by Sunayana Sutar, Assistant Professor, at the Department of Artificial Intelligence and Data Science, Dr. D. Y. Patil Institute of Engineering, Management & Research, Akurdi, Pune. The thesis itself is not part of this repository.
+
+An AI coding assistant was used for coding, testing, running experiments and documentation. [AI_USE.md](docs/AI_USE.md) describes what the project records show, and which AI models are part of GeoPulse itself.
+
+GeoPulse builds on open data from the Copernicus programme, the SpaceNet partners, IARPA SMART, Impact Observatory and Esri, GeoNames, Natural Earth and OpenStreetMap contributors. Terms and credits are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Citation and licence
+
+To cite GeoPulse, use [CITATION.cff](CITATION.cff). No licence has been granted yet, so the code may be read but not reused without permission; see [LICENSING.md](docs/LICENSING.md).

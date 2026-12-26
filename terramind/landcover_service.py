@@ -1,11 +1,13 @@
 """Land-cover context from the Impact Observatory / Esri 10 m Annual LULC (io-lulc-annual-v02)
-on Microsoft Planetary Computer (CC-BY-4.0, annual maps 2017-2023 at the time of writing).
+(CC-BY-4.0), read from the public AWS bucket `io-10m-annual-lulc`, which holds the annual maps 2017-2025.
 
 Used as *contextual evidence* (what classes a candidate change area belonged to), not as
 ground truth: it is itself a model output with its own errors.
 """
 from __future__ import annotations
 
+from datetime import datetime, timezone
+from types import SimpleNamespace
 from typing import Any
 
 import numpy as np
@@ -18,11 +20,40 @@ CLASSES = {
     1: "Water", 2: "Trees", 4: "Flooded vegetation", 5: "Crops", 7: "Built area",
     8: "Bare ground", 9: "Snow/ice", 10: "Clouds", 11: "Rangeland",
 }
-FIRST_YEAR, LAST_YEAR = 2017, 2023
+FIRST_YEAR, LAST_YEAR = 2017, 2025  # checked in the bucket on 24 Dec 2026
 
 
 def nearest_year(year: int) -> int:
     return min(LAST_YEAR, max(FIRST_YEAR, year))
+
+
+class _Collection:
+    def __init__(self):
+        utc = timezone.utc
+        self.extent = SimpleNamespace(temporal=SimpleNamespace(intervals=[[datetime(FIRST_YEAR, 1, 1, tzinfo=utc), datetime(LAST_YEAR, 12, 31, tzinfo=utc)]]))
+
+
+class AwsLandcoverCatalog:
+    """The bucket has no catalogue service, but its file names follow the UTM sheet and the year. This answers the two
+    catalogue calls the land-cover code makes, so a STAC catalogue can be passed in its place."""
+
+    def get_collection(self, _name: str) -> _Collection:
+        return _Collection()
+
+    def search(self, *, intersects: dict, datetime: str, **_ignored) -> Any:
+        from .geo import roi_bounds
+        from .growth_prediction import lulc_href
+
+        year = int(datetime[:4])
+        w, s, e, n = roi_bounds(intersects)
+        points = [((w + e) / 2, (s + n) / 2), (w, s), (w, n), (e, s), (e, n)]  # the sheet under the centre comes first
+        hrefs = list(dict.fromkeys(lulc_href(x, y, year) for x, y in points)) if FIRST_YEAR <= year <= LAST_YEAR else []
+        items = [SimpleNamespace(id=h.rsplit("/", 1)[1][:-4], assets={"data": SimpleNamespace(href=h)}) for h in hrefs]
+        return SimpleNamespace(items=lambda: iter(items))
+
+
+def open_landcover_catalog() -> AwsLandcoverCatalog:
+    return AwsLandcoverCatalog()
 
 
 def find_item(catalog: Any, geometry: dict, year: int):

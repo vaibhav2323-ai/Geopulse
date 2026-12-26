@@ -1,0 +1,34 @@
+# Configuration
+
+GeoPulse reads environment variables and a file `.env` in the project folder. Copy `.env.example` to `.env` and fill in what you need. `.env` is ignored by git and must never be committed.
+
+Nothing is required for a first test on your own computer. For a server, set at least the first four.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `GEOPULSE_ADMIN_USER`, `GEOPULSE_ADMIN_PASSWORD` | `admin`, empty | First account. With an empty password the server log shows a one-time setup code. |
+| `GEOPULSE_DOMAIN`, `GEOPULSE_PUBLIC_URL` | `localhost`, `http://localhost:8000` | Domain for the certificate, address used in alerts |
+| `TERRAMIND_JOB_WORKERS` | 1 | Analyses at the same time |
+| `GEOPULSE_SCHEDULER_SECONDS` | 30 | How often due monitoring checks are looked for |
+| `GEOPULSE_MAX_PATCHES` | 40 | Detections kept per image pair and signal |
+| `GEOPULSE_MAX_QUEUE` | 500 | Largest number of waiting jobs |
+| `GEOPULSE_ONLINE_GEOCODER` | on | `off` uses only the built-in place list |
+| `GEOPULSE_SMTP_*` | empty | Mail server for alerts |
+| `GEOPULSE_EMBEDDED_WORKER` | 1 | 0 when the worker runs as its own process |
+| `GEOPULSE_LLM_URL`, `GEOPULSE_EMBED_URL`, `GEOPULSE_LLM_KEY` | ports 8081 and 8082 on the same computer, empty | llama.cpp servers |
+| `GEOPULSE_AUTH` | on | `off` removes the sign-in. Only for tests on your own computer |
+| `GEOPULSE_CNN_THREADS` | 0 | Processor threads of the building network, 0 = automatic |
+| `TERRAMIND_DATA_DIR`, `TERRAMIND_DB_PATH` | `data`, `data/events.sqlite` | Storage |
+| `TERRAMIND_CORS_ORIGINS` | empty | Other web origins that may call the API |
+| `TERRAMIND_SERVE_FRONTEND`, `TERRAMIND_FRONTEND_DIR` | 1, `frontend/out` | Serve the built web app |
+| `TERRAMIND_MAX_ROI_KM2`, `TERRAMIND_MAX_GRID_DIMENSION`, `TERRAMIND_MAX_SEARCH_ITEMS` | 2500, 1400, 500 | Limits of one analysis |
+| `OHSOME_API_KEY` | empty | Optional OpenStreetMap history statistics (free key from HeiGIT) |
+| `CDSE_S3_ACCESS_KEY`, `CDSE_S3_SECRET_KEY`, `CDSE_USERNAME`, `CDSE_PASSWORD` | empty | Optional access to the Copernicus Data Space |
+
+The web app reads `NEXT_PUBLIC_TERRAMIND_API_URL` when it is built, and only needs it when it is hosted on another address than the API (`frontend/.env.example`).
+
+The research scripts use `GEOPULSE_RESEARCH_DATA` and `GEOPULSE_RESEARCH_RUNS`; see [experiments](../../experiments/README.md).
+
+## Services that need an account
+
+None for normal use. Sentinel-1, Sentinel-2, elevation and land-cover data are read from public AWS buckets without an account. The optional ohsome and Copernicus Data Space functions need your own free keys.

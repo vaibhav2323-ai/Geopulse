@@ -78,7 +78,7 @@ def build_html_report(
     lim = "".join(f"<li>{html.escape(x)}</li>" for x in STANDARD_LIMITATIONS)
     params_html = _table([{"parameter": k, "value": json.dumps(v, default=str) if isinstance(v, (dict, list)) else v} for k, v in params.items()])
     return f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"/><title>TerraMind ROI investigation – {html.escape(roi.get('name', 'ROI'))}</title>
+<html lang="en"><head><meta charset="utf-8"/><title>GeoPulse ROI investigation – {html.escape(roi.get('name', 'ROI'))}</title>
 <style>
 body{{font-family:Segoe UI,Roboto,Arial,sans-serif;margin:32px auto;max-width:1100px;color:#1d2733;line-height:1.45}}
 h1{{color:#0b3d62;margin-bottom:4px}} h2{{color:#0b3d62;border-bottom:2px solid #d6e2ee;padding-bottom:4px;margin-top:32px}}
@@ -89,8 +89,8 @@ figcaption{{font-size:.8em;color:#445}} .warn{{background:#fff6e5;border-left:4p
 .kpi{{display:inline-block;background:#eef4fa;border-radius:8px;padding:8px 14px;margin:4px;min-width:140px}}
 .kpi b{{display:block;font-size:1.3em;color:#0b3d62}}
 </style></head><body>
-<h1>TerraMind ROI investigation report</h1>
-<p class="muted">Generated {now} · TerraMind {__version__} · event schema {EVENT_SCHEMA_VERSION} · run {html.escape(run_id or '-')}</p>
+<h1>GeoPulse ROI investigation report</h1>
+<p class="muted">Generated {now} · GeoPulse {__version__} · event schema {EVENT_SCHEMA_VERSION} · run {html.escape(run_id or '-')}</p>
 <div class="warn">Research prototype output. Candidate change signals require analyst review; this report does not establish causes or verified land-use transitions.</div>
 <h2>1. ROI and parameters</h2>
 <p><b>{html.escape(roi.get('name', ''))}</b> · area ≈ {roi.get('area_km2', 0):.2f} km² · period {html.escape(str(roi.get('start')))} to {html.escape(str(roi.get('end')))}</p>

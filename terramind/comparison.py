@@ -91,7 +91,7 @@ def compare_two(
     signed = comp["signed_delta"]
     absd = np.abs(np.nan_to_num(signed))
     if moderate_threshold is not None:
-        moderate = valid & ~comp["changed_mask"] & (absd >= moderate_threshold)
+        moderate = comp["meaningful"] & ~comp["changed_mask"] & (absd >= moderate_threshold)
     else:
         moderate = np.zeros_like(valid)
     unchanged = valid & ~comp["changed_mask"] & ~moderate
@@ -110,7 +110,7 @@ def compare_two(
     if moderate_threshold is not None:
         class_defs.append(("moderate", f"Moderate change ({moderate_threshold:g} ≤ |Δ| < {threshold:g})", moderate))
     class_defs += [
-        ("unchanged", f"No significant change (|Δ| < {moderate_threshold if moderate_threshold is not None else threshold:g})", unchanged),
+        ("unchanged", f"No significant change (|Δ| < {moderate_threshold if moderate_threshold is not None else threshold:g}{', or no plants on both dates' if index == 'ndvi' else ''})", unchanged),
         ("not_comparable", "Not comparable (cloud/shadow/nodata in either date)", not_comparable),
     ]
     classes = []
@@ -215,7 +215,10 @@ def findings(summary: dict, sectors: list[dict], per_index: list[dict], classes:
     if s["median_before"] is not None and s["median_after"] is not None:
         direction = "fell" if s["median_change"] < 0 else "rose" if s["median_change"] > 0 else "stayed"
         pct_txt = f" ({s['pct_change_of_median']:+.1f}%)" if s["pct_change_of_median"] is not None else ""
-        out.append(f"The median {idx} over comparable pixels {direction} from {s['median_before']:.3f} to {s['median_after']:.3f}{pct_txt}.")
+        if direction == "stayed":
+            out.append(f"The median {idx} over comparable pixels was {s['median_before']:.3f} on both dates.")
+        else:
+            out.append(f"The median {idx} over comparable pixels {direction} from {s['median_before']:.3f} to {s['median_after']:.3f}{pct_txt}.")
     ranked = sorted([x for x in sectors if x["comparable_pct"] > 0], key=lambda x: x["changed_pct"], reverse=True)
     if ranked and ranked[0]["changed_pct"] > 0:
         top = ranked[0]

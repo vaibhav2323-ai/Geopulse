@@ -1,0 +1,788 @@
+{
+ "set": "test",
+ "n": 40,
+ "steps_right": 0.9,
+ "fields_right": 0.9622641509433962,
+ "fields": 53,
+ "all_right": 0.85,
+ "median_seconds": 4.4,
+ "slowest_seconds": 7.5,
+ "rows": [
+  {
+   "q": "What new construction happened in Pune between 2021 and 2024?",
+   "got": [
+    {
+     "tool": "show_changes",
+     "where": "named",
+     "place": "Pune",
+     "kinds": [
+      "building"
+     ],
+     "from": 2021,
+     "to": 2024
+    }
+   ],
+   "want": [
+    "show_changes"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 4.6
+  },
+  {
+   "q": "Any deforestation around Manaus since 2019?",
+   "got": [
+    {
+     "tool": "show_changes",
+     "where": "named",
+     "place": "Manaus",
+     "kinds": [
+      "vegetation"
+     ],
+     "from": 2019,
+     "to": 2026
+    }
+   ],
+   "want": [
+    "show_changes"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 4.5
+  },
+  {
+   "q": "list the biggest changes here",
+   "got": [
+    {
+     "tool": "rank_places",
+     "where": "selected",
+     "kinds": [
+      "building"
+     ],
+     "sort": "largest"
+    }
+   ],
+   "want": [
+    "show_changes"
+   ],
+   "tools_right": false,
+   "wrong_fields": {},
+   "seconds": 4.5
+  },
+  {
+   "q": "where did vegetation disappear first in this area",
+   "got": [
+    {
+     "tool": "rank_places",
+     "where": "selected",
+     "kinds": [
+      "vegetation"
+     ],
+     "sort": "first"
+    }
+   ],
+   "want": [
+    "show_changes"
+   ],
+   "tools_right": false,
+   "wrong_fields": {},
+   "seconds": 2.9
+  },
+  {
+   "q": "latest changes in Navi Mumbai please",
+   "got": [
+    {
+     "tool": "show_changes",
+     "where": "named",
+     "place": "Navi Mumbai",
+     "kinds": [
+      "building"
+     ],
+     "sort": "largest"
+    }
+   ],
+   "want": [
+    "show_changes"
+   ],
+   "tools_right": true,
+   "wrong_fields": {
+    "sort": "largest"
+   },
+   "seconds": 5.2
+  },
+  {
+   "q": "Did the lake in Bhopal shrink?",
+   "got": [
+    {
+     "tool": "show_changes",
+     "where": "named",
+     "place": "Bhopal",
+     "kinds": [
+      "water"
+     ]
+    }
+   ],
+   "want": [
+    "show_changes"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 4.5
+  },
+  {
+   "q": "Show radar changes from 2023",
+   "got": [
+    {
+     "tool": "show_changes",
+     "where": "selected",
+     "place": "Hinjawadi",
+     "kinds": [
+      "radar"
+     ],
+     "from": 2023,
+     "to": 2026
+    }
+   ],
+   "want": [
+    "show_changes"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 5.0
+  },
+  {
+   "q": "changes within 3 km of 32.73, 74.87 since 2021",
+   "got": [
+    {
+     "tool": "show_changes",
+     "where": "point",
+     "from": 2021,
+     "to": 2026,
+     "sort": "first",
+     "point": [
+      74.87,
+      32.73
+     ],
+     "km": 3.0
+    }
+   ],
+   "want": [
+    "show_changes"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 6.2
+  },
+  {
+   "q": "Which part of this region is growing fastest?",
+   "got": [
+    {
+     "tool": "rank_places",
+     "where": "selected",
+     "kinds": [
+      "building"
+     ],
+     "sort": "largest"
+    }
+   ],
+   "want": [
+    "rank_places"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 4.6
+  },
+  {
+   "q": "Rank the areas by lost vegetation",
+   "got": [
+    {
+     "tool": "rank_places",
+     "where": "world",
+     "kinds": [
+      "vegetation"
+     ],
+     "sort": "largest",
+     "every_days": 0
+    }
+   ],
+   "want": [
+    "rank_places"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 3.9
+  },
+  {
+   "q": "where is most construction going on",
+   "got": [
+    {
+     "tool": "rank_places",
+     "where": "selected",
+     "kinds": [
+      "building"
+     ],
+     "sort": "largest"
+    }
+   ],
+   "want": [
+    "rank_places"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 4.5
+  },
+  {
+   "q": "Compare 2020 and 2025",
+   "got": [
+    {
+     "tool": "compare_years",
+     "where": "selected",
+     "from": 2020,
+     "to": 2025
+    }
+   ],
+   "want": [
+    "compare_years"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 3.3
+  },
+  {
+   "q": "How does this year compare with 2021?",
+   "got": [
+    {
+     "tool": "compare_years",
+     "where": "selected",
+     "from": 2021,
+     "to": 2026
+    }
+   ],
+   "want": [
+    "compare_years"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 3.3
+  },
+  {
+   "q": "compare vegetation in Nashik over the last 4 years",
+   "got": [
+    {
+     "tool": "compare_years",
+     "where": "named",
+     "place": "Nashik",
+     "kinds": [
+      "vegetation"
+     ],
+     "from": 2022,
+     "to": 2026
+    }
+   ],
+   "want": [
+    "compare_years"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 4.7
+  },
+  {
+   "q": "Let me see satellite images of Dubai from 2018 and 2026",
+   "got": [
+    {
+     "tool": "show_pictures",
+     "where": "named",
+     "place": "Dubai",
+     "from": 2018,
+     "to": 2026
+    }
+   ],
+   "want": [
+    "show_pictures"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 4.1
+  },
+  {
+   "q": "show how this place looked before",
+   "got": [
+    {
+     "tool": "show_pictures",
+     "where": "selected",
+     "sort": "first"
+    }
+   ],
+   "want": [
+    "show_pictures"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 4.4
+  },
+  {
+   "q": "Are there other events like this one?",
+   "got": [
+    {
+     "tool": "similar_events",
+     "where": "selected"
+    }
+   ],
+   "want": [
+    "similar_events"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 1.8
+  },
+  {
+   "q": "has something comparable happened elsewhere",
+   "got": [
+    {
+     "tool": "similar_events",
+     "where": "selected",
+     "kinds": [
+      "building"
+     ]
+    }
+   ],
+   "want": [
+    "similar_events"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 3.7
+  },
+  {
+   "q": "How will the city look in 2030?",
+   "got": [
+    {
+     "tool": "predict",
+     "where": "selected",
+     "place": "Hinjawadi",
+     "years_ahead": 4
+    }
+   ],
+   "want": [
+    "predict"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 3.3
+  },
+  {
+   "q": "Predict urban growth of Indore for 3 years",
+   "got": [
+    {
+     "tool": "predict",
+     "where": "named",
+     "place": "Indore",
+     "kinds": [
+      "building"
+     ],
+     "years_ahead": 3
+    }
+   ],
+   "want": [
+    "predict"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 4.4
+  },
+  {
+   "q": "where will new buildings appear next",
+   "got": [
+    {
+     "tool": "predict",
+     "where": "selected",
+     "place": "Hinjawadi",
+     "kinds": [
+      "building"
+     ],
+     "years_ahead": 5
+    }
+   ],
+   "want": [
+    "predict"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 4.5
+  },
+  {
+   "q": "Keep an eye on this area and tell me every week",
+   "got": [
+    {
+     "tool": "monitor",
+     "where": "selected",
+     "every_days": 7
+    }
+   ],
+   "want": [
+    "monitor"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 2.2
+  },
+  {
+   "q": "Check Srinagar daily for new construction",
+   "got": [
+    {
+     "tool": "monitor",
+     "where": "named",
+     "place": "Srinagar",
+     "kinds": [
+      "building"
+     ],
+     "every_days": 1
+    }
+   ],
+   "want": [
+    "monitor"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 3.5
+  },
+  {
+   "q": "send me an alert when something changes here",
+   "got": [
+    {
+     "tool": "monitor",
+     "where": "selected",
+     "place": "Hinjawadi",
+     "every_days": 1
+    }
+   ],
+   "want": [
+    "monitor"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 3.1
+  },
+  {
+   "q": "Watch this site every 10 days",
+   "got": [
+    {
+     "tool": "monitor",
+     "where": "selected",
+     "every_days": 10
+    }
+   ],
+   "want": [
+    "monitor"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 2.3
+  },
+  {
+   "q": "Investigate this change",
+   "got": [
+    {
+     "tool": "investigate",
+     "where": "selected",
+     "kinds": [
+      "building"
+     ]
+    }
+   ],
+   "want": [
+    "investigate"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 3.9
+  },
+  {
+   "q": "find out why this happened and what belongs to it",
+   "got": [
+    {
+     "tool": "investigate",
+     "where": "selected",
+     "kinds": [
+      "building"
+     ],
+     "sort": "first"
+    }
+   ],
+   "want": [
+    "investigate"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 4.4
+  },
+  {
+   "q": "I need a PDF about Hinjawadi",
+   "got": [
+    {
+     "tool": "report",
+     "where": "named",
+     "place": "Hinjawadi"
+    }
+   ],
+   "want": [
+    "report"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 2.6
+  },
+  {
+   "q": "make a document with all results for my professor",
+   "got": [
+    {
+     "tool": "show_changes",
+     "where": "selected",
+     "place": "Hinjawadi"
+    },
+    {
+     "tool": "rank_places",
+     "where": "selected"
+    },
+    {
+     "tool": "compare_years",
+     "where": "selected",
+     "from": 2020,
+     "to": 2026,
+     "sort": "first",
+     "every_days": 30
+    }
+   ],
+   "want": [
+    "report"
+   ],
+   "tools_right": false,
+   "wrong_fields": {},
+   "seconds": 7.5
+  },
+  {
+   "q": "Run a new analysis of this area since 2018",
+   "got": [
+    {
+     "tool": "analyse",
+     "where": "selected",
+     "place": "Hinjawadi",
+     "from": 2018,
+     "to": 2026
+    }
+   ],
+   "want": [
+    "analyse"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 4.1
+  },
+  {
+   "q": "Scan Aurangabad for changes since 2022",
+   "got": [
+    {
+     "tool": "show_changes",
+     "where": "named",
+     "place": "Aurangabad",
+     "from": 2022,
+     "to": 2026
+    }
+   ],
+   "want": [
+    "analyse"
+   ],
+   "tools_right": false,
+   "wrong_fields": {},
+   "seconds": 4.8
+  },
+  {
+   "q": "what is the priority score",
+   "got": [
+    {
+     "tool": "answer",
+     "where": "world"
+    }
+   ],
+   "want": [
+    "answer"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 2.3
+  },
+  {
+   "q": "How accurate is the neural network?",
+   "got": [
+    {
+     "tool": "answer",
+     "where": "world"
+    }
+   ],
+   "want": [
+    "answer"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 2.2
+  },
+  {
+   "q": "why can radar see through clouds?",
+   "got": [
+    {
+     "tool": "answer",
+     "where": "world",
+     "sort": "first"
+    }
+   ],
+   "want": [
+    "answer"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 4.2
+  },
+  {
+   "q": "what are you working on right now",
+   "got": [
+    {
+     "tool": "status",
+     "where": "selected"
+    }
+   ],
+   "want": [
+    "status"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 1.9
+  },
+  {
+   "q": "Show construction in Nagpur since 2021 and predict its growth",
+   "got": [
+    {
+     "tool": "show_changes",
+     "where": "named",
+     "place": "Nagpur",
+     "kinds": [
+      "building"
+     ],
+     "from": 2021,
+     "to": 2026
+    },
+    {
+     "tool": "predict",
+     "where": "named",
+     "place": "Nagpur",
+     "kinds": [
+      "building"
+     ],
+     "from": 2021,
+     "to": 2026,
+     "years_ahead": 5
+    }
+   ],
+   "want": [
+    "show_changes",
+    "predict"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 6.8
+  },
+  {
+   "q": "Compare 2019 with 2024 and give me a report",
+   "got": [
+    {
+     "tool": "compare_years",
+     "where": "selected",
+     "from": 2019,
+     "to": 2024
+    },
+    {
+     "tool": "report",
+     "where": "selected",
+     "from": 2019,
+     "to": 2024
+    }
+   ],
+   "want": [
+    "compare_years",
+    "report"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 4.5
+  },
+  {
+   "q": "find similar changes and monitor this area monthly",
+   "got": [
+    {
+     "tool": "similar_events",
+     "where": "selected"
+    },
+    {
+     "tool": "monitor",
+     "where": "selected",
+     "kinds": [
+      "building"
+     ],
+     "every_days": 30
+    }
+   ],
+   "want": [
+    "similar_events",
+    "monitor"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 4.0
+  },
+  {
+   "q": "forest loss in Assam",
+   "got": [
+    {
+     "tool": "show_changes",
+     "where": "named",
+     "place": "Assam",
+     "kinds": [
+      "vegetation"
+     ]
+    }
+   ],
+   "want": [
+    "show_changes"
+   ],
+   "tools_right": true,
+   "wrong_fields": {},
+   "seconds": 4.6
+  },
+  {
+   "q": "new roads and buildings near Leh after 2022",
+   "got": [
+    {
+     "tool": "show_changes",
+     "where": "world",
+     "place": "Leh",
+     "kinds": [
+      "building",
+      "building"
+     ],
+     "from": 2022,
+     "to": 2026
+    }
+   ],
+   "want": [
+    "show_changes"
+   ],
+   "tools_right": true,
+   "wrong_fields": {
+    "kinds": [
+     "building",
+     "building"
+    ]
+   },
+   "seconds": 4.6
+  }
+ ]
+}

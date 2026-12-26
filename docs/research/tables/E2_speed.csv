@@ -1,0 +1,17 @@
+"With 200,000 events",Version 1.0,Version 1.1
+events in a city,59.9,50.6
+first page of all events,175.9,11.1
+count of all events,4.5,3.7
+events of one analysis,"20,334.8",3.3
+one event with history,0.7,0.8
+save one event,1.5,5.6
+search in a city,475.8,20.6
+search in the whole world,"1,213.4",23.9
+first search after a start (s),1.77,1.64
+vector memory_mb,614,205
+"map tile, whole world",not possible,138.1
+"map tile, city with outlines",not possible,298.5
+best events within 5 km,not possible,99.0
+best events of the world,not possible,118.4
+similar events,not possible,55.6
+"events per year, whole world",not possible,411.2

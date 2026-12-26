@@ -15,7 +15,7 @@ def test_reverse_geocode_parses_and_identifies_software_only():
     assert out["locality"] == "Akurdi" and out["country"] == "India" and again == out
     assert get.call_count == 1  # cached
     ua = get.call_args.kwargs["headers"]["User-Agent"]
-    assert ua.startswith("TerraMind") and "@" not in ua
+    assert ua.startswith("GeoPulse") and "@" not in ua
 
 
 def test_reverse_geocode_failure_returns_none():

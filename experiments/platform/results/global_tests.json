@@ -1,0 +1,605 @@
+[
+ {
+  "query": "Nairobi",
+  "land": "city",
+  "expected": "ok",
+  "search_ms": 7,
+  "detectors": [
+   "index",
+   "cnn",
+   "sar"
+  ],
+  "found": "Nairobi, Kenya",
+  "country_ok": true,
+  "country": "Kenya",
+  "lat": -1.28333,
+  "lon": 36.81667,
+  "http": 202,
+  "investigation_id": "INV-162B8D9EE8",
+  "error": null,
+  "status": "succeeded",
+  "message": "Analysis complete",
+  "seconds": null,
+  "images": 3,
+  "first": "2025-06-21",
+  "last": "2026-12-13",
+  "crs": "EPSG:32737",
+  "detections": 255,
+  "events": 227,
+  "detector_status": {
+   "cnn": [
+    "ok",
+    2,
+    null
+   ],
+   "sar": [
+    "ok",
+    2,
+    null
+   ]
+  }
+ },
+ {
+  "query": "São Paulo",
+  "land": "city",
+  "expected": "ok",
+  "search_ms": 12,
+  "detectors": [
+   "index",
+   "cnn"
+  ],
+  "found": "São Paulo, Brazil",
+  "country_ok": true,
+  "country": "Brazil",
+  "lat": -23.5475,
+  "lon": -46.63611,
+  "http": 202,
+  "investigation_id": "INV-7E87635642",
+  "error": null,
+  "status": "succeeded",
+  "message": "Analysis complete",
+  "seconds": null,
+  "images": 2,
+  "first": "2025-06-04",
+  "last": "2026-01-10",
+  "crs": "EPSG:32723",
+  "detections": 80,
+  "events": 78,
+  "detector_status": {
+   "cnn": [
+    "ok",
+    1,
+    null
+   ]
+  }
+ },
+ {
+  "query": "東京",
+  "land": "city",
+  "expected": "ok",
+  "search_ms": 5,
+  "detectors": [
+   "index",
+   "cnn"
+  ],
+  "found": "Tokyo, Japan",
+  "country_ok": true,
+  "country": "Japan",
+  "lat": 35.6895,
+  "lon": 139.69171,
+  "http": 202,
+  "investigation_id": "INV-FCF5DA3ED3",
+  "error": null,
+  "status": "succeeded",
+  "message": "Analysis complete",
+  "seconds": null,
+  "images": 3,
+  "first": "2025-06-17",
+  "last": "2026-11-27",
+  "crs": "EPSG:32654",
+  "detections": 84,
+  "events": 80,
+  "detector_status": {
+   "cnn": [
+    "ok",
+    2,
+    null
+   ]
+  }
+ },
+ {
+  "query": "Dubai",
+  "land": "coastal city",
+  "expected": "ok",
+  "search_ms": 5,
+  "detectors": [
+   "index",
+   "cnn"
+  ],
+  "found": "Dubai, United Arab Emirates",
+  "country_ok": true,
+  "country": "United Arab Emirates",
+  "lat": 25.07725,
+  "lon": 55.30927,
+  "http": 202,
+  "investigation_id": "INV-6BEB3495D0",
+  "error": null,
+  "status": "succeeded",
+  "message": "Analysis complete",
+  "seconds": null,
+  "images": 2,
+  "first": "2025-06-16",
+  "last": "2026-02-21",
+  "crs": "EPSG:32640",
+  "detections": 68,
+  "events": 65,
+  "detector_status": {
+   "cnn": [
+    "ok",
+    1,
+    null
+   ]
+  }
+ },
+ {
+  "query": "Lagos",
+  "land": "coastal city",
+  "expected": "ok",
+  "search_ms": 6,
+  "detectors": [
+   "index",
+   "sar"
+  ],
+  "found": "Lagos, Nigeria",
+  "country_ok": true,
+  "country": "Nigeria",
+  "lat": 6.45407,
+  "lon": 3.39467,
+  "http": 202,
+  "investigation_id": "INV-D9053BF861",
+  "error": null,
+  "status": "succeeded",
+  "message": "Radar analysis complete",
+  "seconds": null,
+  "detector_status": {
+   "sar": [
+    "ok",
+    2,
+    null
+   ]
+  }
+ },
+ {
+  "query": "Berlin",
+  "land": "city",
+  "expected": "ok",
+  "search_ms": 13,
+  "detectors": [
+   "index",
+   "cnn",
+   "sar"
+  ],
+  "found": "Berlin, Germany",
+  "country_ok": true,
+  "country": "Germany",
+  "lat": 52.52437,
+  "lon": 13.41053,
+  "http": 202,
+  "investigation_id": "INV-D09BD2BB5E",
+  "error": null,
+  "status": "succeeded",
+  "message": "Analysis complete",
+  "seconds": null,
+  "images": 2,
+  "first": "2025-06-14",
+  "last": "2026-03-18",
+  "crs": "EPSG:32633",
+  "detections": 127,
+  "events": 108,
+  "detector_status": {
+   "cnn": [
+    "ok",
+    1,
+    null
+   ],
+   "sar": [
+    "ok",
+    1,
+    null
+   ]
+  }
+ },
+ {
+  "query": "Sydney",
+  "land": "coastal city",
+  "expected": "ok",
+  "search_ms": 13,
+  "detectors": [
+   "index"
+  ],
+  "found": "Sydney, Australia",
+  "country_ok": true,
+  "country": "Australia",
+  "lat": -33.86785,
+  "lon": 151.20732,
+  "http": 202,
+  "investigation_id": "INV-6FC3D6485B",
+  "error": null,
+  "status": "succeeded",
+  "message": "Analysis complete",
+  "seconds": null,
+  "images": 2,
+  "first": "2025-06-22",
+  "last": "2026-01-08",
+  "crs": "EPSG:32756",
+  "detections": 40,
+  "events": 37,
+  "detector_status": {}
+ },
+ {
+  "query": "-9.95, -63.05",
+  "land": "tropical forest edge, Rondônia, Brazil",
+  "expected": "ok",
+  "search_ms": 7,
+  "detectors": [
+   "index"
+  ],
+  "found": "-9.95000, -63.05000 (near Ariquemes, Brazil)",
+  "country_ok": true,
+  "country": "Brazil",
+  "lat": -9.95,
+  "lon": -63.05,
+  "http": 202,
+  "investigation_id": "INV-155F8AA04A",
+  "error": null,
+  "status": "succeeded",
+  "message": "Analysis complete",
+  "seconds": null,
+  "images": 2,
+  "first": "2025-06-28",
+  "last": "2026-03-22",
+  "crs": "EPSG:32720",
+  "detections": 40,
+  "events": 39,
+  "detector_status": {}
+ },
+ {
+  "query": "42.03, -93.62",
+  "land": "farmland, Iowa, USA",
+  "expected": "ok",
+  "search_ms": 10,
+  "detectors": [
+   "index"
+  ],
+  "found": "42.03000, -93.62000 (near Ames, Iowa, United States)",
+  "country_ok": true,
+  "country": "United States",
+  "lat": 42.03,
+  "lon": -93.62,
+  "http": 202,
+  "investigation_id": "INV-DDD3F80778",
+  "error": null,
+  "status": "succeeded",
+  "message": "Analysis complete",
+  "seconds": null,
+  "images": 3,
+  "first": "2025-06-19",
+  "last": "2026-10-17",
+  "crs": "EPSG:32615",
+  "detections": 80,
+  "events": 74,
+  "detector_status": {}
+ },
+ {
+  "query": "30.90, 75.85",
+  "land": "farmland, Punjab, India",
+  "expected": "ok",
+  "search_ms": 4,
+  "detectors": [
+   "index"
+  ],
+  "found": "30.90000, 75.85000 (near Ludhiana, India)",
+  "country_ok": true,
+  "country": "India",
+  "lat": 30.9,
+  "lon": 75.85,
+  "http": 202,
+  "investigation_id": "INV-2AAFDCC89B",
+  "error": null,
+  "status": "succeeded",
+  "message": "Analysis complete",
+  "seconds": null,
+  "images": 3,
+  "first": "2025-06-10",
+  "last": "2026-10-18",
+  "crs": "EPSG:32643",
+  "detections": 80,
+  "events": 64,
+  "detector_status": {}
+ },
+ {
+  "query": "48.30, 8.15",
+  "land": "forest, Black Forest, Germany",
+  "expected": "ok",
+  "search_ms": 5,
+  "detectors": [
+   "index"
+  ],
+  "found": "48.30000, 8.15000 (near Hausach, Germany)",
+  "country_ok": true,
+  "country": "Germany",
+  "lat": 48.3,
+  "lon": 8.15,
+  "http": 202,
+  "investigation_id": "INV-E9CFEAD6A8",
+  "error": null,
+  "status": "succeeded",
+  "message": "Analysis complete",
+  "seconds": null,
+  "images": 3,
+  "first": "2025-06-29",
+  "last": "2026-11-14",
+  "crs": "EPSG:32632",
+  "detections": 80,
+  "events": 76,
+  "detector_status": {}
+ },
+ {
+  "query": "36.15, -114.40",
+  "land": "lake, Lake Mead, USA",
+  "expected": "ok",
+  "search_ms": 5,
+  "detectors": [
+   "index"
+  ],
+  "found": "36.15000, -114.40000 (near Meadview, Arizona, United States)",
+  "country_ok": true,
+  "country": "United States",
+  "lat": 36.15,
+  "lon": -114.4,
+  "http": 202,
+  "investigation_id": "INV-169E7E6463",
+  "error": null,
+  "status": "succeeded",
+  "message": "Analysis complete",
+  "seconds": null,
+  "images": 3,
+  "first": "2025-06-28",
+  "last": "2026-10-01",
+  "crs": "EPSG:32611",
+  "detections": 80,
+  "events": 71,
+  "detector_status": {}
+ },
+ {
+  "query": "24.20, 23.30",
+  "land": "desert and oasis, Kufra, Libya",
+  "expected": "ok",
+  "search_ms": 4,
+  "detectors": [
+   "index"
+  ],
+  "found": "24.20000, 23.30000 (near Al Jawf, Libya)",
+  "country_ok": true,
+  "country": "Libya",
+  "lat": 24.2,
+  "lon": 23.3,
+  "http": 202,
+  "investigation_id": "INV-83681156F0",
+  "error": null,
+  "status": "succeeded",
+  "message": "Analysis complete",
+  "seconds": null,
+  "first_attempt": {
+   "investigation_id": "INV-F3C751AF19",
+   "error": {
+    "code": "insufficient_observations",
+    "message": "Not enough satellite images were found for this area and period.",
+    "hint": "Widen the date range, allow more cloud cover, or choose a sampling option that keeps more images.",
+    "detail": "RuntimeError: Only 0 observation(s) available after filtering; at least 2 are required. Widen the date range, raise the cloud limit or change the sampling strategy."
+   },
+   "cause": "tile name search missed squares at the edge of a latitude band; fixed and run again"
+  },
+  "images": 3,
+  "first": "2025-06-02",
+  "last": "2026-10-08",
+  "crs": "EPSG:32634",
+  "detections": 80,
+  "events": 78,
+  "detector_status": {}
+ },
+ {
+  "query": "27.99, 86.92",
+  "land": "high mountains, Everest",
+  "expected": "ok",
+  "search_ms": 8,
+  "detectors": [
+   "index"
+  ],
+  "found": "27.99000, 86.92000 (near Lobuche, Nepal)",
+  "country_ok": true,
+  "country": "Nepal",
+  "lat": 27.99,
+  "lon": 86.92,
+  "http": 202,
+  "investigation_id": "INV-504CBDF0D1",
+  "error": null,
+  "status": "succeeded",
+  "message": "Analysis complete",
+  "seconds": null,
+  "images": 2,
+  "first": "2026-01-01",
+  "last": "2026-11-17",
+  "crs": "EPSG:32645",
+  "detections": 7,
+  "events": 7,
+  "detector_status": {}
+ },
+ {
+  "query": "Reykjavík",
+  "land": "city at 64° N",
+  "expected": "ok",
+  "search_ms": 5,
+  "detectors": [
+   "index",
+   "cnn"
+  ],
+  "found": "Reykjavík, Iceland",
+  "country_ok": true,
+  "country": "Iceland",
+  "lat": 64.13548,
+  "lon": -21.89541,
+  "http": 202,
+  "investigation_id": "INV-31D73C8DF2",
+  "error": null,
+  "status": "succeeded",
+  "message": "Analysis complete",
+  "seconds": null,
+  "images": 2,
+  "first": "2025-06-14",
+  "last": "2026-02-20",
+  "crs": "EPSG:32627",
+  "detections": 80,
+  "events": 50,
+  "detector_status": {
+   "cnn": [
+    "ok",
+    1,
+    null
+   ]
+  }
+ },
+ {
+  "query": "Longyearbyen",
+  "land": "Arctic town at 78° N",
+  "expected": "either",
+  "search_ms": 341,
+  "detectors": [
+   "index"
+  ],
+  "found": "Longyearbyen, Svalbard and Jan Mayen",
+  "country_ok": true,
+  "country": "Svalbard and Jan Mayen",
+  "lat": 78.22334,
+  "lon": 15.64689,
+  "http": 202,
+  "investigation_id": "INV-F38391E5FF",
+  "error": null,
+  "status": "succeeded",
+  "message": "Analysis complete",
+  "seconds": null,
+  "images": 3,
+  "first": "2025-06-20",
+  "last": "2026-07-29",
+  "crs": "EPSG:32633",
+  "detections": 79,
+  "events": 68,
+  "detector_status": {}
+ },
+ {
+  "query": "Suva",
+  "land": "island town near the date line",
+  "expected": "ok",
+  "search_ms": 19,
+  "detectors": [
+   "index"
+  ],
+  "found": "Suva, Fiji",
+  "country_ok": true,
+  "country": "Fiji",
+  "lat": -18.13683,
+  "lon": 178.42531,
+  "http": 202,
+  "investigation_id": "INV-B9CA0A755C",
+  "error": null,
+  "status": "succeeded",
+  "message": "Analysis complete",
+  "seconds": null,
+  "images": 2,
+  "first": "2025-06-26",
+  "last": "2026-03-08",
+  "crs": "EPSG:32760",
+  "detections": 40,
+  "events": 40,
+  "detector_status": {}
+ },
+ {
+  "query": "Ushuaia",
+  "land": "town at 55° S",
+  "expected": "ok",
+  "search_ms": 9,
+  "detectors": [
+   "index"
+  ],
+  "found": "Ushuaia, Argentina",
+  "country_ok": true,
+  "country": "Argentina",
+  "lat": -54.81084,
+  "lon": -68.31591,
+  "http": 202,
+  "investigation_id": "INV-A75CF6635B",
+  "error": null,
+  "status": "succeeded",
+  "message": "Analysis complete",
+  "seconds": null,
+  "images": 3,
+  "first": "2025-06-16",
+  "last": "2026-10-24",
+  "crs": "EPSG:32719",
+  "detections": 80,
+  "events": 68,
+  "detector_status": {}
+ },
+ {
+  "query": "-77.85, 166.70",
+  "land": "Antarctica, McMurdo",
+  "expected": "either",
+  "search_ms": 9,
+  "detectors": [
+   "index"
+  ],
+  "found": "-77.85000, 166.70000",
+  "country_ok": null,
+  "country": null,
+  "lat": -77.85,
+  "lon": 166.7,
+  "http": 202,
+  "investigation_id": "INV-F3795073AD",
+  "error": null,
+  "status": "succeeded",
+  "message": "Analysis complete",
+  "seconds": null,
+  "images": 2,
+  "first": "2025-09-28",
+  "last": "2026-03-07",
+  "crs": "EPSG:32758",
+  "detections": 40,
+  "events": 39,
+  "detector_status": {}
+ },
+ {
+  "query": "0.0, -140.0",
+  "land": "open Pacific Ocean",
+  "expected": "no_image",
+  "search_ms": 20,
+  "detectors": [
+   "index"
+  ],
+  "found": "0.00000, -140.00000",
+  "country_ok": null,
+  "country": null,
+  "lat": 0.0,
+  "lon": -140.0,
+  "http": 202,
+  "investigation_id": "INV-B4EBF9FFE7",
+  "error": {
+   "code": "insufficient_observations",
+   "message": "Not enough satellite images were found for this area and period.",
+   "hint": "Widen the date range, allow more cloud cover, or choose a sampling option that keeps more images.",
+   "detail": "RuntimeError: Only 0 observation(s) available after filtering; at least 2 are required. Widen the date range, raise the cloud limit or change the sampling strategy."
+  },
+  "status": "failed",
+  "message": "Not enough satellite images were found for this area and period.",
+  "seconds": null
+ }
+]

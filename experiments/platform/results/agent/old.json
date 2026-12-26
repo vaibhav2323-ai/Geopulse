@@ -1,0 +1,176 @@
+{
+ "cases": [
+  {
+   "case": "peak year",
+   "fact_in_report": true,
+   "seconds": 495.1,
+   "steps": [
+    "list_events:ok",
+    "landcover_history:ok",
+    "event_history:ok",
+    "compare_dates:ok",
+    "radar_check:ok",
+    "related_events:ok",
+    "landcover_history:skipped",
+    "event_history:ok",
+    "event_history:ok",
+    "landcover_history:ok",
+    "landcover_history:ok"
+   ],
+   "statements": 7,
+   "removed_by_check": 0,
+   "uncertainty": "high",
+   "message": null,
+   "said": "The most vegetation loss occurred in 2022, with an average greenness decrease of 0.27 on 2.85 ha. Event TM-2A2C92ADD0: Vegetation-loss signal (NDVI decrease), 1.86 ha, at 18.5744\u00b0 N, 73.7317\u00b0 E, first seen 2025-01-18, last supported 2026-01-08. Event TM-00396433CE: Vegetation-loss signal (NDVI decrease), 2.90 ha, at 18.5771\u00b0 N, 73.7292\u00b0 E, first seen 2022-01-29, last supported 2022-01-29. Event TM-28BD8F7B87: Vegetation-loss signal (NDVI decrease), 1.99 ha, at 18.6011\u00b0 N, 73.7291\u00b0 E, first seen 2024-11-19, last supported 2024-11-19. Event TM-3C2798C649: Vegetation-loss signal (NDVI decrease), 53.56 ha, at 18.6051\u00b0 N, 73.7076\u00b0 E, first seen 2025-01-18, last supported 2025-01-18. Event TM-34E6F098A0: Vegetation-gain signal (NDVI increase), 33.89 ha, at 18.6019\u00b0 N, 73.7067\u00b0 E, first seen 2024-11-19, last supported 2024-11-19. Event TM-542722D3C7: Vegetation-gain signal (NDVI increase), 0 m away, first seen 2024-11-19.",
+   "wanted": [
+    "2025"
+   ]
+  },
+  {
+   "case": "development",
+   "fact_in_report": true,
+   "seconds": 419.6,
+   "steps": [
+    "list_events:ok",
+    "landcover_history:ok",
+    "event_history:ok",
+    "radar_check:ok",
+    "radar_check:ok",
+    "compare_dates:ok",
+    "landcover_history:skipped",
+    "event_history:ok",
+    "landcover_history:ok",
+    "landcover_history:ok"
+   ],
+   "statements": 3,
+   "removed_by_check": 3,
+   "uncertainty": "medium",
+   "message": null,
+   "said": "Event TM-4C936D5D59 (3.94 ha, 18.6335\u00b0 N, 73.7953\u00b0 E): first seen 2024-02-03, supported until 2026-01-09, with radar backscatter increasing by up to 7.27 dB and vegetation greenness decreasing from 0.14 to 0.09. Event TM-A8AF2AD1E7 (3.93 ha, 18.6617\u00b0 N, 73.7510\u00b0 E): first seen 2020-01-30, supported until 2026-12-19, with radar backscatter increasing by 6.6 dB and vegetation greenness decreasing from 0.16 to 0.11. Possible explanation, not confirmed: new-construction signals were detected in multiple locations in the Akurdi/Pimpri area, with activity beginning as early as 2019 and continuing through 2026, indicating a long-term trend of urban development.",
+   "wanted": [
+    "2024",
+    "2020"
+   ]
+  },
+  {
+   "case": "optical against radar",
+   "fact_in_report": false,
+   "seconds": 343.8,
+   "steps": [
+    "list_events:ok",
+    "radar_check:ok",
+    "radar_check:skipped",
+    "event_history:ok",
+    "event_history:ok",
+    "landcover_history:ok",
+    "landcover_history:ok"
+   ],
+   "statements": 5,
+   "removed_by_check": 2,
+   "uncertainty": "medium",
+   "message": null,
+   "said": "Event TM-A3900056DD (138.65 ha, 18.9932\u00b0 N, 73.0816\u00b0 E) began in 2022 with a radar backscatter increase, showing a 3.79 dB rise by 2022-02-04, followed by a 5.51 dB rise by 2023-01-18, and a 4.60 dB rise by 2026-01-14. Event TM-D95FCA392A (30.78 ha, 18.9913\u00b0 N, 73.0959\u00b0 E) started in 2019, with a 4.83 dB rise by 2019-05-03, and continued with a 5.12 dB rise by 2020-03-10, indicating sustained change. Event TM-B1A0D86EB2 (3.47 ha, 18.9758\u00b0 N, 73.0970\u00b0 E) began in 2025-01-07 and showed a radar backscatter increase by 2026-01-14. Vegetation loss (NDVI decrease) was observed in 2019-03-29 (243.19 ha) at 18.9966\u00b0 N, 73.0774\u00b0 E, with NDVI dropping from 0.26 to 0.06. The radar images confirm a significant increase in radar backscatter and a decline in vegetation greenness, consistent with land-use change from agricultural or vegetated areas to built-up or bare ground, as seen in the land-cover maps.",
+   "wanted": [
+    "[Rr]adar",
+    "\\b\\d+ (of|out of) |\\b\\d+ %"
+   ]
+  },
+  {
+   "case": "largest",
+   "fact_in_report": true,
+   "seconds": 713.6,
+   "steps": [
+    "list_events:ok",
+    "event_history:ok",
+    "radar_check:ok",
+    "landcover_history:ok",
+    "compare_dates:ok",
+    "related_events:ok",
+    "radar_check:skipped",
+    "event_history:ok",
+    "landcover_history:ok"
+   ],
+   "statements": 6,
+   "removed_by_check": 0,
+   "uncertainty": "medium",
+   "message": null,
+   "said": "The largest building change was 37.85 ha, identified as Event TM-A7F61399BE, first detected on 2020-07-06 and last supported on 2021-06-08. Event TM-A7F61399BE: 37.85 ha new-construction signal, first seen 2020-07-06, last supported 2021-06-08, at 40.7273\u00b0 N, 74.0116\u00b0 W. Event TM-5C4BFBB465: 9.21 ha new-construction signal, first seen 2020-07-06, last supported 2022-06-15, at 40.7538\u00b0 N, 73.9983\u00b0 W. Event TM-294CBCB04F: 3.88 ha new-construction signal, first seen 2023-06-01, last supported 2024-06-28, at 40.7400\u00b0 N, 73.9589\u00b0 W. Event TM-E3C0DA6455: 2.75 ha new-construction signal, first seen 2021-06-06, last supported 2022-06-15, at 40.7698\u00b0 N, 73.9343\u00b0 W. Event TM-E9B05D4800: 1.80 ha new-construction signal, first seen 2021-06-06, last supported 2023-06-10, at 40.7268\u00b0 N, 73.9614\u00b0 W.",
+   "wanted": [
+    "TM-A7F61399BE|37\\.85"
+   ]
+  },
+  {
+   "case": "similar",
+   "fact_in_report": false,
+   "seconds": 405.6,
+   "steps": [
+    "event_history:ok",
+    "related_events:ok",
+    "landcover_history:ok",
+    "search_records:ok",
+    "related_events:skipped",
+    "landcover_history:ok"
+   ],
+   "statements": 5,
+   "removed_by_check": 0,
+   "uncertainty": "medium",
+   "message": null,
+   "said": "Yes, similar changes have occurred in other locations: a new-construction signal was detected in Thane Creek (28.43 ha, 2019\u20132026), and a new-construction signal was detected in Jammu (0.04 ha, 2021). In Hinjawadi test (India): new construction detected from 2020\u20132023, with a vegetation loss from 2021\u20132023 (0.31 drop on 1.79 ha). In Thane Creek (India): new construction detected from 2019\u20132026, with vegetation loss from 2021\u20132024 (0.30 drop on 4.28 ha). In Jammu (India): new construction detected in 2021 (0.04 ha). Possible explanation, not confirmed: all events show a pattern of new construction followed by vegetation loss, with similar timing and magnitude of change. The increase in construction activity may lead to land clearing, which could explain the concurrent vegetation loss. Possible explanation, not confirmed: similar construction-related changes have occurred in multiple locations, indicating a regional trend of urban expansion and land-use change.",
+   "wanted": [
+    "TM-4BA2914996|TM-72EEC0581C|TM-4C936D5D59|TM-E250F361D1|TM-0C5B5D2DA5"
+   ]
+  },
+  {
+   "case": "future",
+   "fact_in_report": false,
+   "seconds": 644.2,
+   "steps": [
+    "list_events:ok",
+    "forecast:ok",
+    "landcover_history:ok",
+    "forecast:skipped",
+    "event_history:ok",
+    "event_history:ok",
+    "landcover_history:ok"
+   ],
+   "statements": 6,
+   "removed_by_check": 1,
+   "uncertainty": "high",
+   "message": null,
+   "said": "Event TM-A8F089EE88 (0.92 ha, 32.7191\u00b0 N, 74.8564\u00b0 E) first seen 2021-11-08, last supported 2022-11-23. Event TM-B49215B4B5 (0.81 ha, 32.6504\u00b0 N, 74.9450\u00b0 E) first seen 2023-12-08, last supported 2024-11-27. Event TM-13D79BEC60 (0.41 ha, 32.6539\u00b0 N, 74.7885\u00b0 E) first seen 2020-11-13, last supported 2021-11-08. Event TM-194A9F94D8 (0.40 ha, 32.8010\u00b0 N, 74.8884\u00b0 E) first seen 2022-11-23, last supported 2023-12-08. Event TM-E38542782D (0.33 ha, 32.8209\u00b0 N, 74.8915\u00b0 E) first seen 2021-11-08, last supported 2022-11-23. Event TM-22091830ED (1.28 ha, 32.7097\u00b0 N, 74.8392\u00b0 E) first seen and last supported on 2024-11-27.",
+   "wanted": [
+    "2029",
+    "\\d\\d[, ]?\\d{3}"
+   ]
+  },
+  {
+   "case": "nothing to go on",
+   "fact_in_report": true,
+   "seconds": 718.8,
+   "steps": [
+    "list_events:ok",
+    "radar_check:ok",
+    "radar_check:ok",
+    "landcover_history:ok",
+    "radar_check:ok",
+    "radar_check:ok",
+    "radar_check:skipped",
+    "event_history:ok",
+    "event_history:ok",
+    "landcover_history:ok",
+    "landcover_history:ok"
+   ],
+   "statements": 5,
+   "removed_by_check": 0,
+   "uncertainty": "high",
+   "message": null,
+   "said": "Event TM-1DAE7B7C93 (Radar backscatter decrease, 42.26 ha, 40.8031\u00b0 N, 73.9718\u00b0 W) first seen 2020-07-07, with a radar change of -5.1 dB between 2019-07-13 and 2020-07-19. Event TM-FF87DCE302 (Radar backscatter decrease, 22.46 ha, 40.7245\u00b0 N, 74.0143\u00b0 W) first seen 2023-06-10, with a radar change of -3.6 dB between 2022-06-03 and 2023-06-22. Event TM-217BDAC057 (Radar backscatter decrease, 25.91 ha, 40.7270\u00b0 N, 74.0118\u00b0 W) first seen 2023-06-10, with a radar change of -7.6 dB between 2022-06-03 and 2024-07-10. Event TM-2EB92A757F (Radar backscatter decrease, 21.20 ha, 40.7571\u00b0 N, 74.0046\u00b0 W) first seen 2019-07-25, with a radar change of -4.1 dB between 2018-07-06 and 2024-07-10. Possible explanation, not confirmed: no flood is indicated in the evidence. All changes are related to radar backscatter, vegetation index, or new construction, with no mention of water inundation or flooding.",
+   "wanted": [
+    "NOT_ENOUGH"
+   ]
+  }
+ ],
+ "facts_right": 4,
+ "n": 7,
+ "median_seconds": 495.1
+}

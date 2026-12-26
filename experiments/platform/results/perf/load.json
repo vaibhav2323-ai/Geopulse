@@ -1,0 +1,42 @@
+{
+ "before": {
+  "1": {
+   "requests_per_second": 162.9,
+   "median_ms": 3,
+   "p95_ms": 15,
+   "errors": 0
+  },
+  "10": {
+   "requests_per_second": 184.6,
+   "median_ms": 51,
+   "p95_ms": 89,
+   "errors": 0
+  },
+  "50": {
+   "requests_per_second": 178.8,
+   "median_ms": 301,
+   "p95_ms": 420,
+   "errors": 0
+  }
+ },
+ "after": {
+  "1": {
+   "requests_per_second": 218.8,
+   "median_ms": 4,
+   "p95_ms": 7,
+   "errors": 0
+  },
+  "10": {
+   "requests_per_second": 175.4,
+   "median_ms": 57,
+   "p95_ms": 90,
+   "errors": 0
+  },
+  "50": {
+   "requests_per_second": 175.4,
+   "median_ms": 296,
+   "p95_ms": 509,
+   "errors": 0
+  }
+ }
+}

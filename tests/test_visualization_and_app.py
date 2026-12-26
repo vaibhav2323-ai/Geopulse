@@ -65,7 +65,6 @@ def test_streamlit_app_with_copernicus_sensor(tmp_path, monkeypatch):
 def test_app_renders_timeline_and_comparison_with_a_completed_run(tmp_path, monkeypatch):
     """Inject a completed (synthetic) run and render the Map timeline / Compare two dates / Pair details views."""
     pytest.importorskip("streamlit")
-    import json
     from datetime import date
 
     from streamlit.testing.v1 import AppTest

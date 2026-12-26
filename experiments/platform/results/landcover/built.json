@@ -1,0 +1,3792 @@
+{
+ "summary": {
+  "1": {
+   "n": 196,
+   "error_pct_of_land": 0.978,
+   "no_change": 1.338,
+   "range_held": 0.77
+  },
+  "2": {
+   "n": 157,
+   "error_pct_of_land": 1.482,
+   "no_change": 2.482,
+   "range_held": 0.739
+  },
+  "3": {
+   "n": 117,
+   "error_pct_of_land": 1.957,
+   "no_change": 3.688,
+   "range_held": 0.795
+  },
+  "all": {
+   "n": 470,
+   "error_pct_of_land": 1.39,
+   "no_change": 2.305,
+   "range_held": 0.766
+  },
+  "places": 40,
+  "better_in": "30"
+ },
+ "rows": [
+  {
+   "place": "Pune east",
+   "cut": 2020,
+   "h": 1,
+   "error": 0.30088632259290904,
+   "no_change": 2.7899558026803533,
+   "held": "True"
+  },
+  {
+   "place": "Pune east",
+   "cut": 2020,
+   "h": 2,
+   "error": 1.67207252162342,
+   "no_change": 4.2005275163957805,
+   "held": "True"
+  },
+  {
+   "place": "Pune east",
+   "cut": 2020,
+   "h": 3,
+   "error": 1.172731917118142,
+   "no_change": 7.203450242372398,
+   "held": "True"
+  },
+  {
+   "place": "Pune east",
+   "cut": 2021,
+   "h": 1,
+   "error": 1.6050488309096096,
+   "no_change": 1.4105717137154272,
+   "held": "True"
+  },
+  {
+   "place": "Pune east",
+   "cut": 2021,
+   "h": 2,
+   "error": 1.316184595095521,
+   "no_change": 4.413494439692045,
+   "held": "True"
+  },
+  {
+   "place": "Pune east",
+   "cut": 2021,
+   "h": 3,
+   "error": 1.481249554462508,
+   "no_change": 6.691082121471339,
+   "held": "True"
+  },
+  {
+   "place": "Pune east",
+   "cut": 2022,
+   "h": 1,
+   "error": 0.3083119475335039,
+   "no_change": 3.0029227259766174,
+   "held": "True"
+  },
+  {
+   "place": "Pune east",
+   "cut": 2022,
+   "h": 2,
+   "error": 0.1607499287139973,
+   "no_change": 5.280510407755912,
+   "held": "True"
+  },
+  {
+   "place": "Pune east",
+   "cut": 2022,
+   "h": 3,
+   "error": 0.004419731964638629,
+   "no_change": 7.3068149415454755,
+   "held": "True"
+  },
+  {
+   "place": "Pune east",
+   "cut": 2023,
+   "h": 1,
+   "error": 0.4684084212527324,
+   "no_change": 2.277587681779295,
+   "held": "True"
+  },
+  {
+   "place": "Pune east",
+   "cut": 2023,
+   "h": 2,
+   "error": 0.9135003801919979,
+   "no_change": 4.303892215568858,
+   "held": "True"
+  },
+  {
+   "place": "Pune east",
+   "cut": 2024,
+   "h": 1,
+   "error": 0.6527760804920746,
+   "no_change": 2.0263045337895633,
+   "held": "True"
+  },
+  {
+   "place": "Bengaluru north",
+   "cut": 2020,
+   "h": 1,
+   "error": 1.5039447731755402,
+   "no_change": 1.5083474218089634,
+   "held": "True"
+  },
+  {
+   "place": "Bengaluru north",
+   "cut": 2020,
+   "h": 2,
+   "error": 1.2890074668920803,
+   "no_change": 4.434347703578474,
+   "held": "True"
+  },
+  {
+   "place": "Bengaluru north",
+   "cut": 2020,
+   "h": 3,
+   "error": 0.3311584249084305,
+   "no_change": 8.49447027331643,
+   "held": "True"
+  },
+  {
+   "place": "Bengaluru north",
+   "cut": 2021,
+   "h": 1,
+   "error": 0.28969428007889775,
+   "no_change": 2.926000281769511,
+   "held": "True"
+  },
+  {
+   "place": "Bengaluru north",
+   "cut": 2021,
+   "h": 2,
+   "error": 1.9771414482952991,
+   "no_change": 6.986122851507467,
+   "held": "True"
+  },
+  {
+   "place": "Bengaluru north",
+   "cut": 2021,
+   "h": 3,
+   "error": 4.637098478444635,
+   "no_change": 11.781487743026204,
+   "held": "True"
+  },
+  {
+   "place": "Bengaluru north",
+   "cut": 2022,
+   "h": 1,
+   "error": 1.365877712031562,
+   "no_change": 4.060122569737956,
+   "held": "True"
+  },
+  {
+   "place": "Bengaluru north",
+   "cut": 2022,
+   "h": 2,
+   "error": 3.73642223161454,
+   "no_change": 8.855487461256693,
+   "held": "False"
+  },
+  {
+   "place": "Bengaluru north",
+   "cut": 2022,
+   "h": 3,
+   "error": 5.603640109890108,
+   "no_change": 12.905043674274445,
+   "held": "False"
+  },
+  {
+   "place": "Bengaluru north",
+   "cut": 2023,
+   "h": 1,
+   "error": 1.8734737484737494,
+   "no_change": 4.795364891518737,
+   "held": "False"
+  },
+  {
+   "place": "Bengaluru north",
+   "cut": 2023,
+   "h": 2,
+   "error": 3.293327932751012,
+   "no_change": 8.844921104536489,
+   "held": "False"
+  },
+  {
+   "place": "Bengaluru north",
+   "cut": 2024,
+   "h": 1,
+   "error": 0.8600259630479457,
+   "no_change": 4.049556213017752,
+   "held": "True"
+  },
+  {
+   "place": "Jammu",
+   "cut": 2020,
+   "h": 1,
+   "error": 0.2195608782435201,
+   "no_change": 1.4317633389936617,
+   "held": "True"
+  },
+  {
+   "place": "Jammu",
+   "cut": 2020,
+   "h": 2,
+   "error": 0.7891977239550698,
+   "no_change": 1.5139869514702013,
+   "held": "False"
+  },
+  {
+   "place": "Jammu",
+   "cut": 2020,
+   "h": 3,
+   "error": 1.6405964191020956,
+   "no_change": 1.6444722495307929,
+   "held": "False"
+  },
+  {
+   "place": "Jammu",
+   "cut": 2021,
+   "h": 1,
+   "error": 1.1848690678344838,
+   "no_change": 0.08222361247653964,
+   "held": "False"
+  },
+  {
+   "place": "Jammu",
+   "cut": 2021,
+   "h": 2,
+   "error": 2.194767182053809,
+   "no_change": 0.21270891053713115,
+   "held": "False"
+  },
+  {
+   "place": "Jammu",
+   "cut": 2021,
+   "h": 3,
+   "error": 2.3935137188310023,
+   "no_change": 1.0403074448118588,
+   "held": "False"
+  },
+  {
+   "place": "Jammu",
+   "cut": 2022,
+   "h": 1,
+   "error": 0.8996335686835408,
+   "no_change": 0.1304852980605915,
+   "held": "True"
+  },
+  {
+   "place": "Jammu",
+   "cut": 2022,
+   "h": 2,
+   "error": 0.9991420144785224,
+   "no_change": 0.9580838323353191,
+   "held": "True"
+  },
+  {
+   "place": "Jammu",
+   "cut": 2022,
+   "h": 3,
+   "error": 1.6521101081419403,
+   "no_change": 1.1395120207346423,
+   "held": "True"
+  },
+  {
+   "place": "Jammu",
+   "cut": 2023,
+   "h": 1,
+   "error": 0.05258140435547887,
+   "no_change": 0.8275985342747276,
+   "held": "True"
+  },
+  {
+   "place": "Jammu",
+   "cut": 2023,
+   "h": 2,
+   "error": 0.663315160723343,
+   "no_change": 1.0090267226740508,
+   "held": "True"
+  },
+  {
+   "place": "Jammu",
+   "cut": 2024,
+   "h": 1,
+   "error": 0.6912401210372394,
+   "no_change": 0.18142818839932318,
+   "held": "True"
+  },
+  {
+   "place": "Lucknow south",
+   "cut": 2020,
+   "h": 1,
+   "error": 1.9027983207087757,
+   "no_change": 0.4849625745148103,
+   "held": "False"
+  },
+  {
+   "place": "Lucknow south",
+   "cut": 2020,
+   "h": 2,
+   "error": 3.5058640730282633,
+   "no_change": 1.030881627896548,
+   "held": "False"
+  },
+  {
+   "place": "Lucknow south",
+   "cut": 2020,
+   "h": 3,
+   "error": 3.8855601870527394,
+   "no_change": 2.585271839003177,
+   "held": "False"
+  },
+  {
+   "place": "Lucknow south",
+   "cut": 2021,
+   "h": 1,
+   "error": 1.366142261664649,
+   "no_change": 0.5459190533817377,
+   "held": "True"
+  },
+  {
+   "place": "Lucknow south",
+   "cut": 2021,
+   "h": 2,
+   "error": 1.5326072340997712,
+   "no_change": 2.1003092644883665,
+   "held": "True"
+  },
+  {
+   "place": "Lucknow south",
+   "cut": 2021,
+   "h": 3,
+   "error": 0.45755905158890187,
+   "no_change": 4.724127112186814,
+   "held": "True"
+  },
+  {
+   "place": "Lucknow south",
+   "cut": 2022,
+   "h": 1,
+   "error": 0.08444265160682818,
+   "no_change": 1.5543902111066288,
+   "held": "True"
+  },
+  {
+   "place": "Lucknow south",
+   "cut": 2022,
+   "h": 2,
+   "error": 1.064425619649505,
+   "no_change": 4.178208058805076,
+   "held": "True"
+  },
+  {
+   "place": "Lucknow south",
+   "cut": 2022,
+   "h": 3,
+   "error": 1.3182537761642337,
+   "no_change": 5.759490834117706,
+   "held": "True"
+  },
+  {
+   "place": "Lucknow south",
+   "cut": 2023,
+   "h": 1,
+   "error": 0.9990587602527938,
+   "no_change": 2.6238178476984473,
+   "held": "True"
+  },
+  {
+   "place": "Lucknow south",
+   "cut": 2023,
+   "h": 2,
+   "error": 1.1180583568643314,
+   "no_change": 4.205100623011077,
+   "held": "True"
+  },
+  {
+   "place": "Lucknow south",
+   "cut": 2024,
+   "h": 1,
+   "error": 0.18619899216913893,
+   "no_change": 1.58128277531263,
+   "held": "True"
+  },
+  {
+   "place": "Dhaka east",
+   "cut": 2020,
+   "h": 1,
+   "error": 2.5839323869583595,
+   "no_change": 2.0536509831399954,
+   "held": "True"
+  },
+  {
+   "place": "Dhaka east",
+   "cut": 2020,
+   "h": 2,
+   "error": 3.1383489476552526,
+   "no_change": 5.673059455531622,
+   "held": "True"
+  },
+  {
+   "place": "Dhaka east",
+   "cut": 2020,
+   "h": 3,
+   "error": 2.99423870448706,
+   "no_change": 9.57361222847949,
+   "held": "True"
+  },
+  {
+   "place": "Dhaka east",
+   "cut": 2021,
+   "h": 1,
+   "error": 0.372191800967137,
+   "no_change": 3.619408472391626,
+   "held": "True"
+  },
+  {
+   "place": "Dhaka east",
+   "cut": 2021,
+   "h": 2,
+   "error": 0.06407927404215741,
+   "no_change": 7.519961245339495,
+   "held": "True"
+  },
+  {
+   "place": "Dhaka east",
+   "cut": 2021,
+   "h": 3,
+   "error": 1.9192358930440463,
+   "no_change": 8.898000847758205,
+   "held": "True"
+  },
+  {
+   "place": "Dhaka east",
+   "cut": 2022,
+   "h": 1,
+   "error": 0.01660914021746862,
+   "no_change": 3.9005527729478686,
+   "held": "True"
+  },
+  {
+   "place": "Dhaka east",
+   "cut": 2022,
+   "h": 2,
+   "error": 2.16401525964757,
+   "no_change": 5.278592375366578,
+   "held": "True"
+  },
+  {
+   "place": "Dhaka east",
+   "cut": 2022,
+   "h": 3,
+   "error": 2.569591432451844,
+   "no_change": 8.045917352226233,
+   "held": "True"
+  },
+  {
+   "place": "Dhaka east",
+   "cut": 2023,
+   "h": 1,
+   "error": 2.536354120710385,
+   "no_change": 1.3780396024187098,
+   "held": "True"
+  },
+  {
+   "place": "Dhaka east",
+   "cut": 2023,
+   "h": 2,
+   "error": 3.2919834946669084,
+   "no_change": 4.145364579278365,
+   "held": "True"
+  },
+  {
+   "place": "Dhaka east",
+   "cut": 2024,
+   "h": 1,
+   "error": 0.7847324433108156,
+   "no_change": 2.767324976859655,
+   "held": "True"
+  },
+  {
+   "place": "Karachi north",
+   "cut": 2020,
+   "h": 1,
+   "error": 5.587796772377011,
+   "no_change": 2.648739966562502,
+   "held": "True"
+  },
+  {
+   "place": "Karachi north",
+   "cut": 2020,
+   "h": 2,
+   "error": 0.15455359774048816,
+   "no_change": 5.429654333307077,
+   "held": "True"
+  },
+  {
+   "place": "Karachi north",
+   "cut": 2020,
+   "h": 3,
+   "error": 0.2540870483676656,
+   "no_change": 7.71075689538965,
+   "held": "True"
+  },
+  {
+   "place": "Karachi north",
+   "cut": 2021,
+   "h": 1,
+   "error": 6.536286687149328,
+   "no_change": 8.07839429986958,
+   "held": "True"
+  },
+  {
+   "place": "Karachi north",
+   "cut": 2021,
+   "h": 2,
+   "error": 7.429492397783669,
+   "no_change": 10.359496861952152,
+   "held": "True"
+  },
+  {
+   "place": "Karachi north",
+   "cut": 2021,
+   "h": 3,
+   "error": 8.038704778410931,
+   "no_change": 12.217816408882818,
+   "held": "True"
+  },
+  {
+   "place": "Karachi north",
+   "cut": 2022,
+   "h": 1,
+   "error": 0.568262388067545,
+   "no_change": 2.281102562082573,
+   "held": "True"
+  },
+  {
+   "place": "Karachi north",
+   "cut": 2022,
+   "h": 2,
+   "error": 1.2743712962719869,
+   "no_change": 4.139422109013239,
+   "held": "True"
+  },
+  {
+   "place": "Karachi north",
+   "cut": 2022,
+   "h": 3,
+   "error": 1.9848848507129588,
+   "no_change": 5.736894164193863,
+   "held": "True"
+  },
+  {
+   "place": "Karachi north",
+   "cut": 2023,
+   "h": 1,
+   "error": 0.8963350052081935,
+   "no_change": 1.858319546930666,
+   "held": "True"
+  },
+  {
+   "place": "Karachi north",
+   "cut": 2023,
+   "h": 2,
+   "error": 1.7780520469525456,
+   "no_change": 3.45579160211129,
+   "held": "True"
+  },
+  {
+   "place": "Karachi north",
+   "cut": 2024,
+   "h": 1,
+   "error": 1.0291346390713514,
+   "no_change": 1.5974720551806243,
+   "held": "True"
+  },
+  {
+   "place": "Hanoi west",
+   "cut": 2020,
+   "h": 1,
+   "error": 0.9222626176219038,
+   "no_change": 0.8019674935842573,
+   "held": "True"
+  },
+  {
+   "place": "Hanoi west",
+   "cut": 2020,
+   "h": 2,
+   "error": 0.5235065583119436,
+   "no_change": 2.7525306529797575,
+   "held": "True"
+  },
+  {
+   "place": "Hanoi west",
+   "cut": 2020,
+   "h": 3,
+   "error": 0.8965551040775637,
+   "no_change": 5.569218705446254,
+   "held": "True"
+  },
+  {
+   "place": "Hanoi west",
+   "cut": 2021,
+   "h": 1,
+   "error": 0.45689870259481324,
+   "no_change": 1.9505631593955002,
+   "held": "True"
+  },
+  {
+   "place": "Hanoi west",
+   "cut": 2021,
+   "h": 2,
+   "error": 1.9292887439406954,
+   "no_change": 4.767251211861996,
+   "held": "True"
+  },
+  {
+   "place": "Hanoi west",
+   "cut": 2021,
+   "h": 3,
+   "error": 1.7316817258340507,
+   "no_change": 5.779512403763903,
+   "held": "True"
+  },
+  {
+   "place": "Hanoi west",
+   "cut": 2022,
+   "h": 1,
+   "error": 1.2316438551468494,
+   "no_change": 2.816688052466496,
+   "held": "True"
+  },
+  {
+   "place": "Hanoi west",
+   "cut": 2022,
+   "h": 2,
+   "error": 0.8173652694610709,
+   "no_change": 3.8289492443684026,
+   "held": "True"
+  },
+  {
+   "place": "Hanoi west",
+   "cut": 2022,
+   "h": 3,
+   "error": 1.1669054747647678,
+   "no_change": 3.1285642999714796,
+   "held": "True"
+  },
+  {
+   "place": "Hanoi west",
+   "cut": 2023,
+   "h": 1,
+   "error": 0.7780569812755473,
+   "no_change": 1.0122611919019064,
+   "held": "True"
+  },
+  {
+   "place": "Hanoi west",
+   "cut": 2023,
+   "h": 2,
+   "error": 3.0897282815321816,
+   "no_change": 0.31187624750498344,
+   "held": "True"
+  },
+  {
+   "place": "Hanoi west",
+   "cut": 2024,
+   "h": 1,
+   "error": 2.3795521202493006,
+   "no_change": 0.700384944396923,
+   "held": "False"
+  },
+  {
+   "place": "Phnom Penh",
+   "cut": 2020,
+   "h": 1,
+   "error": 1.6103218845531373,
+   "no_change": 2.011328897680272,
+   "held": "False"
+  },
+  {
+   "place": "Phnom Penh",
+   "cut": 2020,
+   "h": 2,
+   "error": 1.7813342923934528,
+   "no_change": 5.099802193850024,
+   "held": "False"
+  },
+  {
+   "place": "Phnom Penh",
+   "cut": 2020,
+   "h": 3,
+   "error": 3.1468081280345217,
+   "no_change": 6.66786549181802,
+   "held": "False"
+  },
+  {
+   "place": "Phnom Penh",
+   "cut": 2021,
+   "h": 1,
+   "error": 0.130597014925371,
+   "no_change": 3.0884732961697523,
+   "held": "True"
+  },
+  {
+   "place": "Phnom Penh",
+   "cut": 2021,
+   "h": 2,
+   "error": 1.459696996942995,
+   "no_change": 4.656536594137748,
+   "held": "True"
+  },
+  {
+   "place": "Phnom Penh",
+   "cut": 2021,
+   "h": 3,
+   "error": 2.289585955763357,
+   "no_change": 6.434094587304443,
+   "held": "True"
+  },
+  {
+   "place": "Phnom Penh",
+   "cut": 2022,
+   "h": 1,
+   "error": 1.6248876101420535,
+   "no_change": 1.5680632979679956,
+   "held": "False"
+  },
+  {
+   "place": "Phnom Penh",
+   "cut": 2022,
+   "h": 2,
+   "error": 2.7209854342743967,
+   "no_change": 3.345621291134691,
+   "held": "False"
+  },
+  {
+   "place": "Phnom Penh",
+   "cut": 2022,
+   "h": 3,
+   "error": 5.001575256248856,
+   "no_change": 3.6513217047293693,
+   "held": "False"
+  },
+  {
+   "place": "Phnom Penh",
+   "cut": 2023,
+   "h": 1,
+   "error": 1.1445783132530067,
+   "no_change": 1.7775579931666954,
+   "held": "True"
+  },
+  {
+   "place": "Phnom Penh",
+   "cut": 2023,
+   "h": 2,
+   "error": 3.468800575436063,
+   "no_change": 2.0832584067613737,
+   "held": "False"
+  },
+  {
+   "place": "Phnom Penh",
+   "cut": 2024,
+   "h": 1,
+   "error": 2.4529247052174554,
+   "no_change": 0.30570041359467837,
+   "held": "False"
+  },
+  {
+   "place": "Nusantara",
+   "cut": 2020,
+   "h": 1,
+   "error": 0.2531082413486281,
+   "no_change": 0.25340884496068106,
+   "held": "True"
+  },
+  {
+   "place": "Nusantara",
+   "cut": 2020,
+   "h": 2,
+   "error": 0.19782723709208105,
+   "no_change": 0.19839838395498166,
+   "held": "True"
+  },
+  {
+   "place": "Nusantara",
+   "cut": 2020,
+   "h": 3,
+   "error": 1.2355680205853354,
+   "no_change": 1.236382656373999,
+   "held": "False"
+  },
+  {
+   "place": "Nusantara",
+   "cut": 2021,
+   "h": 1,
+   "error": 0.11858812495490945,
+   "no_change": 0.055010461005699396,
+   "held": "False"
+  },
+  {
+   "place": "Nusantara",
+   "cut": 2021,
+   "h": 2,
+   "error": 0.8621762499098189,
+   "no_change": 0.982973811413318,
+   "held": "False"
+  },
+  {
+   "place": "Nusantara",
+   "cut": 2021,
+   "h": 3,
+   "error": 2.6431579611860614,
+   "no_change": 2.8154534304884207,
+   "held": "False"
+  },
+  {
+   "place": "Nusantara",
+   "cut": 2022,
+   "h": 1,
+   "error": 0.9981242334607892,
+   "no_change": 1.0379842724190174,
+   "held": "False"
+  },
+  {
+   "place": "Nusantara",
+   "cut": 2022,
+   "h": 2,
+   "error": 2.7947298174734865,
+   "no_change": 2.87046389149412,
+   "held": "False"
+  },
+  {
+   "place": "Nusantara",
+   "cut": 2022,
+   "h": 3,
+   "error": 5.641023374936873,
+   "no_change": 5.749044080513672,
+   "held": "False"
+  },
+  {
+   "place": "Nusantara",
+   "cut": 2023,
+   "h": 1,
+   "error": 1.6262655412067426,
+   "no_change": 1.8324796190751025,
+   "held": "False"
+  },
+  {
+   "place": "Nusantara",
+   "cut": 2023,
+   "h": 2,
+   "error": 4.319253060144771,
+   "no_change": 4.711059808094654,
+   "held": "False"
+  },
+  {
+   "place": "Nusantara",
+   "cut": 2024,
+   "h": 1,
+   "error": 2.440042462407371,
+   "no_change": 2.8785801890195515,
+   "held": "False"
+  },
+  {
+   "place": "Riau",
+   "cut": 2020,
+   "h": 1,
+   "error": 0.4939267625834791,
+   "no_change": 0.34691407825736187,
+   "held": "False"
+  },
+  {
+   "place": "Riau",
+   "cut": 2020,
+   "h": 2,
+   "error": 0.20115638026085758,
+   "no_change": 0.4804804804804803,
+   "held": "True"
+  },
+  {
+   "place": "Riau",
+   "cut": 2020,
+   "h": 3,
+   "error": 0.39302586168257814,
+   "no_change": 0.00537851284119939,
+   "held": "True"
+  },
+  {
+   "place": "Riau",
+   "cut": 2021,
+   "h": 1,
+   "error": 0.8038635650575947,
+   "no_change": 0.8273945587378422,
+   "held": "False"
+  },
+  {
+   "place": "Riau",
+   "cut": 2021,
+   "h": 2,
+   "error": 0.30758370310609107,
+   "no_change": 0.35229259109856126,
+   "held": "True"
+  },
+  {
+   "place": "Riau",
+   "cut": 2021,
+   "h": 3,
+   "error": 0.4758751288602032,
+   "no_change": 0.5396441217336738,
+   "held": "True"
+  },
+  {
+   "place": "Riau",
+   "cut": 2022,
+   "h": 1,
+   "error": 0.6594056743310472,
+   "no_change": 0.4751019676392809,
+   "held": "False"
+  },
+  {
+   "place": "Riau",
+   "cut": 2022,
+   "h": 2,
+   "error": 0.6379274797185244,
+   "no_change": 0.28775043700416836,
+   "held": "False"
+  },
+  {
+   "place": "Riau",
+   "cut": 2022,
+   "h": 3,
+   "error": 0.572969387297745,
+   "no_change": 0.0735063421630584,
+   "held": "True"
+  },
+  {
+   "place": "Riau",
+   "cut": 2023,
+   "h": 1,
+   "error": 0.11294876966518741,
+   "no_change": 0.18735153063511256,
+   "held": "True"
+  },
+  {
+   "place": "Riau",
+   "cut": 2023,
+   "h": 2,
+   "error": 0.2602303796333647,
+   "no_change": 0.4015956254762225,
+   "held": "True"
+  },
+  {
+   "place": "Riau",
+   "cut": 2024,
+   "h": 1,
+   "error": 0.12370579534758663,
+   "no_change": 0.21424409484110996,
+   "held": "True"
+  },
+  {
+   "place": "Chengdu south",
+   "cut": 2020,
+   "h": 1,
+   "error": 5.711283029532289,
+   "no_change": 0.7383071923131297,
+   "held": "True"
+  },
+  {
+   "place": "Chengdu south",
+   "cut": 2020,
+   "h": 2,
+   "error": 12.644747067966655,
+   "no_change": 3.1960929772502524,
+   "held": "False"
+  },
+  {
+   "place": "Chengdu south",
+   "cut": 2020,
+   "h": 3,
+   "error": 13.646327893175084,
+   "no_change": 0.16956337431115287,
+   "held": "True"
+  },
+  {
+   "place": "Chengdu south",
+   "cut": 2021,
+   "h": 1,
+   "error": 6.002940864773215,
+   "no_change": 2.4577857849371227,
+   "held": "True"
+  },
+  {
+   "place": "Chengdu south",
+   "cut": 2021,
+   "h": 2,
+   "error": 6.167050833686595,
+   "no_change": 0.5687438180019768,
+   "held": "True"
+  },
+  {
+   "place": "Chengdu south",
+   "cut": 2021,
+   "h": 3,
+   "error": 8.942363907729266,
+   "no_change": 0.6650063586265347,
+   "held": "True"
+  },
+  {
+   "place": "Chengdu south",
+   "cut": 2022,
+   "h": 1,
+   "error": 0.6819626960576528,
+   "no_change": 3.0265296029390996,
+   "held": "True"
+  },
+  {
+   "place": "Chengdu south",
+   "cut": 2022,
+   "h": 2,
+   "error": 1.331884979511095,
+   "no_change": 3.1227921435636574,
+   "held": "True"
+  },
+  {
+   "place": "Chengdu south",
+   "cut": 2022,
+   "h": 3,
+   "error": 3.0755510809665125,
+   "no_change": 3.2782252366822107,
+   "held": "True"
+  },
+  {
+   "place": "Chengdu south",
+   "cut": 2023,
+   "h": 1,
+   "error": 2.3619648155998334,
+   "no_change": 0.09626254062455786,
+   "held": "True"
+  },
+  {
+   "place": "Chengdu south",
+   "cut": 2023,
+   "h": 2,
+   "error": 4.418936343083232,
+   "no_change": 0.2516956337431111,
+   "held": "True"
+  },
+  {
+   "place": "Chengdu south",
+   "cut": 2024,
+   "h": 1,
+   "error": 1.9653707180201465,
+   "no_change": 0.15543309311855324,
+   "held": "True"
+  },
+  {
+   "place": "Wuhan east",
+   "cut": 2020,
+   "h": 1,
+   "error": 2.4463937621832343,
+   "no_change": 1.4353285173718646,
+   "held": "True"
+  },
+  {
+   "place": "Wuhan east",
+   "cut": 2020,
+   "h": 2,
+   "error": 1.0749627336314589,
+   "no_change": 6.300309597523224,
+   "held": "True"
+  },
+  {
+   "place": "Wuhan east",
+   "cut": 2020,
+   "h": 3,
+   "error": 1.0543200321064177,
+   "no_change": 11.573787409700728,
+   "held": "True"
+  },
+  {
+   "place": "Wuhan east",
+   "cut": 2021,
+   "h": 1,
+   "error": 1.5948572411420727,
+   "no_change": 4.8649810801513595,
+   "held": "True"
+  },
+  {
+   "place": "Wuhan east",
+   "cut": 2021,
+   "h": 2,
+   "error": 3.9252235982112182,
+   "no_change": 10.138458892328863,
+   "held": "True"
+  },
+  {
+   "place": "Wuhan east",
+   "cut": 2021,
+   "h": 3,
+   "error": 0.2707043343653268,
+   "no_change": 8.591331269349844,
+   "held": "True"
+  },
+  {
+   "place": "Wuhan east",
+   "cut": 2022,
+   "h": 1,
+   "error": 1.6843825249397995,
+   "no_change": 5.273477812177504,
+   "held": "True"
+  },
+  {
+   "place": "Wuhan east",
+   "cut": 2022,
+   "h": 2,
+   "error": 3.092930856553153,
+   "no_change": 3.7263501891984845,
+   "held": "True"
+  },
+  {
+   "place": "Wuhan east",
+   "cut": 2022,
+   "h": 3,
+   "error": 5.073885448916414,
+   "no_change": 4.652562779497764,
+   "held": "True"
+  },
+  {
+   "place": "Wuhan east",
+   "cut": 2023,
+   "h": 1,
+   "error": 5.41695333104002,
+   "no_change": 1.5471276229790192,
+   "held": "False"
+  },
+  {
+   "place": "Wuhan east",
+   "cut": 2023,
+   "h": 2,
+   "error": 7.973583877995644,
+   "no_change": 0.6209150326797399,
+   "held": "False"
+  },
+  {
+   "place": "Wuhan east",
+   "cut": 2024,
+   "h": 1,
+   "error": 2.1697626418988634,
+   "no_change": 0.9262125902992793,
+   "held": "True"
+  },
+  {
+   "place": "Dubai south",
+   "cut": 2020,
+   "h": 1,
+   "error": 0.8802873407269303,
+   "no_change": 1.1641851141864272,
+   "held": "True"
+  },
+  {
+   "place": "Dubai south",
+   "cut": 2020,
+   "h": 2,
+   "error": 0.8873774906704703,
+   "no_change": 2.997120173664907,
+   "held": "True"
+  },
+  {
+   "place": "Dubai south",
+   "cut": 2020,
+   "h": 3,
+   "error": 3.011700206285429,
+   "no_change": 2.5288201465297675,
+   "held": "True"
+  },
+  {
+   "place": "Dubai south",
+   "cut": 2021,
+   "h": 1,
+   "error": 0.008534439746856748,
+   "no_change": 1.83293505947848,
+   "held": "True"
+  },
+  {
+   "place": "Dubai south",
+   "cut": 2021,
+   "h": 2,
+   "error": 2.1017261451467455,
+   "no_change": 1.3646350323433403,
+   "held": "True"
+  },
+  {
+   "place": "Dubai south",
+   "cut": 2021,
+   "h": 3,
+   "error": 0.9797690011641826,
+   "no_change": 3.964356678308519,
+   "held": "True"
+  },
+  {
+   "place": "Dubai south",
+   "cut": 2022,
+   "h": 1,
+   "error": 2.294407534816134,
+   "no_change": 0.46830002713513963,
+   "held": "True"
+  },
+  {
+   "place": "Dubai south",
+   "cut": 2022,
+   "h": 2,
+   "error": 1.338182645763851,
+   "no_change": 2.131421618830039,
+   "held": "True"
+  },
+  {
+   "place": "Dubai south",
+   "cut": 2022,
+   "h": 3,
+   "error": 1.6347627425750346,
+   "no_change": 3.3139886032404604,
+   "held": "True"
+  },
+  {
+   "place": "Dubai south",
+   "cut": 2023,
+   "h": 1,
+   "error": 1.1560153940868716,
+   "no_change": 2.599721645965179,
+   "held": "True"
+  },
+  {
+   "place": "Dubai south",
+   "cut": 2023,
+   "h": 2,
+   "error": 1.039246751806818,
+   "no_change": 3.7822886303756,
+   "held": "True"
+  },
+  {
+   "place": "Dubai south",
+   "cut": 2024,
+   "h": 1,
+   "error": 0.42628432376600855,
+   "no_change": 1.1825669844104212,
+   "held": "True"
+  },
+  {
+   "place": "Riyadh north",
+   "cut": 2020,
+   "h": 1,
+   "error": 2.374762567509613,
+   "no_change": 3.6614934831893464,
+   "held": "True"
+  },
+  {
+   "place": "Riyadh north",
+   "cut": 2020,
+   "h": 2,
+   "error": 1.3515051250404753,
+   "no_change": 1.0932836147510159,
+   "held": "True"
+  },
+  {
+   "place": "Riyadh north",
+   "cut": 2020,
+   "h": 3,
+   "error": 4.186077046296063,
+   "no_change": 7.67311782778814,
+   "held": "True"
+  },
+  {
+   "place": "Riyadh north",
+   "cut": 2021,
+   "h": 1,
+   "error": 4.448631425995465,
+   "no_change": 2.5682098684383305,
+   "held": "False"
+  },
+  {
+   "place": "Riyadh north",
+   "cut": 2021,
+   "h": 2,
+   "error": 0.4388233852402337,
+   "no_change": 4.011624344598793,
+   "held": "True"
+  },
+  {
+   "place": "Riyadh north",
+   "cut": 2021,
+   "h": 3,
+   "error": 1.0208437278432854,
+   "no_change": 6.116786148823124,
+   "held": "True"
+  },
+  {
+   "place": "Riyadh north",
+   "cut": 2022,
+   "h": 1,
+   "error": 5.589138940679078,
+   "no_change": 6.579834213037124,
+   "held": "False"
+  },
+  {
+   "place": "Riyadh north",
+   "cut": 2022,
+   "h": 2,
+   "error": 6.802674999781168,
+   "no_change": 8.684996017261454,
+   "held": "False"
+  },
+  {
+   "place": "Riyadh north",
+   "cut": 2022,
+   "h": 3,
+   "error": 5.411116654849742,
+   "no_change": 8.095900842940047,
+   "held": "True"
+  },
+  {
+   "place": "Riyadh north",
+   "cut": 2023,
+   "h": 1,
+   "error": 0.1829433750864382,
+   "no_change": 2.1051618042243305,
+   "held": "True"
+  },
+  {
+   "place": "Riyadh north",
+   "cut": 2023,
+   "h": 2,
+   "error": 2.136148385459073,
+   "no_change": 1.516066629902923,
+   "held": "True"
+  },
+  {
+   "place": "Riyadh north",
+   "cut": 2024,
+   "h": 1,
+   "error": 2.537448371328786,
+   "no_change": 0.5890951743214075,
+   "held": "False"
+  },
+  {
+   "place": "Cairo east",
+   "cut": 2020,
+   "h": 1,
+   "error": 1.2088915421487911,
+   "no_change": 1.713693747475988,
+   "held": "True"
+  },
+  {
+   "place": "Cairo east",
+   "cut": 2020,
+   "h": 2,
+   "error": 1.787350973609815,
+   "no_change": 7.340263023896895,
+   "held": "True"
+  },
+  {
+   "place": "Cairo east",
+   "cut": 2020,
+   "h": 3,
+   "error": 1.9186083261636746,
+   "no_change": 9.838814461046827,
+   "held": "True"
+  },
+  {
+   "place": "Cairo east",
+   "cut": 2021,
+   "h": 1,
+   "error": 3.006206872333326,
+   "no_change": 5.626569276420907,
+   "held": "True"
+  },
+  {
+   "place": "Cairo east",
+   "cut": 2021,
+   "h": 2,
+   "error": 3.146432145804434,
+   "no_change": 8.125120713570839,
+   "held": "True"
+  },
+  {
+   "place": "Cairo east",
+   "cut": 2021,
+   "h": 3,
+   "error": 3.6401308974066353,
+   "no_change": 10.74131301248398,
+   "held": "True"
+  },
+  {
+   "place": "Cairo east",
+   "cut": 2022,
+   "h": 1,
+   "error": 0.7230523414043155,
+   "no_change": 2.4985514371499313,
+   "held": "True"
+  },
+  {
+   "place": "Cairo east",
+   "cut": 2022,
+   "h": 2,
+   "error": 1.0063034431899958,
+   "no_change": 5.1147437360630725,
+   "held": "True"
+  },
+  {
+   "place": "Cairo east",
+   "cut": 2022,
+   "h": 3,
+   "error": 5.407630853510785,
+   "no_change": 3.3229153863712213,
+   "held": "True"
+  },
+  {
+   "place": "Cairo east",
+   "cut": 2023,
+   "h": 1,
+   "error": 0.48490275607371913,
+   "no_change": 2.616192298913141,
+   "held": "True"
+  },
+  {
+   "place": "Cairo east",
+   "cut": 2023,
+   "h": 2,
+   "error": 5.067716655253744,
+   "no_change": 0.82436394922129,
+   "held": "False"
+  },
+  {
+   "place": "Cairo east",
+   "cut": 2024,
+   "h": 1,
+   "error": 4.8236515823824675,
+   "no_change": 1.7918283496918512,
+   "held": "False"
+  },
+  {
+   "place": "Istanbul north",
+   "cut": 2020,
+   "h": 1,
+   "error": 2.585712647632157,
+   "no_change": 0.7000343997247995,
+   "held": "True"
+  },
+  {
+   "place": "Istanbul north",
+   "cut": 2020,
+   "h": 2,
+   "error": 3.0377250315330855,
+   "no_change": 3.20519435844513,
+   "held": "True"
+  },
+  {
+   "place": "Istanbul north",
+   "cut": 2020,
+   "h": 3,
+   "error": 7.156008485265456,
+   "no_change": 1.7483660130718945,
+   "held": "True"
+  },
+  {
+   "place": "Istanbul north",
+   "cut": 2021,
+   "h": 1,
+   "error": 0.13415892672858476,
+   "no_change": 2.5051599587203306,
+   "held": "True"
+  },
+  {
+   "place": "Istanbul north",
+   "cut": 2021,
+   "h": 2,
+   "error": 3.9663742690058434,
+   "no_change": 1.048331613347095,
+   "held": "True"
+  },
+  {
+   "place": "Istanbul north",
+   "cut": 2021,
+   "h": 3,
+   "error": 6.03628310973512,
+   "no_change": 1.1162710698314413,
+   "held": "True"
+  },
+  {
+   "place": "Istanbul north",
+   "cut": 2022,
+   "h": 1,
+   "error": 4.0693154454764375,
+   "no_change": 1.4568283453732356,
+   "held": "False"
+  },
+  {
+   "place": "Istanbul north",
+   "cut": 2022,
+   "h": 2,
+   "error": 6.352614379084972,
+   "no_change": 1.3888888888888893,
+   "held": "False"
+  },
+  {
+   "place": "Istanbul north",
+   "cut": 2022,
+   "h": 3,
+   "error": 7.875333677330584,
+   "no_change": 0.7954936360509102,
+   "held": "False"
+  },
+  {
+   "place": "Istanbul north",
+   "cut": 2023,
+   "h": 1,
+   "error": 1.866328402706113,
+   "no_change": 0.0679394564843463,
+   "held": "True"
+  },
+  {
+   "place": "Istanbul north",
+   "cut": 2023,
+   "h": 2,
+   "error": 3.0137742231395457,
+   "no_change": 0.6613347093223254,
+   "held": "True"
+  },
+  {
+   "place": "Istanbul north",
+   "cut": 2024,
+   "h": 1,
+   "error": 1.0742542631087488,
+   "no_change": 0.5933952528379791,
+   "held": "True"
+  },
+  {
+   "place": "Antalya",
+   "cut": 2020,
+   "h": 1,
+   "error": 2.011627308741069,
+   "no_change": 2.2277100375572445,
+   "held": "True"
+  },
+  {
+   "place": "Antalya",
+   "cut": 2020,
+   "h": 2,
+   "error": 3.059628543499514,
+   "no_change": 3.470185728250243,
+   "held": "True"
+  },
+  {
+   "place": "Antalya",
+   "cut": 2020,
+   "h": 3,
+   "error": 4.608976007957352,
+   "no_change": 5.194560203049178,
+   "held": "True"
+  },
+  {
+   "place": "Antalya",
+   "cut": 2021,
+   "h": 1,
+   "error": 0.5234861346915523,
+   "no_change": 1.2424756906929986,
+   "held": "True"
+  },
+  {
+   "place": "Antalya",
+   "cut": 2021,
+   "h": 2,
+   "error": 1.6007700090891888,
+   "no_change": 2.966850165491934,
+   "held": "True"
+  },
+  {
+   "place": "Antalya",
+   "cut": 2021,
+   "h": 3,
+   "error": 2.0782228053025875,
+   "no_change": 4.026684502066502,
+   "held": "True"
+  },
+  {
+   "place": "Antalya",
+   "cut": 2022,
+   "h": 1,
+   "error": 0.9006876918591757,
+   "no_change": 1.7243744747989354,
+   "held": "True"
+  },
+  {
+   "place": "Antalya",
+   "cut": 2022,
+   "h": 2,
+   "error": 1.2192039237879584,
+   "no_change": 2.784208811373503,
+   "held": "True"
+  },
+  {
+   "place": "Antalya",
+   "cut": 2022,
+   "h": 3,
+   "error": 1.8570887139647567,
+   "no_change": 4.089279895731508,
+   "held": "True"
+  },
+  {
+   "place": "Antalya",
+   "cut": 2023,
+   "h": 1,
+   "error": 0.08603293832494785,
+   "no_change": 1.0598343365745677,
+   "held": "True"
+  },
+  {
+   "place": "Antalya",
+   "cut": 2023,
+   "h": 2,
+   "error": 0.5146827642582963,
+   "no_change": 2.3649054209325726,
+   "held": "True"
+  },
+  {
+   "place": "Antalya",
+   "cut": 2024,
+   "h": 1,
+   "error": 0.31897926634768226,
+   "no_change": 1.305071084358005,
+   "held": "True"
+  },
+  {
+   "place": "Nairobi south",
+   "cut": 2020,
+   "h": 1,
+   "error": 1.181479987450139,
+   "no_change": 1.09721661960468,
+   "held": "False"
+  },
+  {
+   "place": "Nairobi south",
+   "cut": 2020,
+   "h": 2,
+   "error": 1.17323293442697,
+   "no_change": 3.156290618977181,
+   "held": "False"
+  },
+  {
+   "place": "Nairobi south",
+   "cut": 2020,
+   "h": 3,
+   "error": 0.17854869795168327,
+   "no_change": 6.3538165030702345,
+   "held": "True"
+  },
+  {
+   "place": "Nairobi south",
+   "cut": 2021,
+   "h": 1,
+   "error": 0.07574738918021495,
+   "no_change": 2.059073999372501,
+   "held": "True"
+  },
+  {
+   "place": "Nairobi south",
+   "cut": 2021,
+   "h": 2,
+   "error": 1.488279324100212,
+   "no_change": 5.2565998834655545,
+   "held": "True"
+  },
+  {
+   "place": "Nairobi south",
+   "cut": 2021,
+   "h": 3,
+   "error": 2.357693514409924,
+   "no_change": 7.732508628031013,
+   "held": "True"
+  },
+  {
+   "place": "Nairobi south",
+   "cut": 2022,
+   "h": 1,
+   "error": 1.1990497960647275,
+   "no_change": 3.1975258840930536,
+   "held": "False"
+  },
+  {
+   "place": "Nairobi south",
+   "cut": 2022,
+   "h": 2,
+   "error": 1.876330061404694,
+   "no_change": 5.673434628658512,
+   "held": "False"
+  },
+  {
+   "place": "Nairobi south",
+   "cut": 2022,
+   "h": 3,
+   "error": 0.20319483662766658,
+   "no_change": 5.212675361929094,
+   "held": "True"
+  },
+  {
+   "place": "Nairobi south",
+   "cut": 2023,
+   "h": 1,
+   "error": 0.27759102385967793,
+   "no_change": 2.4759087445654586,
+   "held": "True"
+  },
+  {
+   "place": "Nairobi south",
+   "cut": 2023,
+   "h": 2,
+   "error": 2.161654191504944,
+   "no_change": 2.01514947783604,
+   "held": "False"
+  },
+  {
+   "place": "Nairobi south",
+   "cut": 2024,
+   "h": 1,
+   "error": 2.6987328479865837,
+   "no_change": 0.46075926672941847,
+   "held": "False"
+  },
+  {
+   "place": "Kampala",
+   "cut": 2020,
+   "h": 1,
+   "error": 0.2822667917177597,
+   "no_change": 0.15150422047472034,
+   "held": "True"
+  },
+  {
+   "place": "Kampala",
+   "cut": 2020,
+   "h": 2,
+   "error": 0.335383449967523,
+   "no_change": 0.48878147319818765,
+   "held": "True"
+  },
+  {
+   "place": "Kampala",
+   "cut": 2020,
+   "h": 3,
+   "error": 0.3810240963855307,
+   "no_change": 0.7944953466560918,
+   "held": "True"
+  },
+  {
+   "place": "Kampala",
+   "cut": 2021,
+   "h": 1,
+   "error": 0.025927061539576357,
+   "no_change": 0.3372772527234673,
+   "held": "True"
+  },
+  {
+   "place": "Kampala",
+   "cut": 2021,
+   "h": 2,
+   "error": 0.04709707091841153,
+   "no_change": 0.6429911261813714,
+   "held": "True"
+  },
+  {
+   "place": "Kampala",
+   "cut": 2021,
+   "h": 3,
+   "error": 0.12945269100352164,
+   "no_change": 1.11373638265637,
+   "held": "True"
+  },
+  {
+   "place": "Kampala",
+   "cut": 2022,
+   "h": 1,
+   "error": 0.052305028497215744,
+   "no_change": 0.30571387345790413,
+   "held": "True"
+  },
+  {
+   "place": "Kampala",
+   "cut": 2022,
+   "h": 2,
+   "error": 0.09622321621816354,
+   "no_change": 0.7764591299329027,
+   "held": "True"
+  },
+  {
+   "place": "Kampala",
+   "cut": 2022,
+   "h": 3,
+   "error": 0.2767386912921097,
+   "no_change": 0.6934925330062782,
+   "held": "True"
+  },
+  {
+   "place": "Kampala",
+   "cut": 2023,
+   "h": 1,
+   "error": 0.12144385926940515,
+   "no_change": 0.47074525647499854,
+   "held": "True"
+  },
+  {
+   "place": "Kampala",
+   "cut": 2023,
+   "h": 2,
+   "error": 0.27589399514225477,
+   "no_change": 0.3877786595483741,
+   "held": "True"
+  },
+  {
+   "place": "Kampala",
+   "cut": 2024,
+   "h": 1,
+   "error": 0.44961711688497985,
+   "no_change": 0.08296659692662445,
+   "held": "False"
+  },
+  {
+   "place": "Lagos east",
+   "cut": 2020,
+   "h": 1,
+   "error": 0.477492417790927,
+   "no_change": 2.0106673838017137,
+   "held": "True"
+  },
+  {
+   "place": "Lagos east",
+   "cut": 2020,
+   "h": 2,
+   "error": 0.22084771338502662,
+   "no_change": 3.1338801488055203,
+   "held": "True"
+  },
+  {
+   "place": "Lagos east",
+   "cut": 2020,
+   "h": 3,
+   "error": 0.5611551850357799,
+   "no_change": 4.716059342925011,
+   "held": "True"
+  },
+  {
+   "place": "Lagos east",
+   "cut": 2021,
+   "h": 1,
+   "error": 0.5293353054547154,
+   "no_change": 1.1232127650038066,
+   "held": "True"
+  },
+  {
+   "place": "Lagos east",
+   "cut": 2021,
+   "h": 2,
+   "error": 0.43444937474789214,
+   "no_change": 2.705391959123297,
+   "held": "True"
+  },
+  {
+   "place": "Lagos east",
+   "cut": 2021,
+   "h": 3,
+   "error": 1.9424364663170692,
+   "no_change": 2.5359688046255187,
+   "held": "True"
+  },
+  {
+   "place": "Lagos east",
+   "cut": 2022,
+   "h": 1,
+   "error": 0.035498184751915574,
+   "no_change": 1.5821791941194903,
+   "held": "True"
+  },
+  {
+   "place": "Lagos east",
+   "cut": 2022,
+   "h": 2,
+   "error": 1.5259378781766841,
+   "no_change": 1.412756039621712,
+   "held": "True"
+  },
+  {
+   "place": "Lagos east",
+   "cut": 2022,
+   "h": 3,
+   "error": 0.35483304199722454,
+   "no_change": 3.8366724933889103,
+   "held": "True"
+  },
+  {
+   "place": "Lagos east",
+   "cut": 2023,
+   "h": 1,
+   "error": 1.7220205279906722,
+   "no_change": 0.16942315449777823,
+   "held": "False"
+  },
+  {
+   "place": "Lagos east",
+   "cut": 2023,
+   "h": 2,
+   "error": 0.6954417103670778,
+   "no_change": 2.25449329926942,
+   "held": "True"
+  },
+  {
+   "place": "Lagos east",
+   "cut": 2024,
+   "h": 1,
+   "error": 1.1173220128443972,
+   "no_change": 2.423916453767198,
+   "held": "True"
+  },
+  {
+   "place": "Abuja",
+   "cut": 2020,
+   "h": 1,
+   "error": 0.4889031460887807,
+   "no_change": 3.1784644995722857,
+   "held": "True"
+  },
+  {
+   "place": "Abuja",
+   "cut": 2020,
+   "h": 2,
+   "error": 0.8243928809048597,
+   "no_change": 5.934559452523523,
+   "held": "True"
+  },
+  {
+   "place": "Abuja",
+   "cut": 2020,
+   "h": 3,
+   "error": 1.2076887890884933,
+   "no_change": 8.4964000570288,
+   "held": "True"
+  },
+  {
+   "place": "Abuja",
+   "cut": 2021,
+   "h": 1,
+   "error": 0.05569218705446133,
+   "no_change": 2.756094952951237,
+   "held": "True"
+  },
+  {
+   "place": "Abuja",
+   "cut": 2021,
+   "h": 2,
+   "error": 0.024460008554314072,
+   "no_change": 5.317935557456515,
+   "held": "True"
+  },
+  {
+   "place": "Abuja",
+   "cut": 2021,
+   "h": 3,
+   "error": 1.1580366053607207,
+   "no_change": 8.777979754776162,
+   "held": "True"
+  },
+  {
+   "place": "Abuja",
+   "cut": 2022,
+   "h": 1,
+   "error": 0.2388080980895353,
+   "no_change": 2.561840604505278,
+   "held": "True"
+  },
+  {
+   "place": "Abuja",
+   "cut": 2022,
+   "h": 2,
+   "error": 0.7006522668947781,
+   "no_change": 6.021884801824925,
+   "held": "True"
+  },
+  {
+   "place": "Abuja",
+   "cut": 2022,
+   "h": 3,
+   "error": 2.3555300114057474,
+   "no_change": 9.945287995437695,
+   "held": "False"
+  },
+  {
+   "place": "Abuja",
+   "cut": 2023,
+   "h": 1,
+   "error": 0.6991968444064298,
+   "no_change": 3.4600441973196467,
+   "held": "True"
+  },
+  {
+   "place": "Abuja",
+   "cut": 2023,
+   "h": 2,
+   "error": 2.137837420397304,
+   "no_change": 7.383447390932417,
+   "held": "False"
+  },
+  {
+   "place": "Abuja",
+   "cut": 2024,
+   "h": 1,
+   "error": 1.0626705772129128,
+   "no_change": 3.9234031936127707,
+   "held": "False"
+  },
+  {
+   "place": "Gauteng north",
+   "cut": 2020,
+   "h": 1,
+   "error": 0.33342725650418004,
+   "no_change": 0.7044237813468612,
+   "held": "True"
+  },
+  {
+   "place": "Gauteng north",
+   "cut": 2020,
+   "h": 2,
+   "error": 0.040034751573216454,
+   "no_change": 0.7449281487743065,
+   "held": "True"
+  },
+  {
+   "place": "Gauteng north",
+   "cut": 2020,
+   "h": 3,
+   "error": 0.01513337090260336,
+   "no_change": 1.0205339532262627,
+   "held": "True"
+  },
+  {
+   "place": "Gauteng north",
+   "cut": 2021,
+   "h": 1,
+   "error": 0.4138489715412774,
+   "no_change": 0.04050436742744523,
+   "held": "False"
+  },
+  {
+   "place": "Gauteng north",
+   "cut": 2021,
+   "h": 2,
+   "error": 0.5471611721611751,
+   "no_change": 0.3161101718794015,
+   "held": "True"
+  },
+  {
+   "place": "Gauteng north",
+   "cut": 2021,
+   "h": 3,
+   "error": 0.6994575936883649,
+   "no_change": 0.531839954916876,
+   "held": "True"
+  },
+  {
+   "place": "Gauteng north",
+   "cut": 2022,
+   "h": 1,
+   "error": 0.09597774020851091,
+   "no_change": 0.27560580445195626,
+   "held": "True"
+  },
+  {
+   "place": "Gauteng north",
+   "cut": 2022,
+   "h": 2,
+   "error": 0.21467314736545973,
+   "no_change": 0.49133558748943074,
+   "held": "True"
+  },
+  {
+   "place": "Gauteng north",
+   "cut": 2022,
+   "h": 3,
+   "error": 0.2849570301493429,
+   "no_change": 0.7220343758805257,
+   "held": "True"
+  },
+  {
+   "place": "Gauteng north",
+   "cut": 2023,
+   "h": 1,
+   "error": 0.13985747158824324,
+   "no_change": 0.21572978303747448,
+   "held": "True"
+  },
+  {
+   "place": "Gauteng north",
+   "cut": 2023,
+   "h": 2,
+   "error": 0.22918721236029427,
+   "no_change": 0.4464285714285694,
+   "held": "True"
+  },
+  {
+   "place": "Gauteng north",
+   "cut": 2024,
+   "h": 1,
+   "error": 0.10490882743630436,
+   "no_change": 0.23069878839109492,
+   "held": "True"
+  },
+  {
+   "place": "Western Cape",
+   "cut": 2020,
+   "h": 1,
+   "error": 0.12046460813064197,
+   "no_change": 0.19061583577712593,
+   "held": "True"
+  },
+  {
+   "place": "Western Cape",
+   "cut": 2020,
+   "h": 2,
+   "error": 0.06681616928296208,
+   "no_change": 0.20010350181128178,
+   "held": "True"
+  },
+  {
+   "place": "Western Cape",
+   "cut": 2020,
+   "h": 3,
+   "error": 0.2782358691277098,
+   "no_change": 0.46834569604968124,
+   "held": "True"
+  },
+  {
+   "place": "Western Cape",
+   "cut": 2021,
+   "h": 1,
+   "error": 0.09077971364498794,
+   "no_change": 0.00948766603415585,
+   "held": "True"
+  },
+  {
+   "place": "Western Cape",
+   "cut": 2021,
+   "h": 2,
+   "error": 0.08722183888218193,
+   "no_change": 0.2777298602725553,
+   "held": "True"
+  },
+  {
+   "place": "Western Cape",
+   "cut": 2021,
+   "h": 3,
+   "error": 0.24578445747800703,
+   "no_change": 0.5175090564084872,
+   "held": "True"
+  },
+  {
+   "place": "Western Cape",
+   "cut": 2022,
+   "h": 1,
+   "error": 0.1861307572882529,
+   "no_change": 0.26824219423839946,
+   "held": "True"
+  },
+  {
+   "place": "Western Cape",
+   "cut": 2022,
+   "h": 2,
+   "error": 0.35200966016905255,
+   "no_change": 0.5080213903743314,
+   "held": "False"
+  },
+  {
+   "place": "Western Cape",
+   "cut": 2022,
+   "h": 3,
+   "error": 0.2742867000172504,
+   "no_change": 0.4968086941521479,
+   "held": "True"
+  },
+  {
+   "place": "Western Cape",
+   "cut": 2023,
+   "h": 1,
+   "error": 0.12664596630440972,
+   "no_change": 0.2397791961359319,
+   "held": "False"
+  },
+  {
+   "place": "Western Cape",
+   "cut": 2023,
+   "h": 2,
+   "error": 0.013613363233856646,
+   "no_change": 0.22856649991374844,
+   "held": "True"
+  },
+  {
+   "place": "Western Cape",
+   "cut": 2024,
+   "h": 1,
+   "error": 0.14243820695433573,
+   "no_change": 0.01121269622218346,
+   "held": "False"
+  },
+  {
+   "place": "Santiago north",
+   "cut": 2020,
+   "h": 1,
+   "error": 0.052345421944593795,
+   "no_change": 1.035918792295675,
+   "held": "True"
+  },
+  {
+   "place": "Santiago north",
+   "cut": 2020,
+   "h": 2,
+   "error": 0.7251142344843515,
+   "no_change": 2.792816241540862,
+   "held": "True"
+  },
+  {
+   "place": "Santiago north",
+   "cut": 2020,
+   "h": 3,
+   "error": 0.8292179998843139,
+   "no_change": 3.778414020475445,
+   "held": "True"
+  },
+  {
+   "place": "Santiago north",
+   "cut": 2021,
+   "h": 1,
+   "error": 0.6817195904910704,
+   "no_change": 1.7568974492451872,
+   "held": "True"
+  },
+  {
+   "place": "Santiago north",
+   "cut": 2021,
+   "h": 2,
+   "error": 0.6996572965469454,
+   "no_change": 2.74249522817977,
+   "held": "True"
+  },
+  {
+   "place": "Santiago north",
+   "cut": 2021,
+   "h": 3,
+   "error": 1.0538196251952172,
+   "no_change": 3.967551622418881,
+   "held": "True"
+  },
+  {
+   "place": "Santiago north",
+   "cut": 2022,
+   "h": 1,
+   "error": 0.22592399791775364,
+   "no_change": 0.9855977789345829,
+   "held": "True"
+  },
+  {
+   "place": "Santiago north",
+   "cut": 2022,
+   "h": 2,
+   "error": 0.09123720284573977,
+   "no_change": 2.210654173173694,
+   "held": "True"
+  },
+  {
+   "place": "Santiago north",
+   "cut": 2022,
+   "h": 3,
+   "error": 0.3446503557175049,
+   "no_change": 2.9385736595523184,
+   "held": "True"
+  },
+  {
+   "place": "Santiago north",
+   "cut": 2023,
+   "h": 1,
+   "error": 0.05118861703973465,
+   "no_change": 1.225056394239111,
+   "held": "True"
+  },
+  {
+   "place": "Santiago north",
+   "cut": 2023,
+   "h": 2,
+   "error": 0.27737289606108106,
+   "no_change": 1.9529758806177355,
+   "held": "True"
+  },
+  {
+   "place": "Santiago north",
+   "cut": 2024,
+   "h": 1,
+   "error": 0.45326095039785486,
+   "no_change": 0.7279194863786245,
+   "held": "True"
+  },
+  {
+   "place": "Lima south",
+   "cut": 2020,
+   "h": 1,
+   "error": 5.182691881837105,
+   "no_change": 2.7149120864520135,
+   "held": "False"
+  },
+  {
+   "place": "Lima south",
+   "cut": 2020,
+   "h": 2,
+   "error": 8.28238628814385,
+   "no_change": 3.593604676912175,
+   "held": "False"
+  },
+  {
+   "place": "Lima south",
+   "cut": 2020,
+   "h": 3,
+   "error": 7.54423136542805,
+   "no_change": 0.8565481199344518,
+   "held": "False"
+  },
+  {
+   "place": "Lima south",
+   "cut": 2021,
+   "h": 1,
+   "error": 2.0507994153859777,
+   "no_change": 0.8786925904601617,
+   "held": "True"
+  },
+  {
+   "place": "Lima south",
+   "cut": 2021,
+   "h": 2,
+   "error": 0.3686390008414868,
+   "no_change": 1.8583639665175617,
+   "held": "True"
+  },
+  {
+   "place": "Lima south",
+   "cut": 2021,
+   "h": 3,
+   "error": 0.16210416758934798,
+   "no_change": 3.0143053279596117,
+   "held": "True"
+  },
+  {
+   "place": "Lima south",
+   "cut": 2022,
+   "h": 1,
+   "error": 1.975109615129103,
+   "no_change": 2.7370565569777234,
+   "held": "True"
+  },
+  {
+   "place": "Lima south",
+   "cut": 2022,
+   "h": 2,
+   "error": 2.445298728907396,
+   "no_change": 3.8929979184197734,
+   "held": "True"
+  },
+  {
+   "place": "Lima south",
+   "cut": 2022,
+   "h": 3,
+   "error": 5.271143983347361,
+   "no_change": 7.336020195757122,
+   "held": "True"
+  },
+  {
+   "place": "Lima south",
+   "cut": 2023,
+   "h": 1,
+   "error": 0.06480948373857842,
+   "no_change": 1.15594136144205,
+   "held": "True"
+  },
+  {
+   "place": "Lima south",
+   "cut": 2023,
+   "h": 2,
+   "error": 2.525813071142803,
+   "no_change": 4.598963638779399,
+   "held": "True"
+  },
+  {
+   "place": "Lima south",
+   "cut": 2024,
+   "h": 1,
+   "error": 2.3426319019569384,
+   "no_change": 3.4430222773373487,
+   "held": "True"
+  },
+  {
+   "place": "Bogota west",
+   "cut": 2020,
+   "h": 1,
+   "error": 1.2678349991782838,
+   "no_change": 0.12639505176818489,
+   "held": "True"
+  },
+  {
+   "place": "Bogota west",
+   "cut": 2020,
+   "h": 2,
+   "error": 1.2257033152555579,
+   "no_change": 0.9430325848236265,
+   "held": "True"
+  },
+  {
+   "place": "Bogota west",
+   "cut": 2020,
+   "h": 3,
+   "error": 2.033735227765078,
+   "no_change": 1.059567029716284,
+   "held": "True"
+  },
+  {
+   "place": "Bogota west",
+   "cut": 2021,
+   "h": 1,
+   "error": 0.2449464389762852,
+   "no_change": 1.0694276365918114,
+   "held": "True"
+  },
+  {
+   "place": "Bogota west",
+   "cut": 2021,
+   "h": 2,
+   "error": 0.38055219398503226,
+   "no_change": 1.185962081484469,
+   "held": "True"
+  },
+  {
+   "place": "Bogota west",
+   "cut": 2021,
+   "h": 3,
+   "error": 0.4531195374478898,
+   "no_change": 2.68746358298597,
+   "held": "True"
+  },
+  {
+   "place": "Bogota west",
+   "cut": 2022,
+   "h": 1,
+   "error": 0.7569360405181271,
+   "no_change": 0.11653444489265752,
+   "held": "True"
+  },
+  {
+   "place": "Bogota west",
+   "cut": 2022,
+   "h": 2,
+   "error": 0.041557975886334475,
+   "no_change": 1.6180359463941585,
+   "held": "True"
+  },
+  {
+   "place": "Bogota west",
+   "cut": 2022,
+   "h": 3,
+   "error": 0.9426955313522427,
+   "no_change": 1.4244094841109813,
+   "held": "True"
+  },
+  {
+   "place": "Bogota west",
+   "cut": 2023,
+   "h": 1,
+   "error": 0.7541870228437375,
+   "no_change": 1.501501501501501,
+   "held": "True"
+  },
+  {
+   "place": "Bogota west",
+   "cut": 2023,
+   "h": 2,
+   "error": 0.1120224702314232,
+   "no_change": 1.3078750392183238,
+   "held": "True"
+  },
+  {
+   "place": "Bogota west",
+   "cut": 2024,
+   "h": 1,
+   "error": 1.0486819442043327,
+   "no_change": 0.19362646228317715,
+   "held": "True"
+  },
+  {
+   "place": "Mexico Tulum",
+   "cut": 2020,
+   "h": 1,
+   "error": 0.12929365150296412,
+   "no_change": 0.7301814281883994,
+   "held": "True"
+  },
+  {
+   "place": "Mexico Tulum",
+   "cut": 2020,
+   "h": 2,
+   "error": 0.7878869127416808,
+   "no_change": 1.9295736884440071,
+   "held": "True"
+  },
+  {
+   "place": "Mexico Tulum",
+   "cut": 2020,
+   "h": 3,
+   "error": 1.4791104358447287,
+   "no_change": 3.107516310662257,
+   "held": "True"
+  },
+  {
+   "place": "Mexico Tulum",
+   "cut": 2021,
+   "h": 1,
+   "error": 0.5661810706944319,
+   "no_change": 1.1993922602556077,
+   "held": "False"
+  },
+  {
+   "place": "Mexico Tulum",
+   "cut": 2021,
+   "h": 2,
+   "error": 1.1742336223076233,
+   "no_change": 2.377334882473858,
+   "held": "False"
+  },
+  {
+   "place": "Mexico Tulum",
+   "cut": 2021,
+   "h": 3,
+   "error": 1.4549691661453217,
+   "no_change": 3.1709714898561083,
+   "held": "False"
+  },
+  {
+   "place": "Mexico Tulum",
+   "cut": 2022,
+   "h": 1,
+   "error": 0.4314952185181884,
+   "no_change": 1.17794262221825,
+   "held": "True"
+  },
+  {
+   "place": "Mexico Tulum",
+   "cut": 2022,
+   "h": 2,
+   "error": 0.5533291625703836,
+   "no_change": 1.9715792296005006,
+   "held": "True"
+  },
+  {
+   "place": "Mexico Tulum",
+   "cut": 2022,
+   "h": 3,
+   "error": 0.8844472249530817,
+   "no_change": 2.90731968898025,
+   "held": "True"
+  },
+  {
+   "place": "Mexico Tulum",
+   "cut": 2023,
+   "h": 1,
+   "error": 0.024726666070842285,
+   "no_change": 0.7936366073822505,
+   "held": "True"
+  },
+  {
+   "place": "Mexico Tulum",
+   "cut": 2023,
+   "h": 2,
+   "error": 0.1744868472011234,
+   "no_change": 1.7293770667619999,
+   "held": "True"
+  },
+  {
+   "place": "Mexico Tulum",
+   "cut": 2024,
+   "h": 1,
+   "error": 0.12090956679391951,
+   "no_change": 0.9357404593797494,
+   "held": "True"
+  },
+  {
+   "place": "Phoenix east",
+   "cut": 2020,
+   "h": 1,
+   "error": 0.034055910921580335,
+   "no_change": 0.9968017057569298,
+   "held": "True"
+  },
+  {
+   "place": "Phoenix east",
+   "cut": 2020,
+   "h": 2,
+   "error": 0.5164949064202808,
+   "no_change": 2.4751243781094523,
+   "held": "False"
+  },
+  {
+   "place": "Phoenix east",
+   "cut": 2020,
+   "h": 3,
+   "error": 2.103319710968968,
+   "no_change": 4.896943852167734,
+   "held": "False"
+  },
+  {
+   "place": "Phoenix east",
+   "cut": 2021,
+   "h": 1,
+   "error": 0.4559790334044074,
+   "no_change": 1.4783226723525225,
+   "held": "False"
+  },
+  {
+   "place": "Phoenix east",
+   "cut": 2021,
+   "h": 2,
+   "error": 1.9576892324093862,
+   "no_change": 3.900142146410804,
+   "held": "False"
+  },
+  {
+   "place": "Phoenix east",
+   "cut": 2021,
+   "h": 3,
+   "error": 4.008055703624738,
+   "no_change": 6.778606965174131,
+   "held": "False"
+  },
+  {
+   "place": "Phoenix east",
+   "cut": 2022,
+   "h": 1,
+   "error": 1.3082800284292837,
+   "no_change": 2.4218194740582817,
+   "held": "False"
+  },
+  {
+   "place": "Phoenix east",
+   "cut": 2022,
+   "h": 2,
+   "error": 3.1845593461265125,
+   "no_change": 5.300284292821608,
+   "held": "False"
+  },
+  {
+   "place": "Phoenix east",
+   "cut": 2022,
+   "h": 3,
+   "error": 3.2651794598436403,
+   "no_change": 6.282871357498223,
+   "held": "False"
+  },
+  {
+   "place": "Phoenix east",
+   "cut": 2023,
+   "h": 1,
+   "error": 1.5468787017294474,
+   "no_change": 2.8784648187633266,
+   "held": "False"
+  },
+  {
+   "place": "Phoenix east",
+   "cut": 2023,
+   "h": 2,
+   "error": 1.3310382610755696,
+   "no_change": 3.8610518834399414,
+   "held": "False"
+  },
+  {
+   "place": "Phoenix east",
+   "cut": 2024,
+   "h": 1,
+   "error": 0.5699817240328997,
+   "no_change": 0.9825870646766148,
+   "held": "True"
+  },
+  {
+   "place": "Austin east",
+   "cut": 2020,
+   "h": 1,
+   "error": 0.3588841329446879,
+   "no_change": 0.8088022898558336,
+   "held": "True"
+  },
+  {
+   "place": "Austin east",
+   "cut": 2020,
+   "h": 2,
+   "error": 1.7396251849128603,
+   "no_change": 2.5944696830440357,
+   "held": "False"
+  },
+  {
+   "place": "Austin east",
+   "cut": 2020,
+   "h": 3,
+   "error": 1.9012630970825377,
+   "no_change": 3.1205413023117394,
+   "held": "False"
+  },
+  {
+   "place": "Austin east",
+   "cut": 2021,
+   "h": 1,
+   "error": 1.2460282030408827,
+   "no_change": 1.7856673931882021,
+   "held": "False"
+  },
+  {
+   "place": "Austin east",
+   "cut": 2021,
+   "h": 2,
+   "error": 1.286424551176001,
+   "no_change": 2.311739012455906,
+   "held": "False"
+  },
+  {
+   "place": "Austin east",
+   "cut": 2021,
+   "h": 3,
+   "error": 1.9250938788372132,
+   "no_change": 3.387516084136447,
+   "held": "False"
+  },
+  {
+   "place": "Austin east",
+   "cut": 2022,
+   "h": 1,
+   "error": 0.2627732114877901,
+   "no_change": 0.5260716192677037,
+   "held": "True"
+  },
+  {
+   "place": "Austin east",
+   "cut": 2022,
+   "h": 2,
+   "error": 0.10304351251280508,
+   "no_change": 1.6018486909482448,
+   "held": "True"
+  },
+  {
+   "place": "Austin east",
+   "cut": 2022,
+   "h": 3,
+   "error": 0.5118458023686365,
+   "no_change": 2.649615293716028,
+   "held": "True"
+  },
+  {
+   "place": "Austin east",
+   "cut": 2023,
+   "h": 1,
+   "error": 0.33072777617300986,
+   "no_change": 1.075777071680541,
+   "held": "True"
+  },
+  {
+   "place": "Austin east",
+   "cut": 2023,
+   "h": 2,
+   "error": 0.7079500129840177,
+   "no_change": 2.1235436744483245,
+   "held": "True"
+  },
+  {
+   "place": "Austin east",
+   "cut": 2024,
+   "h": 1,
+   "error": 0.2554704820926794,
+   "no_change": 1.0477666027677834,
+   "held": "True"
+  },
+  {
+   "place": "Central Valley",
+   "cut": 2020,
+   "h": 1,
+   "error": 0.9571696173293329,
+   "no_change": 0.6177377783411497,
+   "held": "True"
+  },
+  {
+   "place": "Central Valley",
+   "cut": 2020,
+   "h": 2,
+   "error": 2.120392670525767,
+   "no_change": 1.4754721764482195,
+   "held": "True"
+  },
+  {
+   "place": "Central Valley",
+   "cut": 2020,
+   "h": 3,
+   "error": 2.6370191969127186,
+   "no_change": 1.7171589132547425,
+   "held": "True"
+  },
+  {
+   "place": "Central Valley",
+   "cut": 2021,
+   "h": 1,
+   "error": 0.9578738327629193,
+   "no_change": 0.8577343981070698,
+   "held": "False"
+  },
+  {
+   "place": "Central Valley",
+   "cut": 2021,
+   "h": 2,
+   "error": 1.289686060759708,
+   "no_change": 1.0994211349135927,
+   "held": "False"
+  },
+  {
+   "place": "Central Valley",
+   "cut": 2021,
+   "h": 3,
+   "error": 1.891355051337305,
+   "no_change": 1.6199771834199517,
+   "held": "False"
+  },
+  {
+   "place": "Central Valley",
+   "cut": 2022,
+   "h": 1,
+   "error": 0.15025140490978828,
+   "no_change": 0.24168673680652297,
+   "held": "True"
+  },
+  {
+   "place": "Central Valley",
+   "cut": 2022,
+   "h": 2,
+   "error": 0.5885156547090862,
+   "no_change": 0.7622427853128819,
+   "held": "True"
+  },
+  {
+   "place": "Central Valley",
+   "cut": 2022,
+   "h": 3,
+   "error": 0.35558203405585687,
+   "no_change": 0.6033717834960068,
+   "held": "True"
+  },
+  {
+   "place": "Central Valley",
+   "cut": 2023,
+   "h": 1,
+   "error": 0.4040788157913262,
+   "no_change": 0.520556048506359,
+   "held": "True"
+  },
+  {
+   "place": "Central Valley",
+   "cut": 2023,
+   "h": 2,
+   "error": 0.14037830453092148,
+   "no_change": 0.36168504668948387,
+   "held": "True"
+  },
+  {
+   "place": "Central Valley",
+   "cut": 2024,
+   "h": 1,
+   "error": 0.33307377964495366,
+   "no_change": 0.15887100181687508,
+   "held": "True"
+  },
+  {
+   "place": "Paradise CA",
+   "cut": 2020,
+   "h": 1,
+   "error": 0.7230030655329998,
+   "no_change": 0.7895193475620346,
+   "held": "True"
+  },
+  {
+   "place": "Paradise CA",
+   "cut": 2020,
+   "h": 2,
+   "error": 1.0388108045578122,
+   "no_change": 1.165191740412979,
+   "held": "True"
+  },
+  {
+   "place": "Paradise CA",
+   "cut": 2020,
+   "h": 3,
+   "error": 1.262565793278963,
+   "no_change": 1.4428249175776493,
+   "held": "True"
+  },
+  {
+   "place": "Paradise CA",
+   "cut": 2021,
+   "h": 1,
+   "error": 0.12840534443865792,
+   "no_change": 0.37567239285094445,
+   "held": "True"
+  },
+  {
+   "place": "Paradise CA",
+   "cut": 2021,
+   "h": 2,
+   "error": 0.18349817803226998,
+   "no_change": 0.6533055700156147,
+   "held": "True"
+  },
+  {
+   "place": "Paradise CA",
+   "cut": 2021,
+   "h": 3,
+   "error": 0.3239198334200992,
+   "no_change": 0.34617386777719616,
+   "held": "True"
+  },
+  {
+   "place": "Paradise CA",
+   "cut": 2022,
+   "h": 1,
+   "error": 0.004685059864652175,
+   "no_change": 0.2776331771646703,
+   "held": "True"
+  },
+  {
+   "place": "Paradise CA",
+   "cut": 2022,
+   "h": 2,
+   "error": 0.5480999479437827,
+   "no_change": 0.029498525073748283,
+   "held": "True"
+  },
+  {
+   "place": "Paradise CA",
+   "cut": 2022,
+   "h": 3,
+   "error": 0.30415235120597117,
+   "no_change": 0.4355370466770765,
+   "held": "True"
+  },
+  {
+   "place": "Paradise CA",
+   "cut": 2023,
+   "h": 1,
+   "error": 0.5808606628492115,
+   "no_change": 0.30713170223841857,
+   "held": "True"
+  },
+  {
+   "place": "Paradise CA",
+   "cut": 2023,
+   "h": 2,
+   "error": 0.3621811556480985,
+   "no_change": 0.1579038695124062,
+   "held": "True"
+  },
+  {
+   "place": "Paradise CA",
+   "cut": 2024,
+   "h": 1,
+   "error": 0.27428670583277537,
+   "no_change": 0.46503557175082477,
+   "held": "True"
+  },
+  {
+   "place": "Alberta",
+   "cut": 2020,
+   "h": 1,
+   "error": 0.4150633283914402,
+   "no_change": 0.7479468941047145,
+   "held": "True"
+  },
+  {
+   "place": "Alberta",
+   "cut": 2020,
+   "h": 2,
+   "error": 1.2235622706046314,
+   "no_change": 0.9861571521380625,
+   "held": "True"
+  },
+  {
+   "place": "Alberta",
+   "cut": 2020,
+   "h": 3,
+   "error": 1.2344149966961453,
+   "no_change": 1.9173427062684283,
+   "held": "True"
+  },
+  {
+   "place": "Alberta",
+   "cut": 2021,
+   "h": 1,
+   "error": 0.821034132364943,
+   "no_change": 0.23821025803334805,
+   "held": "True"
+  },
+  {
+   "place": "Alberta",
+   "cut": 2021,
+   "h": 2,
+   "error": 0.8431685295930436,
+   "no_change": 1.1693958121637138,
+   "held": "True"
+  },
+  {
+   "place": "Alberta",
+   "cut": 2021,
+   "h": 3,
+   "error": 1.7269764788192674,
+   "no_change": 1.1435758191601053,
+   "held": "True"
+  },
+  {
+   "place": "Alberta",
+   "cut": 2022,
+   "h": 1,
+   "error": 0.036147990205066094,
+   "no_change": 0.9311855541303657,
+   "held": "True"
+  },
+  {
+   "place": "Alberta",
+   "cut": 2022,
+   "h": 2,
+   "error": 0.7952058103313107,
+   "no_change": 0.9053655611267573,
+   "held": "True"
+  },
+  {
+   "place": "Alberta",
+   "cut": 2022,
+   "h": 3,
+   "error": 0.9779663840349002,
+   "no_change": 1.4475854142026634,
+   "held": "True"
+  },
+  {
+   "place": "Alberta",
+   "cut": 2023,
+   "h": 1,
+   "error": 0.9268822219630835,
+   "no_change": 0.025819993003608488,
+   "held": "True"
+  },
+  {
+   "place": "Alberta",
+   "cut": 2023,
+   "h": 2,
+   "error": 1.1956183749507119,
+   "no_change": 0.5163998600722977,
+   "held": "True"
+  },
+  {
+   "place": "Alberta",
+   "cut": 2024,
+   "h": 1,
+   "error": 0.22643062988885276,
+   "no_change": 0.5422198530759061,
+   "held": "True"
+  },
+  {
+   "place": "Madrid north",
+   "cut": 2020,
+   "h": 1,
+   "error": 0.5822853374782184,
+   "no_change": 0.5086901229334515,
+   "held": "False"
+  },
+  {
+   "place": "Madrid north",
+   "cut": 2020,
+   "h": 2,
+   "error": 0.7880575573453896,
+   "no_change": 0.6482266497103311,
+   "held": "False"
+  },
+  {
+   "place": "Madrid north",
+   "cut": 2020,
+   "h": 3,
+   "error": 0.040477367999621094,
+   "no_change": 0.15896566341670137,
+   "held": "True"
+  },
+  {
+   "place": "Madrid north",
+   "cut": 2021,
+   "h": 1,
+   "error": 0.0675604069520972,
+   "no_change": 0.13953652677687955,
+   "held": "True"
+  },
+  {
+   "place": "Madrid north",
+   "cut": 2021,
+   "h": 2,
+   "error": 0.8044104140172408,
+   "no_change": 0.6676557863501529,
+   "held": "True"
+  },
+  {
+   "place": "Madrid north",
+   "cut": 2021,
+   "h": 3,
+   "error": 1.1108741345202802,
+   "no_change": 0.9158188497951159,
+   "held": "True"
+  },
+  {
+   "place": "Madrid north",
+   "cut": 2022,
+   "h": 1,
+   "error": 0.8926805143422385,
+   "no_change": 0.8071923131270324,
+   "held": "False"
+  },
+  {
+   "place": "Madrid north",
+   "cut": 2022,
+   "h": 2,
+   "error": 1.217782958880889,
+   "no_change": 1.0553553765719954,
+   "held": "False"
+  },
+  {
+   "place": "Madrid north",
+   "cut": 2022,
+   "h": 3,
+   "error": 1.0538787621873738,
+   "no_change": 0.822205736894162,
+   "held": "False"
+  },
+  {
+   "place": "Madrid north",
+   "cut": 2023,
+   "h": 1,
+   "error": 0.18487117893646143,
+   "no_change": 0.24816306344496297,
+   "held": "True"
+  },
+  {
+   "place": "Madrid north",
+   "cut": 2023,
+   "h": 2,
+   "error": 0.1052411567990248,
+   "no_change": 0.015013423767129552,
+   "held": "True"
+  },
+  {
+   "place": "Madrid north",
+   "cut": 2024,
+   "h": 1,
+   "error": 0.32285169260583046,
+   "no_change": 0.23314963967783342,
+   "held": "True"
+  },
+  {
+   "place": "Extremadura",
+   "cut": 2020,
+   "h": 1,
+   "error": 0.18761936861026918,
+   "no_change": 0.07499157398045142,
+   "held": "True"
+  },
+  {
+   "place": "Extremadura",
+   "cut": 2020,
+   "h": 2,
+   "error": 0.3523480507808099,
+   "no_change": 0.146612740141558,
+   "held": "True"
+  },
+  {
+   "place": "Extremadura",
+   "cut": 2020,
+   "h": 3,
+   "error": 0.1193264801707663,
+   "no_change": 0.592349174250085,
+   "held": "True"
+  },
+  {
+   "place": "Extremadura",
+   "cut": 2021,
+   "h": 1,
+   "error": 0.14408493427704627,
+   "no_change": 0.07162116616110659,
+   "held": "True"
+  },
+  {
+   "place": "Extremadura",
+   "cut": 2021,
+   "h": 2,
+   "error": 0.10751600943714301,
+   "no_change": 0.5173576002696336,
+   "held": "True"
+  },
+  {
+   "place": "Extremadura",
+   "cut": 2021,
+   "h": 3,
+   "error": 0.0010448264239979466,
+   "no_change": 0.5856083586113918,
+   "held": "True"
+  },
+  {
+   "place": "Extremadura",
+   "cut": 2022,
+   "h": 1,
+   "error": 0.2588473205257831,
+   "no_change": 0.44573643410852704,
+   "held": "True"
+  },
+  {
+   "place": "Extremadura",
+   "cut": 2022,
+   "h": 2,
+   "error": 0.15889787664307242,
+   "no_change": 0.5139871924502852,
+   "held": "True"
+  },
+  {
+   "place": "Extremadura",
+   "cut": 2022,
+   "h": 3,
+   "error": 0.24260364004044455,
+   "no_change": 0.7490731378496793,
+   "held": "True"
+  },
+  {
+   "place": "Extremadura",
+   "cut": 2023,
+   "h": 1,
+   "error": 0.16177957532861598,
+   "no_change": 0.0682507583417582,
+   "held": "True"
+  },
+  {
+   "place": "Extremadura",
+   "cut": 2023,
+   "h": 2,
+   "error": 0.13372093023255793,
+   "no_change": 0.3033367037411523,
+   "held": "True"
+  },
+  {
+   "place": "Extremadura",
+   "cut": 2024,
+   "h": 1,
+   "error": 0.02816697963310766,
+   "no_change": 0.2350859453993941,
+   "held": "True"
+  },
+  {
+   "place": "Berlin east",
+   "cut": 2020,
+   "h": 1,
+   "error": 0.05232591570352518,
+   "no_change": 0.2794548904605829,
+   "held": "True"
+  },
+  {
+   "place": "Berlin east",
+   "cut": 2020,
+   "h": 2,
+   "error": 0.47150825139439867,
+   "no_change": 0.9030533034328094,
+   "held": "True"
+  },
+  {
+   "place": "Berlin east",
+   "cut": 2020,
+   "h": 3,
+   "error": 0.49539991949859186,
+   "no_change": 1.1109194410902195,
+   "held": "True"
+  },
+  {
+   "place": "Berlin east",
+   "cut": 2021,
+   "h": 1,
+   "error": 0.38338795928928704,
+   "no_change": 0.6235984129722265,
+   "held": "True"
+  },
+  {
+   "place": "Berlin east",
+   "cut": 2021,
+   "h": 2,
+   "error": 0.375064688632051,
+   "no_change": 0.8314645506296365,
+   "held": "True"
+  },
+  {
+   "place": "Berlin east",
+   "cut": 2021,
+   "h": 3,
+   "error": 0.042897188200795355,
+   "no_change": 0.6080731412799718,
+   "held": "True"
+  },
+  {
+   "place": "Berlin east",
+   "cut": 2022,
+   "h": 1,
+   "error": 0.1090219078833865,
+   "no_change": 0.20786613765741002,
+   "held": "True"
+  },
+  {
+   "place": "Berlin east",
+   "cut": 2022,
+   "h": 2,
+   "error": 0.6176125582197685,
+   "no_change": 0.015525271692254705,
+   "held": "True"
+  },
+  {
+   "place": "Berlin east",
+   "cut": 2022,
+   "h": 3,
+   "error": 1.100270829739518,
+   "no_change": 0.24150422632395951,
+   "held": "True"
+  },
+  {
+   "place": "Berlin east",
+   "cut": 2023,
+   "h": 1,
+   "error": 0.5221091369098971,
+   "no_change": 0.22339140934966473,
+   "held": "False"
+  },
+  {
+   "place": "Berlin east",
+   "cut": 2023,
+   "h": 2,
+   "error": 1.0169340463458116,
+   "no_change": 0.44937036398136954,
+   "held": "False"
+  },
+  {
+   "place": "Berlin east",
+   "cut": 2024,
+   "h": 1,
+   "error": 0.4501096626333805,
+   "no_change": 0.2259789546317048,
+   "held": "True"
+  },
+  {
+   "place": "Lusatia mine",
+   "cut": 2020,
+   "h": 1,
+   "error": 0.054460458763128994,
+   "no_change": 0.07153454853751606,
+   "held": "True"
+  },
+  {
+   "place": "Lusatia mine",
+   "cut": 2020,
+   "h": 2,
+   "error": 0.384225896095332,
+   "no_change": 0.1448353822241062,
+   "held": "False"
+  },
+  {
+   "place": "Lusatia mine",
+   "cut": 2020,
+   "h": 3,
+   "error": 0.4544887193255138,
+   "no_change": 0.11304224954076547,
+   "held": "False"
+  },
+  {
+   "place": "Lusatia mine",
+   "cut": 2021,
+   "h": 1,
+   "error": 0.3287498233714854,
+   "no_change": 0.21636993076162225,
+   "held": "False"
+  },
+  {
+   "place": "Lusatia mine",
+   "cut": 2021,
+   "h": 2,
+   "error": 0.3980985940370214,
+   "no_change": 0.18457679807828153,
+   "held": "False"
+  },
+  {
+   "place": "Lusatia mine",
+   "cut": 2021,
+   "h": 3,
+   "error": 0.32839435848523424,
+   "no_change": 0.023844849512505206,
+   "held": "False"
+  },
+  {
+   "place": "Lusatia mine",
+   "cut": 2022,
+   "h": 1,
+   "error": 0.014836795252225254,
+   "no_change": 0.03179313268334072,
+   "held": "True"
+  },
+  {
+   "place": "Lusatia mine",
+   "cut": 2022,
+   "h": 2,
+   "error": 0.10392821817154196,
+   "no_change": 0.19252508124911705,
+   "held": "True"
+  },
+  {
+   "place": "Lusatia mine",
+   "cut": 2022,
+   "h": 3,
+   "error": 0.14756252649427726,
+   "no_change": 0.021195421788893665,
+   "held": "True"
+  },
+  {
+   "place": "Lusatia mine",
+   "cut": 2023,
+   "h": 1,
+   "error": 0.11657481983891449,
+   "no_change": 0.16073194856577633,
+   "held": "True"
+  },
+  {
+   "place": "Lusatia mine",
+   "cut": 2023,
+   "h": 2,
+   "error": 0.13688709905327157,
+   "no_change": 0.052988554472234384,
+   "held": "True"
+  },
+  {
+   "place": "Lusatia mine",
+   "cut": 2024,
+   "h": 1,
+   "error": 0.27453117745614586,
+   "no_change": 0.2137205030380107,
+   "held": "False"
+  },
+  {
+   "place": "Warsaw",
+   "cut": 2020,
+   "h": 1,
+   "error": 0.70813596687222,
+   "no_change": 0.651532755384757,
+   "held": "True"
+  },
+  {
+   "place": "Warsaw",
+   "cut": 2020,
+   "h": 2,
+   "error": 0.1460958679655633,
+   "no_change": 2.729466440253823,
+   "held": "True"
+  },
+  {
+   "place": "Warsaw",
+   "cut": 2020,
+   "h": 3,
+   "error": 0.1848362975541491,
+   "no_change": 3.499865939762266,
+   "held": "True"
+  },
+  {
+   "place": "Warsaw",
+   "cut": 2021,
+   "h": 1,
+   "error": 0.8952989543301442,
+   "no_change": 2.077933684869066,
+   "held": "True"
+  },
+  {
+   "place": "Warsaw",
+   "cut": 2021,
+   "h": 2,
+   "error": 0.6013271963535587,
+   "no_change": 2.848333184377509,
+   "held": "True"
+  },
+  {
+   "place": "Warsaw",
+   "cut": 2021,
+   "h": 3,
+   "error": 0.35659352935918776,
+   "no_change": 3.561533649119667,
+   "held": "True"
+  },
+  {
+   "place": "Warsaw",
+   "cut": 2022,
+   "h": 1,
+   "error": 0.5912950218965065,
+   "no_change": 0.7703994995084429,
+   "held": "True"
+  },
+  {
+   "place": "Warsaw",
+   "cut": 2022,
+   "h": 2,
+   "error": 1.103619626418805,
+   "no_change": 1.483599964250601,
+   "held": "False"
+  },
+  {
+   "place": "Warsaw",
+   "cut": 2022,
+   "h": 3,
+   "error": 0.5710572884082552,
+   "no_change": 3.119134864599161,
+   "held": "True"
+  },
+  {
+   "place": "Warsaw",
+   "cut": 2023,
+   "h": 1,
+   "error": 0.549944886346708,
+   "no_change": 0.7132004647421581,
+   "held": "True"
+  },
+  {
+   "place": "Warsaw",
+   "cut": 2023,
+   "h": 2,
+   "error": 0.051240801978131856,
+   "no_change": 2.348735365090718,
+   "held": "True"
+  },
+  {
+   "place": "Warsaw",
+   "cut": 2024,
+   "h": 1,
+   "error": 0.4509531044520827,
+   "no_change": 1.63553490034856,
+   "held": "True"
+  },
+  {
+   "place": "Sydney west",
+   "cut": 2020,
+   "h": 1,
+   "error": 0.7754397397860942,
+   "no_change": 1.2038894891186942,
+   "held": "True"
+  },
+  {
+   "place": "Sydney west",
+   "cut": 2020,
+   "h": 2,
+   "error": 0.06828328560077779,
+   "no_change": 0.8823378093327179,
+   "held": "True"
+  },
+  {
+   "place": "Sydney west",
+   "cut": 2020,
+   "h": 3,
+   "error": 1.4824847227224112,
+   "no_change": 2.6435835434137616,
+   "held": "True"
+  },
+  {
+   "place": "Sydney west",
+   "cut": 2021,
+   "h": 1,
+   "error": 0.9438613640650999,
+   "no_change": 0.3215516797859763,
+   "held": "True"
+  },
+  {
+   "place": "Sydney west",
+   "cut": 2021,
+   "h": 2,
+   "error": 0.25730565416473183,
+   "no_change": 1.4396940542950674,
+   "held": "True"
+  },
+  {
+   "place": "Sydney west",
+   "cut": 2021,
+   "h": 3,
+   "error": 0.7950622524052022,
+   "no_change": 2.4815214968016264,
+   "held": "True"
+  },
+  {
+   "place": "Sydney west",
+   "cut": 2022,
+   "h": 1,
+   "error": 1.3277083226149387,
+   "no_change": 1.7612457340810437,
+   "held": "False"
+  },
+  {
+   "place": "Sydney west",
+   "cut": 2022,
+   "h": 2,
+   "error": 1.9793520948020031,
+   "no_change": 2.8030731765876027,
+   "held": "False"
+  },
+  {
+   "place": "Sydney west",
+   "cut": 2022,
+   "h": 3,
+   "error": 2.395623467270326,
+   "no_change": 3.57050985234347,
+   "held": "True"
+  },
+  {
+   "place": "Sydney west",
+   "cut": 2023,
+   "h": 1,
+   "error": 0.3870053106046285,
+   "no_change": 1.041827442506559,
+   "held": "True"
+  },
+  {
+   "place": "Sydney west",
+   "cut": 2023,
+   "h": 2,
+   "error": 0.565102067648759,
+   "no_change": 1.8092641182624263,
+   "held": "True"
+  },
+  {
+   "place": "Sydney west",
+   "cut": 2024,
+   "h": 1,
+   "error": 0.05732807091042247,
+   "no_change": 0.7674366757558673,
+   "held": "True"
+  },
+  {
+   "place": "Perth north",
+   "cut": 2020,
+   "h": 1,
+   "error": 0.2551811727798956,
+   "no_change": 0.3450213333801564,
+   "held": "False"
+  },
+  {
+   "place": "Perth north",
+   "cut": 2020,
+   "h": 2,
+   "error": 0.8784143650612499,
+   "no_change": 1.0491106702017454,
+   "held": "False"
+  },
+  {
+   "place": "Perth north",
+   "cut": 2020,
+   "h": 3,
+   "error": 0.8872901047062207,
+   "no_change": 1.1307569399329278,
+   "held": "False"
+  },
+  {
+   "place": "Perth north",
+   "cut": 2021,
+   "h": 1,
+   "error": 0.5504538830263552,
+   "no_change": 0.704089336821589,
+   "held": "False"
+  },
+  {
+   "place": "Perth north",
+   "cut": 2021,
+   "h": 2,
+   "error": 0.4938282443418256,
+   "no_change": 0.7857356065527714,
+   "held": "False"
+  },
+  {
+   "place": "Perth north",
+   "cut": 2021,
+   "h": 3,
+   "error": 0.37113936052534413,
+   "no_change": 0.787491440310431,
+   "held": "False"
+  },
+  {
+   "place": "Perth north",
+   "cut": 2022,
+   "h": 1,
+   "error": 0.18207996066932353,
+   "no_change": 0.08164626973118239,
+   "held": "True"
+  },
+  {
+   "place": "Perth north",
+   "cut": 2022,
+   "h": 2,
+   "error": 0.41767773427211985,
+   "no_change": 0.08340210348884192,
+   "held": "True"
+  },
+  {
+   "place": "Perth north",
+   "cut": 2022,
+   "h": 3,
+   "error": 0.585644303197375,
+   "no_change": 0.12905378118799682,
+   "held": "True"
+  },
+  {
+   "place": "Perth north",
+   "cut": 2023,
+   "h": 1,
+   "error": 0.23162373653129187,
+   "no_change": 0.0017558337576595306,
+   "held": "True"
+  },
+  {
+   "place": "Perth north",
+   "cut": 2023,
+   "h": 2,
+   "error": 0.3960136720921934,
+   "no_change": 0.04740751145681443,
+   "held": "True"
+  },
+  {
+   "place": "Perth north",
+   "cut": 2024,
+   "h": 1,
+   "error": 0.15463878737104153,
+   "no_change": 0.0456516776991549,
+   "held": "True"
+  },
+  {
+   "place": "Murray basin",
+   "cut": 2023,
+   "h": 1,
+   "error": 0.4517635456549483,
+   "no_change": 0.3567699269056735,
+   "held": "False"
+  },
+  {
+   "place": "Murray basin",
+   "cut": 2023,
+   "h": 2,
+   "error": 0.5468296786170089,
+   "no_change": 0.3663418029933867,
+   "held": "False"
+  }
+ ]
+}

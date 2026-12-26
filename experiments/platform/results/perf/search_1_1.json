@@ -1,0 +1,8197 @@
+{
+ "seed": 23,
+ "summary": {
+  "meaning only, 768 numbers | all": {
+   "n": 91,
+   "precision_at_5": 0.5010989010989012,
+   "recall_at_10": 0.5445665445665446,
+   "mean_reciprocal_rank": 0.5210927960927961,
+   "median_ms": 1.2917960002596374
+  },
+  "meaning only, 768 numbers | place, period and signal": {
+   "n": 40,
+   "precision_at_5": 0.74,
+   "recall_at_10": 0.7388888888888889,
+   "mean_reciprocal_rank": 0.8041666666666666,
+   "median_ms": 1.2978489999113663
+  },
+  "meaning only, 768 numbers | one event": {
+   "n": 40,
+   "precision_at_5": 0.125,
+   "recall_at_10": 0.225,
+   "mean_reciprocal_rank": 0.11881944444444445,
+   "median_ms": 1.2915115000851074
+  },
+  "meaning only, 768 numbers | method": {
+   "n": 11,
+   "precision_at_5": 1.0,
+   "recall_at_10": 1.0,
+   "mean_reciprocal_rank": 0.9545454545454546,
+   "median_ms": 1.27227299981314
+  },
+  "1.0 way, 768 numbers | all": {
+   "n": 91,
+   "precision_at_5": 0.8131868131868132,
+   "recall_at_10": 0.8824175824175824,
+   "mean_reciprocal_rank": 0.7316500959358101,
+   "median_ms": 6.028667000009591
+  },
+  "1.0 way, 768 numbers | place, period and signal": {
+   "n": 40,
+   "precision_at_5": 0.85,
+   "recall_at_10": 0.8324999999999999,
+   "mean_reciprocal_rank": 0.88125,
+   "median_ms": 5.812102999698254
+  },
+  "1.0 way, 768 numbers | one event": {
+   "n": 40,
+   "precision_at_5": 0.725,
+   "recall_at_10": 0.9,
+   "mean_reciprocal_rank": 0.5499206349206349,
+   "median_ms": 10.43359150003198
+  },
+  "1.0 way, 768 numbers | method": {
+   "n": 11,
+   "precision_at_5": 1.0,
+   "recall_at_10": 1.0,
+   "mean_reciprocal_rank": 0.8484848484848484,
+   "median_ms": 4.940884999996342
+  },
+  "1.1 with positions, 768 numbers | all": {
+   "n": 91,
+   "precision_at_5": 0.9340659340659341,
+   "recall_at_10": 0.9263736263736263,
+   "mean_reciprocal_rank": 0.9294871794871794,
+   "median_ms": 5.918650000239722
+  },
+  "1.1 with positions, 768 numbers | place, period and signal": {
+   "n": 40,
+   "precision_at_5": 0.85,
+   "recall_at_10": 0.8324999999999999,
+   "mean_reciprocal_rank": 0.88125,
+   "median_ms": 5.7690904998253245
+  },
+  "1.1 with positions, 768 numbers | one event": {
+   "n": 40,
+   "precision_at_5": 1.0,
+   "recall_at_10": 1.0,
+   "mean_reciprocal_rank": 1.0,
+   "median_ms": 8.110266499897989
+  },
+  "1.1 with positions, 768 numbers | method": {
+   "n": 11,
+   "precision_at_5": 1.0,
+   "recall_at_10": 1.0,
+   "mean_reciprocal_rank": 0.8484848484848484,
+   "median_ms": 5.075254000075802
+  },
+  "meaning only, 256 numbers | all": {
+   "n": 91,
+   "precision_at_5": 0.4842490842490842,
+   "recall_at_10": 0.5034188034188034,
+   "mean_reciprocal_rank": 0.5061180882609455,
+   "median_ms": 1.224761000230501
+  },
+  "meaning only, 256 numbers | place, period and signal": {
+   "n": 40,
+   "precision_at_5": 0.6266666666666667,
+   "recall_at_10": 0.5952777777777778,
+   "mean_reciprocal_rank": 0.782390873015873,
+   "median_ms": 1.2247845002093527
+  },
+  "meaning only, 256 numbers | one event": {
+   "n": 40,
+   "precision_at_5": 0.2,
+   "recall_at_10": 0.275,
+   "mean_reciprocal_rank": 0.12319444444444445,
+   "median_ms": 1.2245235002410482
+  },
+  "meaning only, 256 numbers | method": {
+   "n": 11,
+   "precision_at_5": 1.0,
+   "recall_at_10": 1.0,
+   "mean_reciprocal_rank": 0.8939393939393938,
+   "median_ms": 1.2116060001972073
+  },
+  "1.0 way, 256 numbers | all": {
+   "n": 91,
+   "precision_at_5": 0.810989010989011,
+   "recall_at_10": 0.8472527472527472,
+   "mean_reciprocal_rank": 0.7428048142333856,
+   "median_ms": 5.950641999788786
+  },
+  "1.0 way, 256 numbers | place, period and signal": {
+   "n": 40,
+   "precision_at_5": 0.845,
+   "recall_at_10": 0.8274999999999999,
+   "mean_reciprocal_rank": 0.8916666666666668,
+   "median_ms": 5.82290399984231
+  },
+  "1.0 way, 256 numbers | one event": {
+   "n": 40,
+   "precision_at_5": 0.725,
+   "recall_at_10": 0.825,
+   "mean_reciprocal_rank": 0.5557142857142857,
+   "median_ms": 10.247218499898736
+  },
+  "1.0 way, 256 numbers | method": {
+   "n": 11,
+   "precision_at_5": 1.0,
+   "recall_at_10": 1.0,
+   "mean_reciprocal_rank": 0.8818181818181817,
+   "median_ms": 4.974768000010954
+  },
+  "1.1 with positions, 256 numbers | all": {
+   "n": 91,
+   "precision_at_5": 0.9318681318681319,
+   "recall_at_10": 0.9241758241758241,
+   "mean_reciprocal_rank": 0.9380952380952382,
+   "median_ms": 5.884795999918424
+  },
+  "1.1 with positions, 256 numbers | place, period and signal": {
+   "n": 40,
+   "precision_at_5": 0.845,
+   "recall_at_10": 0.8274999999999999,
+   "mean_reciprocal_rank": 0.8916666666666668,
+   "median_ms": 5.668911999919146
+  },
+  "1.1 with positions, 256 numbers | one event": {
+   "n": 40,
+   "precision_at_5": 1.0,
+   "recall_at_10": 1.0,
+   "mean_reciprocal_rank": 1.0,
+   "median_ms": 8.07222899993576
+  },
+  "1.1 with positions, 256 numbers | method": {
+   "n": 11,
+   "precision_at_5": 1.0,
+   "recall_at_10": 1.0,
+   "mean_reciprocal_rank": 0.8818181818181817,
+   "median_ms": 4.926243999761937
+  },
+  "words only | all": {
+   "n": 91,
+   "precision_at_5": 0.7754578754578754,
+   "recall_at_10": 0.7681318681318682,
+   "mean_reciprocal_rank": 0.7789028431885574,
+   "median_ms": 4.979769999863493
+  },
+  "words only | place, period and signal": {
+   "n": 40,
+   "precision_at_5": 0.5141666666666668,
+   "recall_at_10": 0.4725,
+   "mean_reciprocal_rank": 0.5645039682539682,
+   "median_ms": 4.783206000183782
+  },
+  "words only | one event": {
+   "n": 40,
+   "precision_at_5": 1.0,
+   "recall_at_10": 1.0,
+   "mean_reciprocal_rank": 1.0,
+   "median_ms": 7.556045000001177
+  },
+  "words only | method": {
+   "n": 11,
+   "precision_at_5": 0.9090909090909091,
+   "recall_at_10": 1.0,
+   "mean_reciprocal_rank": 0.7545454545454546,
+   "median_ms": 4.029161999824282
+  }
+ },
+ "questions": [
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there vegetation gain in Akurdi / Pimpri in 2021?",
+   "relevant": [
+    "TM-5E9A8ECFB0",
+    "TM-1747E032C4",
+    "TM-1A6F11ACB0",
+    "TM-2890F29ACE",
+    "TM-2AAF2BD963",
+    "TM-A700910047",
+    "TM-AB49455799",
+    "TM-AB59D11967",
+    "TM-AC36EFAA2F",
+    "TM-B73C737701",
+    "TM-D291270909",
+    "TM-E3BCFC50DC",
+    "TM-0E78B17BD6",
+    "TM-168FA09B3F",
+    "TM-2C26CB6B21",
+    "TM-321B369978",
+    "TM-38033DC9FA",
+    "TM-62F46ECFF3",
+    "TM-64559D13CE",
+    "TM-6EC8DD0E84",
+    "TM-7FD2817E8E",
+    "TM-A5FFC6AFF8",
+    "TM-AC73F7E72C",
+    "TM-B1155A65B9",
+    "TM-B1EF4AB881",
+    "TM-B80518736D",
+    "TM-B85DB77C4B",
+    "TM-BCDC5F6BCD",
+    "TM-BEE461AE7E",
+    "TM-C78EFA06EE",
+    "TM-D1F86AEA50",
+    "TM-DA32E8556F",
+    "TM-DAD4307BFF",
+    "TM-EE48481DAA",
+    "TM-FFE43F1321"
+   ],
+   "category": "vegetation_gain_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there building construction in Akurdi / Pimpri in 2019?",
+   "relevant": [
+    "TM-A8AF2AD1E7",
+    "TM-7E9E8E8827",
+    "TM-12CDC6D01A",
+    "TM-0D3BA9D788",
+    "TM-1AEB326BD1",
+    "TM-8C395F4F84",
+    "TM-FD94057EBD",
+    "TM-4097D7972A",
+    "TM-505E2DAD9F",
+    "TM-9A7C1F74DE",
+    "TM-24AB90D8E0",
+    "TM-2E16866C4A",
+    "TM-4AA7DBE45A",
+    "TM-73AD1AA9C9",
+    "TM-783855D5B8",
+    "TM-7E4ADB1761",
+    "TM-9895EE8D81",
+    "TM-B25CDDCD1D",
+    "TM-B915BC18A1",
+    "TM-DF6A93B400",
+    "TM-F37E09F741",
+    "TM-FEA208BA9F"
+   ],
+   "category": "new_construction_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there weaker radar echo in Akurdi / Pimpri in 2018?",
+   "relevant": [
+    "TM-7E6AD51113",
+    "TM-FFDE2678E2",
+    "TM-07110CB55F",
+    "TM-0E793B856E",
+    "TM-10E4DA152F",
+    "TM-14D4DC4A48",
+    "TM-14F2350D8C",
+    "TM-208D766715",
+    "TM-2753D09EB1",
+    "TM-2968313A5D",
+    "TM-2ECF6EC5A2",
+    "TM-34AE161A2E",
+    "TM-38907C73B8",
+    "TM-394B4B1411",
+    "TM-3A2ADD3F93",
+    "TM-42997AF658",
+    "TM-493ED15215",
+    "TM-560CE2F2C7",
+    "TM-5B8F2E9A76",
+    "TM-5CE435759A",
+    "TM-5DAA703348",
+    "TM-61155A99BC",
+    "TM-65EDFFE589",
+    "TM-6C8048A13B",
+    "TM-6FA948E050",
+    "TM-723E32703F",
+    "TM-7C525D9D65",
+    "TM-9FEB717465",
+    "TM-A334C46A15",
+    "TM-A55C73D22D",
+    "TM-BE7C45A505",
+    "TM-C27E7D7722",
+    "TM-CCC62C17EE",
+    "TM-CD730F4032",
+    "TM-DFE0B205E6",
+    "TM-EA87284D17",
+    "TM-ED5568F4C9",
+    "TM-F03FF99312",
+    "TM-F7687802CB",
+    "TM-FDC67DE234"
+   ],
+   "category": "radar_backscatter_decrease_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there stronger radar echo in Akurdi / Pimpri in 2025?",
+   "relevant": [
+    "TM-006FEFBD6D",
+    "TM-0B4E5BC88D",
+    "TM-1A26E507DD",
+    "TM-328BE3BA1D",
+    "TM-3AD4BB4171",
+    "TM-3D8B4B12E2",
+    "TM-5152983606",
+    "TM-515D3C8DA3",
+    "TM-5AB68AE738",
+    "TM-663A1668DF",
+    "TM-6CE7E1FB29",
+    "TM-6DF4FA146D",
+    "TM-6F63E7C43E",
+    "TM-70D466EAE6",
+    "TM-72B17ACF4A",
+    "TM-74175B1B7D",
+    "TM-74D237F74D",
+    "TM-853D2A0085",
+    "TM-940A86FA01",
+    "TM-94C67FF091",
+    "TM-951DAF2F7F",
+    "TM-9CD3F487BA",
+    "TM-9EF82D36F5",
+    "TM-A188BF97F6",
+    "TM-B75EB30619",
+    "TM-B844CAFEDE",
+    "TM-BAAB4C1F7C",
+    "TM-BADD2B11DE",
+    "TM-C22752EFE7",
+    "TM-CF54369253",
+    "TM-E24D1C6771",
+    "TM-EA6AFFA40B",
+    "TM-F19CDF9B14",
+    "TM-F8823CCACF",
+    "TM-0C84383A24",
+    "TM-07181B3F77",
+    "TM-17EE6505FC",
+    "TM-2477F54A5A",
+    "TM-26130AF60D",
+    "TM-33893AE4DF",
+    "TM-37B69AC1F0",
+    "TM-3B94159858",
+    "TM-3B9C2746E6",
+    "TM-4480FD66C9",
+    "TM-4876073F92",
+    "TM-59873D8869",
+    "TM-653FB29C7A",
+    "TM-85453F4A49",
+    "TM-8EDC6DF7EA",
+    "TM-9035A2650A",
+    "TM-A3B826E197",
+    "TM-AF4A369085",
+    "TM-E1C8EBECE0",
+    "TM-EE1F6E37F3",
+    "TM-F5AE125E04",
+    "TM-FC09E2674E",
+    "TM-FE03288FC9",
+    "TM-5FCBE0C935",
+    "TM-76FA1E4590"
+   ],
+   "category": "radar_backscatter_increase_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there vegetation loss in Akurdi / Pimpri in 2021?",
+   "relevant": [
+    "TM-E9D5CC5AFD",
+    "TM-F6955792C4",
+    "TM-09838556C2",
+    "TM-33B8B07548",
+    "TM-70F0ACD799",
+    "TM-A6818F692B",
+    "TM-AEA235851B",
+    "TM-D79898C7B4",
+    "TM-FA4876156F",
+    "TM-0DBCB3A5CF",
+    "TM-44018D8882",
+    "TM-58501C9018",
+    "TM-639FA7E22D",
+    "TM-65B97F11CA",
+    "TM-66E911F33F",
+    "TM-8687915A6E",
+    "TM-97F770A598",
+    "TM-99FD0B1350",
+    "TM-9B3E3069CD",
+    "TM-B34F13AF56",
+    "TM-BCCAB304D3",
+    "TM-C2BD2E3F59",
+    "TM-C409DCCA8A",
+    "TM-CE16AD2DB5",
+    "TM-D3D7F2488C",
+    "TM-E7FB71C910",
+    "TM-F4A9F5AB1C",
+    "TM-F6846DD485",
+    "TM-341FD80F01",
+    "TM-748C38E2EE",
+    "TM-75097E09B7",
+    "TM-806B691380",
+    "TM-C1C4953D87",
+    "TM-C58FFD5EAF",
+    "TM-E0AE3FDEE3",
+    "TM-E46C528207"
+   ],
+   "category": "vegetation_loss_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there stronger radar echo in Akurdi / Pimpri in 2023?",
+   "relevant": [
+    "TM-0B4E5BC88D",
+    "TM-663A1668DF",
+    "TM-940A86FA01",
+    "TM-B844CAFEDE",
+    "TM-07181B3F77",
+    "TM-33893AE4DF",
+    "TM-85453F4A49",
+    "TM-5FCBE0C935",
+    "TM-76FA1E4590",
+    "TM-04C95757A4",
+    "TM-19523907BA",
+    "TM-1FE4DAF5EA",
+    "TM-211159AFA6",
+    "TM-2FCD2CD44C",
+    "TM-3B032A616F",
+    "TM-3C0B1E8135",
+    "TM-41CFF2F329",
+    "TM-4F2ED155E6",
+    "TM-5F5A3A13E4",
+    "TM-6835B01CCB",
+    "TM-68B01C5139",
+    "TM-77230B5DB1",
+    "TM-9A7597CD3B",
+    "TM-ACD235FD38",
+    "TM-B8EA5DEB38",
+    "TM-BBF15B1B81",
+    "TM-BFFB9099A1",
+    "TM-E384BD6579",
+    "TM-EA9CEF253A",
+    "TM-F8FB79550E",
+    "TM-F9D4598E68",
+    "TM-23C35E86EB",
+    "TM-8AAB3F335B",
+    "TM-B6DE018CFE",
+    "TM-08FFEE0F10",
+    "TM-254D0BA3C2",
+    "TM-3F52EBB6DA",
+    "TM-40605575C8",
+    "TM-4FD8142F7D",
+    "TM-54D3858D27",
+    "TM-57D64CDEF6",
+    "TM-6C2795DF74",
+    "TM-73DA7ABB11",
+    "TM-7861297829",
+    "TM-7EB9AFD2A3",
+    "TM-7F3EB9152F",
+    "TM-917821D4B8",
+    "TM-A5316CF2A1",
+    "TM-AC1497E43E",
+    "TM-C276D9FC0C",
+    "TM-CFF2C48617",
+    "TM-D80CC89F99",
+    "TM-DD3B5C8654",
+    "TM-EE143B97D0",
+    "TM-F5096DB8DB",
+    "TM-F6727ABD38",
+    "TM-FA8EAEB0B7",
+    "TM-FBCE8DBE58"
+   ],
+   "category": "radar_backscatter_increase_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there vegetation loss in Akurdi / Pimpri in 2022?",
+   "relevant": [
+    "TM-E9D5CC5AFD",
+    "TM-F6955792C4",
+    "TM-09838556C2",
+    "TM-01B1A709BB",
+    "TM-19E78FE1CC",
+    "TM-1B44C080A9",
+    "TM-27BB2D01DF",
+    "TM-33B8B07548",
+    "TM-563FDE5405",
+    "TM-6E62A03F23",
+    "TM-70F0ACD799",
+    "TM-85F6C4A58F",
+    "TM-8B48DBE5A5",
+    "TM-8E222A6D4B",
+    "TM-9C1FA96F80",
+    "TM-A6818F692B",
+    "TM-A88E227F5D",
+    "TM-AEA235851B",
+    "TM-C1A2704156",
+    "TM-D79898C7B4",
+    "TM-DF4FBD9637",
+    "TM-E050517C64",
+    "TM-E07069EF73",
+    "TM-E144A35881",
+    "TM-E1D369BF4D",
+    "TM-EB60B6B859",
+    "TM-EB62AABE1E",
+    "TM-EC970A338B",
+    "TM-EE63526236",
+    "TM-FA4876156F",
+    "TM-0DBCB3A5CF",
+    "TM-44018D8882",
+    "TM-58501C9018",
+    "TM-639FA7E22D",
+    "TM-65B97F11CA",
+    "TM-66E911F33F",
+    "TM-8687915A6E",
+    "TM-97F770A598",
+    "TM-99FD0B1350",
+    "TM-9B3E3069CD",
+    "TM-B34F13AF56",
+    "TM-BCCAB304D3",
+    "TM-C2BD2E3F59",
+    "TM-C409DCCA8A",
+    "TM-CE16AD2DB5",
+    "TM-D3D7F2488C",
+    "TM-E7FB71C910",
+    "TM-F4A9F5AB1C",
+    "TM-F6846DD485"
+   ],
+   "category": "vegetation_loss_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there vegetation gain in Akurdi / Pimpri in 2024?",
+   "relevant": [
+    "TM-5E9A8ECFB0",
+    "TM-02060A5479",
+    "TM-156B5EDC93",
+    "TM-24D0F9A973",
+    "TM-3BA1119F63",
+    "TM-3E70EF9523",
+    "TM-3EB869DF0E",
+    "TM-C926467EF2",
+    "TM-D89734754A",
+    "TM-E6F76627C3",
+    "TM-FC26F8EEE3",
+    "TM-0D68F30ACE",
+    "TM-0F65FA5525",
+    "TM-2694844E06",
+    "TM-3E920B83DB",
+    "TM-435C730482",
+    "TM-5067DC6CEE",
+    "TM-54600A70D9",
+    "TM-9EF07AB2DF",
+    "TM-AE3053BFDB",
+    "TM-E8E2421331"
+   ],
+   "category": "vegetation_gain_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there stronger radar echo in Akurdi / Pimpri in 2022?",
+   "relevant": [
+    "TM-0B4E5BC88D",
+    "TM-33893AE4DF",
+    "TM-1FE4DAF5EA",
+    "TM-211159AFA6",
+    "TM-3B032A616F",
+    "TM-ACD235FD38",
+    "TM-23C35E86EB",
+    "TM-8AAB3F335B",
+    "TM-B6DE018CFE",
+    "TM-08FFEE0F10",
+    "TM-254D0BA3C2",
+    "TM-3F52EBB6DA",
+    "TM-40605575C8",
+    "TM-4FD8142F7D",
+    "TM-54D3858D27",
+    "TM-57D64CDEF6",
+    "TM-6C2795DF74",
+    "TM-73DA7ABB11",
+    "TM-7861297829",
+    "TM-7EB9AFD2A3",
+    "TM-7F3EB9152F",
+    "TM-917821D4B8",
+    "TM-A5316CF2A1",
+    "TM-AC1497E43E",
+    "TM-C276D9FC0C",
+    "TM-CFF2C48617",
+    "TM-D80CC89F99",
+    "TM-DD3B5C8654",
+    "TM-EE143B97D0",
+    "TM-F5096DB8DB",
+    "TM-F6727ABD38",
+    "TM-FA8EAEB0B7",
+    "TM-FBCE8DBE58",
+    "TM-03F39C020B",
+    "TM-0A16884B34",
+    "TM-0A832D2BB0",
+    "TM-15CC9DAC35",
+    "TM-27E99A7F5D",
+    "TM-285641C7E7",
+    "TM-2A69DB2B89",
+    "TM-2CC4B59CEC",
+    "TM-306D52C85C",
+    "TM-31B2C09E3F",
+    "TM-4A6EB2C1FE",
+    "TM-5A9494A50F",
+    "TM-5DF03EF3DC",
+    "TM-757594593D",
+    "TM-7E209AE276",
+    "TM-7F31E4168B",
+    "TM-8D768D0042",
+    "TM-A21CC0C4E1",
+    "TM-A71617160E",
+    "TM-B533578FF6",
+    "TM-B8116456D0",
+    "TM-BB376948AA",
+    "TM-ECA0415E3A",
+    "TM-EDC9B0C88D",
+    "TM-F3C5CF0C46",
+    "TM-F439E2BCC9",
+    "TM-F5F80BBBBF",
+    "TM-FDB4E8B4DD"
+   ],
+   "category": "radar_backscatter_increase_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there greener ground in Akurdi / Pimpri in 2019?",
+   "relevant": [
+    "TM-5E9A8ECFB0",
+    "TM-168FA09B3F",
+    "TM-2C26CB6B21",
+    "TM-7FD2817E8E",
+    "TM-B85DB77C4B",
+    "TM-C78EFA06EE",
+    "TM-0776E9E514",
+    "TM-17B2507C89",
+    "TM-3688C4DFB6",
+    "TM-4629FB4959",
+    "TM-49F419104E",
+    "TM-5B3A94266C",
+    "TM-5E547E6A55",
+    "TM-6997C90963",
+    "TM-79477FC636",
+    "TM-822C66603C",
+    "TM-9488A6EACF",
+    "TM-9CA2213CBE",
+    "TM-B51FBB6A25",
+    "TM-B87B04DD45",
+    "TM-D309FA929E",
+    "TM-E2E53EE550",
+    "TM-ED5F95AD32",
+    "TM-F25D72EE44",
+    "TM-F84658EE63",
+    "TM-FB9249F4CA",
+    "TM-0E18BD8FCD",
+    "TM-0F30A71AD1",
+    "TM-468E923496",
+    "TM-5763DCE67C",
+    "TM-58BC37E5A0",
+    "TM-673FAC5AA5",
+    "TM-75FF8A5FAA",
+    "TM-7661F11EC2",
+    "TM-78782A750C",
+    "TM-7F023A9B14",
+    "TM-81FF884D06",
+    "TM-9C165EE160",
+    "TM-9CD80F13D1",
+    "TM-A137BECF87",
+    "TM-A98DB928D1",
+    "TM-A9A44064B2",
+    "TM-AA3052EB27",
+    "TM-B7DBDDA30A",
+    "TM-B8721BE19C",
+    "TM-BECADEBA57",
+    "TM-C6F0966043",
+    "TM-C8F501F5EE",
+    "TM-D299EB4D34",
+    "TM-D4120AA7A3",
+    "TM-D7385EFFF3",
+    "TM-D92CC0CB8C",
+    "TM-E523FA129A",
+    "TM-F523C2A0E1"
+   ],
+   "category": "vegetation_gain_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there stronger radar echo in Manhattan in 2023?",
+   "relevant": [
+    "TM-0D56D17211",
+    "TM-0F85A971F2",
+    "TM-10988A92E3",
+    "TM-148E523A01",
+    "TM-14DF4A05FF",
+    "TM-156FAB0C22",
+    "TM-189DECAF3D",
+    "TM-1BBEAC7DF5",
+    "TM-1FC3375FE7",
+    "TM-234C80D109",
+    "TM-25769DA7FF",
+    "TM-26B18DB08E",
+    "TM-36B3E1EE48",
+    "TM-4E955DA797",
+    "TM-511BBED0A0",
+    "TM-61E0F630A4",
+    "TM-6611F7A66B",
+    "TM-748CC28E69",
+    "TM-7B3F513663",
+    "TM-7B73FB96FE",
+    "TM-7E2B43D864",
+    "TM-7E983796FD",
+    "TM-7F48D7F6B7",
+    "TM-8DDFD1E149",
+    "TM-8F6EB62518",
+    "TM-90F9EBDBC8",
+    "TM-95E5A11893",
+    "TM-9B7F939294",
+    "TM-9BFFA245A7",
+    "TM-AC10F560DB",
+    "TM-BE9DDFB8BF",
+    "TM-C09510ACD8",
+    "TM-C17C5F635F",
+    "TM-CC611172C1",
+    "TM-CFA518A8DD",
+    "TM-CFB448337C",
+    "TM-D172518AC8",
+    "TM-E79F3FEEA7",
+    "TM-1365247ACC",
+    "TM-16F5FD9940",
+    "TM-3E0C2D4BA9",
+    "TM-454F62BE29",
+    "TM-45C041D6B7",
+    "TM-4D9589B402",
+    "TM-639D69F635",
+    "TM-666C6B458A",
+    "TM-6B4372E907",
+    "TM-7E556F9258",
+    "TM-AEFD7C7143",
+    "TM-BB7E30041B",
+    "TM-BF38797A98",
+    "TM-BF6E3555F5",
+    "TM-C762881AE0",
+    "TM-C8576153AF",
+    "TM-C98423D397",
+    "TM-CE42354FAD",
+    "TM-CF6AD86044",
+    "TM-D81310EFDE",
+    "TM-D8FC597FEF",
+    "TM-E470A768EB",
+    "TM-E5E5BC84B6",
+    "TM-E779D5FFA0",
+    "TM-E924F7EF3D",
+    "TM-EF6FDFE494",
+    "TM-F4F048A1A4",
+    "TM-FA56B51FC3"
+   ],
+   "category": "radar_backscatter_increase_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there weaker radar echo in Manhattan in 2018?",
+   "relevant": [
+    "TM-2EB92A757F",
+    "TM-69A6088E88",
+    "TM-6B5302C0EA",
+    "TM-190AA99E12",
+    "TM-1F720B5C3D",
+    "TM-1F78ABE4E7",
+    "TM-237F189F6F",
+    "TM-28A454DBBB",
+    "TM-2A3EACF8DD",
+    "TM-40F7388853",
+    "TM-42FFC71FEF",
+    "TM-43839DEB69",
+    "TM-45517E222A",
+    "TM-4EAF6B8234",
+    "TM-55E0D901B1",
+    "TM-5DBB6120AD",
+    "TM-5E286F3846",
+    "TM-5F619D2BE3",
+    "TM-60AB142043",
+    "TM-6AA57AB0AA",
+    "TM-6FEDB76F11",
+    "TM-9860E518C8",
+    "TM-9AB2FF87CC",
+    "TM-A4F3D1B29D",
+    "TM-AFFCC71885",
+    "TM-B2B9915641",
+    "TM-B35E48053D",
+    "TM-D0C2C866ED",
+    "TM-D89E7D06A4",
+    "TM-D948C69E04",
+    "TM-DADA69FDF2",
+    "TM-E00BB97242",
+    "TM-E177C99F9A",
+    "TM-E4DA7002F2",
+    "TM-ED0C09FE15",
+    "TM-F0D82E4E23",
+    "TM-F3E429068D",
+    "TM-F5F35AF0CD",
+    "TM-FE8F1C6E2E",
+    "TM-FF8B9B68FF"
+   ],
+   "category": "radar_backscatter_decrease_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there greener ground in Manhattan in 2024?",
+   "relevant": [
+    "TM-F0E5AB332B",
+    "TM-0D2EB2091B",
+    "TM-272EBE270C",
+    "TM-2EEFF57385",
+    "TM-352D7D5E0E",
+    "TM-358B550D2E",
+    "TM-3F85599ECB",
+    "TM-44F1F3C717",
+    "TM-4B77C3CF2E",
+    "TM-4CFD393256",
+    "TM-559D72A0A4",
+    "TM-6058634BA5",
+    "TM-608C8487D4",
+    "TM-655CE7511F",
+    "TM-680817FC0F",
+    "TM-768D375A44",
+    "TM-787487260F",
+    "TM-80048C8264",
+    "TM-9212D1E18F",
+    "TM-95EAE0522C",
+    "TM-9936C20E58",
+    "TM-A07C3214BC",
+    "TM-A0D191A0C9",
+    "TM-A2D149A9B9",
+    "TM-AFCF87A1B3",
+    "TM-B2B34FEAE4",
+    "TM-C6A89AB33C",
+    "TM-CF4231F793",
+    "TM-DFF1747C2E",
+    "TM-E538258CB5",
+    "TM-061096E084",
+    "TM-0F5CB32882",
+    "TM-118520E20B",
+    "TM-14D89F94A1",
+    "TM-1A8A6FC405",
+    "TM-320291F87E",
+    "TM-589EA0B986",
+    "TM-5FC3F1E4FC",
+    "TM-A874AC1C47",
+    "TM-B91E7550E2",
+    "TM-BA3D86817D",
+    "TM-CE53F5802B",
+    "TM-D56EB0D237",
+    "TM-DBBA6389CA",
+    "TM-DF769A0EB7",
+    "TM-F6E6A945DC",
+    "TM-F73A034EFF",
+    "TM-F8CC4258E9",
+    "TM-FC1B1592F8"
+   ],
+   "category": "vegetation_gain_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there weaker radar echo in Manhattan in 2026?",
+   "relevant": [
+    "TM-003954E168",
+    "TM-0A74BD856A",
+    "TM-16618C94FD",
+    "TM-19597D8E66",
+    "TM-1B2446E4EA",
+    "TM-3F475D4876",
+    "TM-437F8F8D06",
+    "TM-474F43482B",
+    "TM-47DDC4B44A",
+    "TM-49A3EF91EA",
+    "TM-63638C3695",
+    "TM-66B8E930EB",
+    "TM-6CE2296910",
+    "TM-6FE25C95EC",
+    "TM-79BC06CF9F",
+    "TM-8F27F18372",
+    "TM-9FC93B3688",
+    "TM-AB0B363A6C",
+    "TM-B73947A696",
+    "TM-BD7F9EBE31",
+    "TM-BDFE7922D6",
+    "TM-C10BE8E315",
+    "TM-C17B4908E5",
+    "TM-C1CB05560A",
+    "TM-C23784F495",
+    "TM-C4E7B3C278",
+    "TM-C682B5977E",
+    "TM-D02AB1470D",
+    "TM-D0BE148D6E",
+    "TM-D703FEEDC5",
+    "TM-D9CC43C3A4",
+    "TM-DFF33A0085",
+    "TM-E090675D1B",
+    "TM-E3A0BBCFC1",
+    "TM-E7E40BB8A6",
+    "TM-EA364208C6",
+    "TM-EC8AC26771",
+    "TM-F53CE9CDFB",
+    "TM-F8975C1E90",
+    "TM-FBBA7AFB43"
+   ],
+   "category": "radar_backscatter_decrease_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there greener ground in Manhattan in 2023?",
+   "relevant": [
+    "TM-061096E084",
+    "TM-0F5CB32882",
+    "TM-118520E20B",
+    "TM-14D89F94A1",
+    "TM-1A8A6FC405",
+    "TM-320291F87E",
+    "TM-589EA0B986",
+    "TM-5FC3F1E4FC",
+    "TM-A874AC1C47",
+    "TM-B91E7550E2",
+    "TM-BA3D86817D",
+    "TM-CE53F5802B",
+    "TM-D56EB0D237",
+    "TM-DBBA6389CA",
+    "TM-DF769A0EB7",
+    "TM-F6E6A945DC",
+    "TM-F73A034EFF",
+    "TM-F8CC4258E9",
+    "TM-FC1B1592F8",
+    "TM-9489D5DFA0",
+    "TM-98F94D1898",
+    "TM-CBCCFD3AAD",
+    "TM-FF9A793D57"
+   ],
+   "category": "vegetation_gain_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there greener ground in Manhattan in 2022?",
+   "relevant": [
+    "TM-9489D5DFA0",
+    "TM-98F94D1898",
+    "TM-CBCCFD3AAD",
+    "TM-FF9A793D57",
+    "TM-03B8797DEF",
+    "TM-0B03432A5B",
+    "TM-0D677AC700",
+    "TM-12148F7B6B",
+    "TM-1754C4BB64",
+    "TM-357223B001",
+    "TM-3ECE75E630",
+    "TM-62E965CFC0",
+    "TM-8336406384",
+    "TM-923FAD35E6",
+    "TM-D8AA1300BA",
+    "TM-D9AFC0D571",
+    "TM-DE08A69A23",
+    "TM-E30BD2620E",
+    "TM-E6EE04D7C0",
+    "TM-EDA92E21E8",
+    "TM-EE88300998"
+   ],
+   "category": "vegetation_gain_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there vegetation loss in Manhattan in 2018?",
+   "relevant": [
+    "TM-486E711FAE",
+    "TM-BB604DFEAC",
+    "TM-DCFA612FCC",
+    "TM-F8A0979E5A",
+    "TM-06032FAD43",
+    "TM-0A9B84207F",
+    "TM-0D655C0360",
+    "TM-17F682A1D3",
+    "TM-1A45CC91B2",
+    "TM-1A8A8E7C4F",
+    "TM-1F6D5F2326",
+    "TM-2082BC2983",
+    "TM-222151E0D0",
+    "TM-2B1A88C769",
+    "TM-2B8C181DCA",
+    "TM-43E8F2ABFA",
+    "TM-48A0DB17AF",
+    "TM-49FFC73ABF",
+    "TM-582548A532",
+    "TM-5F62E2D0AE",
+    "TM-63599B36A4",
+    "TM-752D680B26",
+    "TM-8583F0DE43",
+    "TM-883B6741BD",
+    "TM-910C1870D0",
+    "TM-92610C0FDF",
+    "TM-A2C28D81AB",
+    "TM-C068643193",
+    "TM-C30367CAC7",
+    "TM-CD4B542074",
+    "TM-D84F1A0A72",
+    "TM-D953CA1269",
+    "TM-DBC7C0D5C5",
+    "TM-DEDD9B7580",
+    "TM-E29D6DD597",
+    "TM-E6BD893192",
+    "TM-F47FECFCE8",
+    "TM-F5C2846BA1",
+    "TM-F95AE5BD62",
+    "TM-FD50A73307"
+   ],
+   "category": "vegetation_loss_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there less green vegetation in Manhattan in 2020?",
+   "relevant": [
+    "TM-16B2E426C9",
+    "TM-2ADA9185CF",
+    "TM-3E76BFF37B",
+    "TM-684CB97735",
+    "TM-73CC1C8A0A",
+    "TM-8DC90FFA5E",
+    "TM-91F13967EF",
+    "TM-9BE63FF35B",
+    "TM-B9067BC111",
+    "TM-C4D289B3B4",
+    "TM-E44895D261",
+    "TM-0A22D034E6",
+    "TM-1F62E2AEFE",
+    "TM-2C1009B751",
+    "TM-36D6BC8AE9",
+    "TM-453AECA210",
+    "TM-486E711FAE",
+    "TM-4E977BBB9F",
+    "TM-4F2F8C6CAB",
+    "TM-63821C1379",
+    "TM-8875BC2C29",
+    "TM-BB604DFEAC",
+    "TM-BD0B974C75",
+    "TM-DCFA612FCC",
+    "TM-E7DBA6D40B",
+    "TM-F2EB14D313",
+    "TM-F8A0979E5A"
+   ],
+   "category": "vegetation_loss_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there stronger radar echo in Manhattan in 2018?",
+   "relevant": [
+    "TM-C98423D397",
+    "TM-206CFA13A0",
+    "TM-E45C377FEF",
+    "TM-2E45E1D0A3",
+    "TM-3C40D1F6D2",
+    "TM-407FFDABB1",
+    "TM-B13A157BD6",
+    "TM-EE7C840009",
+    "TM-DDC613BC12",
+    "TM-03A2FFAD13",
+    "TM-0875A97BBD",
+    "TM-095997656E",
+    "TM-11519EF5BA",
+    "TM-15D032F7F2",
+    "TM-1A83509D1F",
+    "TM-1C6B1295A5",
+    "TM-24B678EBE6",
+    "TM-27BE6A3B4F",
+    "TM-2CEDFB4969",
+    "TM-3BEA2EFB2B",
+    "TM-3D9D382FB2",
+    "TM-3F51ECAEE4",
+    "TM-45BC26F8CE",
+    "TM-46AE8671FC",
+    "TM-4FBA0E462F",
+    "TM-5DCF32EB2F",
+    "TM-67258A0F6A",
+    "TM-8325E0D6DA",
+    "TM-835D2BB3BE",
+    "TM-8DBA6104A0",
+    "TM-971170D8B8",
+    "TM-9DB95AB39A",
+    "TM-AD89AB228F",
+    "TM-ADB8AAF3EE",
+    "TM-B19863A962",
+    "TM-C23E16C13E",
+    "TM-CBEAC4951D",
+    "TM-CDD9A09838",
+    "TM-D9DAB139DB",
+    "TM-EBBD489CC0"
+   ],
+   "category": "radar_backscatter_increase_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there less green vegetation in Manhattan in 2022?",
+   "relevant": [
+    "TM-0AFD22AC17",
+    "TM-4CBEA17A2E",
+    "TM-AC50BB596F",
+    "TM-C1689932A8",
+    "TM-ECAA951B4A",
+    "TM-F8D17D492D",
+    "TM-02FA6A173B",
+    "TM-03F842D238",
+    "TM-0E7F17705E",
+    "TM-145735BC34",
+    "TM-1EB3B88487",
+    "TM-2C3D118A0D",
+    "TM-2D01A2740F",
+    "TM-34B2232916",
+    "TM-3D6DF39425",
+    "TM-46234D3407",
+    "TM-57FE0B8230",
+    "TM-5DE02A1C3C",
+    "TM-6775AB2ED4",
+    "TM-67DF2A933C",
+    "TM-6D5087363C",
+    "TM-7F510679AD",
+    "TM-8437E04BD0",
+    "TM-886EE6CFC9",
+    "TM-8A82DE4FC1",
+    "TM-95201997F4",
+    "TM-9CA75AB68E",
+    "TM-A0C155CE3A",
+    "TM-B368C4424E",
+    "TM-B9D5EE2FD0",
+    "TM-BD3D5195A4",
+    "TM-C47D2331D5",
+    "TM-ECAA4E5DB5",
+    "TM-FC727C3647",
+    "TM-FC8A165F24",
+    "TM-FCF31E5458",
+    "TM-05963F8D51",
+    "TM-0C46995AE4",
+    "TM-2104D5A89D",
+    "TM-2EF0A268D3",
+    "TM-410844C830",
+    "TM-4365EACC19",
+    "TM-494FE3599B",
+    "TM-5ACB18AAA4",
+    "TM-795C5C1F21",
+    "TM-946590D9B5",
+    "TM-B449FA484E",
+    "TM-DFBEB2590A",
+    "TM-E3542735F4",
+    "TM-F08FF55680",
+    "TM-F194DF691F",
+    "TM-FFB9C99659"
+   ],
+   "category": "vegetation_loss_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there stronger radar echo in Navi Mumbai in 2025?",
+   "relevant": [
+    "TM-0F77522FA4",
+    "TM-1289DCAF69",
+    "TM-1BB5A6CB3F",
+    "TM-24C0553101",
+    "TM-298B18D72F",
+    "TM-2A60D12688",
+    "TM-32EA06A213",
+    "TM-331135066F",
+    "TM-3A5EADE9AA",
+    "TM-414760A0E6",
+    "TM-4804E46BFE",
+    "TM-59EA4A78D0",
+    "TM-696F2A4466",
+    "TM-6E3BC714E7",
+    "TM-6ED48CD70D",
+    "TM-779E2AF49A",
+    "TM-7AFECFCC35",
+    "TM-7D57862627",
+    "TM-84F8B847ED",
+    "TM-8BA36D1B7D",
+    "TM-8E247DE796",
+    "TM-9055764598",
+    "TM-925CA23D90",
+    "TM-96E059E0E3",
+    "TM-A3900056DD",
+    "TM-B1A0D86EB2",
+    "TM-C431E71D29",
+    "TM-DA17564F16",
+    "TM-E9ECBC36F1",
+    "TM-F0726CC587",
+    "TM-F33E1C12F0",
+    "TM-FF2E4D6668",
+    "TM-7CAC6C99A8",
+    "TM-F12444290F",
+    "TM-0C94ADBF8A",
+    "TM-176F5F97A2",
+    "TM-1909DA2657",
+    "TM-238F57D903",
+    "TM-2BB95C0A66",
+    "TM-35A769176A",
+    "TM-541BA5384E",
+    "TM-61C173259C",
+    "TM-62A1BB40E4",
+    "TM-62F859D433",
+    "TM-7AD78794FA",
+    "TM-82A37ECD7A",
+    "TM-82DAFDB730",
+    "TM-91668B3DBC",
+    "TM-9967EE8BF2",
+    "TM-99870A788C",
+    "TM-9BBC12383A",
+    "TM-A835AB9952",
+    "TM-A906AB5435",
+    "TM-E0C634C639",
+    "TM-E54F4945F7",
+    "TM-FFA3EB2B20"
+   ],
+   "category": "radar_backscatter_increase_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there vegetation gain in Navi Mumbai in 2023?",
+   "relevant": [
+    "TM-0799423630",
+    "TM-35D06970EF",
+    "TM-46356A8EE0",
+    "TM-522B3666F7",
+    "TM-9E05A18ED6",
+    "TM-07E478D0F1",
+    "TM-0993D2D14C",
+    "TM-0B65041E6C",
+    "TM-51BF357B10",
+    "TM-58E6E886F2",
+    "TM-631E4BAD35",
+    "TM-633C04811D",
+    "TM-65215F004C",
+    "TM-6AAE9F215B",
+    "TM-86110E9FD1",
+    "TM-8639305C08",
+    "TM-8C124C792A",
+    "TM-9E875EBCD6",
+    "TM-9EB4DA94E6",
+    "TM-A3D2FE8A8B",
+    "TM-B40C0B5CBA",
+    "TM-E757FF377E",
+    "TM-E97DBF4697",
+    "TM-EA8DD89A53",
+    "TM-ED691A2AB1",
+    "TM-F2AD6F9C08",
+    "TM-025B310E70",
+    "TM-441AA1B4A6",
+    "TM-639F72EB42",
+    "TM-7B17ADFD61",
+    "TM-AE3906C66C",
+    "TM-C4A141D83D",
+    "TM-FCDADFA9A9"
+   ],
+   "category": "vegetation_gain_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there weaker radar echo in Navi Mumbai in 2026?",
+   "relevant": [
+    "TM-00CBCDAFE3",
+    "TM-1897D7878C",
+    "TM-1CE086BB9B",
+    "TM-2AFE71121D",
+    "TM-3CEA2EFD91",
+    "TM-46D337E5C5",
+    "TM-4C1831198D",
+    "TM-4E52BB8855",
+    "TM-68B3DBF1CC",
+    "TM-6915922FC7",
+    "TM-8164230408",
+    "TM-8272629318",
+    "TM-87B964E04C",
+    "TM-8C6CBCE237",
+    "TM-A328DB6A4B",
+    "TM-A38D520A65",
+    "TM-A675B433C7",
+    "TM-AB694215D9",
+    "TM-AC492D716F",
+    "TM-B2636BC2E7",
+    "TM-BB087C78A4",
+    "TM-BE247DBFC2",
+    "TM-BEAA48198F",
+    "TM-C2883B8B4F",
+    "TM-C52D5B3B72",
+    "TM-CD137F3E74",
+    "TM-D8FB2F0F9C",
+    "TM-D9BF7AEC73",
+    "TM-ECF7A489FF",
+    "TM-EE60B4586C",
+    "TM-F5BBD90A90"
+   ],
+   "category": "radar_backscatter_decrease_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there building construction in Navi Mumbai in 2020?",
+   "relevant": [
+    "TM-B0A0B9B926",
+    "TM-C4489D6CE2",
+    "TM-3CBA95E366",
+    "TM-473182A3B4",
+    "TM-56936F5BBD",
+    "TM-59DC4769C2",
+    "TM-5F892AF312",
+    "TM-85D99E57A0",
+    "TM-C55C1D2CB3"
+   ],
+   "category": "new_construction_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there weaker radar echo in Navi Mumbai in 2020?",
+   "relevant": [
+    "TM-3A38196530",
+    "TM-0ECE340F4E",
+    "TM-0E60269FF0",
+    "TM-1DE2198DB1",
+    "TM-355A800662",
+    "TM-0EB6A758B5",
+    "TM-0ED2729089",
+    "TM-1BE40C2A00",
+    "TM-335603B430",
+    "TM-342341066E",
+    "TM-38B26881F9",
+    "TM-3CA1C9B541",
+    "TM-3E456798CC",
+    "TM-3FB284BADC",
+    "TM-5270E6A77E",
+    "TM-711B3FE35C",
+    "TM-76684C98F8",
+    "TM-78F320AC2E",
+    "TM-8336242745",
+    "TM-8699BCA529",
+    "TM-86E51E6624",
+    "TM-932CD817CE",
+    "TM-9DC97F879A",
+    "TM-B2D9147F9A",
+    "TM-B3D83CD6A3",
+    "TM-B7969A9606",
+    "TM-CBFB385BE1",
+    "TM-D9EC9C51E5",
+    "TM-E4FC012EBA",
+    "TM-E7070C06B8",
+    "TM-E71CA9247A",
+    "TM-E7394A242E",
+    "TM-E8E5F0A788",
+    "TM-EF906A42B1",
+    "TM-F19768F8A2",
+    "TM-F62672851A",
+    "TM-F86C7BB850",
+    "TM-09C8674825",
+    "TM-1DE937A754",
+    "TM-33CAA4AFA2",
+    "TM-3658F100F7",
+    "TM-469BAFB6D7",
+    "TM-51EFCE4BA6",
+    "TM-6498807F3A",
+    "TM-6A54CEF23A",
+    "TM-6F39CE2020",
+    "TM-761B86B6FF",
+    "TM-76C12E4EFE",
+    "TM-7931A1647E",
+    "TM-89889E6ACE",
+    "TM-89C9D689F2",
+    "TM-9D1B81D3F8",
+    "TM-A6F071C372",
+    "TM-AF3F6B86D1",
+    "TM-B0FAF5AA3E",
+    "TM-B37EF93AB9",
+    "TM-D4124DB18D",
+    "TM-D922BA23AF",
+    "TM-DDF4384950",
+    "TM-E48053B79A",
+    "TM-F0E69FB5E2",
+    "TM-FBABB7E512",
+    "TM-FEC943B306"
+   ],
+   "category": "radar_backscatter_decrease_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there building construction in Navi Mumbai in 2026?",
+   "relevant": [
+    "TM-85D2AEAE94",
+    "TM-13132A6AA6",
+    "TM-1429797B14",
+    "TM-30BE4E05A4",
+    "TM-622836D7EF",
+    "TM-B5BFA0CD12",
+    "TM-BF2402A6F5",
+    "TM-D8D86DF011",
+    "TM-FEF96615D7"
+   ],
+   "category": "new_construction_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there less green vegetation in Navi Mumbai in 2024?",
+   "relevant": [
+    "TM-0B0F6B4A71",
+    "TM-B699A678BF",
+    "TM-55BDC0D56C",
+    "TM-6A6C3FFF08",
+    "TM-0E1FF74C6D",
+    "TM-2DC972537B",
+    "TM-3B8E932B09",
+    "TM-3DD1C0A0FD",
+    "TM-4CF55C21A0",
+    "TM-74274C4021",
+    "TM-76096AAF6F",
+    "TM-8C412149DE",
+    "TM-DF668EB69F",
+    "TM-E1FAE4B3DD",
+    "TM-EF7D8A0B8D",
+    "TM-FD0F9CCB46"
+   ],
+   "category": "vegetation_loss_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there building construction in Navi Mumbai in 2022?",
+   "relevant": [
+    "TM-CF7B769CA3",
+    "TM-6235455CEA",
+    "TM-D017173AEC"
+   ],
+   "category": "new_construction_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there vegetation gain in Navi Mumbai in 2024?",
+   "relevant": [
+    "TM-4E40B8BEE2",
+    "TM-FC86565BD6",
+    "TM-05E8EE05DE",
+    "TM-0799423630",
+    "TM-102C1398A0",
+    "TM-2966602C1F",
+    "TM-35D06970EF",
+    "TM-38C7A7450B",
+    "TM-3B976DA6B1",
+    "TM-43EBDA150B",
+    "TM-46356A8EE0",
+    "TM-522B3666F7",
+    "TM-5AE1EE40C6",
+    "TM-5EBFF1A09F",
+    "TM-6118351BC2",
+    "TM-6A32321979",
+    "TM-6AB84206B1",
+    "TM-7523E9A25B",
+    "TM-7DDE6972B0",
+    "TM-84E043754B",
+    "TM-8DA8A08930",
+    "TM-8E7A032723",
+    "TM-92AB6D558B",
+    "TM-94AA898665",
+    "TM-9E05A18ED6",
+    "TM-A7598EAC5C",
+    "TM-A93E1ECA3E",
+    "TM-AA2A8D25F4",
+    "TM-AEF4B3FBCD",
+    "TM-B60C9001C5",
+    "TM-B6FD01AD9B",
+    "TM-B72E9A06E3",
+    "TM-B9DF300613",
+    "TM-C76C80C8CB",
+    "TM-E0754BE25D",
+    "TM-F516A34451",
+    "TM-07E478D0F1",
+    "TM-0993D2D14C",
+    "TM-0B65041E6C",
+    "TM-51BF357B10",
+    "TM-58E6E886F2",
+    "TM-631E4BAD35",
+    "TM-633C04811D",
+    "TM-65215F004C",
+    "TM-6AAE9F215B",
+    "TM-86110E9FD1",
+    "TM-8639305C08",
+    "TM-8C124C792A",
+    "TM-9E875EBCD6",
+    "TM-9EB4DA94E6",
+    "TM-A3D2FE8A8B",
+    "TM-B40C0B5CBA",
+    "TM-E757FF377E",
+    "TM-E97DBF4697",
+    "TM-EA8DD89A53",
+    "TM-ED691A2AB1",
+    "TM-F2AD6F9C08"
+   ],
+   "category": "vegetation_gain_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there stronger radar echo in Navi Mumbai in 2020?",
+   "relevant": [
+    "TM-30397C833D",
+    "TM-4DED5EC00D",
+    "TM-4F10720F03",
+    "TM-53A41F958C",
+    "TM-54D38F0492",
+    "TM-7860BA4B5C",
+    "TM-AC593425EB",
+    "TM-B2AF76A2F2",
+    "TM-F6B032D024",
+    "TM-0065026D5A",
+    "TM-0B7D4C5F2A",
+    "TM-113D714F76",
+    "TM-16BFBB6CA1",
+    "TM-24655E338F",
+    "TM-2AEB3272CB",
+    "TM-30F1C26F2D",
+    "TM-31777D45E1",
+    "TM-33F4ECC1BA",
+    "TM-38464AC409",
+    "TM-3E30C92CDE",
+    "TM-3F42DC52F8",
+    "TM-4707E70791",
+    "TM-4C283D1B9A",
+    "TM-6907FCC341",
+    "TM-891226B39D",
+    "TM-97D751B506",
+    "TM-98A4D0D958",
+    "TM-9A583031B9",
+    "TM-A0699D6710",
+    "TM-AC4C06817B",
+    "TM-AE4673F878",
+    "TM-B99D9742D8",
+    "TM-BC94C2DD6B",
+    "TM-D95FCA392A",
+    "TM-F0FA34331F",
+    "TM-F5C7CC0AC9",
+    "TM-FBA2BFAC46",
+    "TM-FBFA5A11A3",
+    "TM-FD8E85D786",
+    "TM-098F05C3A9",
+    "TM-0B489BCE93",
+    "TM-0FF131C6DB",
+    "TM-16F2F38392",
+    "TM-19D02994A4",
+    "TM-24B8548375",
+    "TM-30FF3EFDE2",
+    "TM-4AEC5735AA",
+    "TM-4AFB13F659",
+    "TM-52833FCCE7",
+    "TM-5AC657FD3C",
+    "TM-5F280A6E26",
+    "TM-61D17BD214",
+    "TM-69D6F2CA76",
+    "TM-7373B262C5",
+    "TM-764118E05C",
+    "TM-7FA2BDFFD7",
+    "TM-82E367CC02",
+    "TM-8C784DAA64",
+    "TM-911CFA5E06",
+    "TM-9361FE94C8",
+    "TM-9493BBF591",
+    "TM-A8F7FA646D",
+    "TM-ADC78919B3",
+    "TM-B0FFEC7DAF",
+    "TM-B2DF7C3FC7",
+    "TM-B34BE6A292",
+    "TM-C0448B9D34",
+    "TM-C5F6186F78",
+    "TM-CB32A85410",
+    "TM-F981744995"
+   ],
+   "category": "radar_backscatter_increase_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there greener ground in Thane Creek in 2021?",
+   "relevant": [
+    "TM-06E02CEDE4",
+    "TM-0BC5DF871B",
+    "TM-0C407D458A",
+    "TM-1D2AD623E2",
+    "TM-28145A3055",
+    "TM-3E9642E015",
+    "TM-44D8739517",
+    "TM-4E27106C8E",
+    "TM-51F16A5498",
+    "TM-5232E2C018",
+    "TM-575D7DD824",
+    "TM-5EFD3EDB44",
+    "TM-61F8DE7F0A",
+    "TM-66C392C69D",
+    "TM-6DEB272E39",
+    "TM-6FC5DE9421",
+    "TM-72E7C639D7",
+    "TM-73250D7B1D",
+    "TM-7CB7D95EBF",
+    "TM-8168C410E1",
+    "TM-8416E2F143",
+    "TM-8875984EDD",
+    "TM-8A1928B7A4",
+    "TM-8ECEF7E0DF",
+    "TM-8EE135FAA2",
+    "TM-9C46E04B61",
+    "TM-9D88BAB6C4",
+    "TM-AE3FC1F28B",
+    "TM-B9755BFE41",
+    "TM-C7D319459C",
+    "TM-C8ED5D74B3",
+    "TM-C95C512D10",
+    "TM-DCE295B4EE",
+    "TM-05C5BBE55B",
+    "TM-110DA05B1B",
+    "TM-343D3C12E7",
+    "TM-47EF12A4A7",
+    "TM-4A3BAEA311",
+    "TM-68CC4A1270",
+    "TM-881FA2DF45",
+    "TM-893D943832",
+    "TM-A7277EF091"
+   ],
+   "category": "vegetation_gain_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there vegetation loss in Thane Creek in 2024?",
+   "relevant": [
+    "TM-EEC3A553C7",
+    "TM-54FE49B871",
+    "TM-0A99CF9308",
+    "TM-0F90711A8F",
+    "TM-1D1002477F",
+    "TM-38BDFF719E",
+    "TM-5869F5D0A0",
+    "TM-70E93B3BD1",
+    "TM-75EFB38C00",
+    "TM-7E500F482E",
+    "TM-8D2D91A806",
+    "TM-8DB75E1F2A",
+    "TM-ACF1C57D93",
+    "TM-BEF9C5828A",
+    "TM-C7E454B7A6",
+    "TM-CF4B687113",
+    "TM-DE9DAE461B",
+    "TM-E5CD8ECC4D",
+    "TM-EEA63A4024"
+   ],
+   "category": "vegetation_loss_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there less green vegetation in Thane Creek in 2021?",
+   "relevant": [
+    "TM-00A55BA50C",
+    "TM-214037DE27",
+    "TM-7124D82029",
+    "TM-7DBCF4628D",
+    "TM-85832956A8",
+    "TM-A164CD69F8",
+    "TM-0E7C48F9B6",
+    "TM-1109F37D5C",
+    "TM-1BD104E8AC",
+    "TM-26B71F0B95",
+    "TM-3104AB5D1B",
+    "TM-333DEADAEB",
+    "TM-44F4D9BDA7",
+    "TM-4614BED41A",
+    "TM-5858EEA42B",
+    "TM-5982EBBF79",
+    "TM-5BAAE1A15D",
+    "TM-6635633334",
+    "TM-76B5EBA62C",
+    "TM-95FF509FBC",
+    "TM-C737C07101",
+    "TM-CDE4694A05",
+    "TM-D1CE0C5388",
+    "TM-D66E75F541",
+    "TM-DD8137A554",
+    "TM-FC621B3DCE"
+   ],
+   "category": "vegetation_loss_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there vegetation loss in Thane Creek in 2023?",
+   "relevant": [
+    "TM-54FE49B871",
+    "TM-0A99CF9308",
+    "TM-0F90711A8F",
+    "TM-1D1002477F",
+    "TM-38BDFF719E",
+    "TM-5869F5D0A0",
+    "TM-70E93B3BD1",
+    "TM-75EFB38C00",
+    "TM-7E500F482E",
+    "TM-8D2D91A806",
+    "TM-8DB75E1F2A",
+    "TM-ACF1C57D93",
+    "TM-BEF9C5828A",
+    "TM-C7E454B7A6",
+    "TM-CF4B687113",
+    "TM-DE9DAE461B",
+    "TM-E5CD8ECC4D",
+    "TM-EEA63A4024",
+    "TM-00ACDB9BE5",
+    "TM-0C141787D4",
+    "TM-15AB20A350",
+    "TM-1ECEE00E8F",
+    "TM-20FD66A4B2",
+    "TM-3B4FC994CB",
+    "TM-41F22B9E45",
+    "TM-41F2DD9DB0",
+    "TM-4F85D59826",
+    "TM-5ECFCC1EAB",
+    "TM-64F84EF8B7",
+    "TM-66815763E6",
+    "TM-6D2C83F7E4",
+    "TM-7021352801",
+    "TM-A72734B1B4",
+    "TM-C27F95A30B",
+    "TM-C374A8A6F8",
+    "TM-C5AA4325BC",
+    "TM-CF67F1253D",
+    "TM-E1B705EA0E"
+   ],
+   "category": "vegetation_loss_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there new buildings in Thane Creek in 2025?",
+   "relevant": [
+    "TM-562B3620D2",
+    "TM-17E3701202"
+   ],
+   "category": "new_construction_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there greener ground in Thane Creek in 2020?",
+   "relevant": [
+    "TM-05C5BBE55B",
+    "TM-110DA05B1B",
+    "TM-343D3C12E7",
+    "TM-47EF12A4A7",
+    "TM-4A3BAEA311",
+    "TM-68CC4A1270",
+    "TM-881FA2DF45",
+    "TM-893D943832",
+    "TM-A7277EF091",
+    "TM-0409F2EF29",
+    "TM-04C42B5303",
+    "TM-0F0F66F36F",
+    "TM-150ADCC4CD",
+    "TM-18F7AAD5E3",
+    "TM-1E62F3639C",
+    "TM-63E3538A96",
+    "TM-77C37743D4",
+    "TM-8352CF65A2",
+    "TM-8BF9124A39",
+    "TM-8E29D8AB72",
+    "TM-BAE63926CA",
+    "TM-C7AD315F9F",
+    "TM-CF5E7E71FB",
+    "TM-E468C09359",
+    "TM-E8C491F576"
+   ],
+   "category": "vegetation_gain_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there weaker radar echo in Thane Creek in 2021?",
+   "relevant": [
+    "TM-27CCFB185C",
+    "TM-23246B357B",
+    "TM-041B748B50",
+    "TM-0FA2F74C15",
+    "TM-24C41A50D3",
+    "TM-2D1F5B145A",
+    "TM-36B1D06C85",
+    "TM-3B0E581ECB",
+    "TM-5044E90235",
+    "TM-6BE70FF061",
+    "TM-6D67A7D160",
+    "TM-7970DA28C4",
+    "TM-84719F2EB2",
+    "TM-87290635DA",
+    "TM-91B3A36200",
+    "TM-9F1DC82FD9",
+    "TM-BD44D84CEE",
+    "TM-D4A83AD5B0",
+    "TM-DE8AC16973",
+    "TM-E38CEB142B",
+    "TM-E4A12CE3FF",
+    "TM-E6474ED281",
+    "TM-E8456199F7",
+    "TM-EB75651198",
+    "TM-F4A235CBAF",
+    "TM-0AF42C1156",
+    "TM-167B6B43E3",
+    "TM-1815E1FBF3",
+    "TM-18269F9BCB",
+    "TM-2633550530",
+    "TM-28BCA29139",
+    "TM-2D8A857780",
+    "TM-46B40956A5",
+    "TM-48A9203702",
+    "TM-5EB223CAA2",
+    "TM-63BE0003DB",
+    "TM-66B3AA6D0F",
+    "TM-6B1E20C874",
+    "TM-7057517B1E",
+    "TM-746BB60E66",
+    "TM-7470C8C645",
+    "TM-74C1B30EF5",
+    "TM-7F1824CAB6",
+    "TM-884D32DD50",
+    "TM-934B562DAF",
+    "TM-A03727BD0E",
+    "TM-A7658BD06B",
+    "TM-A79A963EE9",
+    "TM-A9585297AC",
+    "TM-AFBDADC03C",
+    "TM-B002793E74",
+    "TM-B945E1B43E",
+    "TM-BC72D5182B",
+    "TM-BEADA04E27",
+    "TM-C75EFF0CE2",
+    "TM-D23822F2B7",
+    "TM-D70AC8D987",
+    "TM-E67C0C2E21",
+    "TM-FE21D99055"
+   ],
+   "category": "radar_backscatter_decrease_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there less green vegetation in Thane Creek in 2019?",
+   "relevant": [
+    "TM-7DBCF4628D",
+    "TM-0E7C48F9B6",
+    "TM-1109F37D5C",
+    "TM-44F4D9BDA7",
+    "TM-D1CE0C5388",
+    "TM-DD8137A554",
+    "TM-1A196389A6",
+    "TM-41E14019BC",
+    "TM-49CDEB390B",
+    "TM-556F19013C",
+    "TM-631D8311EE",
+    "TM-736058FE69",
+    "TM-8971544EFE",
+    "TM-B53F1C12B5",
+    "TM-B570BBDBB0",
+    "TM-B5902F3DB7",
+    "TM-DC1E00F600",
+    "TM-E741B8A9CB",
+    "TM-0E95FBBB15",
+    "TM-1DFEB5D1F1",
+    "TM-23F8516462",
+    "TM-275FE16079",
+    "TM-357FC44DAA",
+    "TM-3C2830DE7D",
+    "TM-3D34447615",
+    "TM-48D0127AE2",
+    "TM-512C0620E3",
+    "TM-5B49DC4422",
+    "TM-600185C0D5",
+    "TM-6882B484C6",
+    "TM-6BC233D370",
+    "TM-6F1526E690",
+    "TM-7E9585A71A",
+    "TM-93C8B74A40",
+    "TM-95522DBFFD",
+    "TM-95B2838256",
+    "TM-A2C9F10649",
+    "TM-A5AC09777B",
+    "TM-B55B2B306F",
+    "TM-BF35DFC607",
+    "TM-CEABAED869",
+    "TM-F744851E60"
+   ],
+   "category": "vegetation_loss_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there weaker radar echo in Thane Creek in 2019?",
+   "relevant": [
+    "TM-9F1DC82FD9",
+    "TM-E6474ED281",
+    "TM-0AF42C1156",
+    "TM-167B6B43E3",
+    "TM-1815E1FBF3",
+    "TM-2633550530",
+    "TM-2D8A857780",
+    "TM-46B40956A5",
+    "TM-6B1E20C874",
+    "TM-7057517B1E",
+    "TM-746BB60E66",
+    "TM-BEADA04E27",
+    "TM-C75EFF0CE2",
+    "TM-D23822F2B7",
+    "TM-E67C0C2E21",
+    "TM-FE21D99055",
+    "TM-04D3913248",
+    "TM-08331EAD50",
+    "TM-0DFECE3D78",
+    "TM-207AA336CF",
+    "TM-2389813A4F",
+    "TM-37ADF0C290",
+    "TM-3922E822CF",
+    "TM-46194C5BC6",
+    "TM-4C1D2D955B",
+    "TM-5818F295FA",
+    "TM-69C5D4CDED",
+    "TM-7084B74849",
+    "TM-721760D869",
+    "TM-7AC6BC4778",
+    "TM-824362E42C",
+    "TM-93B8CE3262",
+    "TM-9A856BD764",
+    "TM-B4B0CAFF5B",
+    "TM-C30A3AF14B",
+    "TM-D56C2B33AF",
+    "TM-DACAE4727E",
+    "TM-DD2F4E0D39",
+    "TM-E65AE0E913",
+    "TM-F2ECD39F69",
+    "TM-021A43149C",
+    "TM-08898C1713",
+    "TM-1152437FE0",
+    "TM-17C4B00201",
+    "TM-2B120A43B0",
+    "TM-2C1B42C69A",
+    "TM-3D6C31864F",
+    "TM-3E195C64C3",
+    "TM-42AFCDBB55",
+    "TM-435388FEF6",
+    "TM-44F630A7F3",
+    "TM-4B4B7DF7CE",
+    "TM-500B3695E8",
+    "TM-5C6400F133",
+    "TM-5F0AB1AF72",
+    "TM-641B371ABF",
+    "TM-6BF352356B",
+    "TM-6E6FD2F8FB",
+    "TM-7D8227D8E9",
+    "TM-7EB85D4AF2",
+    "TM-8C379D8A88",
+    "TM-8E7D195FDD",
+    "TM-906AD4F67D",
+    "TM-92B38960F3",
+    "TM-99986EF344",
+    "TM-A27C95C3CA",
+    "TM-A379C74FCE",
+    "TM-AD975B7DBF",
+    "TM-AFD6CFC002",
+    "TM-B75379088D",
+    "TM-C140133901",
+    "TM-C1EC7ABB0C",
+    "TM-C27F143B7C",
+    "TM-D33CFF07DB",
+    "TM-EDF550E3EF"
+   ],
+   "category": "radar_backscatter_decrease_signal"
+  },
+  {
+   "kind": "place, period and signal",
+   "q": "Where was there stronger radar echo in Thane Creek in 2019?",
+   "relevant": [
+    "TM-83EB1F6DC4",
+    "TM-014B1DF702",
+    "TM-0259F06887",
+    "TM-0438A0EB1F",
+    "TM-07DC946745",
+    "TM-11155ADEE8",
+    "TM-12EDFD0D66",
+    "TM-2030A23D5C",
+    "TM-2A2684FC8C",
+    "TM-2F2E2B3D34",
+    "TM-30BB129500",
+    "TM-429CB44603",
+    "TM-4BEC1E08EB",
+    "TM-548FF8C14D",
+    "TM-6D0BBE5329",
+    "TM-72C5B45E5E",
+    "TM-75BC2FC316",
+    "TM-7687F978FC",
+    "TM-792EC9135D",
+    "TM-89DE3EF31B",
+    "TM-926549BE6C",
+    "TM-9A834F0B82",
+    "TM-9D6E7D31BC",
+    "TM-A4DAE830E5",
+    "TM-A5DC68FF8E",
+    "TM-B70DBF0192",
+    "TM-BA2F430D23",
+    "TM-BB2198CD41",
+    "TM-BE385762B9",
+    "TM-C6AEA5A111",
+    "TM-CC13E4537D",
+    "TM-D25862BECA",
+    "TM-D3C43A91B8",
+    "TM-D4AA0BD5DA",
+    "TM-DD6D2FC01D",
+    "TM-E7B5EF71D9",
+    "TM-F2BF7064C0",
+    "TM-F490EF1892",
+    "TM-F6EC3E214B",
+    "TM-03E105D6DA",
+    "TM-083E28406B",
+    "TM-0900BB4FA7",
+    "TM-1BD4409C40",
+    "TM-24DFAB229B",
+    "TM-2B66D63FA4",
+    "TM-2B82AD37F1",
+    "TM-33F28B6E40",
+    "TM-3A86567D13",
+    "TM-40CF7690A5",
+    "TM-41F5B04478",
+    "TM-4EB4238E59",
+    "TM-53348FE81D",
+    "TM-5A79BA81EF",
+    "TM-6135257A38",
+    "TM-71C7B6556F",
+    "TM-7A41B86F41",
+    "TM-7FB7F1BD4F",
+    "TM-83697B982C",
+    "TM-9ED0384DDC",
+    "TM-A4F929E5BF",
+    "TM-BA6C10802F",
+    "TM-BC3084573F",
+    "TM-BDB6246B57",
+    "TM-CA1BB89481",
+    "TM-CB3F13A3A0",
+    "TM-D0703CAF3D",
+    "TM-D165F80CF2",
+    "TM-D1C27F044C",
+    "TM-D2E1CD5324",
+    "TM-D78BAC7C6C",
+    "TM-DA3AE28263",
+    "TM-E157480272",
+    "TM-E811E78D70",
+    "TM-FBF660DD59"
+   ],
+   "category": "radar_backscatter_increase_signal"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the weaker radar echo at 40.8151\u00b0 N, 73.9824\u00b0 W first seen on 2019-07-25?",
+   "relevant": [
+    "TM-1F78ABE4E7"
+   ],
+   "place": "Cliffside Park, New Jersey, United States"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the stronger radar echo at 18.9837\u00b0 N, 73.0644\u00b0 E first seen on 2022-02-04?",
+   "relevant": [
+    "TM-A3F7255FD3"
+   ],
+   "place": "Vovale, India"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the stronger radar echo at 40.7595\u00b0 N, 73.9568\u00b0 W first seen on 2022-06-15?",
+   "relevant": [
+    "TM-CDF771CD8B"
+   ],
+   "place": "Manhattan, New York, United States"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the vegetation loss at 19.1478\u00b0 N, 72.9816\u00b0 E first seen on 2026-12-07?",
+   "relevant": [
+    "TM-794DCBD760"
+   ],
+   "place": "Airoli, India"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the vegetation loss at 18.6387\u00b0 N, 73.7515\u00b0 E first seen on 2024-02-03?",
+   "relevant": [
+    "TM-B473E700E1"
+   ],
+   "place": "Pimpri-Chinchwad, India"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the new buildings at 40.7202\u00b0 N, 73.9493\u00b0 W first seen on 2024-06-28?",
+   "relevant": [
+    "TM-7EBD73FF2A"
+   ],
+   "place": "Greenpoint, New York, United States"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the vegetation loss at 18.9835\u00b0 N, 73.0344\u00b0 E first seen on 2019-03-29?",
+   "relevant": [
+    "TM-3518543195"
+   ],
+   "place": "Navi Mumbai, India"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the vegetation loss at 19.1232\u00b0 N, 72.9465\u00b0 E first seen on 2026-01-11?",
+   "relevant": [
+    "TM-62BED25012"
+   ],
+   "place": "Powai, India"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the vegetation loss at 40.7028\u00b0 N, 73.9954\u00b0 W first seen on 2024-06-28?",
+   "relevant": [
+    "TM-6164C63F42"
+   ],
+   "place": "New York City, New York, United States"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the stronger radar echo at 18.9911\u00b0 N, 73.0407\u00b0 E first seen on 2026-01-14?",
+   "relevant": [
+    "TM-0F77522FA4"
+   ],
+   "place": "Navi Mumbai, India"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the weaker radar echo at 40.7236\u00b0 N, 74.0123\u00b0 W first seen on 2020-07-07?",
+   "relevant": [
+    "TM-2943D5DAB8"
+   ],
+   "place": "New York City, New York, United States"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the vegetation gain at 19.1742\u00b0 N, 72.9764\u00b0 E first seen on 2022-01-27?",
+   "relevant": [
+    "TM-6FC5DE9421"
+   ],
+   "place": "Th\u0101ne, India"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the vegetation loss at 19.0273\u00b0 N, 73.0673\u00b0 E first seen on 2026-01-11?",
+   "relevant": [
+    "TM-570FB94E1E"
+   ],
+   "place": "Kharghar, India"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the weaker radar echo at 19.0180\u00b0 N, 73.0808\u00b0 E first seen on 2023-01-18?",
+   "relevant": [
+    "TM-3CFD841583"
+   ],
+   "place": "Kharghar, India"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the vegetation loss at 18.9944\u00b0 N, 73.0354\u00b0 E first seen on 2026-12-12?",
+   "relevant": [
+    "TM-97F79518AB"
+   ],
+   "place": "Navi Mumbai, India"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the vegetation loss at 18.9946\u00b0 N, 73.0407\u00b0 E first seen on 2023-01-17?",
+   "relevant": [
+    "TM-C19D55C107"
+   ],
+   "place": "Navi Mumbai, India"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the stronger radar echo at 18.9793\u00b0 N, 73.0500\u00b0 E first seen on 2021-01-28?",
+   "relevant": [
+    "TM-2AEB3272CB"
+   ],
+   "place": "Vovale, India"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the vegetation gain at 19.0557\u00b0 N, 72.9820\u00b0 E first seen on 2025-01-06?",
+   "relevant": [
+    "TM-31BA2D301F"
+   ],
+   "place": "Navi Mumbai, India"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the weaker radar echo at 40.7110\u00b0 N, 73.9790\u00b0 W first seen on 2026-08-12?",
+   "relevant": [
+    "TM-47DDC4B44A"
+   ],
+   "place": "New York City, New York, United States"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the stronger radar echo at 18.9936\u00b0 N, 73.0828\u00b0 E first seen on 2022-02-04?",
+   "relevant": [
+    "TM-A3900056DD"
+   ],
+   "place": "Panvel, India"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the stronger radar echo at 19.1729\u00b0 N, 72.9699\u00b0 E first seen on 2023-01-18?",
+   "relevant": [
+    "TM-5DE6A5A7D0"
+   ],
+   "place": "Th\u0101ne, India"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the weaker radar echo at 40.7309\u00b0 N, 73.9466\u00b0 W first seen on 2021-06-08?",
+   "relevant": [
+    "TM-A28A13189D"
+   ],
+   "place": "Greenpoint, New York, United States"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the stronger radar echo at 40.7679\u00b0 N, 74.0161\u00b0 W first seen on 2020-07-07?",
+   "relevant": [
+    "TM-C543E82EE8"
+   ],
+   "place": "Union City, New Jersey, United States"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the vegetation gain at 19.0038\u00b0 N, 73.0800\u00b0 E first seen on 2025-01-06?",
+   "relevant": [
+    "TM-5EBFF1A09F"
+   ],
+   "place": "Panvel, India"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the weaker radar echo at 40.7051\u00b0 N, 73.9347\u00b0 W first seen on 2021-06-08?",
+   "relevant": [
+    "TM-2C4F6902E3"
+   ],
+   "place": "Bushwick, New York, United States"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the vegetation loss at 18.6387\u00b0 N, 73.7556\u00b0 E first seen on 2024-02-03?",
+   "relevant": [
+    "TM-9D2EA51E69"
+   ],
+   "place": "Pimpri-Chinchwad, India"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the new buildings at 40.8149\u00b0 N, 73.9654\u00b0 W first seen on 2024-06-28?",
+   "relevant": [
+    "TM-2B55560EF1"
+   ],
+   "place": "Morningside Heights, New York, United States"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the vegetation loss at 19.0101\u00b0 N, 73.0705\u00b0 E first seen on 2026-01-11?",
+   "relevant": [
+    "TM-4670787470"
+   ],
+   "place": "Navi Mumbai, India"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the vegetation gain at 19.0217\u00b0 N, 73.0673\u00b0 E first seen on 2025-01-06?",
+   "relevant": [
+    "TM-FC86565BD6"
+   ],
+   "place": "Kharghar, India"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the vegetation gain at 40.7254\u00b0 N, 73.9584\u00b0 W first seen on 2020-07-06?",
+   "relevant": [
+    "TM-844D714712"
+   ],
+   "place": "Greenpoint, New York, United States"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the vegetation gain at 18.6344\u00b0 N, 73.7831\u00b0 E first seen on 2021-01-24?",
+   "relevant": [
+    "TM-6EC8DD0E84"
+   ],
+   "place": "Pimpri-Chinchwad, India"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the weaker radar echo at 40.7092\u00b0 N, 73.9302\u00b0 W first seen on 2019-07-25?",
+   "relevant": [
+    "TM-E00BB97242"
+   ],
+   "place": "Bushwick, New York, United States"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the weaker radar echo at 19.0893\u00b0 N, 72.9567\u00b0 E first seen on 2025-01-07?",
+   "relevant": [
+    "TM-423BA683B6"
+   ],
+   "place": "Mumbai, India"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the vegetation loss at 18.9854\u00b0 N, 73.0585\u00b0 E first seen on 2019-03-29?",
+   "relevant": [
+    "TM-5C4377BEDF"
+   ],
+   "place": "Vovale, India"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the weaker radar echo at 40.7851\u00b0 N, 73.9587\u00b0 W first seen on 2020-07-07?",
+   "relevant": [
+    "TM-837029DDBB"
+   ],
+   "place": "Manhattan, New York, United States"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the vegetation gain at 40.8116\u00b0 N, 73.9894\u00b0 W first seen on 2020-07-06?",
+   "relevant": [
+    "TM-BDB825CAD5"
+   ],
+   "place": "Manhattan, New York, United States"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the vegetation loss at 40.7933\u00b0 N, 73.9361\u00b0 W first seen on 2024-06-28?",
+   "relevant": [
+    "TM-D9023C2456"
+   ],
+   "place": "East Harlem, New York, United States"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the vegetation gain at 19.0276\u00b0 N, 73.0854\u00b0 E first seen on 2024-02-06?",
+   "relevant": [
+    "TM-0993D2D14C"
+   ],
+   "place": "Kharghar, India"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the vegetation loss at 19.0557\u00b0 N, 72.9435\u00b0 E first seen on 2026-01-11?",
+   "relevant": [
+    "TM-C917FA4E3A"
+   ],
+   "place": "Mumbai, India"
+  },
+  {
+   "kind": "one event",
+   "q": "What is known about the stronger radar echo at 19.0597\u00b0 N, 72.9599\u00b0 E first seen on 2022-02-04?",
+   "relevant": [
+    "TM-E8B2FC3E12"
+   ],
+   "place": "Navi Mumbai, India"
+  },
+  {
+   "kind": "method",
+   "q": "What does NDVI measure?",
+   "relevant": [
+    "ndvi"
+   ]
+  },
+  {
+   "kind": "method",
+   "q": "How should I read a higher NDBI value?",
+   "relevant": [
+    "ndbi"
+   ]
+  },
+  {
+   "kind": "method",
+   "q": "Which index is used for water?",
+   "relevant": [
+    "mndwi"
+   ]
+  },
+  {
+   "kind": "method",
+   "q": "Can radar see through clouds?",
+   "relevant": [
+    "radar"
+   ]
+  },
+  {
+   "kind": "method",
+   "q": "What is the neural network trained to find?",
+   "relevant": [
+    "cnn"
+   ]
+  },
+  {
+   "kind": "method",
+   "q": "How does the system decide that a new patch belongs to an old event?",
+   "relevant": [
+    "events"
+   ]
+  },
+  {
+   "kind": "method",
+   "q": "Why is the beginning of a change given as two dates?",
+   "relevant": [
+    "onset"
+   ]
+  },
+  {
+   "kind": "method",
+   "q": "What does the forecast range of an event tell me?",
+   "relevant": [
+    "forecast"
+   ]
+  },
+  {
+   "kind": "method",
+   "q": "How is the growth of built-up land in the next years predicted?",
+   "relevant": [
+    "growth"
+   ]
+  },
+  {
+   "kind": "method",
+   "q": "What happens if every image in a month is cloudy?",
+   "relevant": [
+    "clouds"
+   ]
+  },
+  {
+   "kind": "method",
+   "q": "Is the evidence score a probability that the change is real?",
+   "relevant": [
+    "confidence"
+   ]
+  }
+ ],
+ "rows": [
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 0,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 4.2818490001081955
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 1,
+   "kind": "place, period and signal",
+   "p5": 0.6,
+   "r10": 0.8,
+   "rr": 0.5,
+   "ms": 1.9032410000363598
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 2,
+   "kind": "place, period and signal",
+   "p5": 0.8,
+   "r10": 0.8,
+   "rr": 0.5,
+   "ms": 1.4567789999091474
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 3,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 0.9,
+   "rr": 1.0,
+   "ms": 1.3722929998039035
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 4,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.3223790001575253
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 5,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 0.9,
+   "rr": 1.0,
+   "ms": 1.349965999906999
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 6,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.3268689999677008
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 7,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 0.9,
+   "rr": 1.0,
+   "ms": 1.2976489997527096
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 8,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.3238999999884982
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 9,
+   "kind": "place, period and signal",
+   "p5": 0.4,
+   "r10": 0.6,
+   "rr": 0.25,
+   "ms": 1.284086999930878
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 10,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 0.9,
+   "rr": 1.0,
+   "ms": 1.2960419999217265
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 11,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 0.8,
+   "rr": 1.0,
+   "ms": 1.269701999717654
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 12,
+   "kind": "place, period and signal",
+   "p5": 0.4,
+   "r10": 0.5,
+   "rr": 0.25,
+   "ms": 1.3243660000625823
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 13,
+   "kind": "place, period and signal",
+   "p5": 0.6,
+   "r10": 0.8,
+   "rr": 0.5,
+   "ms": 1.2691950000771612
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 14,
+   "kind": "place, period and signal",
+   "p5": 0.2,
+   "r10": 0.1,
+   "rr": 0.3333333333333333,
+   "ms": 1.2389670000629849
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 15,
+   "kind": "place, period and signal",
+   "p5": 0.4,
+   "r10": 0.4,
+   "rr": 0.3333333333333333,
+   "ms": 1.313550999839208
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 16,
+   "kind": "place, period and signal",
+   "p5": 0.6,
+   "r10": 0.6,
+   "rr": 1.0,
+   "ms": 1.2632399998437904
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 17,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 0.8,
+   "rr": 1.0,
+   "ms": 1.2777699998878234
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 18,
+   "kind": "place, period and signal",
+   "p5": 0.4,
+   "r10": 0.5,
+   "rr": 1.0,
+   "ms": 1.3215989997661381
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 19,
+   "kind": "place, period and signal",
+   "p5": 0.8,
+   "r10": 0.9,
+   "rr": 1.0,
+   "ms": 1.2654660004045581
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 20,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.2808940000468283
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 21,
+   "kind": "place, period and signal",
+   "p5": 0.6,
+   "r10": 0.5,
+   "rr": 1.0,
+   "ms": 1.273900999876787
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 22,
+   "kind": "place, period and signal",
+   "p5": 0.4,
+   "r10": 0.5,
+   "rr": 1.0,
+   "ms": 1.3102530001560808
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 23,
+   "kind": "place, period and signal",
+   "p5": 0.8,
+   "r10": 0.8888888888888888,
+   "rr": 0.5,
+   "ms": 1.2339310001152626
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 24,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.262574000065797
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 25,
+   "kind": "place, period and signal",
+   "p5": 0.4,
+   "r10": 0.6666666666666666,
+   "rr": 0.5,
+   "ms": 1.3249500002530112
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 26,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.259615999970265
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 27,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.5,
+   "ms": 1.2559829997371708
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 28,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.3540340000872675
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 29,
+   "kind": "place, period and signal",
+   "p5": 0.8,
+   "r10": 0.9,
+   "rr": 1.0,
+   "ms": 1.2980490000700229
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 30,
+   "kind": "place, period and signal",
+   "p5": 0.6,
+   "r10": 0.4,
+   "rr": 0.5,
+   "ms": 1.2548970003081195
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 31,
+   "kind": "place, period and signal",
+   "p5": 0.8,
+   "r10": 0.7,
+   "rr": 1.0,
+   "ms": 1.335122999989835
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 32,
+   "kind": "place, period and signal",
+   "p5": 0.6,
+   "r10": 0.5,
+   "rr": 1.0,
+   "ms": 1.3147560002835235
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 33,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 0.9,
+   "rr": 1.0,
+   "ms": 1.3237769999250304
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 34,
+   "kind": "place, period and signal",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2967630000275676
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 35,
+   "kind": "place, period and signal",
+   "p5": 0.8,
+   "r10": 0.8,
+   "rr": 0.5,
+   "ms": 1.3318900000740541
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 36,
+   "kind": "place, period and signal",
+   "p5": 0.4,
+   "r10": 0.5,
+   "rr": 1.0,
+   "ms": 1.2498539999796776
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 37,
+   "kind": "place, period and signal",
+   "p5": 0.8,
+   "r10": 0.8,
+   "rr": 1.0,
+   "ms": 1.33212899982027
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 38,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.292981000005966
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 39,
+   "kind": "place, period and signal",
+   "p5": 0.4,
+   "r10": 0.3,
+   "rr": 1.0,
+   "ms": 1.2832740003432264
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 40,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2729119998766691
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 41,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.3420109999060514
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 42,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 1.0,
+   "rr": 0.1,
+   "ms": 1.248417999704543
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 43,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.3093550001030962
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 44,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2618870000551397
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 45,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.315290999627905
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 46,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.3187180002205423
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 47,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 1.0,
+   "rr": 0.1111111111111111,
+   "ms": 1.2818639997931314
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 48,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2912269999105774
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 49,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.3180119999560702
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 50,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2731550000353309
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 51,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 1.0,
+   "rr": 0.16666666666666666,
+   "ms": 1.3449029997900652
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 52,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2732509999295871
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 53,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.3009799999963434
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 54,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2579850003930915
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 55,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.3285869999890565
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 56,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.277265999760857
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 57,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.285866000216629
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 58,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.3307029998941289
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 59,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2982299999748648
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 60,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2529639998319908
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 61,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.3523059997169184
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 62,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2910659997942275
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 63,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2733489998026926
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 64,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2887610000689165
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 65,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.311768000050506
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 66,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 1.0,
+   "rr": 0.125,
+   "ms": 1.2917960002596374
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 67,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2598359999174136
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 68,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.3129080002727278
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 69,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.418327000010322
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 70,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.2935830000060378
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 71,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.3048939999862341
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 72,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2402090001160104
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 73,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2964020002073084
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 74,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.3363730004130048
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 75,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2496419999479258
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 76,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.25,
+   "ms": 1.2378899996292603
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 77,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.328838000063115
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 78,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2759950000145182
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 79,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2747189998663089
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 80,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.2884289999419707
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 81,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.2751350000144157
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 82,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.27227299981314
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 83,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.5,
+   "ms": 1.2652210002670472
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 84,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.2718640000457526
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 85,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.2454979996618931
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 86,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.3123849998919468
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 87,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.2659950002671394
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 88,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.2831660001211276
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 89,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.2718560001303558
+  },
+  {
+   "way": "meaning only, 768 numbers",
+   "question": 90,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.3180959999772313
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 0,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 6.576296999810438
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 1,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 4.733182000109082
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 2,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 6.028667000009591
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 3,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.929082999955426
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 4,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.766894999851502
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 5,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.877324999801203
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 6,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.718063000131224
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 7,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.7605439997132635
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 8,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.796978000034869
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 9,
+   "kind": "place, period and signal",
+   "p5": 0.0,
+   "r10": 0.2,
+   "rr": 0.16666666666666666,
+   "ms": 4.423833999680937
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 10,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.978533999950741
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 11,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.916301000070234
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 12,
+   "kind": "place, period and signal",
+   "p5": 0.6,
+   "r10": 0.4,
+   "rr": 0.3333333333333333,
+   "ms": 4.145046999838087
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 13,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 6.033651999587164
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 14,
+   "kind": "place, period and signal",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 4.105659999822819
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 15,
+   "kind": "place, period and signal",
+   "p5": 0.4,
+   "r10": 0.6,
+   "rr": 0.25,
+   "ms": 4.225082999710139
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 16,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.639284000153566
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 17,
+   "kind": "place, period and signal",
+   "p5": 0.6,
+   "r10": 0.4,
+   "rr": 1.0,
+   "ms": 5.801545999929658
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 18,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.8597659999577445
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 19,
+   "kind": "place, period and signal",
+   "p5": 0.6,
+   "r10": 0.6,
+   "rr": 1.0,
+   "ms": 5.812618999698316
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 20,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 6.330045000140672
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 21,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 6.029694000062591
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 22,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 6.226358999811055
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 23,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 4.668777999995655
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 24,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.959275000350317
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 25,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.6586069999866595
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 26,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 0.7,
+   "rr": 1.0,
+   "ms": 6.017309000071691
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 27,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 4.555605999939871
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 28,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.791833999865048
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 29,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.910249999942607
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 30,
+   "kind": "place, period and signal",
+   "p5": 0.6,
+   "r10": 0.4,
+   "rr": 1.0,
+   "ms": 4.2101349999938975
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 31,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.814934999762045
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 32,
+   "kind": "place, period and signal",
+   "p5": 0.4,
+   "r10": 0.3,
+   "rr": 0.5,
+   "ms": 5.892437000056816
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 33,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.759541000315949
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 34,
+   "kind": "place, period and signal",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 4.383136999877024
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 35,
+   "kind": "place, period and signal",
+   "p5": 0.8,
+   "r10": 0.8,
+   "rr": 1.0,
+   "ms": 4.397870000047988
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 36,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.811586999698193
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 37,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 0.9,
+   "rr": 1.0,
+   "ms": 5.957524000223202
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 38,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.9181799997531925
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 39,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.9283820000928245
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 40,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.3333333333333333,
+   "ms": 10.32543400015129
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 41,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 11.212192000130017
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 42,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 9.867911000128515
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 43,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 10.302075000254263
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 44,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.3333333333333333,
+   "ms": 10.393861000011384
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 45,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.97981299976891
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 46,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 10.395773000254849
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 47,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 10.50062500007698
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 48,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.25,
+   "ms": 9.535704999962036
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 49,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 10.915872000168747
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 50,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 9.1300690000935
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 51,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 10.396093000053952
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 52,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 1.0,
+   "rr": 0.16666666666666666,
+   "ms": 10.614635999900202
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 53,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 1.0,
+   "rr": 0.125,
+   "ms": 11.065626999879896
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 54,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 9.71396700015248
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 55,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 10.836298999947758
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 56,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.5,
+   "ms": 11.173032999977295
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 57,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 1.0,
+   "rr": 0.1,
+   "ms": 10.822513000221079
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 58,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 9.403246999681869
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 59,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.3333333333333333,
+   "ms": 11.17440500001976
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 60,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.25,
+   "ms": 11.05736599993179
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 61,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.5,
+   "ms": 9.980080999866914
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 62,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 9.171149999929185
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 63,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.5,
+   "ms": 10.853830999622005
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 64,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.5,
+   "ms": 9.939873999883275
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 65,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 1.0,
+   "rr": 0.14285714285714285,
+   "ms": 11.79429900003015
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 66,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.767865999743663
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 67,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 10.6455779996395
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 68,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.5,
+   "ms": 11.267605000284675
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 69,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.25,
+   "ms": 10.182980000081443
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 70,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 10.681797000415827
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 71,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.5,
+   "ms": 9.862248999979784
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 72,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.3333333333333333,
+   "ms": 11.079095000241068
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 73,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 10.471090000010008
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 74,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 9.236072000021522
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 75,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 1.0,
+   "rr": 0.1111111111111111,
+   "ms": 9.658580999712285
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 76,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 9.398838999914005
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 77,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 1.0,
+   "rr": 0.14285714285714285,
+   "ms": 10.620153000218124
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 78,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 1.0,
+   "rr": 0.125,
+   "ms": 10.713268000017706
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 79,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 10.898300000008021
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 80,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.146536000211199
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 81,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.703250000351545
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 82,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 4.928435999772773
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 83,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.5,
+   "ms": 4.940884999996342
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 84,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 2.613961999941239
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 85,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.5,
+   "ms": 5.282457000248542
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 86,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.196672000238323
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 87,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 4.951451000124507
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 88,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.3333333333333333,
+   "ms": 2.3643380000066827
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 89,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 2.3281680000764027
+  },
+  {
+   "way": "1.0 way, 768 numbers",
+   "question": 90,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 2.522305000184133
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 0,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.88308699980189
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 1,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 4.581554999731452
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 2,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.8753560001605365
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 3,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.842802000188385
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 4,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.780066999705014
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 5,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.788038999980927
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 6,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.6675880000511825
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 7,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.673293999734597
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 8,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.846049999945535
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 9,
+   "kind": "place, period and signal",
+   "p5": 0.0,
+   "r10": 0.2,
+   "rr": 0.16666666666666666,
+   "ms": 4.374581999854854
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 10,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.758113999945635
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 11,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.8102859998143686
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 12,
+   "kind": "place, period and signal",
+   "p5": 0.6,
+   "r10": 0.4,
+   "rr": 0.3333333333333333,
+   "ms": 4.109835000235762
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 13,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.976764000024559
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 14,
+   "kind": "place, period and signal",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 4.060783999648265
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 15,
+   "kind": "place, period and signal",
+   "p5": 0.4,
+   "r10": 0.6,
+   "rr": 0.25,
+   "ms": 4.0992569997797546
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 16,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.672594000316167
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 17,
+   "kind": "place, period and signal",
+   "p5": 0.6,
+   "r10": 0.4,
+   "rr": 1.0,
+   "ms": 5.806863000088924
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 18,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.808694000279502
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 19,
+   "kind": "place, period and signal",
+   "p5": 0.6,
+   "r10": 0.6,
+   "rr": 1.0,
+   "ms": 5.723332999878039
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 20,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.91438699984792
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 21,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.685046000053262
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 22,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 6.124028000158432
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 23,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 4.709286999968754
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 24,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.878062999727263
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 25,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.564023000260931
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 26,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 0.7,
+   "rr": 1.0,
+   "ms": 5.918650000239722
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 27,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 4.5492819999708445
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 28,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.6680060001781385
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 29,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.935657000009087
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 30,
+   "kind": "place, period and signal",
+   "p5": 0.6,
+   "r10": 0.4,
+   "rr": 1.0,
+   "ms": 4.188201000033587
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 31,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.673717000263423
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 32,
+   "kind": "place, period and signal",
+   "p5": 0.4,
+   "r10": 0.3,
+   "rr": 0.5,
+   "ms": 5.879006999748526
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 33,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.638685000121768
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 34,
+   "kind": "place, period and signal",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 4.320801000176289
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 35,
+   "kind": "place, period and signal",
+   "p5": 0.8,
+   "r10": 0.8,
+   "rr": 1.0,
+   "ms": 4.280523000034009
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 36,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.83082100001775
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 37,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 0.9,
+   "rr": 1.0,
+   "ms": 5.8756900002663315
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 38,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.892920999940543
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 39,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.8452520001992525
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 40,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.19798099973923
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 41,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.364104000065709
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 42,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.261045000381273
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 43,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.856900999740901
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 44,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.872569000028307
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 45,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.083546000103524
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 46,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.968617000187805
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 47,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.284961000299518
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 48,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.766480000100273
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 49,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.553022999876703
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 50,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.747015999939322
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 51,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.933636999950977
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 52,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.132922999720904
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 53,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.324543000071571
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 54,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.428176999837888
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 55,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.972976000019116
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 56,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.446277999610174
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 57,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.054236000134551
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 58,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.111551999718358
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 59,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.2565570000952
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 60,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.280590000140364
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 61,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.213912999963213
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 62,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.447724999565253
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 63,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.186832999854232
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 64,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.213094999973691
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 65,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.845697999982804
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 66,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.060050000291085
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 67,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.122184000058041
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 68,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.175843000117311
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 69,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.781286999943404
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 70,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.234628000082012
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 71,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.10898100007762
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 72,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.551847000035195
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 73,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.953485000143701
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 74,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.660751999992499
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 75,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.8713210000387335
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 76,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.672381000247697
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 77,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.838753000214638
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 78,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.170297000106075
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 79,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.183722000012494
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 80,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.293740000070102
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 81,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 6.074602999888157
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 82,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.075254000075802
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 83,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.5,
+   "ms": 5.029090000334691
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 84,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 2.6316569997106853
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 85,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.5,
+   "ms": 25.46911599984014
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 86,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.291558999942936
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 87,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.0892129997919255
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 88,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.3333333333333333,
+   "ms": 2.5022680001711706
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 89,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 2.3564379998788354
+  },
+  {
+   "way": "1.1 with positions, 768 numbers",
+   "question": 90,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 2.8975459999855957
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 0,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 0.9,
+   "rr": 1.0,
+   "ms": 1.5365849999398051
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 1,
+   "kind": "place, period and signal",
+   "p5": 0.2,
+   "r10": 0.2,
+   "rr": 1.0,
+   "ms": 1.372601000184659
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 2,
+   "kind": "place, period and signal",
+   "p5": 0.6,
+   "r10": 0.6,
+   "rr": 0.5,
+   "ms": 1.2822529997720267
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 3,
+   "kind": "place, period and signal",
+   "p5": 0.6,
+   "r10": 0.7,
+   "rr": 1.0,
+   "ms": 1.2366759997348709
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 4,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.3733249998040264
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 5,
+   "kind": "place, period and signal",
+   "p5": 0.6,
+   "r10": 0.7,
+   "rr": 0.5,
+   "ms": 1.2205319999338826
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 6,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.2248080001882045
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 7,
+   "kind": "place, period and signal",
+   "p5": 0.8,
+   "r10": 0.7,
+   "rr": 1.0,
+   "ms": 1.237177999882988
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 8,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 0.7,
+   "rr": 1.0,
+   "ms": 1.2593040000865585
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 9,
+   "kind": "place, period and signal",
+   "p5": 0.0,
+   "r10": 0.1,
+   "rr": 0.1111111111111111,
+   "ms": 1.208302000122785
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 10,
+   "kind": "place, period and signal",
+   "p5": 0.2,
+   "r10": 0.3,
+   "rr": 1.0,
+   "ms": 1.2375510000310896
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 11,
+   "kind": "place, period and signal",
+   "p5": 0.0,
+   "r10": 0.1,
+   "rr": 0.14285714285714285,
+   "ms": 1.2120540000069013
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 12,
+   "kind": "place, period and signal",
+   "p5": 0.2,
+   "r10": 0.4,
+   "rr": 1.0,
+   "ms": 1.2185959999442275
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 13,
+   "kind": "place, period and signal",
+   "p5": 0.6,
+   "r10": 0.5,
+   "rr": 0.3333333333333333,
+   "ms": 1.2584790001710644
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 14,
+   "kind": "place, period and signal",
+   "p5": 0.0,
+   "r10": 0.1,
+   "rr": 0.125,
+   "ms": 1.200298999719962
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 15,
+   "kind": "place, period and signal",
+   "p5": 0.4,
+   "r10": 0.4,
+   "rr": 1.0,
+   "ms": 1.2054250000801403
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 16,
+   "kind": "place, period and signal",
+   "p5": 0.8,
+   "r10": 0.6,
+   "rr": 1.0,
+   "ms": 1.2535370001387491
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 17,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 0.6,
+   "rr": 1.0,
+   "ms": 1.210272000207624
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 18,
+   "kind": "place, period and signal",
+   "p5": 0.2,
+   "r10": 0.2,
+   "rr": 0.25,
+   "ms": 1.1733060000551632
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 19,
+   "kind": "place, period and signal",
+   "p5": 0.6,
+   "r10": 0.7,
+   "rr": 1.0,
+   "ms": 1.2232429999130545
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 20,
+   "kind": "place, period and signal",
+   "p5": 0.8,
+   "r10": 0.9,
+   "rr": 1.0,
+   "ms": 1.2459029999263294
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 21,
+   "kind": "place, period and signal",
+   "p5": 0.4,
+   "r10": 0.5,
+   "rr": 0.5,
+   "ms": 1.2080620003871445
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 22,
+   "kind": "place, period and signal",
+   "p5": 0.2,
+   "r10": 0.2,
+   "rr": 0.3333333333333333,
+   "ms": 1.2159699999756413
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 23,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 0.7777777777777778,
+   "rr": 1.0,
+   "ms": 1.2140160001763434
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 24,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 0.9,
+   "rr": 1.0,
+   "ms": 1.2071639998794126
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 25,
+   "kind": "place, period and signal",
+   "p5": 0.6,
+   "r10": 0.6666666666666666,
+   "rr": 0.5,
+   "ms": 1.2307900001360395
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 26,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 0.7,
+   "rr": 1.0,
+   "ms": 1.2524509998002031
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 27,
+   "kind": "place, period and signal",
+   "p5": 0.6666666666666666,
+   "r10": 0.6666666666666666,
+   "rr": 1.0,
+   "ms": 1.2089059996469587
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 28,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 0.8,
+   "rr": 1.0,
+   "ms": 1.185183999950823
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 29,
+   "kind": "place, period and signal",
+   "p5": 0.8,
+   "r10": 0.8,
+   "rr": 1.0,
+   "ms": 1.2617590000445489
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 30,
+   "kind": "place, period and signal",
+   "p5": 0.6,
+   "r10": 0.5,
+   "rr": 0.5,
+   "ms": 1.214274000176374
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 31,
+   "kind": "place, period and signal",
+   "p5": 0.8,
+   "r10": 0.6,
+   "rr": 1.0,
+   "ms": 1.224761000230501
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 32,
+   "kind": "place, period and signal",
+   "p5": 0.6,
+   "r10": 0.6,
+   "rr": 1.0,
+   "ms": 1.1798370001088188
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 33,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.2564549997478025
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 34,
+   "kind": "place, period and signal",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.3166280000405095
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 35,
+   "kind": "place, period and signal",
+   "p5": 0.6,
+   "r10": 0.6,
+   "rr": 0.5,
+   "ms": 1.2286870000934869
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 36,
+   "kind": "place, period and signal",
+   "p5": 0.6,
+   "r10": 0.6,
+   "rr": 1.0,
+   "ms": 1.2695290001829562
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 37,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 0.9,
+   "rr": 1.0,
+   "ms": 1.2306979997447343
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 38,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 0.9,
+   "rr": 1.0,
+   "ms": 1.213389999975334
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 39,
+   "kind": "place, period and signal",
+   "p5": 0.6,
+   "r10": 0.7,
+   "rr": 1.0,
+   "ms": 1.2151989999438229
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 40,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.25,
+   "ms": 1.2266369999451854
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 41,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2131720000070345
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 42,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2745260000883718
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 43,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 1.0,
+   "rr": 0.16666666666666666,
+   "ms": 1.216361000388133
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 44,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.1906810000255064
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 45,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.261258999875281
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 46,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.253802000064752
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 47,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2106929998481064
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 48,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.207157999942865
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 49,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2569679997795902
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 50,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2272509998183523
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 51,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 1.0,
+   "rr": 0.16666666666666666,
+   "ms": 1.225668000188307
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 52,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2535050000224146
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 53,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2238569997862214
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 54,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2414569996508362
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 55,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2338679998720181
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 56,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2155180002082488
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 57,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.207203999911144
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 58,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.254050999705214
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 59,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2119459997848026
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 60,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2005510002381925
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 61,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.1831020001409343
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 62,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2355400003798422
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 63,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.231106999966869
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 64,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.202106000164349
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 65,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2120989999857557
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 66,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.2,
+   "ms": 1.2293800000406918
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 67,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 1.0,
+   "rr": 0.1111111111111111,
+   "ms": 1.2241580002410046
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 68,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2425569998413266
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 69,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2029459999212122
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 70,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.5,
+   "ms": 1.1912650002159353
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 71,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2344530000518716
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 72,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2393029996928817
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 73,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2083930000699183
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 74,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.3333333333333333,
+   "ms": 1.2206790001982881
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 75,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2734249999084568
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 76,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.2,
+   "ms": 1.2248890002410917
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 77,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.1960819997511862
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 78,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 1.2223190001350304
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 79,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.2283720002415066
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 80,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.2294879998080432
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 81,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.2325180000516411
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 82,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.1933490000046731
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 83,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.5,
+   "ms": 1.1992459999419225
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 84,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.2308749996918777
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 85,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.2509210000644089
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 86,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.210438999805774
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 87,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.2013069999738946
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 88,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.3333333333333333,
+   "ms": 1.2116060001972073
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 89,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.2257760004104057
+  },
+  {
+   "way": "meaning only, 256 numbers",
+   "question": 90,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.1656550000225252
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 0,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.946871000105602
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 1,
+   "kind": "place, period and signal",
+   "p5": 0.8,
+   "r10": 0.7,
+   "rr": 1.0,
+   "ms": 4.752350999751798
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 2,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 6.0516950002238445
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 3,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.923296000219125
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 4,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.82879800003866
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 5,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.790842999886081
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 6,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.694406999737112
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 7,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.711078999866004
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 8,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.840675000399642
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 9,
+   "kind": "place, period and signal",
+   "p5": 0.0,
+   "r10": 0.2,
+   "rr": 0.16666666666666666,
+   "ms": 4.398569999921165
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 10,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.8080849998987105
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 11,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.8512539999355795
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 12,
+   "kind": "place, period and signal",
+   "p5": 0.4,
+   "r10": 0.4,
+   "rr": 0.5,
+   "ms": 4.100549999748182
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 13,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 6.107788000008441
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 14,
+   "kind": "place, period and signal",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 4.05716500017661
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 15,
+   "kind": "place, period and signal",
+   "p5": 0.8,
+   "r10": 0.6,
+   "rr": 0.5,
+   "ms": 4.262877000201115
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 16,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.678287000137061
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 17,
+   "kind": "place, period and signal",
+   "p5": 0.6,
+   "r10": 0.4,
+   "rr": 1.0,
+   "ms": 5.817009999645961
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 18,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.840677999913169
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 19,
+   "kind": "place, period and signal",
+   "p5": 0.6,
+   "r10": 0.5,
+   "rr": 1.0,
+   "ms": 5.860520000169345
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 20,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.957611000212637
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 21,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 6.705844999942201
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 22,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 6.207861000348203
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 23,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 4.7101620002649724
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 24,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.93742499995642
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 25,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.655082000430411
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 26,
+   "kind": "place, period and signal",
+   "p5": 0.8,
+   "r10": 0.7,
+   "rr": 1.0,
+   "ms": 5.950641999788786
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 27,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 4.53592599978947
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 28,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.736161000186257
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 29,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.898929000068165
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 30,
+   "kind": "place, period and signal",
+   "p5": 0.6,
+   "r10": 0.5,
+   "rr": 1.0,
+   "ms": 4.230439999901137
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 31,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.730248999952892
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 32,
+   "kind": "place, period and signal",
+   "p5": 0.2,
+   "r10": 0.5,
+   "rr": 0.5,
+   "ms": 5.89281199972902
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 33,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.691321000085736
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 34,
+   "kind": "place, period and signal",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 4.356623000148829
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 35,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 0.8,
+   "rr": 1.0,
+   "ms": 4.281306999928347
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 36,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.881090000002587
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 37,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 0.8,
+   "rr": 1.0,
+   "ms": 5.94128400007321
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 38,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.892788999972254
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 39,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.924850999690534
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 40,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 9.667734999766253
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 41,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 10.997578000115027
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 42,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.25,
+   "ms": 9.679201999915676
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 43,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 10.34464000031221
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 44,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.3333333333333333,
+   "ms": 10.314644000118278
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 45,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.634429999801796
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 46,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 10.273510999923019
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 47,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 10.487056999863853
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 48,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 1.0,
+   "rr": 0.14285714285714285,
+   "ms": 9.153599000001122
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 49,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 10.949380000056408
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 50,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 8.917100000417122
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 51,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 10.220925999874453
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 52,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 10.431912000058219
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 53,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 1.0,
+   "rr": 0.14285714285714285,
+   "ms": 10.729825999987952
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 54,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.5,
+   "ms": 9.664411999892764
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 55,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 10.322117000214348
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 56,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.5,
+   "ms": 10.846076999769139
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 57,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 1.0,
+   "rr": 0.1,
+   "ms": 10.401389999969979
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 58,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.5,
+   "ms": 9.49357899980896
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 59,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 10.622296999827086
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 60,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.25,
+   "ms": 10.634842999934335
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 61,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.3333333333333333,
+   "ms": 9.645483999975113
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 62,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.5,
+   "ms": 8.89098900006502
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 63,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 10.44635299967922
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 64,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 9.626839000247855
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 65,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.5,
+   "ms": 10.054597000362264
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 66,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.463645000119868
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 67,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 10.455709999860119
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 68,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 10.446535000028234
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 69,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 9.141994999936287
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 70,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 10.696001999804139
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 71,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.3333333333333333,
+   "ms": 9.48036099998717
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 72,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.5,
+   "ms": 10.747616999651655
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 73,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 10.098377999838704
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 74,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 9.01088599994182
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 75,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.2,
+   "ms": 9.375181999985216
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 76,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 9.05270199973529
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 77,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 1.0,
+   "rr": 0.14285714285714285,
+   "ms": 10.08391200002734
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 78,
+   "kind": "one event",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 10.28325000015684
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 79,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 10.364034999838623
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 80,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.074835999948846
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 81,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.656230000113283
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 82,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.429744000139181
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 83,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.5,
+   "ms": 4.940156999964529
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 84,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 2.4985200002447527
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 85,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.204383000091184
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 86,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.091654999887396
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 87,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 4.974768000010954
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 88,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.2,
+   "ms": 2.3439659998985007
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 89,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 2.1924749999016058
+  },
+  {
+   "way": "1.0 way, 256 numbers",
+   "question": 90,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 2.4397520001002704
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 0,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.706534999717405
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 1,
+   "kind": "place, period and signal",
+   "p5": 0.8,
+   "r10": 0.7,
+   "rr": 1.0,
+   "ms": 4.596546999891871
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 2,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.880762000288087
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 3,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.788782999843534
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 4,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.632701999729761
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 5,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.729008000344038
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 6,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.66321499991318
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 7,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.5577009998160065
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 8,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.731544999889593
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 9,
+   "kind": "place, period and signal",
+   "p5": 0.0,
+   "r10": 0.2,
+   "rr": 0.16666666666666666,
+   "ms": 4.410638000081235
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 10,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.659537999690656
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 11,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.811531000290415
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 12,
+   "kind": "place, period and signal",
+   "p5": 0.4,
+   "r10": 0.4,
+   "rr": 0.5,
+   "ms": 4.034327000226767
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 13,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.911180000111926
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 14,
+   "kind": "place, period and signal",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 4.0193810000346275
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 15,
+   "kind": "place, period and signal",
+   "p5": 0.8,
+   "r10": 0.6,
+   "rr": 0.5,
+   "ms": 4.078096000284859
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 16,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.637481000121625
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 17,
+   "kind": "place, period and signal",
+   "p5": 0.6,
+   "r10": 0.4,
+   "rr": 1.0,
+   "ms": 5.7428959999015206
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 18,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.7642490000944235
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 19,
+   "kind": "place, period and signal",
+   "p5": 0.6,
+   "r10": 0.5,
+   "rr": 1.0,
+   "ms": 5.674608999925113
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 20,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.859074999989389
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 21,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.659152000134782
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 22,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 6.048847999863938
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 23,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 4.599706000135484
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 24,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.846651999945607
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 25,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.557789999784291
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 26,
+   "kind": "place, period and signal",
+   "p5": 0.8,
+   "r10": 0.7,
+   "rr": 1.0,
+   "ms": 5.884795999918424
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 27,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 4.434438999851409
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 28,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.62913000021581
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 29,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.886025999643607
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 30,
+   "kind": "place, period and signal",
+   "p5": 0.6,
+   "r10": 0.5,
+   "rr": 1.0,
+   "ms": 4.11751000001459
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 31,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.575381999733509
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 32,
+   "kind": "place, period and signal",
+   "p5": 0.2,
+   "r10": 0.5,
+   "rr": 0.5,
+   "ms": 5.859152000084578
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 33,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.619188000309805
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 34,
+   "kind": "place, period and signal",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 4.275153999969916
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 35,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 0.8,
+   "rr": 1.0,
+   "ms": 4.215657000258943
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 36,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.840353000166942
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 37,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 0.8,
+   "rr": 1.0,
+   "ms": 5.892345999654935
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 38,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.842723000114347
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 39,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.85112900034801
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 40,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.16778099988369
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 41,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.366753000245808
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 42,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.173906999672909
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 43,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.82968500016068
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 44,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.89355599999908
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 45,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.134198000130709
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 46,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.88192700019863
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 47,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.083580999937112
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 48,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.752320000236068
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 49,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.574973999657232
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 50,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.491452999602188
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 51,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.060876999934408
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 52,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.218181999836816
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 53,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.367910000288248
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 54,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.5221329998385045
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 55,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.99370300001101
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 56,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.526729999630334
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 57,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.176730000286625
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 58,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.171344000402314
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 59,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.315444999880128
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 60,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.305144999667391
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 61,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.248343000104796
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 62,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.5215439997009526
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 63,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.267249000255106
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 64,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.316606000335014
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 65,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.678690000124334
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 66,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.068720000006579
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 67,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.121064000079059
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 68,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.176527000159695
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 69,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.785594000324636
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 70,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.841197999823635
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 71,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.987927999693056
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 72,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.513868000136426
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 73,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.785111999965011
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 74,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.536964999871998
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 75,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.801471999755449
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 76,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.626287999755732
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 77,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.757634999961738
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 78,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.009103999938816
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 79,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 8.095065999896178
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 80,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 6.291298999713035
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 81,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.665447000410495
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 82,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 4.872353000337171
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 83,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.5,
+   "ms": 4.926243999761937
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 84,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 2.58881299987479
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 85,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.30242399963754
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 86,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 5.086973000288708
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 87,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 4.938967000271077
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 88,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.2,
+   "ms": 2.3303309999391786
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 89,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 2.246897000077297
+  },
+  {
+   "way": "1.1 with positions, 256 numbers",
+   "question": 90,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 2.5016280001182167
+  },
+  {
+   "way": "words only",
+   "question": 0,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 0.9,
+   "rr": 1.0,
+   "ms": 4.772938000314753
+  },
+  {
+   "way": "words only",
+   "question": 1,
+   "kind": "place, period and signal",
+   "p5": 0.2,
+   "r10": 0.3,
+   "rr": 1.0,
+   "ms": 3.6944560001757054
+  },
+  {
+   "way": "words only",
+   "question": 2,
+   "kind": "place, period and signal",
+   "p5": 0.2,
+   "r10": 0.1,
+   "rr": 0.3333333333333333,
+   "ms": 5.00759599981393
+  },
+  {
+   "way": "words only",
+   "question": 3,
+   "kind": "place, period and signal",
+   "p5": 0.8,
+   "r10": 0.9,
+   "rr": 1.0,
+   "ms": 4.940546999932849
+  },
+  {
+   "way": "words only",
+   "question": 4,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 4.758350999964023
+  },
+  {
+   "way": "words only",
+   "question": 5,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 0.8,
+   "rr": 1.0,
+   "ms": 4.838623000068765
+  },
+  {
+   "way": "words only",
+   "question": 6,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 4.7698650000711496
+  },
+  {
+   "way": "words only",
+   "question": 7,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 0.9,
+   "rr": 1.0,
+   "ms": 4.765714999848569
+  },
+  {
+   "way": "words only",
+   "question": 8,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 0.8,
+   "rr": 1.0,
+   "ms": 4.899805999684759
+  },
+  {
+   "way": "words only",
+   "question": 9,
+   "kind": "place, period and signal",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 3.5184829998797795
+  },
+  {
+   "way": "words only",
+   "question": 10,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 0.9,
+   "rr": 1.0,
+   "ms": 4.794418999608752
+  },
+  {
+   "way": "words only",
+   "question": 11,
+   "kind": "place, period and signal",
+   "p5": 0.2,
+   "r10": 0.1,
+   "rr": 0.3333333333333333,
+   "ms": 4.944864000208327
+  },
+  {
+   "way": "words only",
+   "question": 12,
+   "kind": "place, period and signal",
+   "p5": 0.0,
+   "r10": 0.1,
+   "rr": 0.14285714285714285,
+   "ms": 3.157364000344387
+  },
+  {
+   "way": "words only",
+   "question": 13,
+   "kind": "place, period and signal",
+   "p5": 0.2,
+   "r10": 0.2,
+   "rr": 0.2,
+   "ms": 5.043925999871135
+  },
+  {
+   "way": "words only",
+   "question": 14,
+   "kind": "place, period and signal",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 3.140143000109674
+  },
+  {
+   "way": "words only",
+   "question": 15,
+   "kind": "place, period and signal",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 3.1695349998699385
+  },
+  {
+   "way": "words only",
+   "question": 16,
+   "kind": "place, period and signal",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 4.739304999930027
+  },
+  {
+   "way": "words only",
+   "question": 17,
+   "kind": "place, period and signal",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 4.793474000052811
+  },
+  {
+   "way": "words only",
+   "question": 18,
+   "kind": "place, period and signal",
+   "p5": 0.6,
+   "r10": 0.4,
+   "rr": 1.0,
+   "ms": 4.925905999698443
+  },
+  {
+   "way": "words only",
+   "question": 19,
+   "kind": "place, period and signal",
+   "p5": 0.0,
+   "r10": 0.2,
+   "rr": 0.14285714285714285,
+   "ms": 4.803564000212646
+  },
+  {
+   "way": "words only",
+   "question": 20,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 0.6,
+   "rr": 1.0,
+   "ms": 5.009272000279452
+  },
+  {
+   "way": "words only",
+   "question": 21,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 0.9,
+   "rr": 1.0,
+   "ms": 4.753267000069172
+  },
+  {
+   "way": "words only",
+   "question": 22,
+   "kind": "place, period and signal",
+   "p5": 0.0,
+   "r10": 0.1,
+   "rr": 0.125,
+   "ms": 5.1977500002067245
+  },
+  {
+   "way": "words only",
+   "question": 23,
+   "kind": "place, period and signal",
+   "p5": 0.6,
+   "r10": 0.7777777777777778,
+   "rr": 0.3333333333333333,
+   "ms": 3.725516000031348
+  },
+  {
+   "way": "words only",
+   "question": 24,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 0.7,
+   "rr": 1.0,
+   "ms": 4.92736700016394
+  },
+  {
+   "way": "words only",
+   "question": 25,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 0.5555555555555556,
+   "rr": 1.0,
+   "ms": 4.751409999698808
+  },
+  {
+   "way": "words only",
+   "question": 26,
+   "kind": "place, period and signal",
+   "p5": 0.2,
+   "r10": 0.1,
+   "rr": 0.2,
+   "ms": 4.925366999941616
+  },
+  {
+   "way": "words only",
+   "question": 27,
+   "kind": "place, period and signal",
+   "p5": 0.6666666666666666,
+   "r10": 0.6666666666666666,
+   "rr": 0.3333333333333333,
+   "ms": 3.6092299997108057
+  },
+  {
+   "way": "words only",
+   "question": 28,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 4.75317400014319
+  },
+  {
+   "way": "words only",
+   "question": 29,
+   "kind": "place, period and signal",
+   "p5": 0.6,
+   "r10": 0.5,
+   "rr": 1.0,
+   "ms": 4.998900999908074
+  },
+  {
+   "way": "words only",
+   "question": 30,
+   "kind": "place, period and signal",
+   "p5": 0.0,
+   "r10": 0.1,
+   "rr": 0.1111111111111111,
+   "ms": 3.27249199972357
+  },
+  {
+   "way": "words only",
+   "question": 31,
+   "kind": "place, period and signal",
+   "p5": 0.8,
+   "r10": 0.8,
+   "rr": 1.0,
+   "ms": 4.735468999570003
+  },
+  {
+   "way": "words only",
+   "question": 32,
+   "kind": "place, period and signal",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 4.9386250002498855
+  },
+  {
+   "way": "words only",
+   "question": 33,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 4.740354999739793
+  },
+  {
+   "way": "words only",
+   "question": 34,
+   "kind": "place, period and signal",
+   "p5": 0.5,
+   "r10": 0.5,
+   "rr": 0.2,
+   "ms": 3.381948999958695
+  },
+  {
+   "way": "words only",
+   "question": 35,
+   "kind": "place, period and signal",
+   "p5": 0.0,
+   "r10": 0.2,
+   "rr": 0.125,
+   "ms": 3.358868999839615
+  },
+  {
+   "way": "words only",
+   "question": 36,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 4.928621000090061
+  },
+  {
+   "way": "words only",
+   "question": 37,
+   "kind": "place, period and signal",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 4.9573380001675105
+  },
+  {
+   "way": "words only",
+   "question": 38,
+   "kind": "place, period and signal",
+   "p5": 1.0,
+   "r10": 0.8,
+   "rr": 1.0,
+   "ms": 4.966376000083983
+  },
+  {
+   "way": "words only",
+   "question": 39,
+   "kind": "place, period and signal",
+   "p5": 0.0,
+   "r10": 0.0,
+   "rr": 0,
+   "ms": 4.979769999863493
+  },
+  {
+   "way": "words only",
+   "question": 40,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.67348099998344
+  },
+  {
+   "way": "words only",
+   "question": 41,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.8630870002598385
+  },
+  {
+   "way": "words only",
+   "question": 42,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.731175000117219
+  },
+  {
+   "way": "words only",
+   "question": 43,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.315094999739813
+  },
+  {
+   "way": "words only",
+   "question": 44,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.290223000381957
+  },
+  {
+   "way": "words only",
+   "question": 45,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 6.620823000048404
+  },
+  {
+   "way": "words only",
+   "question": 46,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.338097999763704
+  },
+  {
+   "way": "words only",
+   "question": 47,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.602072000281623
+  },
+  {
+   "way": "words only",
+   "question": 48,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.093463999808591
+  },
+  {
+   "way": "words only",
+   "question": 49,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.947189999867987
+  },
+  {
+   "way": "words only",
+   "question": 50,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 6.9465490000766295
+  },
+  {
+   "way": "words only",
+   "question": 51,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.2723909997876035
+  },
+  {
+   "way": "words only",
+   "question": 52,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.668676999855961
+  },
+  {
+   "way": "words only",
+   "question": 53,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.884873999955744
+  },
+  {
+   "way": "words only",
+   "question": 54,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 6.948660000034579
+  },
+  {
+   "way": "words only",
+   "question": 55,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.491632999972353
+  },
+  {
+   "way": "words only",
+   "question": 56,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.987915999819961
+  },
+  {
+   "way": "words only",
+   "question": 57,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.666487999813398
+  },
+  {
+   "way": "words only",
+   "question": 58,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.629998000084015
+  },
+  {
+   "way": "words only",
+   "question": 59,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.759883999824524
+  },
+  {
+   "way": "words only",
+   "question": 60,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.7794899998480105
+  },
+  {
+   "way": "words only",
+   "question": 61,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.741213999906904
+  },
+  {
+   "way": "words only",
+   "question": 62,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 6.933621999905881
+  },
+  {
+   "way": "words only",
+   "question": 63,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.637679000254138
+  },
+  {
+   "way": "words only",
+   "question": 64,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.771010999931605
+  },
+  {
+   "way": "words only",
+   "question": 65,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.3291220001010515
+  },
+  {
+   "way": "words only",
+   "question": 66,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 6.612281999878178
+  },
+  {
+   "way": "words only",
+   "question": 67,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.7303439998104295
+  },
+  {
+   "way": "words only",
+   "question": 68,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.676370999888604
+  },
+  {
+   "way": "words only",
+   "question": 69,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.303842000055738
+  },
+  {
+   "way": "words only",
+   "question": 70,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.43498100018769
+  },
+  {
+   "way": "words only",
+   "question": 71,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.53811599997789
+  },
+  {
+   "way": "words only",
+   "question": 72,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.917248000012478
+  },
+  {
+   "way": "words only",
+   "question": 73,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.295963000160555
+  },
+  {
+   "way": "words only",
+   "question": 74,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.059020999804488
+  },
+  {
+   "way": "words only",
+   "question": 75,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.294532999821968
+  },
+  {
+   "way": "words only",
+   "question": 76,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.10128699984125
+  },
+  {
+   "way": "words only",
+   "question": 77,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.292683999821747
+  },
+  {
+   "way": "words only",
+   "question": 78,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.573974000024464
+  },
+  {
+   "way": "words only",
+   "question": 79,
+   "kind": "one event",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 7.607577999806381
+  },
+  {
+   "way": "words only",
+   "question": 80,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 4.029161999824282
+  },
+  {
+   "way": "words only",
+   "question": 81,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 3.16878200010251
+  },
+  {
+   "way": "words only",
+   "question": 82,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.5,
+   "ms": 4.0612039997540705
+  },
+  {
+   "way": "words only",
+   "question": 83,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.5,
+   "ms": 4.112943000109226
+  },
+  {
+   "way": "words only",
+   "question": 84,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.7382350001753366
+  },
+  {
+   "way": "words only",
+   "question": 85,
+   "kind": "method",
+   "p5": 0.0,
+   "r10": 1.0,
+   "rr": 0.1,
+   "ms": 4.398912000397104
+  },
+  {
+   "way": "words only",
+   "question": 86,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 4.313783000270632
+  },
+  {
+   "way": "words only",
+   "question": 87,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 4.159133000030124
+  },
+  {
+   "way": "words only",
+   "question": 88,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 0.2,
+   "ms": 1.5014330001577036
+  },
+  {
+   "way": "words only",
+   "question": 89,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.4161130002321443
+  },
+  {
+   "way": "words only",
+   "question": 90,
+   "kind": "method",
+   "p5": 1.0,
+   "r10": 1.0,
+   "rr": 1.0,
+   "ms": 1.6605300002083823
+  }
+ ]
+}

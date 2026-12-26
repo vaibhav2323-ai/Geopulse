@@ -1,0 +1,66 @@
+{
+ "Akurdi / Pimpri": {
+  "bbox": [
+   73.75,
+   18.63,
+   73.8,
+   18.68
+  ],
+  "season_months": [
+   1,
+   2,
+   3
+  ],
+  "investigation": "INV-D1383C6426",
+  "prediction": "PRED-8C84264403",
+  "monitor": "MON-16EABC2716"
+ },
+ "Navi Mumbai": {
+  "bbox": [
+   73.03,
+   18.97,
+   73.1,
+   19.03
+  ],
+  "season_months": [
+   1,
+   2,
+   3
+  ],
+  "investigation": "INV-F4B4ED9C03",
+  "prediction": "PRED-CECB7FFFF1",
+  "monitor": "MON-C7562D1EFE"
+ },
+ "Thane Creek": {
+  "bbox": [
+   72.9425,
+   19.0543,
+   72.9833,
+   19.1752
+  ],
+  "season_months": [
+   1,
+   2,
+   3
+  ],
+  "investigation": "INV-F51DA58A82",
+  "prediction": "PRED-2DA563089F",
+  "monitor": "MON-D4480ED802"
+ },
+ "Manhattan": {
+  "bbox": [
+   -74.02,
+   40.7,
+   -73.93,
+   40.82
+  ],
+  "season_months": [
+   6,
+   7,
+   8
+  ],
+  "investigation": "INV-4CDD0BBCCE",
+  "prediction": "PRED-654D4478D5",
+  "monitor": "MON-5CADF510DB"
+ }
+}

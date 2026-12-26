@@ -1,0 +1,63 @@
+# GeoPulse on one server:   cp .env.example .env   (set GEOPULSE_ADMIN_PASSWORD and GEOPULSE_DOMAIN)   docker compose up -d --build
+name: geopulse
+
+x-app: &app
+  image: geopulse:1.1.0
+  restart: unless-stopped
+  env_file: .env
+  environment: &appenv
+    GEOPULSE_EMBEDDED_WORKER: "0"
+    GEOPULSE_LLM_URL: http://llm:8080
+    GEOPULSE_EMBED_URL: http://embed:8080
+    TERRAMIND_DATA_DIR: /data
+    TERRAMIND_DB_PATH: /data/events.sqlite
+  volumes: [data:/data]
+  logging: &logs
+    driver: json-file
+    options: { max-size: 20m, max-file: "5" }
+
+services:
+  api:
+    <<: *app
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+  worker:
+    <<: *app
+    command: ["python", "-m", "terramind_api.worker"]
+    depends_on: { api: { condition: service_healthy } }
+    healthcheck: { disable: true }
+    stop_grace_period: 60s
+  llm:
+    image: geopulse-llm:1.1.0
+    build: { context: ., dockerfile: deploy/Dockerfile.llm }
+    command: ["chat"]
+    environment: { LLM_THREADS: "${LLM_THREADS:-2}", LLM_CONTEXT: "${LLM_CONTEXT:-16384}" }
+    restart: unless-stopped
+    volumes: [models:/models]
+    healthcheck: { test: ["CMD", "curl", "-sf", "http://127.0.0.1:8080/health"], interval: 30s, timeout: 5s, start_period: 20m }
+    logging: *logs
+  embed:
+    image: geopulse-llm:1.1.0
+    command: ["embed"]
+    environment: { LLM_THREADS: "${LLM_THREADS:-2}" }
+    depends_on: [llm]
+    restart: unless-stopped
+    volumes: [models:/models]
+    healthcheck: { test: ["CMD", "curl", "-sf", "http://127.0.0.1:8080/health"], interval: 30s, timeout: 5s, start_period: 10m }
+    logging: *logs
+  web:
+    image: caddy:2-alpine
+    profiles: ["public"]
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment: { GEOPULSE_DOMAIN: "${GEOPULSE_DOMAIN:-localhost}" }
+    volumes: ["./deploy/Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data"]
+    depends_on: [api]
+    logging: *logs
+  backup:
+    <<: *app
+    command: ["python", "scripts/backup.py", "--every-hours", "24", "--keep", "7"]
+    depends_on: { api: { condition: service_healthy } }
+    healthcheck: { disable: true }
+
+volumes: { data: {}, models: {}, caddy: {} }

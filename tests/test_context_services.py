@@ -52,4 +52,4 @@ def test_landcover_composition():
     assert sum(r["pct"] for r in comp) == pytest.approx(100, abs=0.05)
     ev = landcover_evidence(comp, 2023, "43Q-2023", "roi")
     assert ev["stance"] == "context" and ev["license"] == "CC-BY-4.0"
-    assert nearest_year(2026) == 2023 and nearest_year(2010) == 2017
+    assert nearest_year(2026) == 2025 and nearest_year(2010) == 2017

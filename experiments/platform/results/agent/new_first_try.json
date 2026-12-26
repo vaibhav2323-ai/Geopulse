@@ -1,0 +1,58 @@
+{
+ "cases": [
+  {
+   "case": "peak year",
+   "fact_in_report": true,
+   "seconds": 373.7,
+   "steps": [
+    "list_events:ok",
+    "area_timeline:ok",
+    "radar_check:ok",
+    "finish:ok",
+    "event_history:ok",
+    "event_history:ok",
+    "landcover_history:ok",
+    "landcover_history:ok"
+   ],
+   "statements": 4,
+   "removed_by_check": 0,
+   "uncertainty": "medium",
+   "message": null,
+   "said": "The most vegetation was lost in 2025, with 94.5 ha of vegetation-loss signal (NDVI decrease) per year. A vegetation-loss signal of 2.90 ha was first detected at 18.5771\u00b0 N, 73.7292\u00b0 E on 2022-01-29, and persisted until 2022-01-29. A signal of 1.86 ha at 18.5744\u00b0 N, 73.7317\u00b0 E began after 2024-11-19 and was supported until 2026-01-08. A large vegetation-loss signal of 53.56 ha at 18.6051\u00b0 N, 73.7076\u00b0. A vegetation-gain signal of 33.89 ha at 18.6019\u00b0 N, 73.7067\u00b0 E was detected on 2024-11-19. A vegetation-loss signal of 1.25 ha fell by 0.26 in NDVI between 2024-11-19 and 2025-01-18. A vegetation-loss signal of 0.63 ha fell by 0.28 in NDVI between 2025-01-18 and 2026-01-08. A new-construction signal of 0.07 ha was detected between 2025-01-18 and 2026-01-08. A new-construction signal of 0.27 ha was detected between 2021-01-24 and 2022-01-29. A new-construction signal of 0.09 ha was detected between 2021-01-24 and 2022-01-29.",
+   "wanted": [
+    "2025"
+   ]
+  },
+  {
+   "case": "development",
+   "fact_in_report": true,
+   "seconds": 979.4,
+   "steps": [
+    "list_events:ok",
+    "area_timeline:ok",
+    "radar_check:ok",
+    "radar_check:ok",
+    "radar_check:ok",
+    "landcover_history:ok",
+    "area_prediction:ok",
+    "compare_dates:ok",
+    "event_history:ok",
+    "event_history:ok",
+    "landcover_history:ok",
+    "landcover_history:ok"
+   ],
+   "statements": 5,
+   "removed_by_check": 2,
+   "uncertainty": "medium",
+   "message": null,
+   "said": "New-construction signals increased from 0.8 ha in 2021 to 2.1 ha in 2020, then declined to 0.6 ha in 2026, with activity concentrated in 2020 and 2024. Events occurred at multiple locations, including 18.6335\u00b0 N, 73.7953\u00b0 E (3.94 ha) and 18.6617\u00b0 N, 73.7510\u00b0 E (3.93 ha). Event TM-4C936D5D59 (3.94 ha) first detected in 2024-02-03, with radar backscatter increasing by 6.1 dB between 2023-01-07 and 2026-01-21, and NDVI decreasing from 0.09 to 0.09, with VV backscatter rising from -3.26 to 0.90 dB. Event TM-A8AF2AD1E7 (3.93 ha) first detected in 2020-01-30, with radar backscatter increasing by 6.6 dB between 2019-01-13 and 2026-12-24, and NDVI decreasing from 0.16 to 0.11. All new-construction signals show a concurrent increase in radar backscatter, indicating surface changes consistent with building development. Possible explanation, not confirmed: vegetation loss signals (NDVI decrease) occurred in parallel with construction, suggesting land conversion from natural or agricultural to built-up use.",
+   "wanted": [
+    "2024",
+    "2020"
+   ]
+  }
+ ],
+ "facts_right": 2,
+ "n": 2,
+ "median_seconds": 979.4
+}

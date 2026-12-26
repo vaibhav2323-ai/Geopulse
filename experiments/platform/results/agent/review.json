@@ -1,0 +1,67 @@
+{
+ "head": [
+  "Question",
+  "Old agent answers it",
+  "Version 1.1 answers it",
+  "Seconds, old",
+  "Seconds, 1.1"
+ ],
+ "rows": [
+  [
+   "In which year was the most vegetation lost here?",
+   "no: said 2022, the count says 2025",
+   "yes",
+   495,
+   256
+  ],
+  [
+   "How did construction develop over the years here?",
+   "no: described two single events",
+   "yes",
+   420,
+   261
+  ],
+  [
+   "Do the radar images confirm what the optical images show in this area?",
+   "no: no count",
+   "yes",
+   344,
+   374
+  ],
+  [
+   "What is the largest building change here and when did it happen?",
+   "yes",
+   "yes",
+   714,
+   310
+  ],
+  [
+   "Has something similar happened somewhere else?",
+   "no: named places, but events of other sizes and no event numbers",
+   "yes",
+   406,
+   144
+  ],
+  [
+   "How much built-up land will there be here in 2029?",
+   "no: listed old events",
+   "yes",
+   644,
+   156
+  ],
+  [
+   "Did a flood cover this area? (never analysed for water)",
+   "partly: said that no flood is indicated, not that water was never analysed",
+   "yes: stops and says what is missing",
+   719,
+   0
+  ]
+ ],
+ "intro": [
+  "Seven questions about stored areas. The right answers were computed from the database, and the AI coding assistant used in the development read every report."
+ ],
+ "result": [
+  "**Result.** The old agent answered one of seven, version 1.1 all seven. This is not a test on new questions: the first run of the new agent had five right, and one wrong number that the automatic check did not catch (52 % of the radar changes instead of 52 % of the optical changes). The counted numbers are quoted directly since then, and the affected questions were asked again. The expected answer for \"similar\" was also corrected, because it listed events of the same area. So the table shows what the agent can do, not how often it is right on questions that nobody tried.",
+  "The times are not a fair comparison. The old agent shared the processor with other work, version 1.1 mostly did not."
+ ]
+}

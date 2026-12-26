@@ -1,0 +1,21 @@
+Place,Land,Found as,Detectors,Outcome
+Nairobi,city,"Nairobi, Kenya","index, cnn, sar",analysis finished
+São Paulo,city,"São Paulo, Brazil","index, cnn",analysis finished
+東京,city,"Tokyo, Japan","index, cnn",analysis finished
+Dubai,coastal city,"Dubai, United Arab Emirates","index, cnn",analysis finished
+Lagos,coastal city,"Lagos, Nigeria","index, sar",analysis finished
+Berlin,city,"Berlin, Germany","index, cnn, sar",analysis finished
+Sydney,coastal city,"Sydney, Australia",index,analysis finished
+"-9.95, -63.05","tropical forest edge, Rondônia, Brazil","-9.95000, -63.05000 (near Ariquemes, Brazil)",index,analysis finished
+"42.03, -93.62","farmland, Iowa, USA","42.03000, -93.62000 (near Ames, Iowa, United States)",index,analysis finished
+"30.90, 75.85","farmland, Punjab, India","30.90000, 75.85000 (near Ludhiana, India)",index,analysis finished
+"48.30, 8.15","forest, Black Forest, Germany","48.30000, 8.15000 (near Hausach, Germany)",index,analysis finished
+"36.15, -114.40","lake, Lake Mead, USA","36.15000, -114.40000 (near Meadview, Arizona, United States)",index,analysis finished
+"24.20, 23.30","desert and oasis, Kufra, Libya","24.20000, 23.30000 (near Al Jawf, Libya)",index,analysis finished
+"27.99, 86.92","high mountains, Everest","27.99000, 86.92000 (near Lobuche, Nepal)",index,analysis finished
+Reykjavík,city at 64° N,"Reykjavík, Iceland","index, cnn",analysis finished
+Longyearbyen,Arctic town at 78° N,"Longyearbyen, Svalbard and Jan Mayen",index,analysis finished
+Suva,island town near the date line,"Suva, Fiji",index,analysis finished
+Ushuaia,town at 55° S,"Ushuaia, Argentina",index,analysis finished
+"-77.85, 166.70","Antarctica, McMurdo","-77.85000, 166.70000",index,analysis finished
+"0.0, -140.0",open Pacific Ocean,"0.00000, -140.00000",index,"no images, clear message"

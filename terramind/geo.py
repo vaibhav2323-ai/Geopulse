@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import json
+import threading
+from collections import OrderedDict
 from functools import lru_cache
 from typing import Any
 
@@ -96,10 +98,24 @@ def projector(geometry: dict) -> tuple[Transformer, Transformer, int]:
     return fwd, inv, epsg
 
 
+def quick_bounds(geometry: dict) -> tuple[float, float, float, float]:
+    """Bounding box of a Polygon/MultiPolygon straight from its outer rings (no geometry object is built)."""
+    kind = geometry.get("type")
+    if kind == "Polygon":
+        rings = [geometry["coordinates"][0]]
+    elif kind == "MultiPolygon":
+        rings = [p[0] for p in geometry["coordinates"]]
+    else:
+        return shape(geometry).bounds
+    xs = [c[0] for r in rings for c in r]
+    ys = [c[1] for r in rings for c in r]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
 def bounds_overlap(a: dict, b: dict, margin_m: float = 0.0) -> bool:
     """Cheap WGS84 bounding-box test, expanded by `margin_m` (approximate degrees, generous)."""
-    aw, as_, ae, an = shape(a).bounds
-    bw, bs, be, bn = shape(b).bounds
+    aw, as_, ae, an = quick_bounds(a)
+    bw, bs, be, bn = quick_bounds(b)
     m = margin_m / 100_000.0  # >= metres-per-degree at these latitudes, so never too strict
     return not (ae + m < bw or be + m < aw or an + m < bs or bn + m < as_)
 
@@ -176,23 +192,51 @@ def _safe(op, a, b, grid_size: float = 0.01):
 
 def geometry_iou(a: dict, b: dict) -> float:
     """Intersection-over-union of two WGS84 geometries computed in local UTM metres."""
-    ga, gb = make_valid_geom(shape(a)), make_valid_geom(shape(b))
-    union = _safe(lambda x, y: x.union(y), ga, gb, 1e-7)
-    if union.is_empty:
+    if not bounds_overlap(a, b):
         return 0.0
-    fwd, _, _ = projector(_to_plain(mapping(union.envelope)))
-    pa, pb = _project_valid(fwd, ga), _project_valid(fwd, gb)
-    u = _safe(lambda x, y: x.union(y).area, pa, pb)
-    return float(_safe(lambda x, y: x.intersection(y).area, pa, pb) / u) if u > 0 else 0.0
+    return pair_metrics(a, b)[0]
 
 
 def overlap_fraction_of_smaller(a: dict, b: dict) -> float:
-    ga, gb = make_valid_geom(shape(a)), make_valid_geom(shape(b))
-    env = _safe(lambda x, y: x.union(y), ga, gb, 1e-7).envelope
-    fwd, _, _ = projector(_to_plain(mapping(env)))
-    pa, pb = _project_valid(fwd, ga), _project_valid(fwd, gb)
+    return pair_metrics(a, b)[1]
+
+
+_CACHE_LOCK = threading.Lock()
+_VALID: OrderedDict[tuple[int, int], tuple[dict, Any]] = OrderedDict()   # (id(geometry), epsg or 0) -> (geometry, shapely)
+
+
+def _cached_geom(g: dict, epsg: int = 0):
+    """Valid shapely geometry of an outline, in WGS84 (epsg 0) or UTM. Outlines are replaced, never edited in place, and the
+    cache keeps a reference to the dict, so its id cannot be reused while the entry lives."""
+    key = (id(g), epsg)
+    with _CACHE_LOCK:
+        hit = _VALID.get(key)
+        if hit is not None:
+            _VALID.move_to_end(key)
+            return hit[1]
+    out = make_valid_geom(shape(g)) if not epsg else _project_valid(_transformers(epsg)[0], _cached_geom(g))
+    with _CACHE_LOCK:
+        _VALID[key] = (g, out)
+        while len(_VALID) > 1024:
+            _VALID.popitem(last=False)
+    return out
+
+
+def _pair(a: dict, b: dict):
+    ga, gb = _cached_geom(a), _cached_geom(b)
+    x0, y0, x1, y1 = (f(p, q) for f, p, q in zip((min, min, max, max), ga.bounds, gb.bounds))
+    epsg = utm_epsg((x0 + x1) / 2, (y0 + y1) / 2)
+    return _cached_geom(a, epsg), _cached_geom(b, epsg)
+
+
+def pair_metrics(a: dict, b: dict) -> tuple[float, float, float]:
+    """(IoU, overlap fraction of the smaller, edge distance in m) of two WGS84 geometries, projected once."""
+    pa, pb = _pair(a, b)
+    inter = float(_safe(lambda x, y: x.intersection(y).area, pa, pb)) if pa.intersects(pb) else 0.0
+    if inter <= 0:
+        return 0.0, 0.0, float(_safe(lambda x, y: x.distance(y), pa, pb))
     smaller = min(pa.area, pb.area)
-    return float(_safe(lambda x, y: x.intersection(y).area, pa, pb) / smaller) if smaller > 0 else 0.0
+    return inter / (pa.area + pb.area - inter), inter / smaller if smaller > 0 else 0.0, 0.0
 
 
 def centroid_distance_m(a: dict, b: dict) -> float:
@@ -205,7 +249,7 @@ def centroid_distance_m(a: dict, b: dict) -> float:
 
 
 def union_geometries(geoms: list[dict], simplify_m: float = 0.0) -> dict:
-    parts = [make_valid_geom(shape(g)) for g in geoms]
+    parts = [_cached_geom(g) for g in geoms]
     try:
         merged = unary_union(parts)
     except Exception:  # noqa: BLE001
@@ -220,7 +264,5 @@ def union_geometries(geoms: list[dict], simplify_m: float = 0.0) -> dict:
 
 def geometry_distance_m(a: dict, b: dict) -> float:
     """Minimum distance in metres between two WGS84 geometries (0 if they touch/overlap)."""
-    ga, gb = make_valid_geom(shape(a)), make_valid_geom(shape(b))
-    env = ga.envelope.union(gb.envelope).envelope
-    fwd, _, _ = projector(_to_plain(mapping(env)))
-    return float(_safe(lambda x, y: x.distance(y), _project_valid(fwd, ga), _project_valid(fwd, gb)))
+    pa, pb = _pair(a, b)
+    return float(_safe(lambda x, y: x.distance(y), pa, pb))

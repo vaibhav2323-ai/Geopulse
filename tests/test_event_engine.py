@@ -64,9 +64,20 @@ def test_temporal_gap_limit():
 
 def test_adjacent_expansion_attaches():
     ev = new_event(det("D1", A, "2023-01-01", "2023-06-01"), None, "T", PROV)
-    decision = associate(det("D2", ADJ, "2023-06-01", "2023-12-01"), [ev])
+    big = det("D2", ADJ, "2023-06-01", "2023-12-01")
+    decision = associate(big, [ev], AssociationConfig(max_extent_m=5000))
     assert decision["action"] == "ATTACH"
     assert decision["candidates"][0]["spatial_relation"] == "adjacent_expansion"
+    assert associate(big, [ev], AssociationConfig(method="rules"))["action"] == "ATTACH"  # rules of v0.6.0
+    # Two patches of 1 km each would make an event wider than the 1,500 m limit, which stops chains across a whole city.
+    decision = associate(big, [ev])
+    assert decision["action"] == "CREATE" and "larger than 1500 m" in decision["reason"]
+
+
+def test_a_growing_site_stays_one_event():
+    ev = new_event(det("D1", (73.760, 18.640, 73.762, 18.642), "2023-01-01", "2023-06-01"), None, "T", PROV)
+    assert associate(det("D2", (73.762, 18.640, 73.764, 18.642), "2023-06-01", "2023-12-01"), [ev])["action"] == "ATTACH"
+    assert associate(det("D3", (73.790, 18.640, 73.792, 18.642), "2023-06-01", "2023-12-01"), [ev])["action"] == "CREATE"
 
 
 def test_ambiguous_association_is_flagged():

@@ -1,0 +1,279 @@
+"use client";
+// The map workspace. Events come as vector tiles from the backend, satellite pictures as images placed on their exact corners.
+import * as maplibregl from "maplibre-gl";
+import type { FilterSpecification, GeoJSONSource, ImageSource, Map as MlMap, MapLayerMouseEvent, MapMouseEvent, VectorTileSource } from "maplibre-gl";
+import { useEffect, useRef, useState } from "react";
+import { apiUrl } from "@/lib/api";
+import { FAMILIES, MapPictures } from "@/lib/explore";
+import type { Bbox, Geometry } from "@/lib/types";
+
+if (typeof window !== "undefined") maplibregl.setWorkerUrl(new URL("/maplibre/maplibre-gl-worker.mjs", window.location.origin).href);
+
+export type DrawMode = "none" | "rectangle" | "polygon";
+export type View = { bbox: Bbox; zoom: number; lon: number; lat: number };
+export type Prediction = { url: string; coordinates: [number, number][] };
+export type Swipe = "swipe" | "before" | "after";
+type Corners = [[number, number], [number, number], [number, number], [number, number]];
+type Props = {
+  query: string; version: number; basemap: "map" | "satellite"; draw: DrawMode; onDrawn: (g: Geometry) => void; onEvent: (id: string) => void; onView: (v: View) => void; onEmpty: () => void;
+  start: { lon: number; lat: number; zoom: number }; fit: { bbox: Bbox; key: number } | null; area: Geometry | null; selected: { id: string; geometry: Geometry | null } | null;
+  pictures: MapPictures | null; swipe: Swipe; predictions: Prediction[]; boxes: { name: string; bbox: Bbox }[]; panel: boolean; hideEvents: boolean;
+};
+
+const color = ["match", ["get", "family"], ...FAMILIES.flatMap((f) => [f.key, f.color]), "#66717f"] as unknown as maplibregl.ExpressionSpecification;
+const none: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
+const fc = (g: Geometry | null): GeoJSON.FeatureCollection => (g ? { type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: g as GeoJSON.Geometry }] } : none);
+
+function style(): maplibregl.StyleSpecification {
+  return {
+    version: 8,
+    sources: {
+      world: { type: "geojson", data: "/world.json", attribution: "Outlines: Natural Earth" },
+      osm: { type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256, maxzoom: 19, attribution: "© OpenStreetMap contributors" },
+      imagery: { type: "raster", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 19, attribution: "Reference imagery © Esri, Maxar, Earthstar Geographics (date unknown)" },
+    },
+    layers: [
+      { id: "bg", type: "background", paint: { "background-color": ["interpolate", ["linear"], ["zoom"], 7, "#dbe4ea", 9, "#eef0ef"] } },
+      { id: "land", type: "fill", source: "world", maxzoom: 9, paint: { "fill-color": "#f3f3ef", "fill-opacity": ["interpolate", ["linear"], ["zoom"], 7, 1, 9, 0] } },
+      { id: "borders", type: "line", source: "world", maxzoom: 9, paint: { "line-color": "#b9c1c9", "line-width": 0.7, "line-opacity": ["interpolate", ["linear"], ["zoom"], 7, 1, 9, 0] } },
+      { id: "osm", type: "raster", source: "osm", minzoom: 3, paint: { "raster-saturation": -0.65, "raster-opacity": 0.9 } },
+      { id: "imagery", type: "raster", source: "imagery", layout: { visibility: "none" } },
+    ],
+  };
+}
+
+export default function ExploreMap(p: Props) {
+  const box = useRef<HTMLDivElement>(null);
+  const over = useRef<HTMLDivElement>(null);
+  const map = useRef<MlMap | null>(null);
+  const top = useRef<MlMap | null>(null);
+  const pts = useRef<[number, number][]>([]);
+  const now = useRef(p);
+  const [ready, setReady] = useState(false);
+  const [split, setSplit] = useState(50);
+  const [tip, setTip] = useState<{ x: number; y: number; text: string } | null>(null);
+  const [count, setCount] = useState(0);
+  useEffect(() => { now.current = p; });
+
+  const finish = () => {
+    // a double click adds its point twice, so equal neighbours are dropped
+    const r = pts.current.filter((c, i, a) => i === 0 || Math.abs(c[0] - a[i - 1][0]) + Math.abs(c[1] - a[i - 1][1]) > 1e-7);
+    if (r.length < 3) return;
+    pts.current = [];
+    setCount(0);
+    (map.current?.getSource("draw") as GeoJSONSource | undefined)?.setData(none);
+    now.current.onDrawn({ type: "Polygon", coordinates: [[...r, r[0]]] });
+  };
+
+  useEffect(() => {
+    if (!box.current) return;
+    const s = now.current.start;
+    const m = new maplibregl.Map({ container: box.current, style: style(), center: [s.lon, s.lat], zoom: s.zoom, minZoom: 1, maxZoom: 18, attributionControl: false, dragRotate: false, renderWorldCopies: true });
+    m.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-left");
+    m.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
+    m.touchZoomRotate.disableRotation();
+    const tell = () => {
+      const b = m.getBounds(), c = m.getCenter();
+      const w = Math.max(-180, b.getWest()), e = Math.min(180, b.getEast());
+      now.current.onView({ bbox: w < e ? [w, Math.max(-85, b.getSouth()), e, Math.min(85, b.getNorth())] : [-180, -85, 180, 85], zoom: m.getZoom(), lon: c.lng, lat: c.lat });
+    };
+    const drawing = () => {
+      const f: GeoJSON.Feature[] = pts.current.map((c) => ({ type: "Feature", properties: {}, geometry: { type: "Point", coordinates: c } }));
+      if (pts.current.length > 1) f.push({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: pts.current } });
+      (m.getSource("draw") as GeoJSONSource | undefined)?.setData({ type: "FeatureCollection", features: f });
+      setCount(pts.current.length);
+    };
+    m.on("load", () => {
+      const tiles = [tileUrl(now.current.query, now.current.version)];
+      m.addSource("events", { type: "vector", tiles, minzoom: 0, maxzoom: 16 });
+      m.addSource("area", { type: "geojson", data: none });
+      m.addLayer({ id: "area-fill", type: "fill", source: "area", paint: { "fill-color": "#0e6178", "fill-opacity": 0.05 } });
+      m.addLayer({ id: "area-halo", type: "line", source: "area", paint: { "line-color": "#fff", "line-width": 4.5 } });
+      m.addLayer({ id: "area-line", type: "line", source: "area", paint: { "line-color": "#0e6178", "line-width": 2 } });
+      m.addLayer({ id: "outline-fill", type: "fill", source: "events", "source-layer": "outlines", minzoom: 13, paint: { "fill-color": color, "fill-opacity": 0.18 } });
+      m.addLayer({ id: "outline-line", type: "line", source: "events", "source-layer": "outlines", minzoom: 13, paint: { "line-color": color, "line-width": 1.2 } });
+      const r = ["interpolate", ["linear"], ["ln", ["max", 1, ["get", "n"]]], 0, 4.5, 3, 10, 7, 20] as unknown as maplibregl.ExpressionSpecification;
+      m.addLayer({ id: "dots", type: "circle", source: "events", "source-layer": "events", maxzoom: 14.5, paint: { "circle-color": color, "circle-radius": r, "circle-opacity": 0.88, "circle-stroke-color": "#fff", "circle-stroke-width": 1.4 } });
+      m.addLayer({ id: "dots-n", type: "symbol", source: "events", "source-layer": "events", maxzoom: 14.5, filter: [">", ["get", "n"], 9] as FilterSpecification, layout: { "text-field": ["to-string", ["get", "n"]], "text-size": 11, "text-font": ["Inter", "Segoe UI", "Arial", "sans-serif"], "text-allow-overlap": true }, paint: { "text-color": "#fff" } });
+      m.addSource("selected", { type: "geojson", data: none });
+      m.addLayer({ id: "sel-halo", type: "line", source: "selected", paint: { "line-color": "#fff", "line-width": 5 } });
+      m.addLayer({ id: "sel-line", type: "line", source: "selected", paint: { "line-color": "#16212e", "line-width": 2.2 } });
+      m.addSource("boxes", { type: "geojson", data: none });
+      m.addLayer({ id: "boxes-line", type: "line", source: "boxes", paint: { "line-color": "#16212e", "line-width": 1.6, "line-dasharray": [3, 2] } });
+      m.addLayer({ id: "boxes-n", type: "symbol", source: "boxes", layout: { "text-field": ["get", "n"], "text-size": 18, "text-font": ["Inter", "Segoe UI", "Arial", "sans-serif"], "text-allow-overlap": true }, paint: { "text-color": "#16212e", "text-halo-color": "#fff", "text-halo-width": 2.5 } });
+      m.addSource("draw", { type: "geojson", data: none });
+      m.addLayer({ id: "draw-line", type: "line", source: "draw", paint: { "line-color": "#0e6178", "line-width": 2, "line-dasharray": [2, 1] } });
+      m.addLayer({ id: "draw-pts", type: "circle", source: "draw", filter: ["==", "$type", "Point"], paint: { "circle-radius": 4.5, "circle-color": "#0e6178", "circle-stroke-color": "#fff", "circle-stroke-width": 1.5 } });
+      setReady(true);
+      tell();
+    });
+    m.on("moveend", tell);
+    m.on("move", () => { top.current?.jumpTo({ center: m.getCenter(), zoom: m.getZoom() }); setTip(null); });
+    const hover = (e: MapLayerMouseEvent) => {
+      if (now.current.draw !== "none") return;
+      const q = e.features?.[0]?.properties as { n?: number; family?: string; area?: number; priority?: number } | undefined;
+      if (!q) return;
+      m.getCanvas().style.cursor = "pointer";
+      const kind = FAMILIES.find((f) => f.key === q.family)?.label || "Change";
+      const n = q.n ?? 1;
+      setTip({ x: e.point.x, y: e.point.y, text: n > 1 ? `${n} changes, mostly ${kind.toLowerCase()}. Click to zoom in.` : `${kind}${q.area ? `, ${Number(q.area).toFixed(1)} ha` : ""}${q.priority ? `, priority ${Math.round(q.priority)}` : ""}` });
+    };
+    for (const l of ["dots", "outline-fill"]) {
+      m.on("mousemove", l, hover);
+      m.on("mouseleave", l, () => { m.getCanvas().style.cursor = now.current.draw === "none" ? "" : "crosshair"; setTip(null); });
+    }
+    m.on("click", (e: MapMouseEvent) => {
+      const h = now.current;
+      if (h.draw !== "none") {
+        pts.current = [...pts.current, [e.lngLat.lng, e.lngLat.lat]];
+        if (h.draw === "rectangle" && pts.current.length === 2) {
+          const [[a, b], [c, d]] = pts.current;
+          pts.current = [];
+          const [w, s2, e2, n] = [Math.min(a, c), Math.min(b, d), Math.max(a, c), Math.max(b, d)];
+          if (e2 > w && n > s2) h.onDrawn({ type: "Polygon", coordinates: [[[w, s2], [e2, s2], [e2, n], [w, n], [w, s2]]] });
+        }
+        drawing();
+        return;
+      }
+      const near = [[e.point.x - 5, e.point.y - 5], [e.point.x + 5, e.point.y + 5]] as [maplibregl.PointLike, maplibregl.PointLike];
+      const f = m.queryRenderedFeatures(near, { layers: ["dots", "outline-fill"] });
+      if (!f.length) { h.onEmpty(); return; }
+      const best = [...f].sort((a, b) => Number(b.properties.priority || 0) - Number(a.properties.priority || 0))[0];
+      if (best.properties.id) h.onEvent(String(best.properties.id));
+      else m.easeTo({ center: (best.geometry as GeoJSON.Point).coordinates as [number, number], zoom: Math.min(m.getZoom() + 2.5, 14.6) });
+    });
+    m.on("dblclick", (e: MapMouseEvent) => {
+      if (now.current.draw === "polygon") { e.preventDefault(); finish(); }
+    });
+    map.current = m;
+    return () => { m.remove(); map.current = null; };
+  }, []);
+
+  useEffect(() => {
+    const url = tileUrl(p.query, p.version);
+    if (ready) (map.current?.getSource("events") as VectorTileSource | undefined)?.setTiles([url]);
+  }, [p.query, p.version, ready]);
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !ready) return;
+    m.setLayoutProperty("osm", "visibility", p.basemap === "map" ? "visible" : "none");
+    m.setLayoutProperty("imagery", "visibility", p.basemap === "satellite" ? "visible" : "none");
+  }, [p.basemap, ready]);
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !ready) return;
+    for (const l of ["dots", "dots-n", "outline-fill", "outline-line"]) m.setLayoutProperty(l, "visibility", p.hideEvents ? "none" : "visible");
+  }, [p.hideEvents, ready]);
+  // while one change is open the others step back
+  const dim = !!p.selected;
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !ready) return;
+    m.setPaintProperty("outline-fill", "fill-opacity", dim ? 0.04 : 0.14);
+    m.setPaintProperty("outline-line", "line-opacity", dim ? 0.3 : 0.9);
+    m.setPaintProperty("dots", "circle-opacity", dim ? 0.35 : 0.88);
+    m.setPaintProperty("dots", "circle-stroke-opacity", dim ? 0.35 : 1);
+  }, [dim, ready]);
+  useEffect(() => { if (ready) (map.current?.getSource("area") as GeoJSONSource).setData(fc(p.area)); }, [p.area, ready]);
+  useEffect(() => {
+    if (!ready) return;
+    const features: GeoJSON.Feature[] = p.boxes.map(({ bbox: [w, s, e, n] }, i) => ({ type: "Feature", properties: { n: String(i + 1) }, geometry: { type: "Polygon", coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] } }));
+    (map.current?.getSource("boxes") as GeoJSONSource).setData({ type: "FeatureCollection", features });
+  }, [p.boxes, ready]);
+  const sel = p.selected?.geometry || null;
+  useEffect(() => { if (ready) (map.current?.getSource("selected") as GeoJSONSource).setData(fc(sel)); }, [sel, ready]);
+  const fitKey = p.fit?.key;
+  useEffect(() => {
+    const m = map.current, f = now.current.fit;
+    if (!m || !ready || !f) return;
+    const box = m.getContainer(), small = box.clientWidth < 760, panel = now.current.panel;
+    // on a wide screen the panel covers the right side of the map, on a phone it stands below it
+    const padding = small ? { top: 100, left: 16, right: 16, bottom: panel ? 16 : 90 } : { top: 90, left: 60, right: 60 + (panel ? 408 : 0), bottom: 100 };
+    m.fitBounds([[f.bbox[0], f.bbox[1]], [f.bbox[2], f.bbox[3]]], { padding, maxZoom: 15.5, duration: 700 });
+  }, [fitKey, ready]);
+
+  useEffect(() => {
+    pts.current = [];
+    const m = map.current;
+    if (!m || !ready) return;
+    (m.getSource("draw") as GeoJSONSource).setData(none);
+    m.getCanvas().style.cursor = p.draw === "none" ? "" : "crosshair";
+    if (p.draw === "none") m.doubleClickZoom.enable();
+    else m.doubleClickZoom.disable();
+  }, [p.draw, ready]);
+
+  // pictures and prediction layers lie under the events
+  const after = p.pictures ? (p.swipe === "before" ? p.pictures.before.url : p.pictures.after.url) : null;
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !ready) return;
+    place(m, "picture", after && now.current.pictures ? { url: apiUrl(after), coordinates: now.current.pictures.frame.coordinates } : null, 1, "area-fill");
+  }, [after, ready]);
+  const predKey = p.predictions.map((x) => x.url).join("|");
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !ready) return;
+    [0, 1].forEach((i) => place(m, `prediction-${i}`, now.current.predictions[i] || null, i ? 0.9 : 0.5, "area-fill"));
+  }, [predKey, ready]);
+
+  // the earlier picture sits on a second map that follows the first one and is cut at the divider
+  const before = p.pictures && p.swipe === "swipe" ? p.pictures.before.url : null;
+  useEffect(() => {
+    if (!before || !over.current || !map.current) return;
+    const m = map.current, pic = now.current.pictures!;
+    const t = new maplibregl.Map({ container: over.current, interactive: false, attributionControl: false, center: m.getCenter(), zoom: m.getZoom(), style: { version: 8, sources: {}, layers: [] } });
+    t.on("load", () => {
+      place(t, "picture", { url: apiUrl(before), coordinates: pic.frame.coordinates }, 1);
+      t.addSource("selected", { type: "geojson", data: fc(now.current.selected?.geometry || null) });
+      t.addLayer({ id: "a", type: "line", source: "selected", paint: { "line-color": "#fff", "line-width": 5 } });
+      t.addLayer({ id: "b", type: "line", source: "selected", paint: { "line-color": "#16212e", "line-width": 2.2 } });
+      t.jumpTo({ center: m.getCenter(), zoom: m.getZoom() });
+    });
+    top.current = t;
+    return () => { top.current = null; t.remove(); };
+  }, [before]);
+
+  const drag = (e: React.PointerEvent) => {
+    const el = box.current;
+    if (!el) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const r = el.getBoundingClientRect();
+    if (e.type === "pointerdown" || e.buttons) setSplit(Math.min(97, Math.max(3, (100 * (e.clientX - r.left)) / r.width)));
+  };
+  return (
+    <div className={`absolute inset-x-0 top-0 ${p.panel ? "h-[48%] md:h-full" : "h-full"}`} role="region" aria-label="Map of changes">
+      <div ref={box} className="h-full w-full" />
+      {before && <>
+        <div ref={over} className="pointer-events-none !absolute inset-0" style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }} />
+        <div className="absolute inset-y-0 z-10 w-8 -translate-x-1/2 cursor-ew-resize touch-none" style={{ left: `${split}%` }} onPointerDown={drag} onPointerMove={drag}
+          role="slider" tabIndex={0} aria-label="Divider between the earlier and the later picture" aria-valuenow={Math.round(split)} aria-valuemin={0} aria-valuemax={100}
+          onKeyDown={(e) => { if (e.key === "ArrowLeft") setSplit((v) => Math.max(3, v - 3)); if (e.key === "ArrowRight") setSplit((v) => Math.min(97, v + 3)); }}>
+          <div className="mx-auto h-full w-[3px] bg-white shadow-[0_0_0_1px_rgba(22,33,46,.35)]" />
+          <div className="absolute left-1/2 top-1/2 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-line-strong bg-white text-[13px] text-ink" aria-hidden>⇄</div>
+        </div>
+      </>}
+      {tip && <div className="pointer-events-none absolute z-20 max-w-60 rounded-[4px] bg-ink px-2 py-1 text-[12px] text-white" style={{ left: tip.x + 12, top: tip.y + 12 }}>{tip.text}</div>}
+      {p.draw !== "none" && <div className="absolute left-1/2 top-28 z-20 flex -translate-x-1/2 items-center gap-2 rounded-[4px] bg-ink px-3 py-1.5 text-[13px] text-white md:top-4">
+        {p.draw === "rectangle" ? (count ? "Click the opposite corner" : "Click one corner of the area") : count < 3 ? "Click the corners of the area" : <><span>Click more corners, or</span><button className="rounded-[3px] bg-white px-2 py-0.5 text-ink" onClick={finish}>Finish</button></>}
+      </div>}
+    </div>
+  );
+}
+
+function tileUrl(query: string, version: number) {
+  const base = apiUrl("/api/map/events/{z}/{x}/{y}");
+  const q = [query, version ? `v=${version}` : ""].filter(Boolean).join("&");
+  return `${/^https?:/.test(base) ? base : window.location.origin + base}${q ? `?${q}` : ""}`;
+}
+
+function place(m: MlMap, id: string, img: { url: string; coordinates: [number, number][] } | null, opacity: number, below?: string) {
+  if (!img) {
+    if (m.getLayer(id)) m.removeLayer(id);
+    if (m.getSource(id)) m.removeSource(id);
+    return;
+  }
+  const s = m.getSource(id) as ImageSource | undefined;
+  if (s) { s.updateImage({ url: img.url, coordinates: img.coordinates as Corners }); return; }
+  m.addSource(id, { type: "image", url: img.url, coordinates: img.coordinates as Corners });
+  m.addLayer({ id, type: "raster", source: id, paint: { "raster-opacity": opacity, "raster-fade-duration": 0 } }, below && m.getLayer(below) ? below : undefined);
+}

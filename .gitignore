@@ -3,9 +3,46 @@ __pycache__/
 .pytest_cache/
 .venv/
 .env
+.env.*
+!.env.example
+!frontend/.env.development
 .streamlit/secrets.toml
 data/*.sqlite
 data/downloads/
 outputs/
 *.log
 .DS_Store
+# web backend outputs
+data/runs/
+data/searches/
+# frontend
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/test-results/
+frontend/playwright-report/
+frontend/public/maplibre/
+/data/
+terramind/data_cache/
+frontend/out-demo/
+frontend/AGENTS.md
+frontend/next-env.d.ts
+*.tsbuildinfo
+# company certificates for the Docker build
+deploy/ca/*.crt
+deploy/ca/*.pem
+# keys, databases, editor files
+*.pem
+*.key
+*.sqlite-wal
+*.sqlite-shm
+.idea/
+.vscode/
+# training data, checkpoints and archives (see docs/reports/EXCLUDED_FILES.md)
+*.pt
+*.pkl
+*.SAFE/
+*.gguf
+*.tar.gz
+*.zip
+.ruff_cache/

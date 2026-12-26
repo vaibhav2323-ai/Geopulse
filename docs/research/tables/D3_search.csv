@@ -1,0 +1,8 @@
+Search method: question type,Questions,Precision at 5,Recall at 10,First hit (reciprocal rank)
+keyword only: all,91,0.7891941391941392,0.7994505494505495,0.7840790162218733
+vectors only: all,91,0.5203296703296704,0.523015873015873,0.5227106227106226
+"both, no place and date filter: all",91,0.7441391941391942,0.844017094017094,0.7076399790685506
+"GeoPulse 1.0 (both, with place and date filter): all",91,0.8005494505494505,0.8995421245421246,0.7257587650444793
+"GeoPulse 1.0 (both, with place and date filter): place, period and signal",40,0.9212499999999999,0.9214583333333334,0.9458333333333332
+"GeoPulse 1.0 (both, with place and date filter): one event",40,0.625,0.85,0.47193452380952383
+"GeoPulse 1.0 (both, with place and date filter): method",11,1.0,1.0,0.8484848484848484

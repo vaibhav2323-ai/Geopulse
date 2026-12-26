@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "If you use GeoPulse in your work, please cite it with the data below."
+title: "GeoPulse: An Agentic Platform for Continuous Multi-Temporal Geospatial Change Intelligence"
+type: software
+version: 1.1.0
+date-released: 2026-12-24
+repository-code: "https://github.com/vaibhav2323-ai/Geopulse"
+abstract: >-
+  GeoPulse detects change in multi-temporal Sentinel-1 and Sentinel-2 images, links the detections into persistent
+  Change Events, and builds forecasting, monitoring, search and evidence-based reports on these events.
+authors:
+  - given-names: Vaibhav
+    family-names: Langoo
+    affiliation: "Dr. D. Y. Patil Institute of Engineering, Management & Research, Akurdi, Pune, India"
+references:
+  - type: thesis
+    title: "GeoPulse: An Agentic Platform for Continuous Multi-Temporal Geospatial Change Intelligence"
+    year: 2026
+    institution:
+      name: "Dr. D. Y. Patil Institute of Engineering, Management & Research, Akurdi, Pune"
+    authors:
+      - given-names: Vaibhav
+        family-names: Langoo
+      - given-names: Manas
+        family-names: Pardeshi
+      - given-names: Aditya
+        family-names: Gabale
+      - given-names: Atharva
+        family-names: Tudamwar
+keywords:
+  - change detection
+  - remote sensing
+  - Sentinel-1
+  - Sentinel-2
+  - event tracking
+  - geospatial analysis

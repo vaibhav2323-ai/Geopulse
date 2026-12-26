@@ -17,7 +17,7 @@ Everything comes from environment variables / the git-ignored ``.env`` file:
 logged, written to disk or included in error messages.
 
 Endpoints were verified against the live services and the official documentation on
-2026-12-04 (see docs/API_INTEGRATION.md). Sentinel-1 is catalogue-only in this
+2026-12-04 (see docs/research/DATA_SOURCES.md). Sentinel-1 is catalogue-only in this
 prototype: SAR backscatter analysis is a pending feature.
 """
 from __future__ import annotations
@@ -84,7 +84,7 @@ def gdal_s3_options(env: dict[str, str] | None = None) -> dict[str, str]:
         raise CDSEError(
             "Reading Copernicus Data Space pixels needs free S3 keys. Create them at "
             f"{S3_KEYS_MANAGER} (log in with your CDSE account) and put CDSE_S3_ACCESS_KEY and "
-            "CDSE_S3_SECRET_KEY in your local .env file, then restart TerraMind. Catalogue search works without them."
+            "CDSE_S3_SECRET_KEY in your local .env file, then restart GeoPulse. Catalogue search works without them."
         )
     return {
         "AWS_ACCESS_KEY_ID": access,

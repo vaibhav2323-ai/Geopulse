@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoPulse saved copy</title>
+<link rel="stylesheet" href="app.css">
+<style>
+#bar{height:34px;display:flex;align-items:center;justify-content:center;gap:6px;background:#0e6178;color:#fff;font:13px/1.2 system-ui,sans-serif;padding:0 10px;position:sticky;top:0;z-index:60}
+#wait{padding:30vh 24px 0;text-align:center;color:#3d4a5a;font:15px/1.5 system-ui,sans-serif}
+#bar.failed{background:#8a2a1c}#bar button{font:inherit;font-weight:600;color:#16212e;background:#fff;border:0;border-radius:4px;padding:4px 10px;cursor:pointer}#note{position:fixed;left:12px;right:12px;bottom:70px;z-index:90;margin:auto;max-width:420px;background:#16212e;color:#fff;border-radius:6px;padding:12px 14px;font:14px/1.45 system-ui,sans-serif}
+#sheet{position:fixed;inset:0;z-index:80;background:#fff;display:flex;flex-direction:column}#sheet button{border:0;background:#0e6178;color:#fff;font:15px system-ui;padding:12px;text-align:left}#sheet iframe{flex:1;border:0;width:100%}
+</style>
+<script>
+// Some viewers switch browser storage off. The app then remembers things only while the page is open.
+for (const n of ["localStorage", "sessionStorage"]) { try { window[n].setItem("t", "1"); window[n].removeItem("t"); } catch { const keep = new Map(); Object.defineProperty(window, n, { value: { getItem: (k) => keep.get(k) ?? null, setItem: (k, v) => void keep.set(k, String(v)), removeItem: (k) => void keep.delete(k), clear: () => keep.clear() } }); } }
+</script>
+</head>
+<body>
+<div id="bar">Saved copy with real results. New analyses need the server.</div>
+<div id="root"><p id="wait">Loading 5,061 saved changes…</p></div>
+<script type="module" src="./main.tsx"></script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-"""TerraMind | Satellite Change Intelligence — Streamlit dashboard (v0.4).
+"""GeoPulse | Satellite Change Intelligence — Streamlit dashboard (v0.4).
 
 Run:  streamlit run app.py
 """
@@ -28,7 +28,7 @@ from terramind.visualization import png_bytes, time_series_png
 from terramind.results_view import render_results
 from terramind.workflow import InvestigationParams, check_for_new_observations, discover, run_investigation
 
-st.set_page_config(page_title="TerraMind Change Intelligence", page_icon="🛰️", layout="wide")
+st.set_page_config(page_title="GeoPulse Change Intelligence", page_icon="🛰️", layout="wide")
 SETTINGS = get_settings()
 event_store.DB_PATH = SETTINGS.db_path
 event_store.init_db()
@@ -44,6 +44,7 @@ PRESETS = {
     "Akurdi / Pimpri (Pune, India)": (73.75, 18.63, 73.80, 18.68),
     "Pimpri-Chinchwad wider area (Pune, India)": (73.72, 18.58, 73.86, 18.72),
     "Navi Mumbai airport area (India)": (73.03, 18.97, 73.10, 19.03),
+    "Thane Creek (Mumbai / Thane, India)": (72.9425, 19.0543, 72.9833, 19.1752),
     "Manhattan (New York, USA)": (-74.02, 40.70, -73.93, 40.82),
     "Rondônia forest frontier (Brazil)": (-63.10, -9.80, -63.00, -9.70),
 }
@@ -128,7 +129,7 @@ def add_events_layer(fmap, events, name="Detected changes"):
 
 # ----------------------------------------------------------------------------- sidebar
 with st.sidebar:
-    st.markdown(f"<div class='tm-sec'>🛰️ TerraMind <span class='tm-dim'>v{__version__}</span></div>", unsafe_allow_html=True)
+    st.markdown(f"<div class='tm-sec'>🛰️ GeoPulse <span class='tm-dim'>v{__version__}</span></div>", unsafe_allow_html=True)
     st.caption("Satellite change intelligence for a selected area")
     st.markdown("<div class='tm-sec'>1 · Selected area</div>", unsafe_allow_html=True)
     roi_method = st.radio("How to choose the area", ["Preset", "Bounding box", "Draw on map", "Upload GeoJSON", "Saved area"],
@@ -201,7 +202,7 @@ center = list(reversed(roi_centroid(roi_geometry))) if roi_geometry else [18.65,
 
 # ----------------------------------------------------------------------------- header
 st.markdown(
-    f"<div class='tm-hero'><h1>TerraMind · Satellite Change Intelligence</h1>"
+    f"<div class='tm-hero'><h1>GeoPulse · Satellite Change Intelligence</h1>"
     f"<p>Find satellite images of an area, measure what changed between dates and keep a record of each change "
     f"· v{__version__}</p></div>",
     unsafe_allow_html=True,
@@ -700,7 +701,7 @@ with tabs[5]:
     if is_open(tabs[5]):
         st.markdown("<div class='tm-sec'>Copernicus Data Space · Sentinel-2 and Sentinel-1</div>", unsafe_allow_html=True)
         st.caption("The official EU Copernicus data service. Free account with any email. Catalogue search needs no login. "
-                   "Credentials are read from your local .env file only and are never shown or stored by TerraMind.")
+                   "Credentials are read from your local .env file only and are never shown or stored by GeoPulse.")
         cs = cdse.credential_status()
         q1, q2, q3 = st.columns(3)
         q1.markdown("**Catalogue search**<br>" + badge("public", "ok"), unsafe_allow_html=True)
@@ -710,7 +711,7 @@ with tabs[5]:
             st.markdown(f"""
 1. Register for free at [dataspace.copernicus.eu]({cdse.REGISTER_URL}) (any email works).
 2. Open the [S3 key manager]({cdse.S3_KEYS_MANAGER}), log in, click **Add credentials** and copy both keys (the secret is shown once).
-3. Open the `.env` file in the TerraMind folder (copy `.env.example` if it does not exist) and fill in
+3. Open the `.env` file in the project folder (copy `.env.example` if it does not exist) and fill in
    `CDSE_S3_ACCESS_KEY`, `CDSE_S3_SECRET_KEY` and, for full product downloads, `CDSE_USERNAME` and `CDSE_PASSWORD`.
 4. Restart the dashboard, then choose **Sentinel-2 L2A via Copernicus Data Space** under *Optical data source* in the sidebar.
 5. Optional check from the Anaconda Prompt: `python scripts\\check_copernicus.py`

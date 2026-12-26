@@ -1,0 +1,4 @@
+# Server and background worker.
+#   pip install -r requirements-api.txt
+#   uvicorn terramind_api.main:app --port 8000
+-r requirements-core.txt

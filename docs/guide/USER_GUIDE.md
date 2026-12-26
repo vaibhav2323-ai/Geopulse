@@ -1,0 +1,68 @@
+# User guide (version 1.1.0)
+
+The map is the start page. Everything a new user needs can be done from there. Older, more detailed pages are under **More**.
+
+## Ten things to do
+
+| You want to | Do this |
+|---|---|
+| 1. Find any place | Type a city, village, country or coordinates in the box above the map. |
+| 2. Choose an area | Pick a search result, or draw a rectangle or a shape with the two buttons on the left. |
+| 3. See what changed | Press **Find changes** in the panel. A town takes a few minutes. Areas wider than 14 km are split into parts and take longer. |
+| 4. Go through the years | Click a year in the bar under the map. Coloured dots are changes: orange buildings, green plants, blue water, purple radar. |
+| 5. Look at one change | Click it. The panel shows real satellite pictures from before and after, how it went on, why it is ranked where it is, and changes near it. Radar pictures also work under clouds. |
+| 6. Get an explanation | In that panel, **Investigate with the agent** gives a report with every step. **Full record**, then **Explain this change**, gives a short text. |
+| 7. Compare two dates | **Compare dates** above the map shows the clearest images near any two dates with a divider to move. |
+| 8. See predictions | **Layers** shows a finished prediction on the map. Make a new one with **Predict growth**. |
+| 9. Watch an area | **Check it regularly**, then choose how often. |
+| 10. Make a report | **Make a report**. It has a web page, a PDF and a data file, all listed under **Reports**. |
+
+## The assistant
+
+Open **Assistant** in the panel and write what you want, for example:
+
+- Show building changes in Jammu since 2020
+- Which parts changed most?
+- Compare them with 2022
+- Find similar changes elsewhere
+- Predict growth for the next 3 years
+- Monitor this every month
+- Investigate this change
+- Make a report
+
+"Here", "this" and "them" mean the chosen area, the open change, or the changes that were just shown. The assistant runs the real tools and shows the state of each one: working, running in the background, done, not done, or failed. It asks before it starts regular checks or a long analysis of a large area. If a place was never analysed, it says so instead of saying that nothing changed. You can close the page while work is running. Only you can see your conversations.
+
+It understands English. For a place with a common name it says which one it took.
+
+## Reading the results
+
+- **Priority, 0 to 100**, is an order for looking. It counts size, how often the change was seen, how many methods agree and how strong the signal is. It does not measure damage.
+- **Start of a change** is a range between two images, because the satellite does not see every day.
+- **Predictions** are always marked as such. The 80 % range is as important as the number.
+- **Building detector**: about 3 of 10 flagged pixels were labelled buildings in the test. It misses small houses.
+- **Radar** shows that the surface became rougher or smoother, not what it is.
+
+## Predictions
+
+The page shows built-up land with a map of the most likely places, and the amount of crops, trees, water, grass and bare ground. In the test on past years, buildings, crops and bare ground could be predicted better than "nothing changes". Trees, water and grass could not. For these the page shows today's amount with its usual ups and downs and says why. More than three years ahead is untested.
+
+## Regular checks
+
+Under **Monitoring** each area has **Rules**:
+
+- from which priority an alert is sent,
+- whether the agent investigates the most important change by itself, and from which priority,
+- whether a report is made after a check with an alert.
+
+An alert says what changed, where, and why it ranks high. **History** shows every check, also the ones without new images. **Suggestions** lists what stands out in all analysed areas: a year with unusually much change, areas that change a lot but are not watched, important changes nobody has looked at. Every suggestion shows its numbers. Nothing starts until you press a button.
+
+## Large areas
+
+Choose a country or draw a region. The panel says how many parts it needs. One server cannot analyse a whole country in useful time: the assistant refuses more than 20,000 km² and asks for a smaller area.
+
+## Common questions
+
+- **No images?** Clouds, polar night or open sea. Use a longer period or radar.
+- **Too many small changes?** Raise the priority in **Filters**.
+- **Is it proof?** No. It shows that something changed and when. Check important cases with a visit or with sharper images.
+- **Viewer accounts** can look at everything, but cannot start work.

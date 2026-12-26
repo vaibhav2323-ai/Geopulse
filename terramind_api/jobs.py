@@ -1,0 +1,211 @@
+"""Background jobs.
+
+Every job is a row in `tm_jobs`. Worker threads claim rows with one atomic UPDATE, so the same queue serves threads inside the
+API process (default) and separate worker processes (`python -m terramind_api.worker`), which may run beside each other on one
+machine. A worker sends heartbeats; jobs of a dead worker return to the queue once. Kinds: investigation, large_area,
+prediction, monitor, explain, agent, index."""
+from __future__ import annotations
+
+from datetime import date, datetime, timezone
+import ctypes
+import gc
+import logging
+import os
+import socket
+import threading
+import time
+import traceback
+import uuid
+
+from terramind import event_store
+from terramind.event_engine import AssociationConfig
+from terramind.workflow import InvestigationParams, SourceMismatchError, clearest_season, run_investigation, run_radar_investigation, validate
+
+from . import storage
+from .errors import FRIENDLY, classify_exception
+from .results import build_outputs
+
+log = logging.getLogger("terramind.jobs")
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def new_investigation_id() -> str:
+    return "INV-" + uuid.uuid4().hex[:10].upper()
+
+
+class JobCancelled(RuntimeError):
+    pass
+
+
+class JobRunner:
+    def __init__(self, workers: int | None = None):
+        self.workers = workers or int(os.environ.get("TERRAMIND_JOB_WORKERS", "1"))
+        self.name = f"{socket.gethostname()}-{os.getpid()}-{uuid.uuid4().hex[:4]}"
+        self._lock = threading.Lock()
+        self._wake = threading.Event()
+        self._stop = threading.Event()
+        self._threads: list[threading.Thread] = []
+        self.active: set[str] = set()
+        self.embedded = os.environ.get("GEOPULSE_EMBEDDED_WORKER", "1") != "0"
+        # Test hooks (synthetic offline loaders); None in production.
+        self.item_loader = None
+        self.same_day_loader = None
+        self.landcover_catalog = None
+        self.landcover_reader = None
+        self.sar_catalog = None
+
+    # ---------------------------------------------------------------- queue
+    def start(self) -> None:
+        with self._lock:
+            self._threads = [t for t in self._threads if t.is_alive()]
+            if self._threads:
+                return
+            self._stop.clear()
+            self._threads = [threading.Thread(target=self._loop, args=(i,), name=f"geopulse-worker-{i}", daemon=True) for i in range(self.workers)]
+            self._threads.append(threading.Thread(target=self._heartbeats, name="geopulse-heartbeat", daemon=True))
+        for t in self._threads:
+            t.start()
+
+    def stop(self) -> None:
+        self._stop.set()
+        self._wake.set()
+
+    def submit(self, job_id: str, request: dict, *, sync: bool = False) -> None:
+        if sync:
+            event_store.update_job(job_id, status="running")
+            self._execute(event_store.get_job(job_id))
+        elif self.embedded:
+            self.start()
+            self._wake.set()
+
+    def _loop(self, i: int) -> None:
+        while not self._stop.is_set():
+            try:
+                job = event_store.claim_job(self.name)
+            except Exception:  # e.g. the database is briefly locked: keep the worker alive
+                log.exception("Could not read the job queue")
+                job = None
+            if job is None:
+                self._wake.wait(2.0)
+                self._wake.clear()
+                continue
+            self._execute(job)
+
+    def _heartbeats(self) -> None:
+        while not self._stop.wait(20):
+            try:
+                event_store.heartbeat(self.name)
+                event_store.recover_stale_jobs()
+            except Exception:
+                log.exception("Heartbeat failed")
+
+    def progress(self, job_id: str, scale: float = 0.9):
+        last = {"t": 0.0}
+
+        def cb(message: str, fraction: float) -> None:
+            frac = max(last["t"], round(min(max(fraction, 0.0), 1.0) * scale, 3))
+            last["t"] = frac
+            if (event_store.get_job(job_id) or {}).get("status") == "cancelled":
+                raise JobCancelled(job_id)
+            event_store.update_job(job_id, progress=frac, message=message)
+        return cb
+
+    def _execute(self, job: dict) -> None:
+        job_id, t0 = job["job_id"], time.time()
+        with self._lock:
+            self.active.add(job_id)
+        try:
+            handler = HANDLERS[job["kind"]]
+            fields = handler(self, job_id, job["params"], self.progress(job_id, 0.9 if job["kind"] == "investigation" else 1.0))
+            if (event_store.get_job(job_id) or {}).get("status") == "cancelled":
+                raise JobCancelled(job_id)
+            if fields is not WAITING:
+                event_store.update_job(job_id, **({"status": "succeeded", "progress": 1.0, "message": "Finished", "finished_at": _now()} | (fields or {})))
+        except JobCancelled:
+            log.info("Job %s was cancelled", job_id)
+        except Exception as exc:  # every failure is recorded on the job, never lost
+            code = classify_exception(exc)
+            msg, hint = FRIENDLY.get(code, FRIENDLY["processing_failed"])
+            log.exception("%s job %s failed", job["kind"], job_id)
+            event_store.update_job(job_id, status="failed", message=msg, finished_at=_now(), error={
+                "code": code, "message": msg, "hint": hint, "detail": f"{type(exc).__name__}: {exc}",
+                "traceback": traceback.format_exc(limit=8)})
+        finally:
+            with self._lock:
+                self.active.discard(job_id)
+            release_memory()
+            log.info("Job %s (%s) ended after %.1f s", job_id, job["kind"], time.time() - t0)
+            if job.get("parent_id"):
+                handlers.large_area_progress(job["parent_id"])
+
+
+def release_memory() -> None:
+    """Gives the memory of finished image work back to the system. Without this the C library keeps several GB for later use."""
+    gc.collect()
+    try:
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except (OSError, AttributeError):   # not a glibc system
+        pass
+
+
+WAITING = object()   # a handler returns this when child jobs will finish the job later
+
+
+def params_from_request(req: dict) -> InvestigationParams:
+    return InvestigationParams(
+        roi_name=req["roi_name"], geometry=req["geometry"], start=date.fromisoformat(req["start"]), end=date.fromisoformat(req["end"]),
+        sensor=req["sensor"], max_cloud=req["max_cloud"], strategy=req["strategy"], max_observations=req["max_observations"],
+        season_months=req.get("season_months") or [], index=req["index"], extra_indices=req.get("extra_indices") or [],
+        threshold=req["threshold"], resolution_m=req.get("resolution_m"), pair_mode=req["pair_mode"],
+        min_pixels=req["min_pixels"], min_clear_fraction=req["min_clear_fraction"],
+        max_grid_dimension=req["max_grid_dimension"], max_roi_km2=req.get("max_roi_km2", 2500.0), detectors=req.get("detectors") or ["index"])
+
+
+def run_investigation_job(runner: "JobRunner", job_id: str, req: dict, progress) -> dict:
+    if req.get("analysis_type") == "landcover":
+        from .landcover_job import run_landcover
+        out = run_landcover(job_id, req, progress=progress, catalog=runner.landcover_catalog, reader=runner.landcover_reader)
+        return {"roi_id": out["roi_id"], "message": "Land-cover comparison complete"}
+    params = params_from_request(req)
+    if req.get("auto_season") and not params.season_months and not req.get("search_id") and params.detectors != ["sar"]:
+        progress("Finding the clearest months of the year here", 0.02)
+        params.season_months = clearest_season(params.geometry, params.end, sensor=params.sensor)
+    assoc = AssociationConfig(**req["association"]) if req.get("association") else None
+    if params.detectors == ["sar"]:
+        errors = validate(params)
+        if errors:
+            raise ValueError(" ".join(errors))
+        run = run_radar_investigation(params, assoc_cfg=assoc, progress=progress, sar_catalog=runner.sar_catalog)
+        return handlers.finish_radar(job_id, run)
+    discovered = None
+    if req.get("search_id"):
+        discovered = storage.load_search(req["search_id"])
+        if discovered is None:
+            raise ValueError("The catalogue search referenced by this investigation has expired. Search again.")
+        if discovered.get("sensor") and discovered["sensor"] != params.sensor:
+            raise SourceMismatchError("The catalogue search used a different data source.")
+    try:
+        run = run_investigation(params, discovered=discovered, selected_ids=req.get("selected_ids") or None, persist=True, assoc_cfg=assoc,
+                                progress=progress, item_loader=runner.item_loader, same_day_loader=runner.same_day_loader, sar_catalog=runner.sar_catalog)
+    except RuntimeError as exc:
+        # Too cloudy for optical images: radar still answers when it was requested, and the result says so.
+        if "sar" not in params.detectors or classify_exception(exc) not in ("insufficient_observations", "insufficient_clear_imagery"):
+            raise
+        run = run_radar_investigation(params, assoc_cfg=assoc, progress=progress, sar_catalog=runner.sar_catalog)
+        return handlers.finish_radar(job_id, run, note=f"No usable optical images: {exc}")
+    event_store.update_job(job_id, run_id=run["run_id"], roi_id=run["roi_id"], progress=0.92, message="Preparing results")
+    origin = "test" if (runner.item_loader or runner.same_day_loader) else "live"
+    build_outputs(job_id, run, moderate_threshold=req.get("moderate_threshold"), palette=req.get("palette") or "", data_origin=origin,
+                  progress=lambda m, f: event_store.update_job(job_id, message=m, progress=f))
+    handlers.after_events(run["run_id"], run["events"])
+    return {"message": "Analysis complete"}
+
+
+from . import handlers  # noqa: E402  (handlers uses the names above)
+
+HANDLERS = {"investigation": run_investigation_job, "large_area": handlers.large_area, "prediction": handlers.prediction, "monitor": handlers.monitor,
+            "explain": handlers.explain, "event_forecast": handlers.event_forecast, "agent": handlers.agent, "area_report": handlers.area_report, "index": handlers.index}
+RUNNER = JobRunner()

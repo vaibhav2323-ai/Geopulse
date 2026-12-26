@@ -103,3 +103,45 @@ def test_coverage_gaps():
     obs = [_obs("2022-01-05", 5), _obs("2022-08-01", 3)]
     assert coverage_gaps(obs, date(2022, 1, 1), date(2022, 12, 31)) == ["2022-Q2", "2022-Q4"]
     assert "2022-02" in coverage_gaps(obs, date(2022, 1, 1), date(2022, 3, 31), "month")
+
+
+def test_auto_selection_skips_slivers_and_prefers_full_coverage():
+    """v0.6.0 regression (Navi Mumbai, 2024-Q2): a 0 % cloud scene covering 0.18 % of the ROI must not be chosen."""
+    from terramind.models import Observation
+
+    def ob(i, d, cloud, cov):
+        return Observation(item_id=i, provider="planetary-computer", collection="sentinel-2-l2a", platform="sentinel-2a",
+                           acquired_at=f"{d}T05:30:00", cloud_cover_pct=cloud, roi_coverage_pct=cov)
+    obs = [ob("sliver", "2024-04-13", 0.0, 0.18), ob("full", "2024-05-20", 4.0, 100.0), ob("partial", "2024-06-01", 0.0, 90.0),
+           ob("only-sliver", "2024-08-01", 0.0, 2.6)]
+    q = select_observations(obs, "best_per_quarter", 10)
+    assert [o.item_id for o in q] == ["full"]  # Q2 → full beats partial and sliver; Q3 has only a sliver → gap
+    assert [o.item_id for o in select_observations(obs, "all", 10)] == ["full", "partial"]
+    assert len(select_observations(obs, "all", 10, min_coverage_pct=0)) == 4
+
+
+def test_truncation_is_judged_before_the_local_cloud_filter(akurdi):
+    """v0.6.0 regression: the catalogue returned max_items, the local re-filter dropped some, and the search was wrongly
+    reported as complete (Navi Mumbai 500 → 492), hiding that the oldest scenes were cut off."""
+    items = [pystac.Item.from_dict(f) for f in real_items()]
+    res = search_observations(FakeCatalog(items), akurdi, date(2025, 11, 1), date(2026, 3, 31), max_cloud=10,
+                              max_items=len(items))
+    assert res["catalogue_count"] < len(items)  # some items were above the cloud limit
+    assert res["truncated"] is True
+    res2 = search_observations(FakeCatalog(items), akurdi, date(2025, 11, 1), date(2026, 3, 31), max_cloud=10,
+                               max_items=len(items) + 1)
+    assert res2["truncated"] is False
+
+
+def test_a_season_is_asked_for_at_the_source_and_long_periods_are_not_cut(monkeypatch):
+    """Navi Mumbai 2018-2026, January to March: the newest 500 images hid the older years."""
+    from terramind.aws_service import AwsCatalog
+
+    asked = []
+    c = AwsCatalog(session=object())
+    monkeypatch.setattr(c, "_list_scenes", lambda tile, y, m: asked.append((y, m)) or [])
+    roi = {"type": "Polygon", "coordinates": [[[73.05, 18.98], [73.06, 18.98], [73.06, 18.99], [73.05, 18.99], [73.05, 18.98]]]}
+    found = search_observations(c, roi, date(2018, 1, 1), date(2026, 12, 20), months=[1, 2, 3])
+    assert set(asked) == {(y, m) for y in range(2018, 2027) for m in (1, 2, 3)}
+    assert not found["truncated"]
+    assert coverage_gaps([], date(2024, 1, 1), date(2024, 12, 31), "month", [1, 2]) == ["2024-01", "2024-02"]
