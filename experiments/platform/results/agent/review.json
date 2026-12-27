@@ -58,7 +58,7 @@
   ]
  ],
  "intro": [
-  "Seven questions about stored areas. The right answers were computed from the database, and the AI coding assistant used in the development read every report."
+  "Seven questions about stored areas. The right answers were computed from the database, and an AI model read every report."
  ],
  "result": [
   "**Result.** The old agent answered one of seven, version 1.1 all seven. This is not a test on new questions: the first run of the new agent had five right, and one wrong number that the automatic check did not catch (52 % of the radar changes instead of 52 % of the optical changes). The counted numbers are quoted directly since then, and the affected questions were asked again. The expected answer for \"similar\" was also corrected, because it listed events of the same area. So the table shows what the agent can do, not how often it is right on questions that nobody tried.",

@@ -1,7 +1,7 @@
 {
  "intro": [
   "The real local models wrote all texts: Qwen3-4B-Instruct-2507 (4-bit) and EmbeddingGemma 300M, on the 4 processor cores of the test machine. Test events and questions were drawn at random or by a fixed rule, and events that had been read while the text rules were written were left out.",
-  "**Who judged.** The AI coding assistant that was used to build this system read every sentence against its evidence. That is not an independent review, and nobody else has checked it. *Partly wrong* means that a number, date or place is right but the sentence says more than the evidence, for example \"steady decline\" when the value recovered. Possible reasons are marked as not confirmed in the app; *poor* reasons contradict the evidence or exclude something without support."
+  "**Who judged.** An AI model read every sentence against its evidence. That is not an independent review, and nobody else has checked it. *Partly wrong* means that a number, date or place is right but the sentence says more than the evidence, for example \"steady decline\" when the value recovered. Possible reasons are marked as not confirmed in the app; *poor* reasons contradict the evidence or exclude something without support."
  ],
  "head": [
   "Text",

@@ -495,7 +495,7 @@ def exp_e():
         fmt="{:.1f}",
     )
     P(
-        "**Result.** About five of six new sentences are understood completely. The typical mistake is an extra step or a wrong tool, not a wrong place or year. The app shows which tool ran, for which place and years. The sentences were written by the AI coding assistant used in the development, not by real users."
+        "**Result.** About five of six new sentences are understood completely. The typical mistake is an extra step or a wrong tool, not a wrong place or year. The app shows which tool ran, for which place and years. The sentences were written by an AI model, not by real users."
     )
     d = load("landcover/amounts.json")
     c, h, bu = d["chosen_test"], d["held_test"], load("landcover/built.json")["summary"]

@@ -9,7 +9,7 @@
 | [`research/`](research/README.md) | [Overview](research/README.md), [linking study](research/LINKING_STUDY.md), [platform results](research/PLATFORM_RESULTS.md) (generated), [data sources](research/DATA_SOURCES.md), [limitations](research/LIMITATIONS.md) |
 | `reports/` | [Security and privacy audit](reports/SECURITY_AUDIT.md), [security design](reports/SECURITY.md), [verification report](reports/VERIFICATION_REPORT.md), [final audit](reports/FINAL_AUDIT.md), [test report of version 1.1.0](reports/TEST_REPORT.md), [excluded files](reports/EXCLUDED_FILES.md) |
 | [`screenshots/`](screenshots/README.md) | Pictures of the application |
-| [`AI_USE.md`](AI_USE.md) | AI in GeoPulse, and AI used during development |
+| [`AI_MODELS.md`](AI_MODELS.md) | The AI models that are part of GeoPulse |
 | [`LICENSING.md`](LICENSING.md) | State of the licence question |
 
 Generated files are written by `python scripts/generate_reference_docs.py` (glossary, API) and `experiments/platform/make_results.py` (platform results, tables). Change their sources, not the files.

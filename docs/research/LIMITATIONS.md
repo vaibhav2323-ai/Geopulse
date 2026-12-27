@@ -11,8 +11,8 @@
 | Do event forecasts hold? | Measured in the four study regions, on places with enough images. |
 | Does the growth prediction hold? | How much: measured on past years in 40 places on six continents. Where: in the four study regions only. Both against yearly maps made by a model, not against a survey. |
 | Can other land cover be predicted? | Crops and bare ground better than "nothing changes" in 48 places. Trees, water, wetland and grass not. Where trees will disappear could not be predicted better than with a simple rule, so there is no such map. |
-| Does the assistant understand requests? | Measured with two sets of sentences that were written by the AI coding assistant used in the development, not by real users. |
-| Are the AI texts right? | Numbers, dates and sources are checked by rule for every sentence. A small sample was also read, by the AI coding assistant used in the development and not by an independent person. |
+| Does the assistant understand requests? | Measured with two sets of sentences that were written by an AI model, not by real users. |
+| Are the AI texts right? | Numbers, dates and sources are checked by rule for every sentence. A small sample was also read, by an AI model and not by an independent person. |
 
 Working in a place does not mean that the result there was checked.
 

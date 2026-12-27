@@ -68,7 +68,7 @@ The numbers, tables and figures are in [LINKING_STUDY.md](LINKING_STUDY.md) and 
 
 - The network of the application (F1 0.297 on 15 areas) and the networks of the study (0.368 on 60 areas) were tested on different areas. On the same 15 areas the averaged study network reaches 0.279. There is no improvement from one to the other.
 - "It works in 19 of 20 places" means that the analysis finished there. It says nothing about accuracy.
-- Texts written by the language model were judged by the AI coding assistant used in the development. That is not an independent review, and these counts are not used as evidence for correctness.
+- Texts written by the language model were judged by an AI model. That is not an independent review, and these counts are not used as evidence for correctness.
 
 ## Reproducing the results
 

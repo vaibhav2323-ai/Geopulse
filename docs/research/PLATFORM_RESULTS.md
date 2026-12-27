@@ -184,7 +184,7 @@ Questions about place, year and signal, about single events, and about the metho
 
 ### AI texts
 The real local models wrote all texts: Qwen3-4B-Instruct-2507 (4-bit) and EmbeddingGemma 300M, on the 4 processor cores of the test machine. Test events and questions were drawn at random or by a fixed rule, and events that had been read while the text rules were written were left out.
-**Who judged.** The AI coding assistant that was used to build this system read every sentence against its evidence. That is not an independent review, and nobody else has checked it. *Partly wrong* means that a number, date or place is right but the sentence says more than the evidence, for example "steady decline" when the value recovered. Possible reasons are marked as not confirmed in the app; *poor* reasons contradict the evidence or exclude something without support.
+**Who judged.** An AI model read every sentence against its evidence. That is not an independent review, and nobody else has checked it. *Partly wrong* means that a number, date or place is right but the sentence says more than the evidence, for example "steady decline" when the value recovered. Possible reasons are marked as not confirmed in the app; *poor* reasons contradict the evidence or exclude something without support.
 
 | Text | Texts | Factual statements | Right | Partly wrong | Possible reasons | Acceptable | Poor | Removed by the rule check |
 |---|---|---|---|---|---|---|---|---|
@@ -261,7 +261,7 @@ Written sentences with the right tools, place, years, kinds and interval. Each s
 | second | 30 | 83 % | 100 % | 83 % | 4.8 |
 <sub>Table file: `tables/E5_assistant.csv`</sub>
 
-**Result.** About five of six new sentences are understood completely. The typical mistake is an extra step or a wrong tool, not a wrong place or year. The app shows which tool ran, for which place and years. The sentences were written by the AI coding assistant used in the development, not by real users.
+**Result.** About five of six new sentences are understood completely. The typical mistake is an extra step or a wrong tool, not a wrong place or year. The app shows which tool ran, for which place and years. The sentences were written by an AI model, not by real users.
 
 ### Land cover in the coming years
 Yearly maps of 48 places on six continents, 2017 to 2025, one to three years ahead from every year since 2020. Five simple methods were compared on 24 places. The best one for each class was then tested once on the other 24. The error is given in percent of the land of a place.
@@ -283,7 +283,7 @@ Yearly maps of 48 places on six continents, 2017 to 2025, one to three years ahe
 **Where will trees disappear?** A learned map marked 23 % of the right cells, the rule "at the edge of the forest" 24 %, and chance 9 %. The learned map is not better than the rule, so GeoPulse has no such map.
 
 ### Investigation agent, old and new
-Seven questions about stored areas. The right answers were computed from the database, and the AI coding assistant used in the development read every report.
+Seven questions about stored areas. The right answers were computed from the database, and an AI model read every report.
 
 | Question | Old agent answers it | Version 1.1 answers it | Seconds, old | Seconds, 1.1 |
 |---|---|---|---|---|

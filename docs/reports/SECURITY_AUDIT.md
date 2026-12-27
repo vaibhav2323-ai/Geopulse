@@ -16,7 +16,7 @@ No password, key, token or personal document was found in the files or in the hi
 | Names, email addresses, telephone numbers | Pattern search in files and changes | only `user@example.org` in a test |
 | Text of the PDF documents in the history | Extracted and searched | instructions for passwords, but no real account data |
 | Local paths | Pattern search | fixed paths of a build machine in the old research scripts, replaced by settings; they remain in the local development history |
-| Image metadata | EXIF and text fields of all pictures | no location or personal data; embedded origin marks of an AI tool in seven charts of the linking study were removed; the pictures themselves are unchanged |
+| Image metadata | EXIF and text fields of all pictures | no location or personal data; embedded tool marks in seven charts of the linking study were removed; the pictures themselves are unchanged |
 | Known problems in Python packages | `pip-audit` on the versions in the container image | published problems in Pillow 12.3; Pillow 13 is now required. One entry (CVE-2026-137940) names no corrected version; it concerns `ImageMath`, which GeoPulse does not use |
 | Known problems in JavaScript packages | `npm audit` | 0 |
 | Access without sign-in | Request to a protected route of the running server and of the container | refused with 401 |

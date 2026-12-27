@@ -6,7 +6,7 @@ Preparation of the repository. The functions and results of version 1.1.0 are un
 
 ### Added
 - The linking study: code, protocol and saved results in `experiments/linking_study/`.
-- Pages on the data workflow, Change Event, database, modules, configuration, research and linking study; use of AI, citation file, third-party notices, state of the licence, contribution guide, audit and verification reports.
+- Pages on the data workflow, Change Event, database, modules, configuration, research and linking study; AI models, citation file, third-party notices, state of the licence, contribution guide, audit and verification reports.
 
 ### Changed
 - `research/` and its raw results moved to `experiments/platform/`; fixed paths in the scripts were replaced by settings. Documents are sorted into folders below `docs/`.

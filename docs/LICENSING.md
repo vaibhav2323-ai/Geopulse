@@ -8,9 +8,8 @@ A licence can only be chosen by everybody who holds rights in the work. This pag
 
 1. **Contributors.** Everybody who wrote code or text for GeoPulse must agree in writing.
 2. **Institute.** The rules of the college and the university on student projects may give them rights or require their consent. The supervisor can help to find out.
-3. **Code written with an AI assistant.** An AI assistant was used extensively. In some countries code that was generated this way may have weaker copyright protection or none. A licence is still useful, but it should not claim more than there is.
-4. **Trained networks and link model.** They were trained on SpaceNet 7 labels, which are under CC BY-SA 4.0. Whether the share-alike rule reaches trained weights is not settled. The careful way is to put `terramind/models_store/` under CC BY-SA 4.0 and to name the source, separately from the code.
-5. **Other bundled data.** The place list comes from GeoNames (CC BY 4.0) and needs its source named, whatever licence the code gets.
+3. **Trained networks and link model.** They were trained on SpaceNet 7 labels, which are under CC BY-SA 4.0. Whether the share-alike rule reaches trained weights is not settled. The careful way is to put `terramind/models_store/` under CC BY-SA 4.0 and to name the source, separately from the code.
+4. **Other bundled data.** The place list comes from GeoNames (CC BY 4.0) and needs its source named, whatever licence the code gets.
 
 ## Recommendation
 
