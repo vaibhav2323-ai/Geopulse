@@ -6,6 +6,7 @@ ROI + period -> catalogue search (all observations) -> de-duplication -> tempora
 """
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as StillRunning
 from dataclasses import asdict, dataclass, field
 from datetime import date, timedelta
 from typing import Any, Callable
@@ -17,6 +18,7 @@ from . import __version__
 from . import event_store
 from .detectors import DETECTORS, run_cnn, run_sar, update_series
 from .forecasting import forecast_event
+from .learned_change import stack_from_scene
 from .change_analysis import analyze_pairs, build_pairs, load_sequence, time_series_table
 from .event_engine import AssociationConfig, config_dict, process_detections
 from .geo import area_km2, roi_bounds
@@ -142,6 +144,53 @@ def clearest_season(geometry: dict, end: date, *, sensor: str = "sentinel-2-l2a-
     return best
 
 
+class _Stopped(RuntimeError):
+    pass
+
+
+class _RadarAhead:
+    """Reads the radar images while the optical images are still loading: both mostly wait for the archive.
+
+    It assumes that every chosen date will be usable. If some turn out too cloudy, `result` runs the radar part again for the
+    dates that are left and only reads what is missing, so the outcome is the same as running it afterwards."""
+
+    def __init__(self, dates: list[str], grid: Any, geometry: dict, catalog: Any, first_last: bool):
+        from .sar_service import SarCatalog
+
+        self.args, self.first_last = (grid, geometry), first_last
+        self.catalog, self.composites = catalog or SarCatalog(), {}
+        self.dates, self.message, self.stop = list(dates), "Finding Sentinel-1 radar scenes", False
+        self.pool = ThreadPoolExecutor(1)
+        self.job = self.pool.submit(self._run, self.dates, self._note)
+
+    def _note(self, message: str) -> None:
+        if self.stop:
+            raise _Stopped()
+        self.message = message
+
+    def _run(self, dates: list[str], say: Callable[[str], None]) -> dict:
+        return run_sar(dates, *self.args, catalog=self.catalog, first_last=self.first_last, say=say, composites=self.composites)
+
+    def result(self, dates: list[str], say: Callable[[str], None]) -> dict:
+        while True:
+            say(self.message)       # also raises here when the job was cancelled
+            try:
+                radar = self.job.result(timeout=1.0)
+                break
+            except StillRunning:
+                if self.job.done():     # the radar part itself ended with a timeout
+                    radar = None
+                    break
+            except Exception:           # e.g. a lost connection: try once more, now in the open
+                radar = None
+                break
+        return radar if radar is not None and radar["status"] == "ok" and dates == self.dates else self._run(dates, say)
+
+    def close(self) -> None:
+        self.stop = True
+        self.pool.shutdown(wait=False, cancel_futures=True)
+
+
 def run_investigation(
     params: InvestigationParams,
     *,
@@ -189,8 +238,19 @@ def run_investigation(
         from .copernicus_service import configure_gdal
 
         configure_gdal()
+    ahead = _RadarAhead([o.date for o in chosen], grid, params.geometry, sar_catalog, params.pair_mode == "first_last") if "sar" in params.detectors else None
+    try:
+        return _analyse(params, profile, run_id, say, found, chosen, grid, indices, ahead, load_progress, item_loader, same_day_loader, persist, assoc_cfg)
+    finally:
+        if ahead:
+            ahead.close()
+
+
+def _analyse(params, profile, run_id, say, found, chosen, grid, indices, ahead, load_progress, item_loader, same_day_loader, persist, assoc_cfg) -> dict[str, Any]:
+    """Load the chosen images, run every detector and store the events."""
+    all_obs = found["observations"]
     loaded = load_sequence(chosen, grid, profile, indices, params.geometry, min_clear_fraction=params.min_clear_fraction,
-                           item_loader=item_loader, same_day_loader=same_day_loader, progress=load_progress)
+                           item_loader=item_loader, same_day_loader=same_day_loader, progress=load_progress, keep_bands="cnn" in params.detectors)
     usable = loaded["usable"]
     ts = time_series_table(loaded["ordered"], loaded["scenes"])
     if len(usable) < 2:
@@ -204,11 +264,17 @@ def run_investigation(
     detections = [d for p in pair_results for d in p.get("detections", [])] if "index" in params.detectors else []
     learned = radar = None
     if "cnn" in params.detectors:
-        learned = run_cnn(pairs, grid, profile, params.geometry, item_loader=item_loader, say=lambda m: say(m, 0.87))
+        stacks = {}
+        for o in usable:
+            scene = loaded["scenes"][o.item_id]
+            stack = stack_from_scene(scene)
+            scene.pop("bands", None)
+            if stack is not None:
+                stacks[o.item_id] = stack
+        learned = run_cnn(pairs, grid, profile, params.geometry, item_loader=item_loader, say=lambda m: say(m, 0.87), stacks=stacks)
         detections += [d for p in learned["pairs"] for d in p["detections"]]
     if "sar" in params.detectors:
-        radar = run_sar([o.date for o in usable], grid, params.geometry, catalog=sar_catalog, first_last=params.pair_mode == "first_last",
-                        say=lambda m: say(m, 0.9))
+        radar = ahead.result([o.date for o in usable], lambda m: say(m, 0.9))
         detections += [d for p in radar["pairs"] for d in p["detections"]]
 
     layers = {i: [(o.date, loaded["scenes"][o.item_id]["indices"][i], loaded["scenes"][o.item_id]["valid"]) for o in usable] for i in indices}

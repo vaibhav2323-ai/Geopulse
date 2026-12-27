@@ -11,6 +11,7 @@
 ### Changed
 - Your decision about a change stands directly under its pictures. After going back, the map returns to where it was.
 - Error messages on the map have a solid background.
+- **Find changes** is about three times faster with the same results: 49 instead of 162 seconds for a 6 x 6 km area at Pune, 2021 to 2026, on 4 cores. Radar images are read while the optical ones load, no band is read twice, and storing changes and pictures takes less work.
 
 ## Repository preparation (no change of functions)
 

@@ -76,7 +76,7 @@ def series(geometry: dict, dates: list[date], *, catalog: SarCatalog | None = No
         if anchor is None or anchor.track in seen:
             continue
         seen.add(anchor.track)
-        with ThreadPoolExecutor(3) as pool:
+        with ThreadPoolExecutor(min(6, len(dates))) as pool:
             found = list(pool.map(lambda d: pick_scenes(cat.same_track(anchor, geometry, d - timedelta(days=36), d + timedelta(days=36)), d, looks), dates))
         groups = [{"date": d.isoformat(), "scenes": sc} for d, sc in zip(dates, found) if sc]
         res = {"track": anchor.track, "groups": groups, "missing": [d.isoformat() for d, sc in zip(dates, found) if not sc]}

@@ -13,6 +13,7 @@ from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from pathlib import Path
 import re
+import threading
 from typing import Any
 import xml.etree.ElementTree as ET
 
@@ -23,6 +24,8 @@ from .raster_analysis import Grid
 
 BUCKET_URL = "https://sentinel-s1-l1c.s3.amazonaws.com"
 REPEAT_DAYS = 12  # one satellite repeats its track every 12 days
+PASS_HOURS = 2.0  # below 60 degrees latitude every pass is within this many hours of 06:00 or 18:00 local solar time
+                  # (at most 1.44 h in the 2,280 products of 18 Jan 2021, 20 Jun 2024 and 3 Nov 2026)
 
 
 @dataclass
@@ -67,6 +70,23 @@ def relative_orbit(platform: str, absolute: int, day: str = "") -> int:
     return (absolute - offset) % 175 + 1
 
 
+def _start_seconds(path: str) -> int:
+    t = path.rsplit("/", 1)[-1].split("_")[4][9:15]
+    return int(t[:2]) * 3600 + int(t[2:4]) * 60 + int(t[4:6])
+
+
+def can_pass(path: str, geometry: dict) -> bool:
+    """False when a product was taken at a time of day at which Sentinel-1 never passes this place. The bucket lists the whole
+    world, so this saves reading the details of about two thirds of a day's products."""
+    from .geo import roi_bounds
+
+    w, s, e, n = roi_bounds(geometry)
+    if max(abs(s), abs(n)) >= 60:
+        return True
+    ut = _start_seconds(path) / 3600
+    return any(min(abs(h - 6), abs(h - 18)) <= PASS_HOURS for h in ((ut + lon / 15) % 24 for lon in (w, e)))
+
+
 def join_frames(scenes: list[SarScene], geometry: dict) -> list[SarScene]:
     """Add one joined scene per satellite pass whose single frames each cover only part of the area.
 
@@ -93,6 +113,7 @@ class SarCatalog:
     def __init__(self, session: Any | None = None):
         self.s = session or _session()
         self._days: dict[date, list[str]] = {}
+        self._infos: dict[str, dict | None] = {}     # product details never change, and nearby dates ask for the same ones
 
     def list_day(self, d: date) -> list[str]:
         if d not in self._days:
@@ -114,8 +135,12 @@ class SarCatalog:
             token = m.group(1)
 
     def info(self, path: str) -> dict | None:
-        r = self.s.get(f"{BUCKET_URL}/{path}/productInfo.json", timeout=60)
-        return r.json() if r.ok else None
+        if path not in self._infos:
+            r = self.s.get(f"{BUCKET_URL}/{path}/productInfo.json", timeout=60)
+            if not r.ok:
+                return None
+            self._infos[path] = {k: v for k, v in r.json().items() if k in ("footprint", "absoluteOrbitNumber")}
+        return self._infos[path]
 
     def _scene(self, path: str, geometry: dict) -> SarScene | None:
         info = self.info(path)
@@ -138,18 +163,21 @@ class SarCatalog:
     def scenes_on(self, d: date, geometry: dict, near_time: str | None = None) -> list[SarScene]:
         paths = self.list_day(d)
         if near_time:
-            sec = lambda t: int(t[:2]) * 3600 + int(t[2:4]) * 60 + int(t[4:6])
-            paths = [p for p in paths if abs(sec(p.rsplit("/", 1)[-1].split("_")[4][9:15]) - sec(near_time)) <= 100]
+            near = int(near_time[:2]) * 3600 + int(near_time[2:4]) * 60 + int(near_time[4:6])
+            paths = [p for p in paths if abs(_start_seconds(p) - near) <= 100]
+        else:
+            paths = [p for p in paths if can_pass(p, geometry)]
         with ThreadPoolExecutor(24) as pool:
             return join_frames([s for s in pool.map(lambda p: self._scene(p, geometry), paths) if s], geometry)
 
     def find_anchor(self, geometry: dict, around: date, min_coverage: float = 99.0, direction: str | None = None) -> SarScene | None:
         """First scene of a track that covers the whole ROI, searching one repeat cycle from `around`."""
-        for i in range(REPEAT_DAYS):
-            good = [s for s in self.scenes_on(around + timedelta(days=i), geometry)
-                    if s.coverage_pct >= min_coverage and (direction is None or s.direction == direction)]
-            if good:
-                return max(good, key=lambda s: s.coverage_pct)
+        with ThreadPoolExecutor(3) as pool:
+            for i in range(0, REPEAT_DAYS, 3):       # three days at a time; the earliest day with a full scene still wins
+                for day in pool.map(lambda k: self.scenes_on(around + timedelta(days=k), geometry), range(i, i + 3)):
+                    good = [s for s in day if s.coverage_pct >= min_coverage and (direction is None or s.direction == direction)]
+                    if good:
+                        return max(good, key=lambda s: s.coverage_pct)
         return None
 
     def same_track(self, anchor: SarScene, geometry: dict, start: date, end: date, min_coverage: float = 99.0,
@@ -198,8 +226,22 @@ def geoid_undulation(lon: float, lat: float) -> float:
         return float(next(src.sample([(lon, lat)]))[0])
 
 
+_DEM_LOCK = threading.Lock()
+_DEM_LAST: dict[tuple, np.ndarray] = {}
+
+
 def dem_on_grid(grid: Grid) -> np.ndarray:
-    """Copernicus DEM on the analysis grid (sea and missing tiles = 0 m)."""
+    """Copernicus DEM on the analysis grid (sea and missing tiles = 0 m). The last grid is kept: every date of a run needs it."""
+    key = (str(grid.crs), tuple(grid.transform), grid.width, grid.height)
+    with _DEM_LOCK:
+        if key not in _DEM_LAST:
+            dem = _read_dem(grid)
+            _DEM_LAST.clear()
+            _DEM_LAST[key] = dem
+        return _DEM_LAST[key]
+
+
+def _read_dem(grid: Grid) -> np.ndarray:
     from .raster_analysis import read_band
 
     w, s, e, n = grid.wgs84_bounds()

@@ -62,13 +62,14 @@ def load_observation(
     roi_geometry: dict,
     item_loader: Callable[[Observation], Any] | None = None,
     same_day_loader: Callable[[Observation], list] | None = None,
+    keep_bands: bool = False,
 ) -> dict:
     """Load one observation (mosaicking same-day tiles when present) onto the analysis grid."""
     if item_loader is None:
         from .stac_service import observation_to_item as item_loader  # noqa: N813
     if same_day_loader is None:
         from .stac_service import same_day_items as same_day_loader  # noqa: N813
-    scene = load_scene(item_loader(obs), grid, profile, indices, roi_geometry)
+    scene = load_scene(item_loader(obs), grid, profile, indices, roi_geometry, keep_bands)
     extra = same_day_loader(obs) if obs.raw.get("_terramind_same_day") else []
     for item in extra:
         scene = _merge_same_day(scene, load_scene(item, grid, profile, indices, roi_geometry))
@@ -104,6 +105,7 @@ def load_sequence(
     item_loader: Callable[[Observation], Any] | None = None,
     same_day_loader: Callable[[Observation], list] | None = None,
     progress: Callable[[int, int, str], None] | None = None,
+    keep_bands: bool = False,
 ) -> dict[str, Any]:
     """Load observations concurrently. Observations whose ROI clear fraction is below
     `min_clear_fraction` are kept in the log but excluded from comparisons."""
@@ -112,7 +114,7 @@ def load_sequence(
     done = 0
     with ThreadPoolExecutor(max_workers=max_workers) as pool:
         futures = {
-            pool.submit(_load_with_retry, o, grid, profile, indices, roi_geometry, item_loader, same_day_loader): o
+            pool.submit(_load_with_retry, o, grid, profile, indices, roi_geometry, item_loader, same_day_loader, keep_bands): o
             for o in observations
         }
         for fut in as_completed(futures):

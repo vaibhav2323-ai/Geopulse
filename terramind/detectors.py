@@ -2,6 +2,7 @@
 grid, dates and area, so that every detection reaches the same Change Event Engine."""
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date
 import logging
 from typing import Any, Callable
@@ -25,7 +26,8 @@ def _entry(before: str, after: str, res: dict, key: str) -> dict:
 
 
 def run_cnn(pairs: list[tuple[Observation, Observation]], grid: Grid, profile: SensorProfile, geometry: dict, *, item_loader=None,
-            say: Callable[[str], None] = lambda m: None) -> dict[str, Any]:
+            say: Callable[[str], None] = lambda m: None, stacks: dict | None = None) -> dict[str, Any]:
+    """`stacks`: bands that were already read for these observations (item id -> (reflectance, clear)); missing ones are read."""
     from . import learned_change as lc
 
     if not profile.key.startswith("sentinel-2"):
@@ -36,7 +38,7 @@ def run_cnn(pairs: list[tuple[Observation, Observation]], grid: Grid, profile: S
         lc.load_models()
     except lc.ModelUnavailable as exc:
         return {"status": "not_available", "reason": str(exc), "pairs": []}
-    out, errors, stacks = [], [], {}
+    out, errors, stacks = [], [], {} if stacks is None else stacks
     for i, (b, a) in enumerate(pairs):
         say(f"Neural network: {b.date} against {a.date} ({i + 1}/{len(pairs)})")
         try:
@@ -44,14 +46,15 @@ def run_cnn(pairs: list[tuple[Observation, Observation]], grid: Grid, profile: S
         except Exception as exc:  # one unreadable image must not lose the other pairs; it is reported
             log.warning("CNN pair %s-%s failed: %s", b.date, a.date, exc)
             errors.append(f"{b.date} to {a.date}: {type(exc).__name__}: {str(exc)[:200]}")
-        for k in [k for k in stacks if k != a.item_id]:
+        later = {o.item_id for p in pairs[i + 1:] for o in p}
+        for k in [k for k in stacks if k not in later]:
             del stacks[k]
     return {"status": "ok" if out else "failed", "detector": lc.DETECTOR, "pairs": out, "errors": errors,
             "reason": None if out else "; ".join(errors)}
 
 
 def run_sar(dates: list[str], grid: Grid, geometry: dict, *, catalog=None, threshold_db: float | None = None, first_last: bool = False,
-            say: Callable[[str], None] = lambda m: None) -> dict[str, Any]:
+            say: Callable[[str], None] = lambda m: None, composites: dict | None = None) -> dict[str, Any]:
     from . import sar_analysis as sa
 
     if grid.resolution_m > SAR_MAX_CELL_M:
@@ -65,7 +68,8 @@ def run_sar(dates: list[str], grid: Grid, geometry: dict, *, catalog=None, thres
     if len(groups) < 2:
         return {"status": "not_available", "reason": f"radar scenes were found for only {len(groups)} of {len(dates)} dates", "pairs": [], "missing": ser["missing"]}
     steps = [(groups[0], groups[-1])] if first_last else list(zip(groups, groups[1:]))
-    out, errors, comps = [], [], {}
+    out, errors, comps = [], [], {} if composites is None else composites
+    _read_composites([g["scenes"] for g in ([groups[0], groups[-1]] if first_last else groups)], grid, comps, say)
     kw = {} if threshold_db is None else {"threshold_db": threshold_db}
     for i, (b, a) in enumerate(steps):
         say(f"Radar: {b['date']} against {a['date']} ({i + 1}/{len(steps)})")
@@ -80,6 +84,23 @@ def run_sar(dates: list[str], grid: Grid, geometry: dict, *, catalog=None, thres
             "scenes": scenes, "levels": {d: c for d, c in levels.items() if c}, "reason": None if out else "; ".join(errors)}
 
 
+def _read_composites(groups: list[list], grid: Grid, comps: dict, say: Callable[[str], None]) -> None:
+    """Read the radar images of several dates at the same time. A date that fails is left out here; its pair tries again and reports it."""
+    from . import sar_analysis as sa
+
+    todo = {k: g for g in groups if (k := tuple(s.product_id for s in g)) not in comps}
+    say(f"Reading radar images of {len(todo)} dates")
+    with ThreadPoolExecutor(3) as pool:
+        jobs = {pool.submit(sa.composite, g, grid): k for k, g in todo.items()}
+        try:
+            for n, f in enumerate(as_completed(jobs), 1):
+                if f.exception() is None:
+                    comps[jobs[f]] = f.result()
+                say(f"Read radar images of {n} of {len(todo)} dates")
+        finally:
+            pool.shutdown(wait=False, cancel_futures=True)
+
+
 def update_series(event: dict, dated_layers: dict[str, list[tuple[str, np.ndarray, np.ndarray]]], grid: Grid, min_pixels: int = 3) -> None:
     """Mean of every index inside the event outline per date, merged with what earlier runs stored.
     `dated_layers`: name -> [(date, values, valid)]."""
@@ -89,11 +110,16 @@ def update_series(event: dict, dated_layers: dict[str, list[tuple[str, np.ndarra
     total = int(inside.sum())
     if total < min_pixels:
         return
+    # Only the few cells around the outline are looked at; the whole grid once per event and date took most of the time here.
+    rows_, cols_ = np.flatnonzero(inside.any(1)), np.flatnonzero(inside.any(0))
+    box = np.s_[rows_[0]:rows_[-1] + 1, cols_[0]:cols_[-1] + 1]
+    inside = inside[box]
     store = event.setdefault("observation_series", {})
     for name, layers in dated_layers.items():
         rows = {r["date"]: r for r in store.get(name, [])}
         for d, values, valid in layers:
-            m = inside & valid & np.isfinite(values)
+            values = values[box]
+            m = inside & valid[box] & np.isfinite(values)
             n = int(m.sum())
             if n >= min_pixels and n >= 0.5 * total:
                 v = values[m]

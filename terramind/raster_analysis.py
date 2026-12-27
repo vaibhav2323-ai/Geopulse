@@ -6,6 +6,7 @@ call signatures (`make_grid`, `load_scene`, `compare_scenes`) keep working.
 """
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 import math
 from typing import Any, Iterable
@@ -174,6 +175,7 @@ def load_scene(
     profile: SensorProfile = SENTINEL2_L2A,
     indices: Iterable[str] = ("ndvi",),
     roi_geometry: dict | None = None,
+    keep_bands: bool = False,
 ) -> dict:
     """Read the bands needed for `indices` plus RGB, apply the quality mask and compute indices.
 
@@ -188,8 +190,11 @@ def load_scene(
         needed_roles.add("nir")
     for name in requested:
         needed_roles.update(INDEX_DEFINITIONS[name]["bands"])
-    bands = {role: read_reflectance(item, role, grid, profile) for role in sorted(needed_roles)}
-    clear, mask_available = clear_mask(item, grid, profile)
+    roles = sorted(needed_roles)
+    with ThreadPoolExecutor(4) as pool:      # most of the time is spent waiting for the archive
+        mask = pool.submit(clear_mask, item, grid, profile)
+        bands = dict(zip(roles, pool.map(lambda role: read_reflectance(item, role, grid, profile), roles)))
+        clear, mask_available = mask.result()
     inside = roi_mask(roi_geometry, grid) if roi_geometry else np.ones((grid.height, grid.width), dtype=bool)
 
     data_ok = np.ones_like(clear)
@@ -227,6 +232,8 @@ def load_scene(
         "mask_available": mask_available,
         "index_stats": stats,
     }
+    if keep_bands:
+        result["bands"], result["clear"] = bands, clear
     if "ndvi" in index_arrays:
         result["ndvi"] = index_arrays["ndvi"]
     return result

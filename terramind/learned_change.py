@@ -76,6 +76,15 @@ def read_stack(item: Any, grid: Grid, profile: SensorProfile, roi_geometry: dict
     return np.clip(x, 0, 2), clear & np.isfinite(x).all(0) & inside
 
 
+def stack_from_scene(scene: dict) -> tuple[np.ndarray, np.ndarray] | None:
+    """The same arrays as `read_stack`, from the bands `load_scene(keep_bands=True)` has already read. None = a band is missing."""
+    bands = scene.get("bands") or {}
+    if any(r not in bands for r in BANDS):
+        return None
+    x = np.stack([bands[r] for r in BANDS])
+    return np.clip(x, 0, 2), scene["clear"] & np.isfinite(x).all(0) & scene["inside"]
+
+
 def detect(before: Observation, after: Observation, grid: Grid, profile: SensorProfile, roi_geometry: dict, *,
            threshold: float | None = None, min_pixels: int = 4, max_detections: int = MAX_PATCHES, item_loader=None, stacks: dict | None = None) -> dict:
     """Score map and detections for one pair of observations."""

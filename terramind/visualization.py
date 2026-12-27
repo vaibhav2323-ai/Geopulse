@@ -19,7 +19,7 @@ def png_bytes(arr: np.ndarray) -> bytes:
     from PIL import Image
 
     buf = BytesIO()
-    Image.fromarray(arr).save(buf, format="PNG", optimize=True)
+    Image.fromarray(arr).save(buf, format="PNG", compress_level=4)      # same pixels; `optimize=True` took seven times as long for files 3 % smaller
     return buf.getvalue()
 
 
