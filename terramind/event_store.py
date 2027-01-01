@@ -251,6 +251,13 @@ def get_change_event(event_id: str, with_history: bool = True) -> dict | None:
     return doc
 
 
+def get_change_events(ids: list[str]) -> dict[str, dict]:
+    """Many events in one query, without their history."""
+    with _connect() as conn:
+        rows = conn.execute("SELECT event_id, doc_json FROM tm_events WHERE event_id IN (SELECT value FROM json_each(?))", (json.dumps(ids),)).fetchall()
+    return {r["event_id"]: json.loads(r["doc_json"]) | {"history": []} for r in rows}
+
+
 def _event_filters(roi_id, state, include_resolved, bbox, category=None, review_status=None, run_id=None):
     sql = " WHERE 1=1"
     args: list = []

@@ -8,7 +8,7 @@ from fastapi import APIRouter, Query, Request, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, model_validator
 
-from terramind import accounts, imagery, intelligence, maptiles, sites
+from terramind import accounts, imagery, intelligence, maptiles, memo, sites
 
 from . import auth, schemas
 from .errors import ApiError
@@ -88,10 +88,14 @@ def find_sites(body: FindSites) -> dict[str, Any]:
 @router.get("/events/{event_id}/profile", tags=["events"])
 def event_profile(event_id: str) -> dict[str, Any]:
     """Rank with its parts, course over time, connected and similar events, reports that name the event."""
-    d = intelligence.describe(event_id)
+    def make():
+        d = intelligence.describe(event_id)
+        return d and d | {"site": sites.of_event(event_id)}
+
+    d = memo.remember("event profile", (event_id,), make)
     if d is None:
         raise ApiError(404, "not_found", f"Event {event_id} not found")
-    return d | {"site": sites.of_event(event_id)}
+    return d
 
 
 Sensor = Literal["optical", "radar"]

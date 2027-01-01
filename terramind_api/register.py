@@ -9,7 +9,7 @@ from typing import Any, Iterator, Literal
 from fastapi import APIRouter, Query, Response
 from fastapi.responses import StreamingResponse
 
-from terramind import analytics, event_store, projects
+from terramind import analytics, event_store, memo, projects
 from terramind.intelligence import PLAIN
 
 from .results import event_summary
@@ -68,10 +68,15 @@ def _docs(w: str, a: list, history: bool = False) -> Iterator[dict]:
     while True:
         with event_store._connect() as c:
             rows = c.execute(f"SELECT t.last_observed_at d, t.event_id, t.doc_json FROM tm_events t WHERE {w} AND (COALESCE(t.last_observed_at, ''), t.event_id) < (?, ?) ORDER BY COALESCE(t.last_observed_at, '') DESC, t.event_id DESC LIMIT 500", (*a, *last)).fetchall()
+        past: dict[str, list] = {}
+        if history and rows:
+            with event_store._connect() as c:
+                for h in c.execute("SELECT event_id, at, action, actor, details_json FROM tm_event_history WHERE event_id IN (SELECT value FROM json_each(?)) ORDER BY id", (json.dumps([r["event_id"] for r in rows]),)):
+                    past.setdefault(h["event_id"], []).append({"at": h["at"], "action": h["action"], "actor": h["actor"], "details": json.loads(h["details_json"])})
         for r in rows:
             d = json.loads(r["doc_json"])
             if history:
-                d["history"] = event_store.get_event_history(r["event_id"])
+                d["history"] = past.get(r["event_id"], [])
             yield d
         if len(rows) < 500:
             return
@@ -133,15 +138,20 @@ def _in_project(chunks: Iterator[str]) -> Iterator[str]:
 
     def pieces():
         while True:
-            with projects.use(pid):
-                piece = next(chunks, None)
-            if piece is None:
+            with projects.use(pid):     # many small pieces are sent together
+                got, size = [], 0
+                for piece in chunks:
+                    got.append(piece)
+                    size += len(piece)
+                    if size > 200_000:
+                        break
+            if not got:
                 return
-            yield piece
+            yield "".join(got)
     return pieces()
 
 
 @router.get("/overview", tags=["events"])
 def overview() -> dict[str, Any]:
     """Totals, kinds, years, areas, recent changes, checks, analyses and predictions of the active project, counted now."""
-    return analytics.overview()
+    return memo.remember("overview", (), analytics.overview)

@@ -30,9 +30,12 @@ def land():
     return shape(json.loads((DATA / "land_50m.geojson").read_text(encoding="utf-8"))["geometry"])
 
 
-@lru_cache(maxsize=1)
-def _land_prepared():
-    return prep(land().buffer(0.05))
+NEAR_LAND = 0.05      # degrees: a tile this close to a coast is kept, because the coastline is coarse
+
+
+def _land_near(w: float, s: float, e: float, n: float):
+    """Land around one area. Widening the coasts of the whole world took many seconds and was needed for a few tiles only."""
+    return prep(land().intersection(box(w - 0.2, s - 0.2, e + 0.2, n + 0.2)).buffer(NEAR_LAND))
 
 
 def plan_tiles(geometry: dict, tile_km: float = 20.0, max_tiles: int = MAX_TILES, skip_sea: bool = True) -> dict:
@@ -43,6 +46,7 @@ def plan_tiles(geometry: dict, tile_km: float = 20.0, max_tiles: int = MAX_TILES
     if rows * math.ceil((e - w) * 111.32 * 0.2 / tile_km + 1) > 200_000:
         raise ValueError("The area is too large for this tile size. Use larger tiles.")
     pg, tiles, sea = prep(g), [], 0
+    near_land = _land_near(w, s, e, n) if skip_sea else None
     for r in range(rows):
         y0 = s + r * (n - s) / rows
         y1 = s + (r + 1) * (n - s) / rows
@@ -56,11 +60,11 @@ def plan_tiles(geometry: dict, tile_km: float = 20.0, max_tiles: int = MAX_TILES
             polys = [p for p in getattr(part, "geoms", [part]) if p.geom_type == "Polygon" and p.area > 1e-9]
             if not polys:
                 continue
-            if skip_sea and not _land_prepared().intersects(b):
+            if near_land is not None and not near_land.intersects(b):
                 sea += 1
                 continue
             geom = _to_plain(mapping(unary_union(polys)))
             tiles.append({"row": r, "col": c, "geometry": geom, "area_km2": round(area_km2(geom), 2)})
-    if len(tiles) > max_tiles:
-        raise ValueError(f"This area needs {len(tiles)} tiles of {tile_km:.0f} km; the limit is {max_tiles}. Use larger tiles or a smaller area.")
+            if len(tiles) > max_tiles:
+                raise ValueError(f"This area needs more than {max_tiles} tiles of {tile_km:.0f} km. Use larger tiles or a smaller area.")
     return {"tiles": tiles, "rows": rows, "tile_km": tile_km, "sea_tiles_skipped": sea, "area_km2": round(sum(t["area_km2"] for t in tiles), 1)}

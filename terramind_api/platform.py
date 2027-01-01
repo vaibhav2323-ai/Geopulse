@@ -10,7 +10,7 @@ from typing import Any, Literal
 from fastapi import APIRouter, Query, Request, Response
 from pydantic import BaseModel, Field, field_validator
 
-from terramind import __version__, accounts, automation, event_store, gazetteer, llm, monitoring, projects, rag, tiling
+from terramind import __version__, accounts, automation, event_store, gazetteer, llm, memo, monitoring, projects, rag, tiling
 from terramind.detectors import CNN_MAX_CELL_M
 from terramind.geo import ROIError, area_km2, bbox_to_polygon, normalize_geometry
 from terramind.sensors import get_profile
@@ -590,12 +590,12 @@ def _scheduler() -> dict:
 
 @router.get("/system/status", tags=["system"])
 def system_status():
-    """Live state of every part. Each value is measured now, not assumed."""
+    """Live state of every part. Each value is measured, not assumed: the file check of the database at most every five minutes, the rest now."""
     from terramind import learned_change
 
     t = time.perf_counter()
     with event_store._connect() as c:
-        ok = c.execute("PRAGMA quick_check(1)").fetchone()[0] == "ok"
+        ok = memo.remember("database check", (str(event_store.db_path()),), lambda: c.execute("PRAGMA quick_check(1)").fetchone()[0] == "ok", seconds=300, depends=False)
         version = c.execute("SELECT value FROM tm_meta WHERE key='db_schema_version'").fetchone()[0]
         events = c.execute("SELECT COUNT(*) FROM tm_events").fetchone()[0]
         perf = c.execute("SELECT kind, COUNT(*) n, SUM(status='failed') failed, AVG((julianday(finished_at)-julianday(created_at))*86400) s FROM tm_jobs "
@@ -607,7 +607,7 @@ def system_status():
             "disk": {"free_gb": round(d.free / 1e9, 1), "used_pct": round(100 * d.used / d.total, 1)}, "jobs": event_store.job_counts(),
             "job_times_7d": [{"kind": r["kind"], "finished": r["n"], "failed": r["failed"], "mean_seconds": round(r["s"] or 0, 1)} for r in perf],
             "workers": [{"name": r["worker"], "heartbeat_at": r["h"], "running": r["n"]} for r in workers], "embedded_worker": RUNNER.embedded, "scheduler": _scheduler(),
-            "ai_models": llm.status(), "cnn_weights": learned_change.installed(), "search_index": rag.stats(), "requests": METRICS.snapshot()}
+            "ai_models": memo.remember("ai status", (), llm.status, seconds=10, depends=False), "cnn_weights": learned_change.installed(), "search_index": rag.stats(), "requests": METRICS.snapshot()}
 
 
 class Metrics:

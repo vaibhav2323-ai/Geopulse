@@ -28,7 +28,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from terramind import EVENT_SCHEMA_VERSION, __version__, accounts, event_engine, event_store, projects
+from terramind import EVENT_SCHEMA_VERSION, __version__, accounts, event_engine, event_store, memo, projects
 from terramind import copernicus_service as cdse
 from terramind.config import PROJECT_ROOT, get_settings
 from terramind.event_engine import EventError
@@ -432,7 +432,8 @@ def investigation_results(inv_id: str):
     m["export_base_url"] = f"{base}/exports/"
     if m.get("kind") in ("landcover", "prediction"):
         return m
-    m["events"] = [event_summary(e) for e in (event_store.get_change_event(x["event_id"], with_history=False) for x in m["events"]) if e] or m["events"]
+    now = event_store.get_change_events([x["event_id"] for x in m["events"]])
+    m["events"] = [event_summary(now[x["event_id"]]) for x in m["events"] if x["event_id"] in now] or m["events"]
     return m
 
 
@@ -547,19 +548,33 @@ def _run_card(j: dict, m: dict) -> dict:
                    "events_created": o["events_created"], "area_ha": s["roi_area_ha"]}
 
 
-@app.get("/api/regions/summary", tags=["reports"])
-def regions_summary(limit: int = Query(500, ge=1, le=5000)):
-    """Region dashboard: for every area name, the latest succeeded investigation of each analysis type and data source."""
+_cards: dict[tuple, dict] = {}
+
+
+def _card_of(j: dict) -> dict | None:
+    """Result files are large and never change after the analysis, so each one is read once."""
+    p = storage.run_dir(j["job_id"]) / "manifest.json"
+    try:
+        key = (str(p), p.stat().st_mtime_ns)
+        if key not in _cards:
+            if len(_cards) > 5000:
+                _cards.clear()
+            _cards[key] = _run_card(j, storage.read_json(p))
+        return _cards[key]
+    except FileNotFoundError:
+        return None
+    except Exception:
+        log.exception("The results of %s cannot be read and are missing from the region summary", j["job_id"])
+        return None
+
+
+def _regions(limit: int) -> list[dict]:
     regions: dict[str, dict] = {}
     for j in event_store.list_jobs("investigation", limit=limit):
         if j["status"] != "succeeded":
             continue
-        p = storage.run_dir(j["job_id"]) / "manifest.json"
-        if not p.exists():
-            continue
-        try:
-            card = _run_card(j, storage.read_json(p))
-        except Exception:
+        card = _card_of(j)
+        if card is None:
             continue
         name = j["params"].get("roi_name") or "Unnamed area"
         reg = regions.setdefault(name, {"name": name, "latest": {}, "investigations": 0,
@@ -568,7 +583,13 @@ def regions_summary(limit: int = Query(500, ge=1, le=5000)):
         key = f"{card['analysis_type']}|{card['source']}"
         if key not in reg["latest"]:  # list_jobs is newest first
             reg["latest"][key] = card
-    out = [r | {"latest": list(r["latest"].values())} for r in regions.values()]
+    return [r | {"latest": list(r["latest"].values())} for r in regions.values()]
+
+
+@app.get("/api/regions/summary", tags=["reports"])
+def regions_summary(limit: int = Query(500, ge=1, le=5000)):
+    """Region dashboard: for every area name, the latest succeeded investigation of each analysis type and data source."""
+    out = memo.remember("region summary", (limit,), lambda: _regions(limit))
     return {"regions": sorted(out, key=lambda r: r["name"]),
             "comparison_rules": [
                 "Only results with the same analysis type and the same data source (same pixel size) are placed side by side.",
