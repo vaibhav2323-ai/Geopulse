@@ -42,7 +42,7 @@ export default function Regions() {
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         {data.regions.map((r) => (
           <Section key={r.name} title={r.name} description={`${r.investigations} finished investigation(s)`}>
-            <table className="data">
+            <div className="overflow-x-auto"><table className="data">
               <thead><tr><th>Analysis</th><th>Source</th><th>Period</th><th className="text-right">Images</th><th className="text-right">Changed</th><th /></tr></thead>
               <tbody>
                 {r.latest.map((c) => (
@@ -56,7 +56,7 @@ export default function Regions() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           </Section>
         ))}
       </div>

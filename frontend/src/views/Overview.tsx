@@ -75,7 +75,7 @@ export default function Overview() {
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
         <div className="panel relative h-[460px] overflow-hidden">
-          <ExploreMap query={query} version={0} basemap={basemap} draw="none" onDrawn={NOTHING} onEvent={(id) => router.push(`/?event=${id}`)} onView={NOTHING} onEmpty={NOTHING} start={START} fit={fit} area={null} selected={null} pictures={null} swipe="after" predictions={NONE} boxes={NONE} panel={false} hideEvents={false} sites={null} hovered={null} />
+          <ExploreMap query={query} version={0} basemap={basemap} draw="none" onDrawn={NOTHING} onEvent={(id) => router.push(`/?event=${id}`)} onView={NOTHING} onEmpty={NOTHING} start={START} fit={fit} area={null} selected={null} pictures={null} swipe="after" predictions={NONE} boxes={NONE} panel={false} hideEvents={false} sites={null} hovered={null} bare />
           <div className="absolute right-3 top-3"><Segmented label="Background" value={basemap} onChange={setBasemap} options={[{ key: "map", label: "Map" }, { key: "satellite", label: "Satellite" }]} /></div>
         </div>
         <section className="panel flex h-[460px] flex-col">

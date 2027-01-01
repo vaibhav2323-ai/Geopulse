@@ -189,7 +189,7 @@ export function Facts({ rows, cols = 2 }: { rows: { label: ReactNode; value: Rea
             {r.label}
             {r.term && <Info term={r.term} />}
           </dt>
-          <dd className="num text-right text-[13.5px] font-medium text-ink">
+          <dd className="num min-w-0 text-right text-[13.5px] font-medium text-ink [&_span]:whitespace-normal">
             {r.value}
             {r.hint && <div className="caption font-normal">{r.hint}</div>}
           </dd>

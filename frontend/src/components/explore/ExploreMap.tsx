@@ -23,6 +23,7 @@ type Props = {
   start: { lon: number; lat: number; zoom: number }; fit: Fit | null; area: Geometry | null; selected: { id: string; geometry: Geometry | null } | null;
   pictures: MapPictures | null; swipe: Swipe; predictions: Prediction[]; boxes: { name: string; bbox: Bbox }[]; panel: boolean; hideEvents: boolean;
   /** The numbered places. Null shows every change instead. */ sites: Site[] | null; hovered: string | null;
+  /** The map stands alone, without search, tools and year bar on it. */ bare?: boolean;
 };
 
 const color = ["match", ["get", "family"], ...FAMILIES.flatMap((f) => [f.key, f.color]), "#66717f"] as unknown as maplibregl.ExpressionSpecification;
@@ -307,7 +308,7 @@ export default function ExploreMap(p: Props) {
           <div className="absolute left-1/2 top-1/2 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-line-strong bg-white text-[13px] text-ink" aria-hidden>⇄</div>
         </div>
       </>}
-      {noBase && <div role="status" className="pointer-events-none absolute bottom-[84px] left-3 z-10 rounded-[4px] bg-white/95 px-2 py-1 text-[12px] text-ink-2 max-md:hidden">The background map cannot be reached. Changes are shown without it.</div>}
+      {noBase && <div role="status" className={`pointer-events-none absolute left-3 z-10 ${p.bare ? "bottom-[84px]" : "top-[136px]"} rounded-[4px] bg-white/95 px-2 py-1 text-[12px] text-ink-2 max-md:hidden`}>The background map cannot be reached. Changes are shown without it.</div>}
       {tip && <div className="pointer-events-none absolute z-20 max-w-60 rounded-[4px] bg-ink px-2 py-1 text-[12px] text-white" style={{ left: tip.x + 12, top: tip.y + 12 }}>{tip.text}</div>}
       {p.draw !== "none" && <div className="absolute left-1/2 top-28 z-20 flex -translate-x-1/2 items-center gap-2 rounded-[4px] bg-ink px-3 py-1.5 text-[13px] text-white md:top-4">
         {p.draw === "rectangle" ? (count ? "Click the opposite corner" : "Click one corner of the area") : count < 3 ? "Click the corners of the area" : <><span>Click more corners, or</span><button className="rounded-[3px] bg-white px-2 py-0.5 text-ink" onClick={finish}>Finish</button></>}

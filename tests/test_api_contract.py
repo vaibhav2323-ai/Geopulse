@@ -115,6 +115,7 @@ def test_register_filters_and_sorts(filled):
     assert set(ids(region="North")) == {a, b}
     assert ids(q="construction south") == [c] and ids(q=a[:8]) == [a] and ids(q="100%") == []
     assert ids(category="vegetation_loss_signal") == [b]
+    assert set(ids(family="building")) == {a, c} and set(ids(family="building,vegetation")) == {a, b, c} and ids(family="water") == [] and ids(family="nonsense") == []
     assert ids(min_area=0.5, sort="oldest") == [a, b]
     assert ids(start="2024-01-01") == [c]
     assert api.get("/api/events", params={"sort": "nonsense"}).status_code == 422
@@ -143,6 +144,14 @@ def test_overview_counts_what_is_stored(filled):
     assert d["totals"]["events"] == 3 and d["totals"]["area_ha"] == round(sum(e["affected_area_ha"] for e in ev), 1)
     assert {r["name"]: r["events"] for r in d["regions"]} == {"North": 2, "South": 1}
     assert {y["year"]: y["events"] for y in d["years"]} == {2022: 1, 2023: 1, 2024: 1}
+    get = lambda **p: api.get("/api/overview", params=p).json()  # noqa: E731
+    north = get(region="North")
+    assert north["totals"]["events"] == 2 and [r["name"] for r in north["regions"]] == ["North"] and {a["name"] for a in north["areas"]} == {"North", "South"}
+    assert get(region="Nowhere")["totals"]["events"] == 0
+    one = get(family="building", start="2024-01-01", end="2024-12-31")
+    assert one["totals"]["events"] == 1 and [c["family"] for c in one["categories"]] == ["building"]
+    assert {y["year"] for y in one["years"]} == {2022, 2024}        # the other years stay visible, so that one can go back to them
+    assert api.get("/api/overview", params={"family": "nonsense"}).status_code == 422
 
 
 def test_priority_needs_at_least_one_weight(api):
@@ -153,7 +162,7 @@ def test_priority_needs_at_least_one_weight(api):
 def test_unexpected_errors_are_kept_for_the_administrator(api, monkeypatch):
     from terramind import analytics
 
-    monkeypatch.setattr(analytics, "overview", lambda: 1 / 0)
+    monkeypatch.setattr(analytics, "overview", lambda **_: 1 / 0)
     assert api.get("/api/overview").status_code == 500
     e = api.get("/api/admin/errors").json()[0]
     assert e["kind"] == "ZeroDivisionError" and e["path"] == "/api/overview"

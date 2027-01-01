@@ -130,6 +130,16 @@ def test_map_tiles(temp_db):
         maptiles.tile(2, 9, 0)
 
 
+def test_a_group_on_the_map_is_named_after_a_kind_only_if_most_of_it_is(temp_db):
+    add(temp_db, "A", box(10.001, 50.001), "2020-01-01", "2020-06-01")
+    add(temp_db, "B", box(10.002, 50.002), "2020-01-01", "2020-06-01", cat="radar_backscatter_increase_signal")
+    kind = lambda: mvt.decode(maptiles.tile(2, 2, 1))["events"]["features"][0]["properties"]["family"]  # noqa: E731
+    assert kind() == "mixed"
+    for i in range(3):
+        add(temp_db, f"R{i}", box(10.003 + i / 1000, 50.003), "2020-01-01", "2020-06-01", cat="radar_backscatter_increase_signal")
+    assert kind() == "radar"
+
+
 def test_position_and_distance_in_a_question(temp_db):
     assert rag.parse_point("near 19.0247° N, 73.0600° E?") == (73.06, 19.0247) and rag.parse_point("at -33.9, 18.4") == (18.4, -33.9)
     assert rag.parse_point("33.9 S, 70.6 W") == (-70.6, -33.9)
