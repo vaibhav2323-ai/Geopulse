@@ -78,6 +78,7 @@ class JobRunner:
             self._threads = [t for t in self._threads if t.is_alive()]
             if self._threads and not self._stop.is_set():
                 return
+            few_heaps()
             self._stop = threading.Event()      # threads of an earlier start that are still ending keep their own signal, and nobody mistakes them for working ones
             self._threads = [threading.Thread(target=self._loop, args=(i,), name=f"geopulse-worker-{i}", daemon=True) for i in range(self.workers)]
             self._threads.append(threading.Thread(target=self._loop, args=(self.workers, AI_KINDS), name="geopulse-worker-ai", daemon=True))
@@ -188,6 +189,15 @@ class JobRunner:
             log.info("Job %s (%s) ended after %.1f s", job_id, job["kind"], time.time() - t0)
             if job.get("parent_id"):
                 handlers.large_area_progress(job["parent_id"])
+
+
+def few_heaps() -> None:
+    """Without Docker nobody sets MALLOC_ARENA_MAX. Then the C library keeps up to eight heaps per processor core, and each holds on to memory of finished image work."""
+    if "MALLOC_ARENA_MAX" not in os.environ:
+        try:
+            ctypes.CDLL("libc.so.6").mallopt(-8, 2)     # -8 is M_ARENA_MAX
+        except (OSError, AttributeError):   # not a glibc system
+            pass
 
 
 def release_memory() -> None:

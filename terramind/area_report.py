@@ -9,7 +9,7 @@ import json
 from datetime import date, datetime, timezone
 from typing import Any, Callable
 
-from . import __version__, event_store, imagery, intelligence
+from . import __version__, event_store, imagery, intelligence, overview
 from .geo import area_km2, roi_bounds
 
 FAMILY = {"building": ("Buildings", "#d9480f"), "vegetation": ("Vegetation", "#0b7a55"), "water": ("Water", "#2f6fed"), "radar": ("Radar", "#9b2c86"), "other": ("Other", "#66717f")}
@@ -51,6 +51,7 @@ def collect(name: str, geometry: dict, start: str | None = None, end: str | None
     d = {"name": name, "geometry": geometry, "area_km2": round(area_km2(geometry), 2), "start": start, "end": end, "families": families, "coverage": intelligence.coverage(geometry),
          "total": found["total"], "area_ha": found["area_ha"], "first": found["first"], "last": found["last"], "repeated": found["repeated"], "by_category": [r | {"name": intelligence.PLAIN.get(r["category"], r["label"])} for r in found["by_category"]],
          "years": intelligence.timeline(geometry=geometry, **flt), "events": [], "prediction": None}
+    d["overview"] = overview.build(geometry, name, start, end, families) if found["total"] else None
     for e in found["events"]:
         x = intelligence.describe(e["event_id"]) or e
         d["events"].append({k: x.get(k) for k in ("event_id", "name", "label", "family", "lon", "lat", "first", "last", "area_ha", "dates", "detectors", "priority", "course", "review", "open_water")}
@@ -102,6 +103,16 @@ def _pair(frame: dict, images: list[tuple[str, list[str]]], sensor: str) -> str:
     return f'<div class="pair">{"".join(out)}</div>'
 
 
+def _before_after(event_id: str) -> str:
+    try:
+        im = imagery.for_event(event_id, "optical")
+        if len(im["images"]) > 1:
+            return _pair(im["frame"], [(o["date"], o["items"]) for o in (im["images"][0], im["images"][-1])], "optical") + (f"<p class='sub'>{html.escape(im['note'])}</p>" if im["note"] else "")
+    except (imagery.NoPicture, OSError, RuntimeError, KeyError):
+        pass
+    return ""
+
+
 def _bars(years: list[dict]) -> str:
     fam = lambda y: {f: sum(v["area_ha"] for k, v in y["by_category"].items() if intelligence.FAMILY.get(k, "other") == f) for f in FAMILY}
     data = [(y["year"], fam(y)) for y in years]
@@ -135,7 +146,19 @@ def render(d: dict[str, Any], say: Callable[[str, float], None] = lambda m, f: N
     e, c, H = html.escape, d["coverage"], []
     period = f"{_d(d['start'])} to {_d(d['end'])}" if d["start"] or d["end"] else "all stored dates"
     H.append(f"<h1>{e(d['name'])}</h1><p class='sub'>Report on land change, {_n(d['area_km2'], 1 if d['area_km2'] < 100 else 0)} km², period: {period}. Made on {_d(datetime.now(timezone.utc).isoformat())} with GeoPulse {__version__}.</p>")
-    H.append("<h2>In short</h2><ul>" + "".join(f"<li>{e(s)}</li>" for s in d["summary"]) + "</ul>")
+    o = d.get("overview")
+    if o:
+        H.append(f"<h2>In short</h2><p><strong>{e(o['headline'])}</strong></p>" + "".join(f"<p>{e(s)}</p>" for s in o["said"]) + f"<p>{e(o['checked']['text'])}</p>")
+    else:
+        H.append("<h2>In short</h2><ul>" + "".join(f"<li>{e(s)}</li>" for s in d["summary"]) + "</ul>")
+    if o and o["look_first"]:
+        H.append(f"<h2>{'Look here first' if o['important'] else 'Places you could check'}</h2>")
+        for p in o["look_first"]:
+            say(f"Reading pictures of place {p['rank']} of {len(o['look_first'])}", 0.05 + 0.08 * p["rank"])
+            H.append(f"<div class='ev'><h3>{p['rank']}. {e(p['where'] or 'In this area')}</h3><p>{e(p['what'])}</p>{_before_after(p['event_id']) if pictures else ''}<p><strong>Why it matters:</strong> {e(p['why'])}</p>"
+                     f"<p><strong>{e(p['sure'])}.</strong> {e('. '.join([*p['confidence']['for'], *p['confidence']['against']]))}.</p><p><strong>Next:</strong> {e(p['next'])}</p></div>")
+        if o["together"]:
+            H.append("<h2>What belongs together</h2><ul>" + "".join(f"<li>{e(t['text'])} {e(t['why'])}</li>" for t in o["together"]) + "</ul>")
     if pictures and c["runs"]:
         try:
             say("Reading pictures of the whole area", 0.15)
@@ -148,18 +171,11 @@ def render(d: dict[str, Any], say: Callable[[str, float], None] = lambda m, f: N
     if d["years"]:
         H.append("<h2>Changed area per year, in hectares</h2>" + _bars(d["years"]) + f"<p class='sub'>Images were compared for {', '.join(map(str, c['years']))}. A year without images is not a year without change.</p>")
         H.append("<h2>Kinds of change</h2><table><tr><th>Kind</th><th>How it was found</th><th class='r'>Places</th><th class='r'>Area</th></tr>" + "".join(f"<tr><td>{e(r['name'])}</td><td>{e(r['label'])}</td><td class='r'>{_n(r['events'])}</td><td class='r'>{_ha(r['area_ha'])}</td></tr>" for r in d["by_category"]) + "</table>")
-    if d["events"]:
+    if d["events"] and not (o and o["look_first"]):
         H.append("<h2>The most important changes</h2>")
         for i, x in enumerate(d["events"], 1):
             say(f"Reading pictures of change {i} of {len(d['events'])}", 0.25 + 0.6 * i / len(d["events"]))
-            pic = ""
-            if pictures:
-                try:
-                    im = imagery.for_event(x["event_id"], "optical")
-                    if len(im["images"]) > 1:
-                        pic = _pair(im["frame"], [(o["date"], o["items"]) for o in (im["images"][0], im["images"][-1])], "optical") + (f"<p class='sub'>{e(im['note'])}</p>" if im["note"] else "")
-                except (imagery.NoPicture, OSError, RuntimeError, KeyError):
-                    pic = ""
+            pic = _before_after(x["event_id"]) if pictures else ""
             H.append(f"<div class='ev'><h3>{i}. {e(x['name'])}, {_ha(x['area_ha'])}</h3><p>{e(x['course'])} First seen {_d(x['first'])}, last seen {_d(x['last'])}. Found by {x['detectors']} method{'s' if x['detectors'] != 1 else ''} on {x['dates']} date{'s' if x['dates'] != 1 else ''}."
                      + (f" {x['related']} other change{'s' if x['related'] != 1 else ''} within 500 m." if x["related"] else "") + (" It lies on open water, where waves can look like change." if x["open_water"] else "")
                      + f"</p>{pic}<p class='sub'>{x['event_id']}, {x['lat']}, {x['lon']}. Priority {x['priority']:.0f} of 100. Review: {e((x['review'] or 'pending').replace('_', ' '))}.</p></div>")
@@ -168,6 +184,8 @@ def render(d: dict[str, Any], say: Callable[[str, float], None] = lambda m, f: N
         H.append(f"<h2>What may come next</h2><div class='pred'><p><strong>Prediction, not an observation.</strong> Built-up land in {e(p['name'] or '')}, from yearly land-cover maps {p['history'][0]['year']} to {p['history'][-1]['year']}.</p><table><tr><th>Year</th><th class='r'>Built-up land</th><th class='r'>80 % range</th><th>Checked on past years</th></tr>"
                  + f"<tr><td>{p['history'][-1]['year']} (observed)</td><td class='r'>{_ha(p['history'][-1]['built_ha'])}</td><td></td><td></td></tr>"
                  + "".join(f"<tr><td>{h['year']}</td><td class='r'>{_ha(h['built_ha'])}</td><td class='r'>{_ha(h['low_ha'])} to {_ha(h['high_ha'])}</td><td>{'yes' if h['tested_horizon'] else 'no, untested this far ahead'}</td></tr>" for h in p["horizons"]) + "</table></div>")
+    if o and o["look_first"]:
+        H.append("<h2>Codes and positions</h2><table><tr><th>Place</th><th>Code</th><th>Position</th></tr>" + "".join(f"<tr><td>{p['rank']}</td><td>{p['event_id']}</td><td>{p['lat']}, {p['lon']}</td></tr>" for p in o["look_first"]) + "</table>")
     if c["runs"]:
         H.append("<h2>What this is based on</h2><table><tr><th>Analysis</th><th>Images</th><th>Methods</th></tr>" + "".join(
             f"<tr><td>{e(str(r['name']))}<br><small>{r['run_id']}</small></td><td>{len(r['dates'])} dates, {_d(r['dates'][0]) if r['dates'] else ''} to {_d(r['dates'][-1]) if r['dates'] else ''}</td><td>{', '.join({'index': str(r['index']).upper() + ' index', 'cnn': 'neural network', 'sar': 'radar'}[k] for k in r['detectors'])}</td></tr>" for r in c["runs"][:12]) + "</table>")
