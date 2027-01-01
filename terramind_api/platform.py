@@ -47,13 +47,13 @@ def _submit(kind: str, prefix: str, params: dict, user: dict, job_id: str | None
 
     check_quota(user)
     jid = job_id or f"{prefix}-" + uuid.uuid4().hex[:10].upper()
-    event_store.create_job(jid, kind, params, created_by=user["username"])
+    jid = event_store.create_job(jid, kind, params, created_by=user["username"])["job_id"]       # the number of an equal job when one still waits or runs
     RUNNER.submit(jid, params)
     return jid
 
 
 def job_out(j: dict) -> dict:
-    return {k: j[k] for k in ("job_id", "kind", "status", "progress", "message", "error", "created_at", "updated_at", "finished_at", "created_by", "parent_id")} | {"name": j["params"].get("roi_name") or j["params"].get("question")}
+    return {k: j[k] for k in ("job_id", "kind", "status", "progress", "message", "error", "created_at", "updated_at", "finished_at", "created_by", "parent_id", "attempts", "priority")} | {"next_try_at": j["not_before"], "name": j["params"].get("roi_name") or j["params"].get("question")}
 
 
 def _job(job_id: str, kind: str | None = None) -> dict:

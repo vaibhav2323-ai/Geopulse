@@ -213,8 +213,8 @@ def monitor(runner, job_id: str, req: dict, progress) -> dict:
         params = InvestigationParams(**{k: v for k, v in areq.items() if k not in ("start", "end", "monitor_id")}, start=date.fromisoformat(areq["start"]), end=date.fromisoformat(areq["end"]))
         found = {"observations": chosen, "catalogue_count": len(chosen), "sensor": p["sensor"], "removed": [], "truncated": False, "gaps_quarter": []}
         run = run_investigation(params, discovered=found, selected_ids=[o.item_id for o in chosen], progress=progress, item_loader=runner.item_loader, same_day_loader=runner.same_day_loader, sar_catalog=runner.sar_catalog)
-        event_store.create_job(inv, "investigation", areq, created_by="monitoring")
-        event_store.update_job(inv, status="running", run_id=run["run_id"], roi_id=run["roi_id"], message="Started by monitoring")
+        event_store.create_job(inv, "investigation", areq, created_by="monitoring", status="running")
+        event_store.update_job(inv, run_id=run["run_id"], roi_id=run["roi_id"], message="Started by monitoring")
         build_outputs(inv, run, data_origin="test" if runner.item_loader else "live")
         event_store.update_job(inv, status="succeeded", progress=1.0, message="Analysis complete (started by monitoring)", finished_at=_now())
         after_events(run["run_id"], run["events"])
@@ -297,11 +297,7 @@ def stored_prediction(geometry: dict) -> dict | None:
 def agent(runner, job_id: str, req: dict, progress) -> dict:
     from terramind.investigator import Investigation
 
-    try:
-        doc = Investigation(req["question"], req.get("geometry"), req.get("event_id"), prediction=stored_prediction, say=progress).run(req.get("max_steps", 8))
-    except Exception as exc:
-        save_report(req["report_id"], status="failed", doc={"error": f"{type(exc).__name__}: {exc}"})
-        raise
+    doc = Investigation(req["question"], req.get("geometry"), req.get("event_id"), prediction=stored_prediction, say=progress).run(req.get("max_steps", 8))
     save_report(req["report_id"], status="succeeded", doc=doc)
     return {"message": "Investigation report ready"}
 
@@ -312,21 +308,17 @@ def area_report(runner, job_id: str, req: dict, progress) -> dict:
     def prediction_result(pid: str) -> dict | None:
         p = storage.run_dir(pid) / "manifest.json"
         return storage.read_json(p) if p.exists() else None
-    try:
-        progress("Collecting the stored results", 0.05)
-        d = R.collect(req["roi_name"], req["geometry"], req.get("start"), req.get("end"), req.get("families"), prediction=prediction_result)
-        page = R.render(d, say=progress)
-        progress("Making the PDF", 0.92)
-        out = storage.run_dir(job_id, create=True) / "exports"
-        out.mkdir(exist_ok=True)
-        (out / "report.html").write_text(page, encoding="utf-8")
-        (out / "report.json").write_text(R.to_json(d), encoding="utf-8")
-        pdf = R.pdf(page)
-        if pdf:
-            (out / "report.pdf").write_bytes(pdf)
-    except Exception as exc:
-        save_report(req["report_id"], status="failed", doc={"error": f"{type(exc).__name__}: {exc}"})
-        raise
+    progress("Collecting the stored results", 0.05)
+    d = R.collect(req["roi_name"], req["geometry"], req.get("start"), req.get("end"), req.get("families"), prediction=prediction_result)
+    page = R.render(d, say=progress)
+    progress("Making the PDF", 0.92)
+    out = storage.run_dir(job_id, create=True) / "exports"
+    out.mkdir(exist_ok=True)
+    (out / "report.html").write_text(page, encoding="utf-8")
+    (out / "report.json").write_text(R.to_json(d), encoding="utf-8")
+    pdf = R.pdf(page)
+    if pdf:
+        (out / "report.pdf").write_bytes(pdf)
     save_report(req["report_id"], status="succeeded", doc={"summary": d["summary"], "total": d["total"], "area_ha": d["area_ha"], "files": sorted(f.name for f in out.iterdir()), "events": [e["event_id"] for e in d["events"]]})
     return {"message": "Report ready"}
 

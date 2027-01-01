@@ -183,6 +183,8 @@ class Job(BaseModel):
     updated_at: str
     finished_at: str | None = None
     error: dict | None = None
+    attempts: int = 0
+    next_try_at: str | None = None
     params: dict[str, Any] = {}
     results_available: bool = False
 

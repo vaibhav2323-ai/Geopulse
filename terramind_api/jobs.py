@@ -1,9 +1,13 @@
 """Background jobs.
 
-Every job is a row in `tm_jobs`. Worker threads claim rows with one atomic UPDATE, so the same queue serves threads inside the
-API process (default) and separate worker processes (`python -m terramind_api.worker`), which may run beside each other on one
-machine. A worker sends heartbeats; jobs of a dead worker return to the queue once. Kinds: investigation, large_area,
-prediction, monitor, explain, agent, index."""
+Every job is a row in `tm_jobs`. Worker threads claim rows with one atomic UPDATE, so the same queue serves threads inside the API process
+(default) and separate worker processes (`python -m terramind_api.worker`), on one machine or, with PostgreSQL, on several.
+
+What happens when something goes wrong:
+- A worker dies: its heartbeats stop and the job returns to the queue, three tries at most.
+- A worker is told to stop: its jobs return to the queue at their next step, and this does not count as a try.
+- The satellite archive or the AI model does not answer: the job waits 1, then 5 minutes and is tried again.
+- A worker was away for long and its job went to another one: `event_store.JobLost` ends the old one before it stores anything."""
 from __future__ import annotations
 
 from datetime import date, datetime, timezone
@@ -40,6 +44,13 @@ class JobCancelled(RuntimeError):
     pass
 
 
+class Stopping(RuntimeError):
+    """This worker shuts down; the job goes back to the queue."""
+
+
+PASSING = {"provider_unreachable", "ai_offline"}        # faults that usually go away by themselves
+
+
 AI_KINDS = ["agent", "explain"]   # minutes of waiting for the language model; they have one slot of their own
 
 
@@ -51,7 +62,7 @@ class JobRunner:
         self._wake = threading.Event()
         self._stop = threading.Event()
         self._threads: list[threading.Thread] = []
-        self.active: set[str] = set()
+        self.active: dict[str, str | None] = {}        # job -> project
         self.embedded = os.environ.get("GEOPULSE_EMBEDDED_WORKER", "1") != "0"
         # Test hooks (synthetic offline loaders); None in production.
         self.item_loader = None
@@ -73,13 +84,21 @@ class JobRunner:
         for t in self._threads:
             t.start()
 
-    def stop(self) -> None:
+    def stop(self, wait: float = 0) -> None:
+        """Takes no new jobs. Running ones get `wait` seconds to reach their next step, where they return to the queue; what is left then is returned here."""
         self._stop.set()
         self._wake.set()
+        end = time.time() + wait
+        while self.active and time.time() < end:
+            time.sleep(0.2)
+        for job_id, pid in list(self.active.items()):
+            with projects.use(pid):
+                if event_store.give_back(job_id, self.name, "The server was restarted; the job was queued again"):
+                    log.warning("Job %s was returned to the queue", job_id)
 
     def submit(self, job_id: str, request: dict, *, sync: bool = False) -> None:
         if sync:
-            event_store.update_job(job_id, status="running")
+            event_store.update_job(job_id, status="running", worker=self.name)
             self._execute(event_store.get_job(job_id) | {"project_id": event_store.PROJECT.get()})
         elif self.embedded:
             self.start()
@@ -100,7 +119,7 @@ class JobRunner:
             self._execute(job)
 
     def _heartbeats(self) -> None:
-        while not self._stop.wait(20):
+        while not self._stop.wait(min(20, event_store.STALE_SECONDS / 4)):
             try:
                 projects.for_busy(lambda: (event_store.heartbeat(self.name), event_store.recover_stale_jobs()))
             except Exception:
@@ -114,17 +133,19 @@ class JobRunner:
             last["t"] = frac
             if (event_store.get_job(job_id) or {}).get("status") == "cancelled":
                 raise JobCancelled(job_id)
+            if self._stop.is_set():
+                raise Stopping(job_id)
             event_store.update_job(job_id, progress=frac, message=message)
         return cb
 
     def _execute(self, job: dict) -> None:
-        with projects.use(job["project_id"]):
+        with projects.use(job["project_id"]), event_store.owning(job):
             self._run(job)
 
     def _run(self, job: dict) -> None:
         job_id, t0 = job["job_id"], time.time()
         with self._lock:
-            self.active.add(job_id)
+            self.active[job_id] = job.get("project_id")
         try:
             handler = HANDLERS[job["kind"]]
             fields = handler(self, job_id, job["params"], self.progress(job_id, 0.9 if job["kind"] == "investigation" else 1.0))
@@ -132,18 +153,30 @@ class JobRunner:
                 raise JobCancelled(job_id)
             if fields is not WAITING:
                 event_store.update_job(job_id, **({"status": "succeeded", "progress": 1.0, "message": "Finished", "finished_at": _now()} | (fields or {})))
-        except JobCancelled:
-            log.info("Job %s was cancelled", job_id)
+        except (JobCancelled, event_store.JobLost):
+            log.info("Job %s was cancelled or belongs to another worker now", job_id)
+        except Stopping:
+            event_store.give_back(job_id, job["worker"], "The server was restarted; the job was queued again")
+            log.info("Job %s returned to the queue, because this worker stops", job_id)
         except Exception as exc:  # every failure is recorded on the job, never lost
             code = classify_exception(exc)
             msg, hint = FRIENDLY.get(code, FRIENDLY["processing_failed"])
             log.exception("%s job %s failed", job["kind"], job_id)
-            event_store.update_job(job_id, status="failed", message=msg, finished_at=_now(), error={
-                "code": code, "message": msg, "hint": hint, "detail": f"{type(exc).__name__}: {exc}",
-                "traceback": traceback.format_exc(limit=8)})
+            tries = job.get("attempts") or 0        # 0: started directly, without the queue
+            if code in PASSING and 0 < tries < event_store.MAX_ATTEMPTS:
+                wait = event_store.RETRY_AFTER[min(tries, len(event_store.RETRY_AFTER)) - 1]
+                event_store.give_back(job_id, job["worker"], f"{msg} Next try in {max(1, wait // 60)} min ({tries} of {event_store.MAX_ATTEMPTS} done).", seconds=wait, used=True)
+                return
+            try:
+                event_store.update_job(job_id, status="failed", message=msg, finished_at=_now(), error={
+                    "code": code, "message": msg, "hint": hint, "detail": f"{type(exc).__name__}: {exc}", "traceback": traceback.format_exc(limit=8)})
+            except event_store.JobLost:
+                return
+            if job["params"].get("report_id"):
+                handlers.save_report(job["params"]["report_id"], status="failed", doc={"error": msg})
         finally:
             with self._lock:
-                self.active.discard(job_id)
+                self.active.pop(job_id, None)
             release_memory()
             log.info("Job %s (%s) ended after %.1f s", job_id, job["kind"], time.time() - t0)
             if job.get("parent_id"):

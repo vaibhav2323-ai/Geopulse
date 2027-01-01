@@ -78,9 +78,9 @@ def test_each_job_is_claimed_once_by_parallel_workers(temp_db):
     assert len(got) == 40 and len(set(got)) == 40
 
 
-def test_job_of_a_dead_worker_is_retried_once_then_given_up(temp_db):
+def test_job_of_a_dead_worker_is_retried_twice_then_given_up(temp_db):
     temp_db.create_job("J", "x", {})
-    for expected in ("queued", "interrupted"):
+    for expected in ("queued", "queued", "interrupted"):
         assert temp_db.claim_job("w")["status"] == "running"
         with temp_db._connect() as c:
             c.execute("UPDATE tm_jobs SET heartbeat_at='2020-01-01T00:00:00+00:00'")

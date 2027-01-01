@@ -169,8 +169,8 @@ def test_standard_user_has_a_limit_of_unfinished_jobs(secured, monkeypatch):  # 
     from terramind import projects
 
     monkeypatch.setattr(projects, "claim_job", lambda w, kinds=None: None)
-    body = {"name": "x", "bbox": [73.0, 18.5, 73.05, 18.55], "horizons": [1]}
-    assert [ann.post("/api/predictions", json=body).status_code for _ in range(3)] == [202, 202, 429]
+    got = [ann.post("/api/predictions", json={"name": f"x{i}", "bbox": [73.0, 18.5, 73.05, 18.55], "horizons": [1]}) for i in range(3)]
+    assert [r.status_code for r in got] == [202, 202, 429]
 
 
 @pytest.mark.parametrize("bad", ["../../etc", "PRJ-../x", "PRJ-", "events.sqlite", "PRJ-A/B"])

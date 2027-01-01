@@ -299,11 +299,21 @@ def detectors_run(asked: list[str], learned: dict | None, radar: dict | None) ->
 def _link_and_store(ctx: dict, detections: list[dict], layers: dict, radar: dict | None, summary: dict, latest: str | None) -> dict[str, Any]:
     """Shared last part of every analysis: link detections to Change Events, extend each event's observation series and
     forecast, and save events and run."""
-    params, profile, grid, assoc_cfg = ctx["params"], ctx["profile"], ctx["grid"], ctx["assoc_cfg"]
     ctx["say"]("Associating detections with Change Events", 0.92)
+    if not ctx["persist"]:
+        return _linked(ctx, detections, layers, radar, summary, latest)
+    event_store.init_db()
+    # Reading the events of the area, linking and saving happen as one step per project. Two analyses of the same place that end together
+    # would otherwise both miss the other's new events and store the same change twice.
+    with event_store.lock("linking"):
+        event_store.still_mine()
+        return _linked(ctx, detections, layers, radar, summary, latest)
+
+
+def _linked(ctx: dict, detections: list[dict], layers: dict, radar: dict | None, summary: dict, latest: str | None) -> dict[str, Any]:
+    params, profile, grid, assoc_cfg = ctx["params"], ctx["profile"], ctx["grid"], ctx["assoc_cfg"]
     roi_id, existing = None, []
     if ctx["persist"]:
-        event_store.init_db()
         roi = event_store.find_roi_by_geometry(params.geometry)
         roi_id = roi["roi_id"] if roi else event_store.save_roi(params.roi_name, params.geometry, collection=profile.key if profile else "sentinel-1-grd", max_cloud=params.max_cloud)
         existing = event_store.load_events_for_association(roi_id, roi_bounds(params.geometry))

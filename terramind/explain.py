@@ -55,7 +55,9 @@ def explain_event(event_id: str, *, with_landcover: bool = True, save: bool = Tr
     if not (out["observations"] or out["interpretations"] or out["predictions"]):
         out["message"] = "The AI text did not pass the evidence check, so only the evidence itself is shown."
     if save:
-        ev = event_store.get_change_event(event_id)
-        ev["explanation"] = out
-        event_store.upsert_change_event(ev)
+        with event_store.lock("linking"):       # nobody else changes the event between reading and saving
+            event_store.still_mine()
+            ev = event_store.get_change_event(event_id)
+            ev["explanation"] = out
+            event_store.upsert_change_event(ev)
     return out

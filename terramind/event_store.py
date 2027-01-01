@@ -5,9 +5,12 @@ functions (`init_db`, `save_event`, `list_events`, `export_event_json`) are kept
 columns (state, category, dates, box) for filtering."""
 from __future__ import annotations
 
+from contextlib import contextmanager
 from contextvars import ContextVar
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+import hashlib
 import json
+import os
 from pathlib import Path
 import sqlite3
 import uuid
@@ -40,6 +43,11 @@ def _connect_main():
 def _connect():
     """The database of the active project, in SQLite or PostgreSQL (see `db`)."""
     return db.connect(db_path(), PROJECT.get())
+
+
+def _connect_side():
+    """Counters about the running servers, shared by all of them (see `db.connect_side`)."""
+    return db.connect_side(DB_PATH)
 
 
 def lock(name: str, *, wait: bool = True):
@@ -331,11 +339,50 @@ def _job_row(r) -> dict:
     return d
 
 
-def create_job(job_id: str, kind: str, params: dict, *, parent_id: str | None = None, created_by: str | None = None) -> dict:
-    now = _now()
+PRIORITY = {"investigation": 5, "prediction": 5, "area_report": 5, "event_forecast": 6, "explain": 6, "agent": 5, "monitor": 4, "large_area": 7, "index": 1}
+TILE_PRIORITY = 2                       # the many parts of a large area let single analyses pass
+HEAD_START = timedelta(minutes=10)      # per step of priority: an urgent job overtakes jobs that wait up to this long, older ones still go first
+RETRY_AFTER = (60, 300, 900)            # seconds before the next try after a fault that usually passes
+ONCE = {"investigation", "prediction", "large_area", "explain", "event_forecast", "index"}     # the same request twice gives the same result, so one job is enough
+_CLAIM: ContextVar[tuple[str, str] | None] = ContextVar("geopulse_claim", default=None)
+
+
+class JobLost(RuntimeError):
+    """This worker no longer owns the job: it was cancelled, or another worker took it over. Nothing may be written for it any more."""
+
+
+def _dedupe(kind: str, params: dict, parent_id: str | None) -> str | None:
+    if kind not in ONCE or parent_id:
+        return None
+    p = {k: v for k, v in params.items() if k != "report_id"}
+    return hashlib.sha256(json.dumps([kind, p], sort_keys=True, default=str).encode()).hexdigest()
+
+
+def active_twin(kind: str, params: dict) -> dict | None:
+    """A waiting or running job with exactly the same request."""
+    key = _dedupe(kind, params, None)
+    if key is None:
+        return None
     with _connect() as conn:
-        conn.execute("INSERT INTO tm_jobs(job_id, kind, status, progress, message, params_json, created_at, updated_at, parent_id, created_by) "
-                     "VALUES (?,?,?,?,?,?,?,?,?,?)", (job_id, kind, "queued", 0.0, "Waiting to start", json.dumps(params, default=str), now, now, parent_id, created_by))
+        r = conn.execute("SELECT * FROM tm_jobs WHERE dedupe=? AND status IN ('queued','running')", (key,)).fetchone()
+    return _job_row(r) if r else None
+
+
+def create_job(job_id: str, kind: str, params: dict, *, parent_id: str | None = None, created_by: str | None = None, status: str = "queued") -> dict:
+    """Adds a job. When the same request is already waiting or running, that job is returned instead and nothing is added."""
+    now, prio = datetime.now(timezone.utc), TILE_PRIORITY if parent_id else PRIORITY.get(kind, 5)
+    sort_at = (now - (prio - 5) * HEAD_START).isoformat(timespec="microseconds")
+    now = now.isoformat(timespec="seconds")
+    with _connect() as conn:
+        added = conn.execute("INSERT OR IGNORE INTO tm_jobs(job_id, kind, status, progress, message, params_json, created_at, updated_at, parent_id, created_by, priority, sort_at, dedupe) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                             (job_id, kind, status, 0.0, "Waiting to start", json.dumps(params, default=str), now, now, parent_id, created_by, prio, sort_at, _dedupe(kind, params, parent_id) if status == "queued" else None)).rowcount
+    if not added:
+        twin = active_twin(kind, params)
+        if twin:
+            return twin
+        if get_job(job_id):
+            raise ValueError(f"The job {job_id} exists already.")
+        return create_job(job_id, kind, params, parent_id=parent_id, created_by=created_by, status=status)      # the twin ended in this moment
     _has_work()
     return get_job(job_id)
 
@@ -348,14 +395,45 @@ def _has_work() -> None:
 
 
 def claim_job(worker: str, kinds: list[str] | None = None) -> dict | None:
-    """Take the oldest queued job. The status check inside the UPDATE makes the claim atomic across threads and processes."""
-    flt = f" AND kind IN ({','.join('?' * len(kinds))})" if kinds else ""
+    """Take the next queued job. The status check inside the UPDATE makes the claim atomic across threads, processes and servers."""
+    flt, now = f" AND kind IN ({','.join('?' * len(kinds))})" if kinds else "", _now()
     with _connect() as conn:
         row = conn.execute(
-            f"""UPDATE tm_jobs SET status='running', worker=?, heartbeat_at=?, updated_at=?, attempts=attempts+1, message='Starting'
-                WHERE job_id=(SELECT job_id FROM tm_jobs WHERE status='queued'{flt} ORDER BY parent_id IS NOT NULL, created_at, rowid LIMIT 1{db.skip_locked()})
-                  AND status='queued' RETURNING *""", (worker, _now(), _now(), *(kinds or []))).fetchone()
+            f"""UPDATE tm_jobs SET status='running', worker=?, heartbeat_at=?, updated_at=?, started_at=?, not_before=NULL, attempts=attempts+1, message='Starting'
+                WHERE job_id=(SELECT job_id FROM tm_jobs WHERE status='queued' AND (not_before IS NULL OR not_before<=?){flt} ORDER BY sort_at, rowid LIMIT 1{db.skip_locked()})
+                  AND status='queued' RETURNING *""", (worker, now, now, now, now, *(kinds or []))).fetchone()
     return _job_row(row) if row else None
+
+
+@contextmanager
+def owning(job: dict):
+    """Inside, every update of this job only works while this worker still owns it. Otherwise JobLost is raised."""
+    t = _CLAIM.set((job["job_id"], job.get("worker")))
+    try:
+        yield
+    finally:
+        _CLAIM.reset(t)
+
+
+def still_mine() -> None:
+    """Called before results are stored: a worker that was away for long must not store them a second time."""
+    c = _CLAIM.get()
+    if c is None:
+        return
+    with _connect() as conn:
+        r = conn.execute("SELECT status, worker FROM tm_jobs WHERE job_id=?", (c[0],)).fetchone()
+    if r is None or r["status"] != "running" or r["worker"] != c[1]:
+        raise JobLost(c[0])
+
+
+def give_back(job_id: str, worker: str, message: str, *, seconds: float = 0, used: bool = False) -> bool:
+    """A running job returns to the queue, at once or later. `used` counts this try."""
+    later = datetime.fromtimestamp(datetime.now(timezone.utc).timestamp() + seconds, timezone.utc).isoformat(timespec="seconds") if seconds else None
+    with _connect() as conn:
+        n = conn.execute("UPDATE tm_jobs SET status='queued', worker=NULL, heartbeat_at=NULL, not_before=?, updated_at=?, progress=0, message=?, attempts=attempts-? WHERE job_id=? AND worker=? AND status='running'",
+                         (later, _now(), message, 0 if used else 1, job_id, worker)).rowcount
+    _has_work()
+    return n > 0
 
 
 def heartbeat(worker: str) -> None:
@@ -363,14 +441,19 @@ def heartbeat(worker: str) -> None:
         conn.execute("UPDATE tm_jobs SET heartbeat_at=? WHERE worker=? AND status='running'", (_now(), worker))
 
 
-def recover_stale_jobs(stale_seconds: int = 180, max_attempts: int = 2) -> tuple[int, int]:
-    """Jobs whose worker stopped sending heartbeats go back to the queue once, then count as interrupted."""
-    limit = datetime.fromtimestamp(datetime.now(timezone.utc).timestamp() - stale_seconds, timezone.utc).isoformat(timespec="seconds")
+MAX_ATTEMPTS = 3
+STALE_SECONDS = float(os.environ.get("GEOPULSE_STALE_SECONDS", "180"))       # silence after which a worker counts as dead
+
+
+def recover_stale_jobs(stale_seconds: float | None = None, max_attempts: int = MAX_ATTEMPTS) -> tuple[int, int]:
+    """Jobs whose worker stopped sending heartbeats go back to the queue. After `max_attempts` tries they count as interrupted, so that a job that
+    brings its worker down cannot do so for ever."""
+    limit = datetime.fromtimestamp(datetime.now(timezone.utc).timestamp() - (STALE_SECONDS if stale_seconds is None else stale_seconds), timezone.utc).isoformat(timespec="seconds")
     with _connect() as conn:
         where = "status='running' AND COALESCE(worker, '')!='children' AND COALESCE(heartbeat_at, updated_at) < ?"
-        lost = conn.execute(f"UPDATE tm_jobs SET status='interrupted', finished_at=?, updated_at=?, message='The worker stopped before this job finished. Run it again.' "
+        lost = conn.execute(f"UPDATE tm_jobs SET status='interrupted', finished_at=?, updated_at=?, message='The worker stopped during this job {max_attempts} times. Run it again, perhaps with a smaller area.' "
                             f"WHERE {where} AND attempts >= ?", (_now(), _now(), limit, max_attempts)).rowcount
-        again = conn.execute(f"UPDATE tm_jobs SET status='queued', worker=NULL, updated_at=?, message='The worker stopped; the job was queued again' "
+        again = conn.execute(f"UPDATE tm_jobs SET status='queued', worker=NULL, progress=0, updated_at=?, message='The worker stopped; the job was queued again' "
                              f"WHERE {where}", (_now(), limit)).rowcount
         conn.execute("UPDATE gp_reports SET status='failed', updated_at=? WHERE status='running' AND job_id IN (SELECT job_id FROM tm_jobs WHERE status='interrupted')", (_now(),))
     return again, lost
@@ -415,8 +498,12 @@ def update_job(job_id: str, **fields) -> None:
     sets.append("updated_at=?")
     args.append(_now())
     args.append(job_id)
+    claim = _CLAIM.get()
+    mine = claim is not None and claim[0] == job_id
     with _connect() as conn:
-        conn.execute(f"UPDATE tm_jobs SET {', '.join(sets)} WHERE job_id=?", args)
+        n = conn.execute(f"UPDATE tm_jobs SET {', '.join(sets)} WHERE job_id=?" + (" AND worker=? AND status='running'" if mine else ""), args + ([claim[1]] if mine else [])).rowcount
+    if mine and not n:
+        raise JobLost(job_id)
 
 
 def get_job(job_id: str) -> dict | None:

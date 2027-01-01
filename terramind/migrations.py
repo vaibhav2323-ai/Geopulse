@@ -226,7 +226,24 @@ ALTER TABLE gp_users ADD COLUMN shared_access INTEGER NOT NULL DEFAULT 1;
 CREATE INDEX idx_tm_events_area ON tm_events(affected_area_ha DESC, event_id);
 """
 
-MIGRATIONS: list[tuple[int, str]] = [(3, V3), (4, V4), (5, V5), (6, V6), (7, V7)]
+# Version 8: a queue that survives restarts without doing work twice, a recycle bin for projects, and the record of moved analyses.
+# sort_at is the creation time moved forward by the urgency of the job, so urgent work goes first and nothing waits for ever.
+V8 = """
+ALTER TABLE tm_jobs ADD COLUMN priority INTEGER NOT NULL DEFAULT 5;
+ALTER TABLE tm_jobs ADD COLUMN sort_at TEXT;
+ALTER TABLE tm_jobs ADD COLUMN not_before TEXT;
+ALTER TABLE tm_jobs ADD COLUMN started_at TEXT;
+ALTER TABLE tm_jobs ADD COLUMN dedupe TEXT;
+UPDATE tm_jobs SET sort_at=created_at;
+CREATE INDEX idx_tm_jobs_next ON tm_jobs(status, sort_at);
+CREATE UNIQUE INDEX idx_tm_jobs_dedupe ON tm_jobs(dedupe) WHERE dedupe IS NOT NULL AND status IN ('queued','running');
+ALTER TABLE gp_projects ADD COLUMN deleted_at TEXT;
+ALTER TABLE gp_projects ADD COLUMN deleted_by TEXT;
+CREATE TABLE gp_transfers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, username TEXT, direction TEXT NOT NULL, other_project TEXT NOT NULL, doc_json TEXT NOT NULL);
+"""
+
+MIGRATIONS: list[tuple[int, str]] = [(3, V3), (4, V4), (5, V5), (6, V6), (7, V7), (8, V8)]
 LATEST = MIGRATIONS[-1][0]
 
 
@@ -255,6 +272,20 @@ def base(conn) -> None:
 def current_version(conn) -> int:
     row = conn.execute("SELECT value FROM tm_meta WHERE key='db_schema_version'").fetchone()
     return int(row[0]) if row else 2
+
+
+# Numbers about the running servers: request limits, live workers, load per minute. They live beside the data (SQLite: a file of their own), because they
+# change all the time and must neither slow down nor invalidate the results that are kept for the data.
+SIDE = """
+CREATE TABLE IF NOT EXISTS gp_limits (key TEXT NOT NULL, slot INTEGER NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (key, slot));
+CREATE TABLE IF NOT EXISTS gp_workers (name TEXT PRIMARY KEY, role TEXT NOT NULL, started_at TEXT NOT NULL, heartbeat_at TEXT NOT NULL, doc_json TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS gp_load (minute TEXT NOT NULL, server TEXT NOT NULL, kind TEXT NOT NULL, n INTEGER NOT NULL, errors INTEGER NOT NULL, ms_sum REAL NOT NULL, ms_p95 REAL NOT NULL, PRIMARY KEY (minute, server, kind));
+"""
+
+
+def side(conn) -> None:
+    _run(conn, 0, SIDE)
+    conn.commit()
 
 
 def _statements(script: str) -> list[str]:

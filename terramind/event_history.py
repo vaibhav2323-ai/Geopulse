@@ -42,8 +42,10 @@ def extend_history(event_id: str, *, years: int = YEARS, max_cloud: float = 40.0
                         progress=lambda n, of, d: say(f"Read {n} of {of} images", 0.15 + 0.7 * n / of))
     layers = {index: [(o.date, seq["scenes"][o.item_id]["indices"][index], seq["scenes"][o.item_id]["valid"]) for o in seq["usable"]]}
     say("Testing the forecast on this event's own past", 0.9)
-    ev = event_store.get_change_event(event_id)      # another job may have changed it while the images were read
-    update_series(ev, layers, grid, min_pixels=1)
-    ev["forecast"] = forecast_event(ev, index=index)
-    event_store.upsert_change_event(ev)
+    with event_store.lock("linking"):
+        event_store.still_mine()
+        ev = event_store.get_change_event(event_id)      # another job may have changed it while the images were read
+        update_series(ev, layers, grid, min_pixels=1)
+        ev["forecast"] = forecast_event(ev, index=index)
+        event_store.upsert_change_event(ev)
     return ev["forecast"]

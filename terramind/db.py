@@ -134,7 +134,7 @@ class _Postgres:
     dialect = "postgres"
 
     def __init__(self, name: str):
-        self.schema, self.raw, self.wrote = name, pool().getconn(), False
+        self.schema, self.raw, self.wrote, self.quiet = name, pool().getconn(), False, False
         try:
             if getattr(self.raw, "geopulse_schema", None) != name:
                 self.raw.execute(psycopg.sql.SQL("SET search_path TO {}, public").format(psycopg.sql.Identifier(name)))
@@ -145,8 +145,9 @@ class _Postgres:
             raise
 
     def execute(self, q: str, args=()):
-        self.wrote = self.wrote or bool(_WRITES.match(q))
-        return self.raw.execute(to_postgres(q), [_arg(v) for v in args])
+        cur = self.raw.execute(to_postgres(q), [_arg(v) for v in args])
+        self.wrote = self.wrote or cur.rowcount > 0 and bool(_WRITES.match(q))      # looking for a job in an empty queue is not a change
+        return cur
 
     def executemany(self, q: str, rows):
         rows = [[_arg(v) for v in r] for r in rows]
@@ -165,7 +166,7 @@ class _Postgres:
 
     def commit(self) -> None:
         self.raw.commit()
-        if self.wrote:
+        if self.wrote and not self.quiet:
             self.wrote = False
             try:
                 self.raw.execute(f"SELECT nextval('{TABLE_OF_WRITES}')")
@@ -195,6 +196,35 @@ class _Postgres:
     def __del__(self):
         if getattr(self, "raw", None) is not None:
             self.close()
+
+
+def connect_side(path: Path):
+    """Limits, live workers and load (migrations.SIDE). Nothing written here counts as a change of the data."""
+    from . import migrations
+
+    if postgres():
+        c = _Postgres(main_schema())
+        c.quiet = True
+        mark = c.schema
+    else:
+        c = sqlite(path.with_name("live.sqlite"))
+        c.execute("PRAGMA synchronous = OFF")       # losing the last second of counters in a power cut does not matter
+        mark = str(path.parent)
+    if mark not in _side_ready:
+        try:
+            if c.dialect == "sqlite":
+                c.execute("PRAGMA journal_mode = WAL")
+            else:
+                c.begin_write()
+            migrations.side(c)
+        except BaseException:
+            c.close()
+            raise
+        _side_ready.add(mark)
+    return c
+
+
+_side_ready: set[str] = set()
 
 
 def _key(name: str) -> int:

@@ -3,12 +3,15 @@ from __future__ import annotations
 
 from collections import OrderedDict, deque
 import os
+import random
 import re
 import threading
 import time
 
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.types import ASGIApp, Receive, Scope, Send
+
+from terramind import event_store
 
 API_VERSION = "1"
 _ALREADY_COMPRESSED = re.compile(r"/layers/|/image$|\.(jpg|jpeg|png|gif|tif|tiff|pdf|zip|woff2)$|^/api/assistant/stream")
@@ -38,7 +41,7 @@ class Compress(GZipMiddleware):
 
 
 class Limiter:
-    """Requests per key in a sliding window, kept in the memory of this process."""
+    """Requests per key in a sliding window, kept in the memory of this process. Used for reading, where a database write per request would cost more than it protects."""
 
     def __init__(self, max_keys: int = 20_000):
         self.hits: OrderedDict[tuple, deque] = OrderedDict()
@@ -64,6 +67,27 @@ class Limiter:
             self.hits.clear()
 
 
+class SharedLimiter:
+    """Requests per key and minute, counted in the database, so that the limit is the same however many servers answer and a restart does not reset it.
+    Used for sign-in, for work that is expensive and for changes. Counts the running minute and the part of the last one that is still inside 60 seconds."""
+
+    def wait(self, key: tuple, most: int, seconds: float, now: float | None = None) -> float:
+        now = time.time() if now is None else now
+        name, slot, gone = ":".join(map(str, key))[:200], int(now // seconds), (now % seconds) / seconds
+        with event_store._connect_side() as c:
+            before = c.execute("SELECT n FROM gp_limits WHERE key=? AND slot=?", (name, slot - 1)).fetchone()
+            room = int(most - (before[0] if before else 0) * (1 - gone))
+            ok = room > 0 and c.execute("INSERT INTO gp_limits(key, slot, n) VALUES (?, ?, 1) ON CONFLICT(key, slot) DO UPDATE SET n=gp_limits.n+1 WHERE gp_limits.n < ? RETURNING n", (name, slot, room)).fetchone()
+            if random.random() < 0.01:
+                c.execute("DELETE FROM gp_limits WHERE slot < ?", (slot - 2,))
+        return 0.0 if ok else max(1.0, min(seconds * (1 - gone), seconds / 4))
+
+    def clear(self) -> None:
+        with event_store._connect_side() as c:
+            c.execute("DELETE FROM gp_limits")
+
+
+SHARED = SharedLimiter()
 LIMITER = Limiter()
 _SIGN_IN = ("/api/auth/login", "/api/auth/setup", "/api/auth/register", "/api/auth/password")
 _HEAVY = ("/api/ask", "/api/assistant/messages", "/api/observations/search", "/api/investigations", "/api/actions/", "/api/predictions", "/api/large-areas", "/api/agent/", "/api/context/", "/api/tools/", "/api/monitors")
@@ -87,9 +111,9 @@ def too_many(request, user: dict | None) -> float:
     who = user["username"] if user else client_address(request)
     n = lambda v: max(1, round(v * scale))  # noqa: E731
     if request.method == "POST" and path in _SIGN_IN:
-        return LIMITER.wait(("sign-in", client_address(request)), n(10), 60)
+        return SHARED.wait(("sign-in", client_address(request)), n(10), 60)
     if request.method not in ("GET", "HEAD", "OPTIONS"):
         if path.startswith(_HEAVY):
-            return LIMITER.wait(("heavy", who), n(40), 60)
-        return LIMITER.wait(("write", who), n(240), 60)
+            return SHARED.wait(("heavy", who), n(40), 60)
+        return SHARED.wait(("write", who), n(240), 60)
     return LIMITER.wait(("read", who), n(3000 if user else 120), 60)

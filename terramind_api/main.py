@@ -9,6 +9,7 @@ complete application can run from one Python process on a laptop without Node.js
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+from functools import wraps
 from datetime import date
 import io
 import json
@@ -78,7 +79,7 @@ async def lifespan(app: FastAPI):
         threading.Thread(target=worker.index_loop, args=(stop,), name="geopulse-index", daemon=True).start()
     yield
     stop.set()
-    RUNNER.stop()
+    RUNNER.stop(wait=float(os.environ.get("GEOPULSE_STOP_SECONDS", "8")))
 
 
 app = FastAPI(
@@ -99,7 +100,7 @@ async def request_log_and_pna(request: Request, call_next):
     t0 = time.perf_counter()
     rid = request.state.rid = uuid.uuid4().hex[:8]
     denied = await run_in_threadpool(auth.authorise, request)
-    wait = web.too_many(request, request.state.user)
+    wait = await run_in_threadpool(web.too_many, request, request.state.user)
     if wait:
         response = JSONResponse(error_body("rate_limited"), status_code=429, headers={"Retry-After": str(int(wait) + 1)})
     elif denied:
@@ -342,7 +343,7 @@ def _job_out(j: dict) -> dict:
     rd = storage.run_dir(j["job_id"])
     return {"investigation_id": j["job_id"], "status": j["status"], "progress": j["progress"], "message": j["message"],
             "run_id": j["run_id"], "roi_id": j["roi_id"], "roi_name": j["params"].get("roi_name"),
-            "created_at": j["created_at"], "updated_at": j["updated_at"], "finished_at": j["finished_at"], "error": j["error"],
+            "created_at": j["created_at"], "updated_at": j["updated_at"], "finished_at": j["finished_at"], "error": j["error"], "attempts": j["attempts"], "next_try_at": j["not_before"],
             "params": {k: v for k, v in j["params"].items() if k != "geometry"},
             "results_available": (rd / "manifest.json").exists()}
 
@@ -365,8 +366,7 @@ def create_investigation(body: schemas.InvestigationCreate, request: Request, sy
     platform.check_quota(auth.current(request))
     req = body.model_dump(mode="json", exclude={"geometry", "bbox"}) | {"geometry": g}
     req["extra_indices"] = [i for i in req["extra_indices"] if i in profile.supported_indices]
-    inv_id = new_investigation_id()
-    event_store.create_job(inv_id, "investigation", req, created_by=(request.state.user or {}).get("username"))
+    inv_id = event_store.create_job(new_investigation_id(), "investigation", req, created_by=(request.state.user or {}).get("username"))["job_id"]     # an equal request that still runs is joined
     RUNNER.submit(inv_id, req, sync=sync)
     return _job_out(event_store.get_job(inv_id))
 
@@ -622,6 +622,15 @@ def _event_or_404(event_id: str) -> dict:
     return ev
 
 
+def _one_at_a_time(fn):
+    """Reading an event, changing and saving it is one step: two people, or a person and an analysis, cannot overwrite each other's change."""
+    @wraps(fn)
+    def run(*a, **k):
+        with event_store.lock("linking"):
+            return fn(*a, **k)
+    return run
+
+
 @app.get("/api/events/{event_id}", tags=["events"])
 def get_event(event_id: str):
     ev = _event_or_404(event_id)
@@ -630,6 +639,7 @@ def get_event(event_id: str):
 
 
 @app.patch("/api/events/{event_id}", tags=["events"])
+@_one_at_a_time
 def patch_event(event_id: str, body: schemas.EventPatch, request: Request):
     """Lifecycle transition, review status, note and/or hypothesis, applied through `event_engine` (logged in history)."""
     ev, body.actor = _event_or_404(event_id), auth.name_of(request, body.actor)
@@ -649,6 +659,7 @@ def patch_event(event_id: str, body: schemas.EventPatch, request: Request):
 
 
 @app.post("/api/events/{event_id}/merge", tags=["events"])
+@_one_at_a_time
 def merge_event(event_id: str, body: schemas.MergeRequest, request: Request):
     body.actor = auth.name_of(request, body.actor)
     primary, secondary = _event_or_404(event_id), _event_or_404(body.other_event_id)
@@ -662,6 +673,7 @@ def merge_event(event_id: str, body: schemas.MergeRequest, request: Request):
 
 
 @app.post("/api/events/{event_id}/split", tags=["events"])
+@_one_at_a_time
 def split_event(event_id: str, body: schemas.SplitRequest, request: Request):
     body.actor = auth.name_of(request, body.actor)
     ev = _event_or_404(event_id)
@@ -685,7 +697,7 @@ def event_landcover(event_id: str, request: Request, actor: str = "analyst"):
     cat = open_landcover_catalog()
     g = make_grid(ev["geometry"], 10.0, 600)
     msk = roi_mask(ev["geometry"], g)
-    done = set()
+    done, found = set(), []
     ow = ev.get("onset_window") or {}
     for when in (ow.get("after") or ev["first_observed_at"], ev["last_observed_at"]):
         item, yr = find_item(cat, ev["geometry"], int(when[:4]))
@@ -693,8 +705,12 @@ def event_landcover(event_id: str, request: Request, actor: str = "analyst"):
             continue
         done.add(yr)
         comp = class_composition(read_landcover(item, g), msk, g.pixel_area_m2)
-        event_engine.add_evidence(ev, landcover_evidence(comp, yr, item.id, f"event polygon {ev['event_id']}"), actor)
-    event_store.upsert_change_event(ev)
+        found.append(landcover_evidence(comp, yr, item.id, f"event polygon {ev['event_id']}"))
+    with event_store.lock("linking"):
+        ev = _event_or_404(event_id)        # read again: reading the maps took a while
+        for e in found:
+            event_engine.add_evidence(ev, e, actor)
+        event_store.upsert_change_event(ev)
     return get_event(event_id)
 
 

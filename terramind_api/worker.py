@@ -85,7 +85,7 @@ def main() -> None:
     threading.Thread(target=index_loop, args=(stop,), daemon=True).start()
     log.info("Worker %s started with %s thread(s)", RUNNER.name, RUNNER.workers)
     scheduler_loop(stop, RUNNER._wake)
-    RUNNER.stop()
+    RUNNER.stop(wait=float(os.environ.get("GEOPULSE_STOP_SECONDS", "45")))
 
 
 if __name__ == "__main__":
