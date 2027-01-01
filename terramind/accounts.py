@@ -213,6 +213,20 @@ def create_invite(by: str, role: str = "viewer", shared_access: bool = True) -> 
     return {"code": code, "role": role, "shared_access": shared_access, "expires_at": until}
 
 
+def invites() -> list[dict]:
+    """Invitations of the last weeks. The code itself is never stored; `id` only names the row."""
+    with event_store._connect_main() as c:
+        rows = c.execute("SELECT * FROM gp_invites ORDER BY created_at DESC LIMIT 50").fetchall()
+    now = _iso(_now())
+    return [{"id": r["token_hash"][:16], "role": r["role"], "shared_access": bool(r["shared_access"]), "created_by": r["created_by"], "created_at": r["created_at"], "expires_at": r["expires_at"], "used_by": r["used_by"], "used_at": r["used_at"],
+             "state": "used" if r["used_at"] else "open" if r["expires_at"] > now else "expired"} for r in rows]
+
+
+def revoke_invite(invite_id: str) -> bool:
+    with event_store._connect_main() as c:
+        return c.execute("DELETE FROM gp_invites WHERE substr(token_hash, 1, 16)=? AND used_at IS NULL", (invite_id,)).rowcount > 0
+
+
 def register(username: str, password: str, invite: str | None = None) -> dict:
     """Creates an account from an invitation, or as a standard user when registration is open. An invitation works once."""
     role, shared = "viewer", False
@@ -264,9 +278,22 @@ def audit(username: str | None, action: str, target: str | None = None, **detail
                   (_iso(_now()), username, action, target, json.dumps(detail, default=str) if detail else None))
 
 
-def audit_log(limit: int = 100, offset: int = 0) -> list[dict]:
+# What the security log can be narrowed to. Everything else people did is under "work".
+AUDIT = {"sign_in": ("login", "password_changed", "session_ended", "signed_out_everywhere", "registered", "first_admin_created"), "refused": ("login_failed", "access_denied", "rate_limited"),
+         "people": ("user_created", "user_changed", "invite_created", "invite_revoked", "project_member_set", "project_member_removed")}
+
+
+def audit_log(limit: int = 100, offset: int = 0, group: str | None = None, username: str | None = None) -> list[dict]:
+    where, args = ["1=1"], []
+    if group:
+        names = AUDIT.get(group) or tuple(n for v in AUDIT.values() for n in v)
+        where.append(f"action {'IN' if group in AUDIT else 'NOT IN'} ({','.join('?' * len(names))})")
+        args += names
+    if username:
+        where.append("username=?")
+        args.append(username)
     with event_store._connect_main() as c:
-        rows = c.execute("SELECT * FROM gp_audit ORDER BY id DESC LIMIT ? OFFSET ?", (limit, offset)).fetchall()
+        rows = c.execute(f"SELECT * FROM gp_audit WHERE {' AND '.join(where)} ORDER BY id DESC LIMIT ? OFFSET ?", (*args, limit, offset)).fetchall()
     return [{k: r[k] for k in ("id", "at", "username", "action", "target")} | {"detail": json.loads(r["detail_json"]) if r["detail_json"] else None} for r in rows]
 
 

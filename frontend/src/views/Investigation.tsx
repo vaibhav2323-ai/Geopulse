@@ -7,10 +7,11 @@ import DetectorPanel, { DetectorResult } from "@/components/DetectorPanel";
 import { ImageCompare } from "@/components/ImageCompare";
 import { ChangeClassLegend, DIFFERENCE_STOPS, IndexLegend, PeriodLegend, RampLegend, UnavailableKey } from "@/components/Legends";
 import Map, { Basemap } from "@/components/Map";
+import { FAMILIES, familyOf } from "@/lib/explore";
 import { Button, Empty, ErrorPanel, Explain, Facts, Info, LinkButton, Loading, Note, PageHeader, Section, Segmented, Status, Tabs } from "@/components/ui";
 import { api, apiUrl } from "@/lib/api";
 import { EXPORT_INFO } from "@/lib/exports";
-import { fmt, fmtBytes, fmtDate, fmtPct, fmtSigned, humanize } from "@/lib/format";
+import { fmt, fmtBytes, fmtDate, fmtInt, fmtPct, fmtSigned, humanize } from "@/lib/format";
 import { usePoll, useApi } from "@/lib/hooks";
 import { setCurrentInvestigation } from "@/lib/mode";
 import type { Boundary, Job, LandcoverResults as LC, Results } from "@/lib/types";
@@ -25,8 +26,8 @@ export default function Investigation() {
     if (id) setCurrentInvestigation(id);
   }, [id]);
   const job = usePoll<Job>(id ? `/api/investigations/${id}` : null, (j) => !j || j.status === "queued" || j.status === "running", 1500);
-  if (!id) return <Empty title="No investigation selected" action={<LinkButton href="/investigations/">Open the list of investigations</LinkButton>} />;
-  if (job.error) return <><PageHeader title="Investigation" /><ErrorPanel error={job.error} onRetry={job.reload} /></>;
+  if (!id) return <Empty title="No analysis is open" action={<LinkButton href="/investigations/">Open the list of analyses</LinkButton>} />;
+  if (job.error) return <><PageHeader title="Analysis" /><ErrorPanel error={job.error} onRetry={job.reload} /></>;
   if (!job.data) return <Loading />;
   const j = job.data;
   if (j.status === "queued" || j.status === "running") return <Progress job={j} />;
@@ -38,7 +39,7 @@ const STAGES = [
   { at: 0, label: "Searching the satellite catalogue" },
   { at: 0.07, label: "Reading and cloud-masking each image over your area" },
   { at: 0.76, label: "Comparing images pixel by pixel" },
-  { at: 0.82, label: "Linking detected changes to Change Events" },
+  { at: 0.82, label: "Joining detections of the same place" },
   { at: 0.9, label: "Preparing maps, statistics and reports" },
 ];
 
@@ -54,7 +55,7 @@ function Progress({ job }: { job: Job }) {
   const stage = STAGES_.filter((s) => job.progress >= s.at).length - 1;
   return (
     <div>
-      <PageHeader kicker="Investigation running" title={job.roi_name || "Investigation"} description={`${fmtDate(String(job.params.start))} – ${fmtDate(String(job.params.end))} · ${job.investigation_id}`} />
+      <PageHeader kicker="Analysis in progress" title={job.roi_name || "Analysis"} description={`${fmtDate(String(job.params.start))} – ${fmtDate(String(job.params.end))} · ${job.investigation_id}`} />
       <Section>
         <div className="max-w-2xl">
           <div className="mb-1 flex justify-between text-[13px]">
@@ -71,7 +72,7 @@ function Progress({ job }: { job: Job }) {
               </li>
             ))}
           </ol>
-          <p className="caption mt-4">You can leave this page; the analysis continues in the backend and appears under Investigations.</p>
+          <p className="caption mt-4">You can leave this page. The work goes on, and the result appears under Analyses.</p>
         </div>
       </Section>
     </div>
@@ -82,12 +83,12 @@ function Failed({ job }: { job: Job }) {
   const e = job.error;
   return (
     <div>
-      <PageHeader kicker="Investigation stopped" title={job.roi_name || "Investigation"} description={job.investigation_id} actions={<LinkButton href="/new/" variant="primary">Start a new investigation</LinkButton>} />
+      <PageHeader kicker="Analysis stopped" title={job.roi_name || "Analysis"} description={job.investigation_id} actions={<LinkButton href="/new/" variant="primary">Start a new analysis</LinkButton>} />
       <div className="max-w-3xl space-y-3">
         <div role="alert" className="rounded-[4px] border border-bad/30 bg-bad-wash p-4">
           <div className="font-semibold text-bad">{e?.message || job.message}</div>
           {e?.hint && <p className="mt-1 text-ink-2">{e.hint}</p>}
-          {job.status === "interrupted" && <p className="mt-1 text-ink-2">The backend restarted while this analysis was running. Start it again.</p>}
+          {job.status === "interrupted" && <p className="mt-1 text-ink-2">The server restarted while this analysis was running. Start it again.</p>}
         </div>
         {e?.detail && (
           <details className="panel p-3 text-[12.5px]">
@@ -121,14 +122,14 @@ function ResultsView({ id, job }: { id: string; job: Job }) {
           <>
             {fmtDate(r.overview.first_date)} – {fmtDate(r.overview.last_date)} · {r.sensor.display_name.split(" (")[0]} · {r.index_labels[r.index]} change, threshold {r.threshold}
             {" · "}
-            {r.data_origin === "live" ? <span className="font-medium text-emerald-800">real satellite data</span>
-              : r.data_origin === "test" ? <span className="font-semibold text-amber-800">TEST DATA (synthetic, not real imagery)</span>
+            {r.data_origin === "live" ? <span className="font-medium text-ok">real satellite data</span>
+              : r.data_origin === "test" ? <span className="font-semibold text-warn">TEST DATA (synthetic, not real imagery)</span>
               : <span className="text-muted">data origin not labelled (created before v0.6.0)</span>}
           </>
         }
         actions={
           <>
-            <LinkButton href={`/advanced/compare/?inv=${id}`} size="sm">Open in Advanced Workspace</LinkButton>
+            <LinkButton href={`/advanced/compare/?inv=${id}`} size="sm">Advanced view</LinkButton>
             <LinkButton href={apiUrl(`/api/reports/${id}`)} size="sm" variant="primary" target="_blank">Open report</LinkButton>
           </>
         }
@@ -143,7 +144,7 @@ function ResultsView({ id, job }: { id: string; job: Job }) {
           { key: "compare", label: "Before & after" },
           ...(r.detectors && Object.keys(r.detectors).length ? [{ key: "detectors" as const, label: "Neural network & radar" }] : []),
           { key: "timeline", label: "Timeline" },
-          { key: "events", label: `Change events (${r.events.length})` },
+          { key: "events", label: `Changes (${r.events.length})` },
           { key: "report", label: "Report & downloads" },
         ]}
       />
@@ -170,10 +171,26 @@ function RadarResults({ r }: { r: Radar }) {
       <PageHeader kicker={`Radar results · ${r.investigation_id}`} title={r.roi.name} description={`${fmt(r.roi.area_km2, 1)} km² · Sentinel-1 radar`} />
       {r.note && <Note tone="warn">{r.note}</Note>}
       <DetectorPanel detectors={r.detectors} roi={r.roi.geometry} bbox={r.roi.bbox} url={(f) => apiUrl(`${base}/${f.endsWith(".tif") ? "exports" : "layers"}/${f}`)} />
-      <Section title={`Change events (${r.events.length})`}>{r.events.length ? <EventTable events={r.events} onOpen={(id) => router.push(`/event/?id=${id}`)} /> : <p className="caption">No patch reached the threshold.</p>}</Section>
+      <Section title={`Changes (${r.events.length})`}>{r.events.length ? <EventTable events={r.events} onOpen={(id) => router.push(`/event/?id=${id}`)} /> : <p className="caption">No patch reached the threshold.</p>}</Section>
       <Section title="Limits and downloads"><ul className="list-disc space-y-1 pl-5 text-[13.5px] text-ink-2">{r.limits.map((l) => <li key={l}>{l}</li>)}</ul><ul className="mt-3 space-y-1 text-[13.5px]">{r.exports.map((e) => <li key={e.key}><a href={apiUrl(`${base}/exports/${e.file}`)} download>{e.file}</a> <span className="caption">{fmtBytes(e.bytes)}</span></li>)}</ul></Section>
       <p className="caption">{r.software}</p>
     </div>
+  );
+}
+
+/** The answer first: how many changes, of which kind, and the way to them. */
+function Found({ r }: { r: Results }) {
+  const ev = r.events.filter((e) => e.review_status !== "rejected" && e.lifecycle_state !== "resolved"), of = useApi<{ total: number; area_ha: number }>(`/api/events?run_id=${r.run_id}&include_rejected=false&include_resolved=false&page_size=1`).data;
+  const kinds = FAMILIES.map((f) => ({ ...f, n: ev.filter((e) => familyOf(e.change_category) === f.key).length })).filter((f) => f.n);
+  const open = ev.filter((e) => e.review_status === "pending").length;
+  if (!ev.length) return <section className="panel p-4"><p className="text-[16px]">No change was found between {fmtDate(r.overall.before)} and {fmtDate(r.overall.after)}.</p><p className="mt-1 text-[13.5px] text-ink-2">That means no patch crossed the threshold of {r.overall.summary.threshold}. Small or weak changes can still exist.</p></section>;
+  return (
+    <section className="panel flex flex-wrap items-center justify-between gap-x-8 gap-y-3 p-4">
+      <div><p className="text-[16px]"><strong className="num font-semibold">{fmtInt(of?.total ?? ev.length)} {(of?.total ?? ev.length) === 1 ? "change" : "changes"}</strong>{of && `, ${fmt(of.area_ha, 1)} ha added up`}.</p>
+        <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[13.5px] text-ink-2">{kinds.map((k) => <li key={k.key} className="inline-flex items-center gap-1.5"><span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: k.color }} />{kinds.length > 1 && `${fmtInt(k.n)} `}{k.label.toLowerCase()}</li>)}</ul>
+        {open > 0 && <p className="caption mt-1">A person has not checked {open === ev.length ? "them" : "all of them"} yet. Until then they are possible changes.</p>}</div>
+      <LinkButton href={`/events/?run=${r.run_id}`} variant="primary">Look at the changes</LinkButton>
+    </section>
   );
 }
 
@@ -184,8 +201,9 @@ function Overview({ r }: { r: Results }) {
   const series = r.indices.map((k) => ({ key: k, label: r.index_labels[k].split(" ")[0], points: r.time_series.map((t) => ({ date: String(t.date), value: (t[`${k}_median`] as number) ?? null })) }));
   return (
     <div className="space-y-4">
+      <Found r={r} />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.25fr_1fr]">
-        <Section title="Key findings" description={`Computed from the first (${fmtDate(r.overall.before)}) and last (${fmtDate(r.overall.after)}) processed image and the images between them.`}>
+        <Section title="What the numbers say" description={`Computed from the first (${fmtDate(r.overall.before)}) and last (${fmtDate(r.overall.after)}) processed image and the images between them.`}>
           <ul className="space-y-1.5 text-[14px]">
             {r.insights.map((t, i) => (
               <li key={i} className="flex gap-2"><span className="text-muted">—</span><span>{t}</span></li>
@@ -201,16 +219,16 @@ function Overview({ r }: { r: Results }) {
             <p>“Compared area” excludes pixels hidden by cloud or missing data on either date; those are reported separately and never counted as unchanged.</p>
           </Explain>
         </Section>
-        <Section title="Investigation summary">
+        <Section title="What was compared">
           <Facts cols={1} rows={[
             { label: "Analysed area", value: `${fmt(o.analysed_area_ha, 1)} ha`, term: "roi" },
-            { label: "Images found → unique → analysed", value: `${o.catalogue_items} → ${o.unique_observations} → ${o.processed_observations}`, term: "duplicate" },
-            { label: "Analysis period (first – last image)", value: `${fmtDate(o.first_date)} – ${fmtDate(o.last_date)}`, term: "acquisition_date" },
+            { label: "Images found, unique, analysed", value: `${o.catalogue_items}, ${o.unique_observations}, ${o.processed_observations}`, term: "duplicate" },
+            { label: "First and last image", value: `${fmtDate(o.first_date)} – ${fmtDate(o.last_date)}`, term: "acquisition_date" },
             { label: "Latest image in catalogue", value: fmtDate(o.latest_catalogue_date) },
-            { label: "Candidate detections (all pairs)", value: o.detections, term: "detection" },
-            { label: "Change Events (new / updated)", value: `${o.events_created} / ${o.events_updated}`, term: "event" },
-            { label: "Compared area (first vs last)", value: fmtPct(o.comparable_pct_of_roi), term: "comparable_area" },
-            { label: "Analysis cell size", value: `${r.grid.cell_size_m} m`, term: "analysis_cell" },
+            { label: "Single detections, all image pairs", value: o.detections, term: "detection" },
+            { label: "Changes, new and updated", value: `${o.events_created} and ${o.events_updated}`, term: "event" },
+            { label: "Area that could be compared", value: fmtPct(o.comparable_pct_of_roi), term: "comparable_area" },
+            { label: "Size of one cell", value: `${r.grid.cell_size_m} m`, term: "analysis_cell" },
           ]} />
         </Section>
       </div>
@@ -449,11 +467,11 @@ function Timeline({ r, L }: { r: Results; L: (f: string) => string }) {
 
 function RunEvents({ r }: { r: Results }) {
   const router = useRouter();
-  if (!r.events.length) return <Empty title="No Change Events from this run">No patch crossed the threshold with the minimum size, so nothing was recorded. Try a lower threshold in Advanced settings.</Empty>;
+  if (!r.events.length) return <Empty title="No change was found">No patch crossed the threshold with the minimum size, so nothing was stored. A lower threshold in the advanced settings also reports weaker change.</Empty>;
   return (
-    <Section title="Change Events created or updated by this run" description="A Change Event links changed patches seen in the same place on different dates. Click a row to see its history, evidence and review status.">
+    <Section title="Changes that this analysis found or saw again" description="Detections of the same place on different dates are joined into one change. Open one to see its pictures, history and evidence.">
       <EventTable events={r.events} onOpen={(id) => router.push(`/event/?id=${id}`)} />
-      <Explain title="How are events formed?">
+      <Explain title="How are changes put together?">
         <p>Each pair of images produces detections (changed patches). A detection joins an existing event when it has the same signal, lies within the distance limit of that kind of change, and the event was seen in the last 400 days (1,200 for building sites); otherwise it starts a new event. Ambiguous matches are flagged for review, not merged silently.</p>
         <p>The evidence score is an uncalibrated heuristic (magnitude, size, cloud-free share), not a probability.</p>
       </Explain>
@@ -520,7 +538,7 @@ function Downloads({ r }: { r: Results }) {
           </tbody>
         </table>
       </Section>
-      <Button variant="ghost" onClick={() => navigator.clipboard?.writeText(r.investigation_id)}>Copy investigation ID</Button>
+      <Button variant="ghost" onClick={() => navigator.clipboard?.writeText(r.investigation_id)}>Copy the number of this analysis</Button>
     </div>
   );
 }

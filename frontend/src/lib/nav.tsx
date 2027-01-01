@@ -41,7 +41,7 @@ export const MORE: (Page & { up: string })[] = [
   { href: "/help/", label: "Help", hint: "How it works and what the words mean", up: "/more/" },
 ];
 export const ADVANCED_NAV: { group: string; items: NavItem[] }[] = [
-  { group: "Workspace", items: [{ href: "/advanced/", label: "Overview" }, { href: "/advanced/new/", label: "Configure investigation" }, { href: "/advanced/observations/", label: "Observation explorer" }] },
+  { group: "Workspace", items: [{ href: "/advanced/", label: "Overview" }, { href: "/advanced/new/", label: "Set up an analysis" }, { href: "/advanced/observations/", label: "Observation explorer" }] },
   { group: "Analysis", items: [{ href: "/advanced/compare/", label: "Compare dates" }, { href: "/advanced/history/", label: "Change history" }, { href: "/advanced/areas/", label: "Area-wise statistics" }, { href: "/advanced/inspect/", label: "Pixel inspector" }, { href: "/advanced/pairs/", label: "Image pairs & quality" }] },
   { group: "Events & context", items: [{ href: "/advanced/events/", label: "Event management" }, { href: "/advanced/context/", label: "Land cover & OSM" }, { href: "/advanced/copernicus/", label: "Copernicus & radar" }, { href: "/advanced/rois/", label: "Saved areas & watchlist" }] },
   { group: "System", items: [{ href: "/advanced/exports/", label: "All exports" }, { href: "/advanced/tools/", label: "Image-pair tool" }, { href: "/advanced/diagnostics/", label: "Diagnostics" }, { href: "/system/", label: "System health" }] },

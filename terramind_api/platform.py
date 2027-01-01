@@ -208,8 +208,8 @@ def patch_user(user_id: str, body: UserPatch, request: Request):
 
 
 @router.get("/admin/audit", tags=["accounts"])
-def audit(limit: int = Query(100, ge=1, le=1000), offset: int = Query(0, ge=0)):
-    return accounts.audit_log(limit, offset)
+def audit(limit: int = Query(100, ge=1, le=1000), offset: int = Query(0, ge=0), group: Literal["sign_in", "refused", "people", "work"] | None = None, username: str | None = Query(None, max_length=60)):
+    return accounts.audit_log(limit, offset, group, username)
 
 
 # ============================================================================ places and large areas
@@ -305,7 +305,19 @@ def start_prediction(body: PredictionIn, request: Request):
 
 @router.get("/predictions", tags=["prediction"])
 def list_predictions(limit: int = Query(50, ge=1, le=200)):
-    return [job_out(j) for j in event_store.list_jobs("prediction", limit=limit)]
+    return [job_out(j) | {"outlook": _outlook(j["job_id"])} for j in event_store.list_jobs("prediction", limit=limit)]
+
+
+def _outlook(job_id: str) -> dict | None:
+    """The main figures of a finished forecast for the list, read from its result file."""
+    p = storage.run_dir(job_id) / "manifest.json"
+    if not p.exists():
+        return None
+    r = storage.read_json(p)
+    if r.get("status") != "ok" or not r.get("horizons"):
+        return {"reason": r.get("reason"), "bbox": r["roi"]["bbox"], "area_km2": r["roi"]["area_km2"]}
+    now, last = r["history"][-1], r["horizons"][-1]
+    return {"bbox": r["roi"]["bbox"], "area_km2": r["roi"]["area_km2"], "from_year": now["year"], "from_ha": now["built_ha"], "to_year": last["year"], "to_ha": last["built_ha"], "low_ha": last["low_ha"], "high_ha": last["high_ha"], "tested": last["tested_horizon"]}
 
 
 @router.get("/predictions/{job_id}", tags=["prediction"])

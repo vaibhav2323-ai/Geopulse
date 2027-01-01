@@ -52,7 +52,7 @@ export default function LandcoverResults({ r, job }: { r: LC; job: Job }) {
             </ul>
             <Explain>
               <p>Both maps were produced by a machine-learning model from Impact Observatory and Esri, one map per year. GeoPulse only overlays them on one grid and counts, for every pixel inside your area, which class it had in {r.year_before} and in {r.year_after}.</p>
-              <p>A different class can mean a real change (for example new buildings on former rangeland) or a classification error in either year. Use the satellite-index investigations and the imagery to check a transition before relying on it.</p>
+              <p>A different class can mean a real change (for example new buildings on former rangeland) or a classification error in either year. Use the satellite-index analyses and the imagery to check a transition before relying on it.</p>
             </Explain>
           </Section>
           <Section title="Summary">

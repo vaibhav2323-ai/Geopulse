@@ -20,7 +20,8 @@ export default function ForecastChart({ history, forecast, unit, name, digits = 
   const t0 = time(rows[0].x), t1 = time(rows[rows.length - 1].x);
   const X = (x: string) => m.l + ((time(x) - t0) / (t1 - t0 || 1)) * (W - m.l - m.r);
   const Y = (v: number) => height - m.b - ((v - lo + pad) / (hi - lo + 2 * pad)) * (height - m.t - m.b);
-  const ticks = [0, 1, 2, 3].map((i) => lo + ((hi - lo) * i) / 3);
+  const rough = (hi - lo || 1) / 4, p10 = 10 ** Math.floor(Math.log10(rough)), step = [1, 2, 5, 10].map((k) => k * p10).find((v) => v >= rough)!;
+  const ticks = Array.from({ length: 12 }, (_, i) => (Math.ceil(lo / step) + i) * step).filter((v) => v <= hi + pad / 2);
   const band = [{ x: last.x, low: last.value, high: last.value }, ...forecast];
   const xt = rows.length <= 14 && rows[0].x.length === 4 ? rows.map((r) => r.x) : [rows[0].x, last.x, rows[rows.length - 1].x];
   const h = hover !== null ? rows[hover] : null;
@@ -44,7 +45,7 @@ export default function ForecastChart({ history, forecast, unit, name, digits = 
               const px = ((e.clientX - r.left) / r.width) * W;
               setHover(rows.reduce((b, q, i) => (Math.abs(X(q.x) - px) < Math.abs(X(rows[b].x) - px) ? i : b), 0));
             }}>
-            {ticks.map((v, i) => <g key={i}><line x1={m.l} x2={W - m.r} y1={Y(v)} y2={Y(v)} stroke="var(--color-line)" /><text x={m.l - 6} y={Y(v) + 4} textAnchor="end" fontSize="11" fill="var(--color-muted)">{fmt(v, digits)}</text></g>)}
+            {ticks.map((v, i) => <g key={i}><line x1={m.l} x2={W - m.r} y1={Y(v)} y2={Y(v)} stroke="var(--color-line)" /><text x={m.l - 6} y={Y(v) + 4} textAnchor="end" fontSize="11" fill="var(--color-muted)">{fmt(v, step >= 1 ? 0 : digits)}</text></g>)}
             {Array.from(new Set(xt)).map((x, i, a) => <text key={x} x={X(x)} y={height - 8} fontSize="11" fill="var(--color-muted)" textAnchor={i === 0 ? "start" : i === a.length - 1 ? "end" : "middle"}>{label(x)}</text>)}
             {forecast.length > 0 && <>
               <polygon fill="var(--color-accent)" opacity="0.16" points={[...band.map((b) => `${X(b.x)},${Y(b.high)}`), ...[...band].reverse().map((b) => `${X(b.x)},${Y(b.low)}`)].join(" ")} />

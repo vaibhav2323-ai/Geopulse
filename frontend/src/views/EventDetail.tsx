@@ -78,7 +78,7 @@ function Detail({ ev, told: i, onTold, pro, pics, meta, advanced, onUpdate, relo
         <Explanation ev={ev} reload={reload} />
         <Around title="Connected changes" items={pro?.related} empty="No other change was found within 500 m." note={(x) => x.distance_m ? `${Math.round(x.distance_m)} m away` : "touching"} advanced={advanced} />
         <Around title="Similar changes elsewhere" items={pro?.similar} empty="No similar change is stored yet." advanced={advanced} />
-        <Section title="Investigations and reports">{pro?.reports.length ? <ul className="space-y-1 text-[13.5px]">{pro.reports.map((r) => <li key={r.report_id}><a href={`/agent/?id=${r.report_id}`}>{r.title}</a></li>)}</ul> : <p className="caption">This change has not been investigated yet.</p>}<div className="mt-3"><LinkButton size="sm" href={`/agent/?event=${ev.event_id}`}>Investigate this change</LinkButton></div></Section>
+        <Section title="Analyses and reports">{pro?.reports.length ? <ul className="space-y-1 text-[13.5px]">{pro.reports.map((r) => <li key={r.report_id}><a href={`/agent/?id=${r.report_id}`}>{r.title}</a></li>)}</ul> : <p className="caption">This change has not been investigated yet.</p>}<div className="mt-3"><LinkButton size="sm" href={`/agent/?event=${ev.event_id}`}>Investigate this change</LinkButton></div></Section>
         <OneSite ev={ev} items={pro?.related} reload={reload} />
       </div>
 
@@ -278,7 +278,7 @@ function ReviewPanel({ ev, meta, advanced, onUpdate, reload }: { ev: ChangeEvent
             <div className="border-t border-line pt-3">
               <div className="label mb-1">Context</div>
               <Button size="sm" disabled={busy} onClick={() => act(() => api(`/api/events/${ev.event_id}/evidence/landcover?actor=${encodeURIComponent(actor)}`, { method: "POST" }), "Land-cover context attached.")}>Add land-cover context (2017–2025)</Button>
-              <p className="caption mt-1">Reads Impact Observatory 10 m annual land cover for the event polygon (needs internet access from the backend).</p>
+              <p className="caption mt-1">Reads Impact Observatory 10 m annual land cover for the event polygon (the server needs the internet for it).</p>
             </div>
             <div className="border-t border-line pt-3">
               <Field label="Merge another event into this one" help="Only events with the same signal can be merged. The other event is resolved with a pointer to this one.">

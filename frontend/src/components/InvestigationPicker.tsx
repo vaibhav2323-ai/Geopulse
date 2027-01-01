@@ -22,17 +22,17 @@ export function InvestigationPicker() {
   const done = data?.items.filter((j) => j.status === "succeeded") || [];
   return (
     <label className="flex w-full min-w-0 flex-wrap items-center gap-2 text-[13px] sm:w-auto">
-      <span className="label">Investigation</span>
+      <span className="label">Analysis</span>
       <select
         className="input sm:!w-[340px]"
-        aria-label="Investigation"
+        aria-label="Analysis"
         value={id || ""}
         onChange={(e) => {
           setCurrentInvestigation(e.target.value);
           router.replace(`${path}?inv=${e.target.value}`);
         }}
       >
-        <option value="" disabled>Choose a finished investigation…</option>
+        <option value="" disabled>Choose a finished analysis…</option>
         {done.map((j) => (
           <option key={j.investigation_id} value={j.investigation_id}>
             {j.roi_name} · {fmtDate(String(j.params.start))}–{fmtDate(String(j.params.end))} · {j.investigation_id}
@@ -47,8 +47,8 @@ export function InvestigationPicker() {
 export function WithResults({ children }: { children: (r: Results) => ReactNode }) {
   const id = useInvestigationId();
   const { data, error, reload } = useApi<Results>(id ? `/api/investigations/${id}/results` : null);
-  if (!id) return <Empty title="Choose an investigation" action={<LinkButton href="/advanced/new/" variant="primary">Configure a new investigation</LinkButton>}>Pick a finished investigation above. Investigations started in Guided mode appear here too.</Empty>;
+  if (!id) return <Empty title="Choose an analysis" action={<LinkButton href="/advanced/new/" variant="primary">Set up a new analysis</LinkButton>}>Pick a finished analysis above.</Empty>;
   if (error) return <ErrorPanel error={error} onRetry={reload} />;
-  if (!data) return <Loading label="Loading investigation results…" />;
+  if (!data) return <Loading label="Loading the results…" />;
   return <>{children(data)}</>;
 }

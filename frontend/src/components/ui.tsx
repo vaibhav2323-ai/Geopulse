@@ -257,6 +257,24 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
   );
 }
 
+/** The pages of a long list. Shown only when there is more than one. */
+export function Pager({ page, size, total, onChange }: { page: number; size: number; total: number; onChange: (p: number) => void }) {
+  const last = Math.max(1, Math.ceil(total / size));
+  if (last === 1) return null;
+  return (
+    <nav aria-label="Pages" className="mt-3 flex items-center gap-2 text-[13px]">
+      <Button size="sm" disabled={page <= 1} onClick={() => onChange(page - 1)}>Previous</Button>
+      <span className="text-ink-2">Page {page} of {last}</span>
+      <Button size="sm" disabled={page >= last} onClick={() => onChange(page + 1)}>Next</Button>
+    </nav>
+  );
+}
+
+/** A bar for work that is going on. The number stands next to it, so the bar is for the eye only. */
+export function Bar({ share, failed = 0 }: { share: number; failed?: number }) {
+  return <span aria-hidden className="flex h-1.5 w-full overflow-hidden rounded-full bg-line"><span className="bg-accent" style={{ width: `${Math.min(100, Math.max(2, share * 100))}%` }} /><span className="bg-bad" style={{ width: `${failed * 100}%` }} /></span>;
+}
+
 export function Note({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "warn" }) {
   return (
     <div className={`rounded-[4px] border-l-[3px] px-3 py-2 text-[13px] ${tone === "warn" ? "border-warn bg-warn-wash text-ink" : "border-accent bg-accent-wash text-ink"}`}>

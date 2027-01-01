@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import { getSpeed } from "./prefs";
 import { api, ApiError } from "./api";
 
 type State<T> = { key: string; data: T | null; error: ApiError | null };
@@ -31,7 +32,7 @@ export function usePoll<T>(path: string | null, active: (d: T | null) => boolean
   const keepPolling = !!path && active(data);
   useEffect(() => {
     if (!keepPolling || loading) return;
-    const t = setTimeout(reload, ms);
+    const t = setTimeout(reload, getSpeed() === "light" ? Math.max(ms, 3000) : ms);      // a weak computer asks less often
     return () => clearTimeout(t);
   }, [keepPolling, loading, data, reload, ms]);
   return state;

@@ -14,11 +14,13 @@ const SOURCES = {
 const X = (lon: number) => (lon + 180) / 360;
 const Y = (lat: number) => { const s = Math.sin((Math.max(-85, Math.min(85, lat)) * Math.PI) / 180); return 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI); };
 export type Dot = { lon: number; lat: number; family: string; n?: number; rank?: number; href?: string; label?: string; weak?: boolean };
+/** A picture laid over the map. Corners: upper left, upper right, lower right, lower left. */
+export type Overlay = { url: string; coordinates: [number, number][] | number[][]; opacity?: number };
 export type Shape = { geometry: Geometry; color?: string; fill?: boolean; dashed?: boolean };
 
 const rings = (g: Geometry) => ((g.type === "Polygon" ? [g.coordinates] : g.coordinates) as number[][][][]).flat();
 
-export default function StaticMap({ bbox, dots = [], shapes = [], base = "map", label, className = "", pad = 28, maxZoom = 16 }: { bbox: Bbox; dots?: Dot[]; shapes?: Shape[]; base?: keyof typeof SOURCES; label: string; className?: string; pad?: number; maxZoom?: number }) {
+export default function StaticMap({ bbox, dots = [], shapes = [], images = [], base = "map", label, className = "", pad = 28, maxZoom = 16 }: { bbox: Bbox; dots?: Dot[]; shapes?: Shape[]; images?: Overlay[]; base?: keyof typeof SOURCES; label: string; className?: string; pad?: number; maxZoom?: number }) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<[number, number] | null>(null);
   const [lost, setLost] = useState(0);
@@ -58,6 +60,8 @@ export default function StaticMap({ bbox, dots = [], shapes = [], base = "map", 
       {view && <>
         <div aria-hidden className={base === "map" ? "static-base absolute inset-0" : "absolute inset-0"}>{/* eslint-disable-next-line @next/next/no-img-element */}
           {view.tiles.map((t) => <img key={t.key} src={t.url} alt="" draggable={false} loading="lazy" decoding="async" onError={(e) => { e.currentTarget.style.visibility = "hidden"; setLost((n) => n + 1); }} className="absolute max-w-none select-none" style={{ left: Math.round(t.x), top: Math.round(t.y), width: Math.ceil(t.s), height: Math.ceil(t.s) }} />)}</div>
+        {images.map((o) => { const [x0, y0] = view.px(o.coordinates[0][0], o.coordinates[0][1]), [x1, y1] = view.px(o.coordinates[2][0], o.coordinates[2][1]); /* eslint-disable-next-line @next/next/no-img-element */
+          return <img key={o.url} src={o.url} alt="" draggable={false} decoding="async" className="absolute max-w-none select-none" style={{ left: x0, top: y0, width: x1 - x0, height: y1 - y0, opacity: o.opacity ?? 1, imageRendering: "pixelated" }} />; })}
         <svg aria-hidden width={view.w} height={view.h} className="absolute inset-0" strokeLinejoin="round">
           {shapes.map((s, i) => { const d = rings(s.geometry).map((r) => `M${r.map(([x, y]) => view.px(x, y).map((v) => v.toFixed(1)).join(" ")).join("L")}Z`).join(""), c = s.color || "var(--color-accent)"; return <g key={i}><path d={d} fill="none" stroke="#fff" strokeWidth="4" opacity=".75" /><path d={d} fill={s.fill ? c : "none"} fillOpacity=".2" stroke={c} strokeWidth="2" strokeDasharray={s.dashed ? "5 4" : undefined} /></g>; })}
         </svg>
@@ -74,4 +78,6 @@ export default function StaticMap({ bbox, dots = [], shapes = [], base = "map", 
     </div>
   );
 }
+/** The box around one outline. */
+export const bounds = (g: Geometry): Bbox => { const p = rings(g).flat(); return [Math.min(...p.map((x) => x[0])), Math.min(...p.map((x) => x[1])), Math.max(...p.map((x) => x[0])), Math.max(...p.map((x) => x[1]))]; };
 export const boxOf = (b: Bbox[]): Bbox => [Math.min(...b.map((x) => x[0])), Math.min(...b.map((x) => x[1])), Math.max(...b.map((x) => x[2])), Math.max(...b.map((x) => x[3]))];

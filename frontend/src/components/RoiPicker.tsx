@@ -6,6 +6,7 @@ import { fmt } from "@/lib/format";
 import type { Bbox, Geometry, GeometryInfo, Meta, Roi } from "@/lib/types";
 import Map, { Basemap, DrawMode } from "./Map";
 import PlaceSearch from "./PlaceSearch";
+import StaticMap from "./StaticMap";
 import { Button, ErrorPanel, Field, Info, Note, Segmented } from "./ui";
 
 export type RoiValue = { name: string; geometry: Geometry; info: GeometryInfo; source: string; roiId?: string };
@@ -78,7 +79,7 @@ export default function RoiPicker({ meta, value, onChange, advanced }: { meta: M
         {method === "search" && (
           <PlaceSearch onPick={(p) => { const nm = p.label.split(",")[0].slice(0, 100); setName(nm); setBbox(p.bbox.map(String)); validate({ bbox: p.bbox }, "search", nm); }} />
         )}
-        {method === "search" && value && value.info.area_km2 > 2500 && <Note tone="warn">This area is large, so one analysis would lose detail. <a href="/large-areas/">Large areas</a> splits it into tiles.</Note>}
+        {method === "search" && value && value.info.area_km2 > 2500 && <Note tone="warn">This area is large, so one analysis would lose detail. <a href="/large-areas/">Large areas</a> splits it into parts.</Note>}
 
         {method === "preset" && (
           <Field label="Study region" help="The four regions used to test GeoPulse.">
@@ -161,7 +162,7 @@ export default function RoiPicker({ meta, value, onChange, advanced }: { meta: M
           </details>
         )}
 
-        <Field label="Area name" help="Used in reports and the event register.">
+        <Field label="Area name" help="Used in lists and reports.">
           <input className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} />
         </Field>
 
@@ -190,18 +191,18 @@ export default function RoiPicker({ meta, value, onChange, advanced }: { meta: M
       </div>
       <div>
         <div className="mb-2 flex items-center justify-between gap-2">
-          <span className="caption">{method === "draw" ? "Drawing mode is on: click on the map." : "Pan with drag, zoom with the wheel or the + / − buttons."}</span>
+          <span className="caption">{method === "draw" ? "Drawing mode is on: click on the map." : "Only the area inside the outline is analysed."}</span>
           <Segmented label="Basemap" value={basemap} onChange={setBasemap} options={[{ key: "osm", label: "Map" }, { key: "imagery", label: "Reference imagery" }]} />
         </div>
-        <Map
-          height={440}
+        {method !== "draw" ? <div style={{ height: 420 }}>{value ? <StaticMap className="h-full rounded-[4px] border border-line" base={basemap === "imagery" ? "satellite" : "map"} bbox={value.info.bbox as Bbox} shapes={[{ geometry: value.geometry }]} label={`Outline of ${value.name}`} /> : <div className="flex h-full items-center justify-center rounded-[4px] border border-dashed border-line-strong text-[13px] text-ink-2">The chosen area appears here.</div>}</div> : <Map
+          height={420}
           basemap={basemap}
           roi={value?.geometry}
           bbox={value?.info.bbox as Bbox | undefined}
           drawMode={method === "draw" ? drawMode : "none"}
           onDrawn={(g) => validate({ geometry: g }, "drawn", name === meta.presets[0]?.name ? "Drawn area" : name)}
           ariaLabel="Area selection map"
-        />
+        />}
         {basemap === "imagery" && <p className="caption mt-1">Reference imagery is a third-party mosaic of unknown date, used only to help you find places. It is not used in the analysis.</p>}
       </div>
     </div>

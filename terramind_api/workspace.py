@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 from shapely.geometry import mapping, shape
 
 from terramind import __version__, accounts, analytics, event_store, gazetteer, insights, intelligence, memo, monitoring, projects
+from terramind.geo import area_km2
 
 from . import auth, register
 from .errors import ApiError
@@ -49,6 +50,49 @@ def activity(request: Request) -> dict[str, Any]:
         waiting = c.execute("SELECT COUNT(*) FROM gp_event_index WHERE review='pending' AND state!='resolved'").fetchone()[0]
         mine = c.execute("SELECT COUNT(*) FROM gp_event_flags f JOIN gp_event_index i ON i.event_id=f.event_id WHERE f.assigned_to=? AND f.dismissed_at IS NULL AND i.review IN ('pending', 'needs_more_evidence')", (me,)).fetchone()[0]
     return {"version": __version__, "running": running(), "unread": news["unread"], "news": news["items"], "waiting_for_review": waiting, "assigned_to_me": mine}
+
+
+GROUP = {"active": ("queued", "running"), "finished": ("succeeded",), "stopped": ("failed", "cancelled", "interrupted")}
+METHOD = {"index": "Vegetation, building and water index", "cnn": "Neural network", "sar": "Radar"}
+
+
+def _asked(kind: str, p: dict) -> dict[str, Any]:
+    """What one analysis was asked to do, in words that fit both a single analysis and a scan in parts."""
+    a = {**p, **(p.get("analysis") or {})} if kind == "large_area" else p
+    if a.get("analysis_type") == "landcover":
+        return {"start": a.get("start"), "end": a.get("end"), "methods": ["Yearly land-cover maps"]}
+    return {"start": a.get("start"), "end": a.get("end"), "methods": [METHOD.get(d, d) for d in a.get("detectors") or ["index"]]}
+
+
+@router.get("/analyses", tags=["investigations"])
+def analyses(state: Literal["active", "finished", "stopped"] | None = None, q: str | None = Query(None, max_length=100), page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100)) -> dict[str, Any]:
+    """Single analyses and scans of large areas in one list: what was looked at, how, how long it took and what came out. The parts of a scan are counted, not listed."""
+    where, args = "parent_id IS NULL AND kind IN ('investigation', 'large_area')", []
+    if q and q.strip():
+        like = "%" + q.strip().replace("\\", "\\\\").replace("%", r"\%").replace("_", r"\_") + "%"
+        where, args = where + " AND (params_json LIKE ? ESCAPE '\\' OR job_id LIKE ? ESCAPE '\\')", [like, like]
+    with event_store._connect() as c:
+        by = {r["status"]: r["n"] for r in c.execute(f"SELECT status, COUNT(*) n FROM tm_jobs WHERE {where} GROUP BY status", args)}
+        pick = where + (" AND status IN (SELECT value FROM json_each(?))" if state else "")
+        rows = c.execute(f"SELECT * FROM tm_jobs WHERE {pick} ORDER BY created_at DESC, job_id LIMIT ? OFFSET ?", [*args, *([json.dumps(GROUP[state])] if state else []), page_size, (page - 1) * page_size]).fetchall()
+        ids = json.dumps([r["job_id"] for r in rows])
+        parts: dict[str, dict[str, int]] = {}
+        for r in c.execute("SELECT parent_id, status, COUNT(*) n FROM tm_jobs WHERE parent_id IN (SELECT value FROM json_each(?)) GROUP BY 1, 2", (ids,)):
+            parts.setdefault(r["parent_id"], {})[r["status"]] = r["n"]
+        found = {r["id"]: r for r in c.execute(
+            "SELECT x.id, COUNT(*) n, SUM(x.ha) ha FROM (SELECT DISTINCT COALESCE(j.parent_id, j.job_id) id, i.event_id, i.area ha FROM tm_jobs j JOIN gp_run_events re ON re.run_id=j.run_id JOIN gp_event_index i ON i.event_id=re.event_id "
+            "WHERE j.job_id IN (SELECT value FROM json_each(?)) OR j.parent_id IN (SELECT value FROM json_each(?))) x GROUP BY x.id", (ids, ids))}
+    items = []
+    for r in rows:
+        p = json.loads(r["params_json"])
+        g, n, f = p.get("geometry"), parts.get(r["job_id"]), found.get(r["job_id"])
+        err = auth.shown_error(json.loads(r["error_json"])) if r["error_json"] else None
+        items.append({k: r[k] for k in ("job_id", "kind", "status", "progress", "message", "run_id", "created_by", "created_at", "started_at", "finished_at")} | _asked(r["kind"], p) | {
+            "name": p.get("roi_name"), "area_km2": round(area_km2(g), 2) if g else None, "bbox": [round(v, 5) for v in shape(g).bounds] if g else None, "error": err, "link": _LINK[r["kind"]].format(r["job_id"]),
+            "changes": f["n"] if f else 0, "changes_ha": round(f["ha"] or 0, 1) if f else 0,
+            "tiles": {"total": sum(n.values()), "done": n.get("succeeded", 0), "failed": n.get("failed", 0) + n.get("interrupted", 0), "waiting": n.get("queued", 0), "running": n.get("running", 0)} if n else None})
+    counts = {k: sum(by.get(s, 0) for s in v) for k, v in GROUP.items()}
+    return {"items": items, "total": counts[state] if state else sum(by.values()), "page": page, "page_size": page_size, "counts": counts}
 
 
 @router.get("/search", tags=["system"])

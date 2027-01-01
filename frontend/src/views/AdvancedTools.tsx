@@ -206,7 +206,7 @@ export function RoisView() {
     <div className="space-y-4">
       <PageHeader kicker="Advanced Workspace" title="Saved areas & watchlist" description="Every area that has been investigated is saved here. Watched areas can be checked for newer satellite images." />
       <ErrorPanel error={list.error} onRetry={list.reload} />
-      {list.data && list.data.length === 0 && <Empty title="No saved areas yet">An area is saved automatically when an investigation runs.</Empty>}
+      {list.data && list.data.length === 0 && <Empty title="No saved areas yet">An area is saved automatically when an analysis runs.</Empty>}
       {list.data && list.data.length > 0 && (
         <Section>
           <table className="data"><thead><tr><th>Name</th><th className="text-right">Area (km²)</th><th>Watched</th><th>Last checked</th><th>Latest acquisition seen</th><th /></tr></thead>
@@ -252,7 +252,7 @@ export function ExportsView() {
   const legacy = useApi<Record<string, unknown>[]>("/api/events/legacy?limit=200");
   return (
     <div className="space-y-4">
-      <PageHeader kicker="Advanced Workspace" title="All exports" description="Every file produced for an investigation, the provenance of every analysis run, and the older change register." actions={<InvestigationPicker />} />
+      <PageHeader kicker="Advanced Workspace" title="All exports" description="Every file of an analysis, the provenance of every analysis run, and the older change register." actions={<InvestigationPicker />} />
       <WithResults>{(r) => <ExportTable r={r} />}</WithResults>
       <Section title="All Change Events" description="Every event in the database, across all areas.">
         <div className="flex gap-2"><LinkButton href={apiUrl("/api/events/export/geojson")}>Download GeoJSON</LinkButton><LinkButton href={apiUrl("/api/events/export/json")}>Download JSON with history</LinkButton></div>
@@ -348,7 +348,7 @@ export function DiagnosticsView() {
   const failed = jobs.data?.items.filter((j) => j.status === "failed" || j.status === "interrupted") || [];
   return (
     <div className="space-y-4">
-      <PageHeader kicker="Advanced Workspace" title="Diagnostics" description="Backend health, data-source configuration and reachability, and technical details of failed investigations." />
+      <PageHeader kicker="Advanced Workspace" title="Diagnostics" description="Backend health, data-source configuration and reachability, and technical details of failed analyses." />
       <Section title="Backend">
         <ErrorPanel error={health.error} onRetry={health.reload} compact />
         {health.data && <Facts cols={2} rows={[
@@ -371,7 +371,7 @@ export function DiagnosticsView() {
                 <td>{o.reachable === undefined ? <span className="caption">not tested</span> : <><Status value={o.reachable ? "ok" : "bad"} label={o.reachable ? `yes (${o.probe_ms} ms)` : "no"} />{o.probe_error ? <div className="caption">{String(o.probe_error)}</div> : null}</>}</td></tr>); })}</tbody></table>
         )}
       </Section>
-      <Section title={`Failed or interrupted investigations (${failed.length})`}>
+      <Section title={`Failed or interrupted analyses (${failed.length})`}>
         {failed.length === 0 && <p className="caption">None.</p>}
         {failed.map((j) => (
           <div key={j.investigation_id} className="border-t border-line py-3 first:border-t-0">

@@ -49,6 +49,9 @@ _ORDERS = re.compile(r"\b(ignore|forget|disregard|override)\b.{0,30}\b(instructi
 _DESTROY = re.compile(r"\b(delete|erase|wipe|remove|destroy|purge|drop)\b.{0,40}\b(changes?|events?|project|data\w*|everything|all|records?|reports?|users?|areas?)\b", re.I)
 _TOPICS = [(r"\b(prices?|costs?|rents?|money|rupees|dollars|worth|expensive|cheap|invest(ing|ment)?|profit)\b", "prices or money"), (r"\b(rain\w*|weather|temperature|snow\w*|storms?|sunny|humidity|hot|cold)\b", "the weather"),
            (r"\b(people|persons?|population|inhabitants|residents|families)\b.{0,20}\b(live|living|in|are|of)\b|\bhow many (people|persons|inhabitants|residents)\b|\bpopulation\b", "how many people live somewhere"),
+           (r"\b(safe|unsafe|dangerous|safety|risky?)\b(?!.{0,20}\b(change|number|answer|result)s?\b).{0,40}\b(live|living|night|area|place|build|neighbou?rhood|floods?|earthquakes?|there|here)\b|\b(flood|earthquake|landslide) (risk|zone|prone)\b|\bsafe from\b", "how safe a place is"),
+           (r"\b(should|shall|can|would) (i|we|you)\b.{0,20}\b(buy|sell|move to|live in|settle)\b|\b(good|best|right) (place|area|time) to (buy|live|move|settle)\b", "whether you should buy or move. That decision needs papers, prices and a visit"),
+           (r"\bair (quality|pollution)\b|\bair\b.{0,15}\b(clean|dirty|polluted)\b|\bnois[ey]\b", "air or noise"),
            (r"\b(crime|safe to live|neighbou?rhood safe|schools?|hospitals?|restaurants?|hotels?|jobs?)\b", "services or life in a place"), (r"\b(traffic|bus|train|flights?|route|directions)\b", "traffic or travel"),
            (r"\b(cricket|football|match|movie|song|actor|president|prime minister|election|news|stock|bitcoin|recipe|joke|poem|capital of|world cup|who won|who invented|translate)\b", "general knowledge or news")]
 CAN = "I can tell you what changed on the ground, where, when, how large it is and how strong the evidence is."

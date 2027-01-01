@@ -21,7 +21,7 @@ function Header({ title, description }: { title: string; description: string }) 
 // ------------------------------------------------------------------------------------------------ overview
 
 const SECTIONS: [string, string, string][] = [
-  ["/advanced/new/", "Configure investigation", "Every analysis setting: index, threshold, moderate level, sampling, season months, cloud and clear-fraction limits, comparison strategy, patch size, cell size, grid size, colour scheme, event-association thresholds, manual image selection."],
+  ["/advanced/new/", "Set up an analysis", "Every analysis setting: index, threshold, moderate level, sampling, season months, cloud and clear-fraction limits, comparison strategy, patch size, cell size, grid size, colour scheme, event-association thresholds, manual image selection."],
   ["/advanced/observations/", "Observation explorer", "Full catalogue search with duplicates removed, monthly and quarterly gaps, cloud and coverage per image, and the sampling result."],
   ["/advanced/compare/", "Compare dates", "Any two processed dates, any index and threshold; side-by-side and swipe views, synchronised maps, difference and change-strength layers, histogram, per-index table, change outlines."],
   ["/advanced/history/", "Change history", "When each pixel changed: most recent and first change period, number of periods with change, per-sector history."],
@@ -32,7 +32,7 @@ const SECTIONS: [string, string, string][] = [
   ["/advanced/context/", "Land cover & OSM", "Impact Observatory land-cover composition (2017–2025) and OpenStreetMap road-length history (needs key)."],
   ["/advanced/copernicus/", "Copernicus & radar", "Copernicus credential status and Sentinel-1 radar catalogue search."],
   ["/advanced/rois/", "Saved areas & watchlist", "Saved ROIs, watchlist flag and a manual check for newer images."],
-  ["/advanced/exports/", "All exports", "Every export of an investigation, analysis-run provenance table and the legacy v0.2 change register."],
+  ["/advanced/exports/", "All exports", "Every file of an analysis, analysis-run provenance table and the legacy v0.2 change register."],
   ["/advanced/tools/", "Image-pair tool", "Non-geospatial difference of two ordinary images (demonstration fallback)."],
   ["/advanced/diagnostics/", "Diagnostics", "Backend health, data-source reachability, job errors with technical details, API documentation."],
 ];
@@ -40,7 +40,7 @@ const SECTIONS: [string, string, string][] = [
 export function AdvancedHome() {
   return (
     <div>
-      <PageHeader kicker="Advanced Workspace" title="Advanced Workspace" description="Every implemented GeoPulse capability, grouped by task. It uses the same backend and the same investigations as Guided mode, so you can switch at any time without losing results." actions={<InvestigationPicker />} />
+      <PageHeader kicker="Advanced Workspace" title="Advanced Workspace" description="Every tool for specialists, grouped by task. They work on the same analyses as the normal pages." actions={<InvestigationPicker />} />
       <Section>
         <table className="data">
           <thead><tr><th className="w-56">Section</th><th>What you can do there</th></tr></thead>
@@ -99,7 +99,7 @@ function defaultsFor(r: Results): CmpParams {
 export function CompareDates() {
   return (
     <div>
-      <Header title="Compare dates" description="Compare any two processed images with any index and threshold. Recomputed on the backend from the stored cloud-masked rasters." />
+      <Header title="Compare dates" description="Compare any two processed images with any index and threshold. Calculated again from the stored cloud-masked rasters." />
       <WithResults>{(r) => <CompareBody r={r} key={r.investigation_id} />}</WithResults>
     </div>
   );

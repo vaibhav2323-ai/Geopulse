@@ -33,3 +33,12 @@ export const humanize = (s: string | null | undefined): string => (s ? s.replace
 export function daysBetween(a: string, b: string): number {
   return Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
 }
+
+/** How long something took, in the two largest units. */
+export function fmtDuration(from: string | null | undefined, to: string | null | undefined): string {
+  const s = Math.round((Date.parse(to || "") - Date.parse(from || "")) / 1000);
+  if (Number.isNaN(s) || s < 0) return "—";
+  if (s < 60) return `${s} s`;
+  if (s < 3600) return `${Math.floor(s / 60)} min ${s % 60} s`;
+  return s < 86400 ? `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} min` : `${Math.floor(s / 86400)} d ${Math.floor((s % 86400) / 3600)} h`;
+}

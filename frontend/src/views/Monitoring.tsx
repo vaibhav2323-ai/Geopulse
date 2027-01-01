@@ -4,9 +4,11 @@ import { useState } from "react";
 import AreaChooser, { Area } from "@/components/AreaChooser";
 import Suggestions from "@/components/Suggestions";
 import DetectorChoice, { Detector } from "@/components/DetectorChoice";
-import { Button, ErrorPanel, Facts, Field, Loading, Note, PageHeader, Section, Status, Tabs } from "@/components/ui";
+import StaticMap from "@/components/StaticMap";
+import { Button, Empty, ErrorPanel, Facts, Field, Loading, Note, PageHeader, Section, Status, Tabs } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 import { useCanEdit } from "@/lib/auth";
+import { waiting } from "@/lib/explore";
 import { fmt, fmtDate, fmtDateTime, humanize } from "@/lib/format";
 import { useApi, usePoll } from "@/lib/hooks";
 import type { Bbox, Geometry } from "@/lib/types";
@@ -22,27 +24,28 @@ type Rules = { min_priority: number; investigate_from: number | null; report: bo
 const RULES: Rules = { min_priority: 20, investigate_from: null, report: false };
 
 const EVERY = [[60, "Every hour"], [360, "Every 6 hours"], [1440, "Every day"], [7200, "Every 5 days"], [10080, "Every week"], [43200, "Every 30 days"]] as const;
+const LOOKS: Record<string, string> = { ndvi: "changes of plants", ndbi: "new building", mndwi: "changes of water" };
+const DONE: Record<string, string> = { succeeded: "Finished", no_new_images: "No new image", no_new_observations: "No new image" };
 const every = (m: number) => EVERY.find(([v]) => v === m)?.[1] || (m % 1440 === 0 ? `Every ${m / 1440} days` : `Every ${m} minutes`);
 
 export default function Monitoring() {
   const router = useRouter();
   const tab = (useSearchParams().get("tab") as TabKey) || "areas";
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(waiting);      // an area chosen on the map opens the form
   const canEdit = useCanEdit();
   const list = usePoll<{ items: Monitor[]; scheduler: Scheduler }>("/api/monitors", () => true, 10000);
   const s = list.data?.scheduler;
   return (
     <div className="space-y-4">
-      <PageHeader title="Monitoring" description="GeoPulse looks for new satellite images of these areas by itself, compares them with the last ones, updates the change events and sends an alert."
+      <PageHeader title="Monitoring" description="GeoPulse looks for new satellite images of these areas by itself, compares them with the earlier ones and sends an alert when something changed."
         actions={canEdit ? <Button variant="primary" onClick={() => setAdding(!adding)}>{adding ? "Close" : "Monitor a new area"}</Button> : undefined} />
-      {s && !s.alive && <Note tone="warn">The scheduler is not running, so no check will start by itself. Start the server or the worker process.</Note>}
+      {s && !s.alive && <Note tone="warn">The part of GeoPulse that starts the checks is not running, so nothing is checked by itself. An administrator can start the worker.</Note>}
       {adding && <NewMonitor onDone={() => { setAdding(false); list.reload(); }} />}
-      <Tabs<TabKey> label="Monitoring sections" value={tab} onChange={(t) => router.replace(`/monitoring/?tab=${t}`, { scroll: false })} tabs={[{ key: "areas", label: "Areas" }, { key: "suggestions", label: "Suggestions" }, { key: "history", label: "History" }, { key: "alerts", label: "Alerts" }]} />
+      <Tabs<TabKey> label="Monitoring sections" value={tab} onChange={(t) => router.replace(`/monitoring/?tab=${t}`, { scroll: false })} tabs={[{ key: "areas", label: "Areas" }, { key: "suggestions", label: "Suggestions" }, { key: "history", label: "Checks" }, { key: "alerts", label: "Alerts" }]} />
       <ErrorPanel error={list.error} onRetry={list.reload} compact />
       {tab === "areas" && (!list.data ? <Loading /> : (
-        <Section title="Monitored areas" description={s?.alive ? `The scheduler is running.${s.next_check_at ? ` Next check: ${fmtDateTime(s.next_check_at)}.` : ""}` : undefined}>
-          {list.data.items.length === 0 ? <p className="caption">No area is monitored yet.</p> : <div className="space-y-3">{list.data.items.map((m) => <MonitorRow key={m.monitor_id} m={m} canEdit={canEdit} onChange={list.reload} />)}</div>}
-        </Section>
+        list.data.items.length === 0 ? <Empty title="No area is checked regularly yet" action={canEdit && !adding ? <Button variant="primary" onClick={() => setAdding(true)}>Choose an area</Button> : undefined}>Choose an area once. GeoPulse then looks for new images by itself and tells you only when something changed.</Empty>
+          : <div className="space-y-3">{s?.alive && s.next_check_at && <p className="text-[13.5px] text-ink-2">The next check starts {fmtDateTime(s.next_check_at)}.</p>}{list.data.items.map((m) => <MonitorRow key={m.monitor_id} m={m} canEdit={canEdit} onChange={list.reload} />)}</div>
       ))}
       {tab === "suggestions" && <Section title="Worth a look" description="GeoPulse compares the stored numbers of all analysed areas and lists what stands out. Nothing starts by itself."><Suggestions limit={30} /></Section>}
       {tab === "history" && <History />}
@@ -99,7 +102,7 @@ function RuleFields({ rules, onChange }: { rules: Rules; onChange: (r: Rules) =>
     <fieldset className="grid gap-4 md:grid-cols-3">
       <legend className="mb-2 text-[13px] font-semibold">When a check finds something</legend>
       <Field label="Send an alert for" help="Priority counts size, repeated sightings, agreement of methods and signal strength."><select className="input" value={rules.min_priority} onChange={(e) => onChange({ ...rules, min_priority: +e.target.value })}><option value={0}>every change</option><option value={20}>changes of priority 20 and more</option><option value={40}>changes of priority 40 and more</option><option value={60}>only the most important (60 and more)</option></select></Field>
-      <Field label="Investigate by itself" help="The agent examines the most important change of the check. This takes about five minutes on this server."><select className="input" value={rules.investigate_from ?? ""} onChange={(e) => onChange({ ...rules, investigate_from: e.target.value ? +e.target.value : null })}><option value="">never</option><option value={40}>from priority 40</option><option value={60}>from priority 60</option><option value={80}>from priority 80</option></select></Field>
+      <Field label="Investigate by itself" help="Collects the evidence about the most important change of the check."><select className="input" value={rules.investigate_from ?? ""} onChange={(e) => onChange({ ...rules, investigate_from: e.target.value ? +e.target.value : null })}><option value="">never</option><option value={40}>from priority 40</option><option value={60}>from priority 60</option><option value={80}>from priority 80</option></select></Field>
       <Field label="Report by itself"><label className="flex items-center gap-2 py-1.5 text-[13.5px]"><input type="checkbox" checked={rules.report} onChange={(e) => onChange({ ...rules, report: e.target.checked })} />Make an area report after a check with an alert</label></Field>
     </fieldset>
   );
@@ -113,29 +116,33 @@ function MonitorRow({ m, canEdit, onChange }: { m: Monitor; canEdit: boolean; on
   const act = (p: Promise<unknown>, done: string) => { setErr(null); setMsg(""); p.then(() => { setMsg(done); onChange(); }).catch(setErr); };
   const url = `/api/monitors/${m.monitor_id}`;
   return (
-    <div className="rounded-[4px] border border-line p-3">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <div><span className="font-semibold">{m.name}</span> <span className="caption">{fmt(m.area_km2, 1)} km² · {m.params.index.toUpperCase()} ±{m.params.threshold} · {m.params.detectors.map((d) => ({ index: "index", cnn: "neural network", sar: "radar" })[d]).join(", ")}</span></div>
-        <Status value={m.enabled ? "ready" : "planned"} label={m.enabled ? "On" : "Paused"} />
+    <article className="panel grid overflow-hidden md:grid-cols-[230px_minmax(0,1fr)]">
+      <StaticMap className="h-[150px] md:h-full md:min-h-[190px]" pad={18} bbox={m.bbox} shapes={[{ geometry: m.geometry, fill: true }]} label={`Outline of ${m.name}`} />
+      <div className="p-4">
+      <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-[15px] font-semibold">{m.name}</h2>
+        <Status value={!m.enabled ? "planned" : m.consecutive_failures ? "failed" : "ready"} label={!m.enabled ? "Paused" : m.consecutive_failures ? `Last ${m.consecutive_failures === 1 ? "check" : `${m.consecutive_failures} checks`} failed` : "Active"} />
       </div>
+      <p className="mb-2 text-[13px] text-ink-2">{fmt(m.area_km2, 1)} km², looks for {LOOKS[m.params.index] || m.params.index.toUpperCase()} with {m.params.detectors.map((d) => ({ index: "the image index", cnn: "the neural network", sar: "radar" })[d]).join(" and ")}</p>
       <Facts cols={2} rows={[
-        { label: "Interval", value: canEdit ? <select className="input !w-auto !py-0.5" aria-label="Interval" value={m.interval_minutes} onChange={(e) => act(api(url, { method: "PATCH", json: { interval_minutes: +e.target.value } }), "Interval changed.")}>{[...EVERY.map(([v]) => v as number), ...(EVERY.some(([v]) => v === m.interval_minutes) ? [] : [m.interval_minutes])].map((v) => <option key={v} value={v}>{every(v)}</option>)}</select> : every(m.interval_minutes) },
+        { label: "How often", value: canEdit ? <select className="input !w-auto !py-0.5" aria-label={`How often ${m.name} is checked`} value={m.interval_minutes} onChange={(e) => act(api(url, { method: "PATCH", json: { interval_minutes: +e.target.value } }), "Saved.")}>{[...EVERY.map(([v]) => v as number), ...(EVERY.some(([v]) => v === m.interval_minutes) ? [] : [m.interval_minutes])].map((v) => <option key={v} value={v}>{every(v)}</option>)}</select> : every(m.interval_minutes) },
         { label: "Next check", value: m.enabled ? fmtDateTime(m.next_run_at) : "paused" },
-        { label: "Last check", value: m.last_run_at ? `${fmtDateTime(m.last_run_at)} (${humanize(m.last_status || "")})` : "not yet" },
+        { label: "Last check", value: m.last_run_at ? `${fmtDateTime(m.last_run_at)} (${(DONE[m.last_status || ""] || humanize(m.last_status || "")).toLowerCase()})` : "not yet" },
         { label: "Newest image seen", value: m.last_acquisition ? fmtDate(m.last_acquisition.slice(0, 10)) : "none yet" },
-        { label: "Alert", value: now.min_priority ? `from priority ${now.min_priority}` : "for every change" },
-        { label: "By itself", value: [now.investigate_from != null && `investigates from priority ${now.investigate_from}`, now.report && "makes a report"].filter(Boolean).join(", ") || "only sends the alert" },
+        { label: "Sends an alert", value: now.min_priority ? `from priority ${now.min_priority}` : "for every change" },
+        { label: "After an alert", value: [now.investigate_from != null && `investigates from priority ${now.investigate_from}`, now.report && "makes a report"].filter(Boolean).join(", ") || "nothing more" },
       ]} />
       {edit && <div className="mt-3 border-t border-line pt-3"><RuleFields rules={edit} onChange={setEdit} /><div className="mt-3 flex gap-2"><Button size="sm" variant="primary" onClick={() => { act(api(url, { method: "PATCH", json: { params: { ...m.params, rules: edit } } }), "Rules saved."); setEdit(null); }}>Save rules</Button><Button size="sm" onClick={() => setEdit(null)}>Cancel</Button></div></div>}
       {canEdit && <div className="mt-2 flex flex-wrap items-center gap-2">
-        <Button size="sm" onClick={() => act(api(`${url}/run`, { method: "POST" }), "Check started. See History for its log.")}>Check now</Button>
+        <Button size="sm" onClick={() => act(api(`${url}/run`, { method: "POST" }), "Check started. See Checks for its progress.")}>Check now</Button>
         <Button size="sm" onClick={() => act(api(url, { method: "PATCH", json: { enabled: !m.enabled } }), m.enabled ? "Paused." : "Switched on.")}>{m.enabled ? "Pause" : "Switch on"}</Button>
-        <Button size="sm" onClick={() => setEdit(edit ? null : now)}>Rules</Button>
-        <Button size="sm" variant="ghost" onClick={() => window.confirm(`Stop monitoring ${m.name} and delete its check history? Change events are kept.`) && act(api(url, { method: "DELETE" }), "Deleted.")}>Delete</Button>
+        <Button size="sm" onClick={() => setEdit(edit ? null : now)}>Alert rules</Button>
+        <Button size="sm" variant="ghost" onClick={() => window.confirm(`Stop monitoring ${m.name} and delete the list of its checks? The changes it found are kept.`) && act(api(url, { method: "DELETE" }), "Deleted.")}>Delete</Button>
         {msg && <span className="text-[13px] text-ok" role="status">{msg}</span>}
       </div>}
       <ErrorPanel error={err} compact />
-    </div>
+      </div>
+    </article>
   );
 }
 
@@ -145,9 +152,9 @@ function History() {
   if (error) return <ErrorPanel error={error} />;
   if (!data) return <Loading />;
   return (
-    <Section title="Every check, newest first" description="Open a row to read its log.">
+    <Section title="Every check, newest first">
       {data.length === 0 ? <p className="caption">No check has run yet.</p> : (
-        <div className="overflow-x-auto"><table className="data"><thead><tr><th>Area</th><th>Started</th><th>By</th><th>Status</th><th>Result</th><th /></tr></thead><tbody>
+        <div className="overflow-x-auto"><table className="data"><thead><tr><th>Area</th><th>Started</th><th>Started by</th><th>Status</th><th>Result</th><th /></tr></thead><tbody>
           {data.flatMap((r) => [
             <tr key={r.run_id}><td>{r.monitor_name}</td><td className="whitespace-nowrap">{fmtDateTime(r.started_at || r.scheduled_for)}</td><td>{r.trigger === "manual" ? "a person" : "schedule"}</td><td><Status value={r.status} /></td>
               <td>{r.message || "—"} {r.investigation_id && <a href={`/investigation/?id=${r.investigation_id}`}>Open the analysis</a>}</td>

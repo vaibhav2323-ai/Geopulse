@@ -252,6 +252,20 @@ def invite(body: InviteIn, request: Request) -> dict[str, Any]:
     return out
 
 
+@router.get("/admin/invites", tags=["accounts"])
+def all_invites() -> list[dict[str, Any]]:
+    return accounts.invites()
+
+
+@router.delete("/admin/invites/{invite_id}", tags=["accounts"])
+def revoke_invite(invite_id: str, request: Request) -> dict[str, int]:
+    """Makes an invitation that nobody has used worthless."""
+    if not accounts.revoke_invite(invite_id):
+        raise ApiError(404, "not_found", "invite")
+    accounts.audit(auth.current(request)["username"], "invite_revoked")
+    return {"revoked": 1}
+
+
 @router.get("/admin/projects", tags=["projects"])
 def all_projects() -> list[dict]:
     """Names, owners and sizes. An administrator does not see what is inside a private project without being added to it."""

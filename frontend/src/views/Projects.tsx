@@ -27,8 +27,8 @@ export default function Projects() {
     try { const p = await api<Project>("/api/projects", { method: "POST", json: form }); await openProject(p.project_id); } catch (x) { setErr(x as ApiError); setBusy(false); }
   };
   return (
-    <div className="max-w-4xl">
-      <PageHeader title="Projects" description="A private project has its own areas, changes, monitoring and reports. Only its members can see them." actions={!form && <Button variant="primary" onClick={() => setForm({ name: "", description: "" })}>New project</Button>} />
+    <div className="max-w-5xl">
+      <PageHeader title="Projects" description="A project keeps its own areas, changes, monitoring and reports. Only its members can see a private project." actions={!form && <Button variant="primary" onClick={() => setForm({ name: "", description: "" })}>New project</Button>} />
       <ErrorPanel error={error} onRetry={reload} />
       {form && <div className="mb-4"><Section title="New private project"><form onSubmit={create} className="space-y-3">
         <Field label="Name"><input className="input" value={form.name} maxLength={80} required autoFocus onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
@@ -38,7 +38,7 @@ export default function Projects() {
       <ul className="panel divide-y divide-line">{data?.items.map((p) => { const on = p.project_id === data.active; return (
         <li key={p.project_id} className="p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0"><h2 className="text-[15px] font-semibold">{p.name}{on && <span className="ml-2 rounded-[3px] bg-accent-wash px-1.5 py-0.5 text-[11.5px] font-medium text-accent-strong">open now</span>}</h2><p className="text-[13px] text-ink-2">{p.description}</p><p className="caption">{p.private ? `Private, you are ${p.role === "viewer" ? "a viewer" : p.role === "editor" ? "an editor" : "an owner"}` : `Shared, you can ${p.can_edit ? "look and change" : "look"}`}</p></div>
+            <div className="min-w-0"><h2 className="text-[15px] font-semibold">{p.name}{on && <span className="ml-2 rounded-[3px] bg-accent-wash px-1.5 py-0.5 text-[11.5px] font-medium text-accent-strong">open now</span>}</h2><p className="text-[13px] text-ink-2">{p.description}</p><Size id={p.project_id} /><p className="caption">{p.private ? `Private, you are ${p.role === "viewer" ? "a viewer" : p.role === "editor" ? "an editor" : "an owner"}` : `Shared, you can ${p.can_edit ? "look and change" : "look"}`}</p></div>
             <div className="flex gap-2">{(p.private || p.can_edit) && <Button size="sm" aria-expanded={open === p.project_id} onClick={() => setOpen(open === p.project_id ? null : p.project_id)}>{!p.private ? "Areas and storage" : p.role === "owner" ? "Members and settings" : "Members"}</Button>}{!on && <Button size="sm" variant="primary" onClick={() => openProject(p.project_id).catch(setErr)}>Open</Button>}</div>
           </div>
           {open === p.project_id && <div className="mt-4 space-y-5 border-t border-line pt-4">
@@ -140,6 +140,15 @@ function Areas({ from, others }: { from: Project; others: Project[] }) {
       {msg && <p role="status" className="mt-2 text-[13px] text-ok">{msg}</p>}<ErrorPanel error={err} compact />
     </div>
   );
+}
+
+/** What is in a project, counted in its own database. */
+function Size({ id }: { id: string }) {
+  const { data: u } = useApi<Usage>(`/api/projects/${id}/usage`);
+  if (!u) return null;
+  const n = u.counts, part = (k: string, one: string, many: string) => (n[k] ? `${fmtInt(n[k])} ${n[k] === 1 ? one : many}` : "");
+  const list = [part("areas", "area", "areas"), part("events", "change", "changes"), part("analyses", "analysis", "analyses"), part("monitors", "monitored area", "monitored areas"), part("reports", "report", "reports")].filter(Boolean);
+  return <p className="num mt-1 text-[13px]">{list.length ? list.join(", ") : "Nothing stored yet"}<span className="caption">, {fmtBytes(u.files_bytes + u.database_bytes)}</span></p>;
 }
 
 const KIND: Record<string, string> = { investigation: "Analyses", report: "Reports", landcover: "Land cover maps", "no record": "Without a record" };

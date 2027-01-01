@@ -461,7 +461,7 @@ def associate(detection: dict, events: list[dict], cfg: AssociationConfig | None
     return decision
 
 
-def attach_detection(event: dict, detection: dict, decision: dict | None = None, cfg: AssociationConfig | None = None) -> dict:
+def attach_detection(event: dict, detection: dict, decision: dict | None = None, cfg: AssociationConfig | None = None, run_id: str | None = None) -> dict:
     """UPDATE: attach a detection to an existing event and refresh derived fields."""
     if any(d["detection_id"] == detection["detection_id"] for d in event["detection_records"]):
         return event
@@ -479,7 +479,7 @@ def attach_detection(event: dict, detection: dict, decision: dict | None = None,
     # A monitored/verified event that receives new supporting evidence stays in its state; a resolved
     # event is never auto-updated (resolved events are excluded from association).
     event["updated_at"] = _now()
-    event["history"].append(_history("UPDATE", detection_id=det["detection_id"], reason=(decision or {}).get("reason")))
+    event["history"].append(_history("UPDATE", detection_id=det["detection_id"], reason=(decision or {}).get("reason"), **({"run_id": run_id} if run_id else {})))
     return event
 
 
@@ -589,7 +589,7 @@ def process_detections(
             created.append(ev["event_id"])
             decision["event_id"] = ev["event_id"]
         else:
-            attach_detection(events[decision["event_id"]], det, decision, cfg)
+            attach_detection(events[decision["event_id"]], det, decision, cfg, provenance.get("run_id"))
             if decision["event_id"] not in created:
                 updated.add(decision["event_id"])
             if joins_events(cfg, det["change_category"]):

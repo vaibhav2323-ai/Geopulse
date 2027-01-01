@@ -20,8 +20,8 @@ function isoDaysAgo(n: number) {
 
 export default function NewInvestigation({ advanced = false }: { advanced?: boolean }) {
   const { data: meta, error: metaErr, reload } = useApi<Meta>("/api/meta");
-  if (metaErr) return <><PageHeader title="New investigation" /><ErrorPanel error={metaErr} onRetry={reload} /></>;
-  if (!meta) return <Loading label="Loading settings from the backend…" />;
+  if (metaErr) return <><PageHeader title="New analysis" /><ErrorPanel error={metaErr} onRetry={reload} /></>;
+  if (!meta) return <Loading label="Loading the settings…" />;
   return <Wizard meta={meta} advanced={advanced} />;
 }
 
@@ -216,7 +216,7 @@ function Wizard({ meta, advanced }: { meta: Meta; advanced: boolean }) {
         <Note tone="warn">
           OpenStreetMap context is a lookup rather than a full investigation. {meta.context_available?.ohsome
             ? <>Open <a href="/advanced/context/">Advanced › Context</a> to run it for this area.</>
-            : <>It needs a free ohsome API key in the backend <code>.env</code> (OHSOME_API_KEY), which is not set. See DEPLOYMENT_GUIDE.md.</>}
+            : <>It needs a free ohsome API key on the server, in <code>.env</code> (OHSOME_API_KEY), which is not set. See DEPLOYMENT_GUIDE.md.</>}
         </Note>
       )}
     </div>,
@@ -298,9 +298,9 @@ function Wizard({ meta, advanced }: { meta: Meta; advanced: boolean }) {
   return (
     <div>
       <PageHeader
-        kicker={advanced ? "Advanced Workspace" : "Guided mode"}
+        kicker={advanced ? "Advanced tools" : undefined}
         title={advanced ? "Configure analysis" : "New analysis"}
-        description={advanced ? "All implemented analysis settings. Same backend pipeline as the guided workflow." : "Five short steps. Works anywhere on land. Advanced settings are optional."}
+        description={advanced ? "All implemented analysis settings. The same method as the guided steps." : "Five short steps. Works anywhere on land. Advanced settings are optional."}
       />
       <ol className="mb-4 flex flex-wrap gap-1" aria-label="Steps">
         {STEPS.map((s, i) => (
@@ -348,7 +348,7 @@ function LandcoverReview({ roi, start, end }: { roi: RoiValue | null; start: str
           <div key={k} className="flex justify-between gap-3 border-b border-line py-1.5"><span className="text-ink-2">{k}</span><span className="text-right font-medium">{v}</span></div>
         ))}
       </div>
-      <p className="caption">The backend checks the years the catalogue really offers (2017–2025) and uses the closest two different years inside your period. No satellite images are downloaded for this option; the two classified maps are read for your area only.</p>
+      <p className="caption">GeoPulse checks the years the catalogue really offers (2017–2025) and uses the closest two different years inside your period. No satellite images are downloaded for this option; the two classified maps are read for your area only.</p>
     </div>
   );
 }
@@ -438,7 +438,7 @@ function ReviewStep(p: {
             <p className="caption">{search.note} {p.advanced ? "Tick or untick images to override the automatic selection." : "Switch to Advanced Workspace to choose images manually."}</p>
           </div>
         )}
-        {!search && !p.searching && <p className="caption">Search the catalogue to see the actual image dates before running. You can also run directly; the backend will search with the same settings.</p>}
+        {!search && !p.searching && <p className="caption">Search the catalogue to see the actual image dates before running. You can also run directly; the search then runs with the same settings.</p>}
       </div>
       <Explain title="What happens when I press Run?">
         <ol className="list-decimal space-y-1 pl-5">

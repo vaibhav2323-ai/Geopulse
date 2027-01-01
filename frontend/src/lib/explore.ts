@@ -80,6 +80,8 @@ const KEY = "geopulse.area";
 export function handOver(a: { name: string; geometry: Geometry }) {
   window.sessionStorage.setItem(KEY, JSON.stringify({ name: a.name, geometry: a.geometry }));
 }
+/** Whether an area chosen elsewhere waits to be taken over. */
+export const waiting = () => typeof window !== "undefined" && !!window.sessionStorage.getItem(KEY);
 export function takeOver(): { name: string; geometry: Geometry } | null {
   if (typeof window === "undefined") return null;
   const s = window.sessionStorage.getItem(KEY);

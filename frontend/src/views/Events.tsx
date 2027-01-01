@@ -11,7 +11,7 @@ import { fmt, fmtDate, fmtInt, humanize } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
 import type { EventSummary, Meta, Page } from "@/lib/types";
 
-const KEYS = ["q", "region", "category", "family", "review", "state", "start", "end", "min_area", "sort", "roi", "level", "view"] as const;
+const KEYS = ["q", "region", "category", "family", "review", "state", "start", "end", "min_area", "sort", "roi", "run", "level", "view"] as const;
 type Choice = Record<(typeof KEYS)[number], string>;
 const SORTS = [["newest", "Newest first"], ["oldest", "Oldest first"], ["largest", "Largest first"], ["priority", "Highest priority first"], ["evidence", "Strongest evidence first"], ["updated", "Last edited first"]];
 const PLAIN_COUNT = (n: number) => `${fmtInt(n)} change${n === 1 ? "" : "s"}`;
@@ -38,7 +38,7 @@ export default function Events({ advanced = false }: { advanced?: boolean }) {
   };
   const meta = useApi<Meta>("/api/meta");
   const places = useApi<{ items: { name: string }[] }>("/api/areas");
-  const filter = new URLSearchParams(Object.entries({ q: c.q, region: c.region, category: c.category, family: c.family, review_status: c.review, state: c.state, start: c.start, end: c.end, min_area: c.min_area, roi_id: c.roi, level: c.level, show: c.view, ...(c.review === "all" ? { review_status: "" } : {}) }).filter(([, v]) => v));
+  const filter = new URLSearchParams(Object.entries({ q: c.q, region: c.region, category: c.category, family: c.family, review_status: c.review, state: c.state, start: c.start, end: c.end, min_area: c.min_area, roi_id: c.roi, run_id: c.run, level: c.level, show: c.view, ...(c.review === "all" ? { review_status: "" } : {}) }).filter(([, v]) => v));
   const narrowed = filter.size > 0;
   // What a person marked as not real is left out, as on the overview, unless it is asked for. The advanced list shows everything.
   if (!advanced && !["all", "rejected"].includes(c.review)) { filter.set("include_rejected", "false"); filter.set("include_resolved", "false"); }
@@ -91,6 +91,7 @@ export default function Events({ advanced = false }: { advanced?: boolean }) {
       </div>}
       {c.roi && <p className="caption mb-2">Showing one saved area. <button className="text-accent" onClick={() => go({ roi: "" })}>Show all areas</button></p>}
 
+      {c.run && <p className="caption mb-2">Showing the changes that one analysis found or saw again. <button className="text-accent" onClick={() => go({ run: "" })}>Show all changes</button></p>}
       <ErrorPanel error={error} onRetry={reload} />
       {!data && loading && <Loading />}
       {data && data.total === 0 && <Empty title={narrowed ? "No change matches these filters" : "No change is stored yet"} action={narrowed ? undefined : <LinkButton href="/" variant="primary">Choose a place on the map</LinkButton>}>{narrowed ? "Remove a filter or widen the dates." : "Changes appear here as soon as an analysis finds some."}</Empty>}
