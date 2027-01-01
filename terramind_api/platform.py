@@ -1,6 +1,7 @@
 """API routes added in GeoPulse 1.0: sign-in, place search, large areas, predictions, monitoring, AI, reports, system health."""
 from __future__ import annotations
 
+from datetime import datetime, timezone
 import math
 import os
 import shutil
@@ -10,7 +11,7 @@ from typing import Any, Literal
 from fastapi import APIRouter, Query, Request, Response
 from pydantic import BaseModel, Field, field_validator
 
-from terramind import __version__, accounts, automation, event_store, gazetteer, llm, memo, monitoring, projects, rag, tiling
+from terramind import __version__, accounts, automation, db, event_store, gazetteer, llm, memo, monitoring, projects, rag, tiling
 from terramind.detectors import CNN_MAX_CELL_M
 from terramind.geo import ROIError, area_km2, bbox_to_polygon, normalize_geometry
 from terramind.sensors import get_profile
@@ -579,8 +580,6 @@ def rebuild_index(request: Request):
 
 
 def _scheduler() -> dict:
-    from datetime import datetime, timezone
-
     with event_store._connect_main() as c:
         r = c.execute("SELECT value FROM tm_meta WHERE key='scheduler_heartbeat'").fetchone()
     with event_store._connect() as c:
@@ -594,17 +593,17 @@ def system_status():
     """Live state of every part. Each value is measured, not assumed: the file check of the database at most every five minutes, the rest now."""
     from terramind import learned_change
 
-    t = time.perf_counter()
+    t, week_ago = time.perf_counter(), datetime.fromtimestamp(time.time() - 7 * 86400, timezone.utc).isoformat(timespec="seconds")
     with event_store._connect() as c:
-        ok = memo.remember("database check", (str(event_store.db_path()),), lambda: c.execute("PRAGMA quick_check(1)").fetchone()[0] == "ok", seconds=300, depends=False)
+        ok = memo.remember("database check", (str(event_store.db_path()),), lambda: c.healthy(), seconds=300, depends=False)
         version = c.execute("SELECT value FROM tm_meta WHERE key='db_schema_version'").fetchone()[0]
         events = c.execute("SELECT COUNT(*) FROM tm_events").fetchone()[0]
-        perf = c.execute("SELECT kind, COUNT(*) n, SUM(status='failed') failed, AVG((julianday(finished_at)-julianday(created_at))*86400) s FROM tm_jobs "
-                         "WHERE finished_at IS NOT NULL AND created_at > datetime('now','-7 days') GROUP BY kind").fetchall()
+        perf = c.execute("SELECT kind, COUNT(*) n, COUNT(*) FILTER (WHERE status='failed') failed, AVG(" + db.seconds_between('created_at', 'finished_at') + ") s FROM tm_jobs "
+                         "WHERE finished_at IS NOT NULL AND created_at > ? GROUP BY kind", (week_ago,)).fetchall()
         workers = c.execute("SELECT worker, MAX(heartbeat_at) h, COUNT(*) n FROM tm_jobs WHERE status='running' AND worker!='children' GROUP BY worker").fetchall()
     db_ms = round(1000 * (time.perf_counter() - t), 1)
     d = shutil.disk_usage(storage.base_dir())
-    return {"version": __version__, "uptime_s": round(time.time() - STARTED), "database": {"ok": ok, "schema_version": int(version), "events": events, "check_ms": db_ms},
+    return {"version": __version__, "uptime_s": round(time.time() - STARTED), "database": {"ok": ok, "engine": "PostgreSQL" if db.postgres() else "SQLite", "schema_version": int(version), "events": events, "check_ms": db_ms},
             "disk": {"free_gb": round(d.free / 1e9, 1), "used_pct": round(100 * d.used / d.total, 1)}, "jobs": event_store.job_counts(),
             "job_times_7d": [{"kind": r["kind"], "finished": r["n"], "failed": r["failed"], "mean_seconds": round(r["s"] or 0, 1)} for r in perf],
             "workers": [{"name": r["worker"], "heartbeat_at": r["h"], "running": r["n"]} for r in workers], "embedded_worker": RUNNER.embedded, "scheduler": _scheduler(),

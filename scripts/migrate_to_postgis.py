@@ -1,18 +1,17 @@
-"""Copies a GeoPulse database (SQLite) to PostgreSQL with PostGIS and proves that nothing was lost.
+"""Moves GeoPulse between SQLite and PostgreSQL with PostGIS, in both directions, and proves that nothing was lost.
 
-usage: migrate_to_postgis.py --to "postgresql://user@host/dbname" [--from data/events.sqlite] [--replace] [--check-only]
-needs: pip install "psycopg[binary]"
+  to PostgreSQL:   migrate_to_postgis.py --to "postgresql://user@host/dbname" [--from data/events.sqlite] [--replace]
+  back to SQLite:  migrate_to_postgis.py --to "postgresql://…" --back new_folder/events.sqlite
+  only compare:    migrate_to_postgis.py --to "postgresql://…" --check-only
 
-The source is only read. The shared workspace goes to the schema `geopulse`, every private project to a schema of its own. One transaction per
-database: when a count or a checksum differs, that database is rolled back and the script ends with an error. Event and area outlines get a real
-geometry column with a spatial index, and the document search gets a text index. Running it again needs --replace.
-
-GeoPulse itself still runs on SQLite. This is the data step of a move, and a way to open the data in QGIS or other GIS software today."""
+The side that is read is never changed. The tables are those the application itself creates, so after the copy GeoPulse runs on the other database when
+GEOPULSE_DATABASE_URL is set (or removed). The shared workspace is the schema `geopulse`, every private project a schema of its own. Every table is
+compared by its number of rows and a checksum over all values; when one differs, that database is rolled back and the script ends with an error.
+Stop the server and the worker first, so that nothing is written between the copy and the switch. Results folders are files and stay where they are."""
 from __future__ import annotations
 
 import argparse
 import hashlib
-import json
 import os
 from pathlib import Path
 import re
@@ -20,179 +19,165 @@ import sqlite3
 import sys
 import time
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 import psycopg
 from psycopg import sql
-from psycopg.types.json import set_json_dumps
 
-set_json_dumps(lambda o: json.dumps(o, ensure_ascii=False))
-TYPES = {"INTEGER": "BIGINT", "REAL": "DOUBLE PRECISION", "TEXT": "TEXT", "BLOB": "BYTEA", "NUMERIC": "NUMERIC"}
-GEOMETRY = {"tm_events": "geometry_geojson", "tm_rois": "geometry_geojson", "gp_monitors": "geometry_geojson"}
+from terramind import db, event_store, migrations
+
+NUMBERED = ("tm_events", "tm_jobs", "gp_documents")         # tables whose SQLite row number is used as a key
 I = sql.Identifier
 
 
-def tables(src: sqlite3.Connection) -> list[str]:
-    """Ordinary tables. The search and box indexes of SQLite are left out, because PostgreSQL builds its own."""
+def tables(src: sqlite3.Connection) -> dict[str, list[str]]:
+    """Ordinary tables with their columns, a table after the ones it points to. Search and box tables are left out: each database builds its own."""
     rows = src.execute("SELECT name, sql FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").fetchall()
     virtual = [n for n, s in rows if (s or "").upper().startswith("CREATE VIRTUAL")]
-    return [n for n, _ in rows if n not in virtual and not any(re.fullmatch(re.escape(v) + r"_\w+", n) for v in virtual)]
+    left = [n for n, _ in rows if n not in virtual and not any(re.fullmatch(re.escape(v) + r"_\w+", n) for v in virtual)]
+    needs = {t: {r[2] for r in src.execute(f'PRAGMA foreign_key_list("{t}")')} - {t} for t in left}
+    out: dict[str, list[str]] = {}
+    while left:
+        t = next(t for t in left if needs[t] <= set(out))
+        left.remove(t)
+        out[t] = (["rowid"] if t in NUMBERED else []) + [r[1] for r in src.execute(f'PRAGMA table_info("{t}")')]
+    return out
 
 
-def columns(src: sqlite3.Connection, table: str) -> list[dict]:
-    return [{"name": c[1], "type": "JSONB" if c[1].endswith("_json") else TYPES[(c[2] or "TEXT").split("(")[0].upper()], "notnull": bool(c[3]), "default": c[4], "pk": c[5]} for c in src.execute(f'PRAGMA table_info("{table}")')]
-
-
-def plain(o):
-    """JSON in PostgreSQL has no negative zero, and -0.0 equals 0.0. Everything else must be exactly the same."""
-    if isinstance(o, dict):
-        return {k: plain(v) for k, v in o.items()}
-    if isinstance(o, list):
-        return [plain(v) for v in o]
-    return 0.0 if isinstance(o, float) and o == 0 else o
-
-
-def convert(v, kind: str):
-    """A value as both databases report it, for the copy and for the comparison."""
-    if v is None:
-        return None
-    if kind == "JSONB":
-        return plain(json.loads(v) if isinstance(v, (str, bytes)) else v)
-    if kind == "DOUBLE PRECISION":
-        return float(v)
-    if kind == "BYTEA":
-        return bytes(v)
-    return v
-
-
-def checksum(rows, kinds: list[str]) -> tuple[int, str]:
+def checksum(rows) -> tuple[int, str]:
     """Number of rows and a checksum that does not depend on their order."""
     n, total = 0, 0
     for r in rows:
         h = hashlib.sha256()
-        for v, k in zip(r, kinds):
-            v = convert(v, k)
-            h.update((json.dumps(v, sort_keys=True, ensure_ascii=False) if k == "JSONB" else v.hex() if isinstance(v, (bytes, float)) else repr(v)).encode() + b"\x1f")
+        for v in r:
+            v = float(v) + 0.0 if isinstance(v, (int, float)) else bytes(v) if isinstance(v, (bytes, memoryview)) else v      # 3 and 3.0 are the same number
+            h.update((v.hex() if isinstance(v, (bytes, float)) else repr(v)).encode() + b"\x1f")
         n, total = n + 1, (total + int.from_bytes(h.digest()[:16], "big")) % (1 << 128)
     return n, f"{total:032x}"
 
 
-def create(pg: psycopg.Connection, src: sqlite3.Connection, schema: str, names: list[str]) -> None:
-    for t in names:
-        cols, pk = columns(src, t), []
-        parts = []
-        for c in cols:
-            line = sql.SQL("{} {}").format(I(c["name"]), sql.SQL(c["type"]))
-            if c["notnull"] or c["pk"]:
-                line += sql.SQL(" NOT NULL")
-            if c["default"] is not None and re.fullmatch(r"-?\d+(\.\d+)?|'[^']*'", c["default"]):
-                line += sql.SQL(" DEFAULT " + c["default"])
-            if c["pk"]:
-                pk.append((c["pk"], c["name"]))
-            parts.append(line)
-        if len(pk) == 1 and next(c for c in cols if c["pk"])["type"] == "BIGINT":
-            i = next(i for i, c in enumerate(cols) if c["pk"])
-            parts[i] = sql.SQL("{} BIGINT GENERATED BY DEFAULT AS IDENTITY").format(I(cols[i]["name"]))
-        if pk:
-            parts.append(sql.SQL("PRIMARY KEY ({})").format(sql.SQL(", ").join(I(n) for _, n in sorted(pk))))
-        pg.execute(sql.SQL("CREATE TABLE {} ({})").format(I(schema, t), sql.SQL(", ").join(parts)))
+def read_lite(src: sqlite3.Connection, t: str, cols: list[str]):
+    return src.execute(f'SELECT {", ".join(chr(34) + c + chr(34) for c in cols)} FROM "{t}"')
 
 
-def copy(pg: psycopg.Connection, src: sqlite3.Connection, schema: str, t: str) -> None:
-    cols = columns(src, t)
-    names = [c["name"] for c in cols]
-    with pg.cursor().copy(sql.SQL("COPY {} ({}) FROM STDIN").format(I(schema, t), sql.SQL(", ").join(map(I, names)))) as out:
-        for r in src.execute(f'SELECT {", ".join(chr(34) + n + chr(34) for n in names)} FROM "{t}"'):
-            out.write_row([json.dumps(json.loads(v), ensure_ascii=False) if c["type"] == "JSONB" and v is not None else v for v, c in zip(r, cols)])
-
-
-def finish(pg: psycopg.Connection, src: sqlite3.Connection, schema: str, names: list[str]) -> None:
-    """Indexes, links between tables, geometry and text search, after the rows are in."""
-    for t in names:
-        for _, name, unique, origin, partial in src.execute(f'PRAGMA index_list("{t}")').fetchall():
-            cols = [(r[2], r[3]) for r in src.execute(f'PRAGMA index_xinfo("{name}")') if r[5]]
-            if origin == "pk" or partial or any(c is None for c, _ in cols):
-                continue        # the primary key exists already; partial and calculated indexes only help SQLite's planner
-            pg.execute(sql.SQL("CREATE {} INDEX {} ON {} ({})").format(sql.SQL("UNIQUE" if unique else ""), I(f"{t}_{'_'.join(c for c, _ in cols)}"[:60]), I(schema, t),
-                                                                      sql.SQL(", ").join(sql.SQL("{} {}").format(I(c), sql.SQL("DESC" if d else "ASC")) for c, d in cols)))
-        ident = [c for c in columns(src, t) if c["pk"]]
-        if len(ident) == 1 and ident[0]["type"] == "BIGINT":
-            pg.execute(sql.SQL("SELECT setval(pg_get_serial_sequence({}, {}), COALESCE(MAX({}), 0) + 1, false) FROM {}").format(sql.Literal(f'"{schema}"."{t}"'), sql.Literal(ident[0]["name"]), I(ident[0]["name"]), I(schema, t)))
-    for t in names:
-        for fk in src.execute(f'PRAGMA foreign_key_list("{t}")').fetchall():
-            if fk[4] and fk[2] in names:
-                pg.execute(sql.SQL("ALTER TABLE {} ADD FOREIGN KEY ({}) REFERENCES {} ({}) ON DELETE {}").format(I(schema, t), I(fk[3]), I(schema, fk[2]), I(fk[4]), sql.SQL(fk[6])))
-    for t, c in GEOMETRY.items():
-        if t in names:
-            pg.execute(sql.SQL("ALTER TABLE {} ADD COLUMN geom geometry(Geometry, 4326) GENERATED ALWAYS AS (ST_SetSRID(ST_GeomFromGeoJSON({}), 4326)) STORED").format(I(schema, t), I(c)))
-            pg.execute(sql.SQL("CREATE INDEX ON {} USING gist (geom)").format(I(schema, t)))
-    if "gp_documents" in names:
-        pg.execute(sql.SQL("CREATE INDEX ON {} USING gin (to_tsvector('simple', title || ' ' || text))").format(I(schema, "gp_documents")))
-    for t in names:
-        pg.execute(sql.SQL("ANALYZE {}").format(I(schema, t)))
-
-
-def verify(pg: psycopg.Connection, src: sqlite3.Connection, schema: str, names: list[str]) -> list[str]:
-    wrong = []
-    for t in names:
-        cols = columns(src, t)
-        kinds, cs = [c["type"] for c in cols], [c["name"] for c in cols]
-        a = checksum(src.execute(f'SELECT {", ".join(chr(34) + n + chr(34) for n in cs)} FROM "{t}"'), kinds)
-        cur = pg.cursor(f"c_{t}")
+def read_pg(pg: psycopg.Connection, schema: str, t: str, cols: list[str]):
+    with pg.cursor(f"read_{t}") as cur:         # reads in steps, so a large table needs little memory
         cur.itersize = 2000
-        b = checksum(cur.execute(sql.SQL("SELECT {} FROM {}").format(sql.SQL(", ").join(map(I, cs)), I(schema, t))), kinds)
-        cur.close()
+        yield from cur.execute(sql.SQL("SELECT {} FROM {}").format(sql.SQL(", ").join(map(I, cols)), I(schema, t)))
+
+
+def compare(src, pg, schema: str, todo: dict[str, list[str]]) -> list[str]:
+    wrong = []
+    for t, cols in todo.items():
+        a, b = checksum(read_lite(src, t, cols)), checksum(read_pg(pg, schema, t, cols))
         print(f"  {t:<22}{a[0]:>9}{b[0]:>9}  {'same' if a == b else 'DIFFERENT'}")
         if a != b:
             wrong.append(t)
-    for t, c in GEOMETRY.items():
-        if t in names:
-            n = pg.execute(sql.SQL("SELECT COUNT(*) FROM {} WHERE {} IS NOT NULL AND geom IS NULL").format(I(schema, t), I(c))).fetchone()[0]
-            if n:
-                wrong.append(f"{t}: {n} outlines could not be read")
+    for t in ("tm_events", "tm_rois", "gp_monitors"):
+        n = pg.execute(sql.SQL("SELECT COUNT(*) FROM {} WHERE geometry_geojson LIKE '{{%' AND (geom IS NULL OR ST_IsEmpty(geom))").format(I(schema, t))).fetchone()[0]
+        if n:
+            wrong.append(f"{t}: {n} outlines could not be read")
     return wrong
 
 
-def move(db: Path, schema: str, dsn: str, replace: bool, check_only: bool) -> bool:
-    t0 = time.monotonic()
-    src = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
-    src.execute("BEGIN")        # one consistent state, even while GeoPulse is running
-    names = tables(src)
+def fill_pg(src, pg, schema: str, todo: dict[str, list[str]]) -> None:
+    for t in reversed(list(todo)):
+        pg.execute(sql.SQL("DELETE FROM {}").format(I(schema, t)))
+    for t, cols in todo.items():
+        with pg.cursor().copy(sql.SQL("COPY {} ({}) FROM STDIN").format(I(schema, t), sql.SQL(", ").join(map(I, cols)))) as out:
+            for r in read_lite(src, t, cols):
+                out.write_row(r)
+        for (c,) in pg.execute("SELECT column_name FROM information_schema.columns WHERE table_schema=%s AND table_name=%s AND is_identity='YES'", (schema, t)).fetchall():
+            pg.execute(sql.SQL("SELECT setval(pg_get_serial_sequence({}, {}), COALESCE(MAX({}), 0) + 1, false) FROM {}").format(sql.Literal(f'"{schema}"."{t}"'), sql.Literal(c), I(c), I(schema, t)))
+        pg.execute(sql.SQL("ANALYZE {}").format(I(schema, t)))
+
+
+def fill_lite(dst: sqlite3.Connection, pg, schema: str, todo: dict[str, list[str]]) -> None:
+    for t in reversed(list(todo)):
+        dst.execute(f'DELETE FROM "{t}"')
+    for t, cols in todo.items():
+        dst.executemany(f'INSERT INTO "{t}"({", ".join(chr(34) + c + chr(34) for c in cols)}) VALUES ({",".join("?" * len(cols))})', read_pg(pg, schema, t, cols))
+
+
+def has_rows(pg, schema: str) -> bool:
+    there = pg.execute("SELECT to_regclass(%s)", (f'"{schema}".tm_events',)).fetchone()[0]
+    return bool(there) and any(pg.execute(sql.SQL("SELECT EXISTS (SELECT 1 FROM {})").format(I(schema, t))).fetchone()[0] for t in ("tm_events", "tm_rois", "tm_jobs", "gp_users"))
+
+
+def create(path: Path, project: str | None, postgres: bool) -> None:
+    """Empty tables, made by the application's own code."""
+    url, before = os.environ.pop(db.URL_ENV, ""), (event_store.DB_PATH, event_store.PROJECT.set(project))
+    event_store.DB_PATH = path if project is None else path.parents[2] / path.name
+    if postgres:
+        os.environ[db.URL_ENV] = url
     try:
-        with psycopg.connect(dsn) as pg:        # commits at the end, rolls back on an error
-            print(f"{db.name} in {db.parent.name or '.'} -> schema {schema}\n  {'table':<22}{'SQLite':>9}{'PostGIS':>9}")
-            if not check_only:
-                there = pg.execute("SELECT 1 FROM information_schema.schemata WHERE schema_name=%s", (schema,)).fetchone()
-                if there and not replace:
-                    sys.exit(f"The schema {schema} exists already. Use --replace to write it again.")
-                pg.execute("CREATE EXTENSION IF NOT EXISTS postgis")
-                pg.execute(sql.SQL("DROP SCHEMA IF EXISTS {} CASCADE").format(I(schema)))
-                pg.execute(sql.SQL("CREATE SCHEMA {}").format(I(schema)))
-                create(pg, src, schema, names)
-                for t in names:
-                    copy(pg, src, schema, t)
-                finish(pg, src, schema, names)
-            wrong = verify(pg, src, schema, names)
-            if wrong and not check_only:
-                pg.rollback()
+        event_store.init_db()
     finally:
-        src.close()
+        os.environ[db.URL_ENV] = url
+        event_store.DB_PATH = before[0]
+        event_store.PROJECT.reset(before[1])
+
+
+def move(path: Path, project: str | None, a) -> bool:
+    t0, schema = time.monotonic(), db.schema(project)
+    if a.back:
+        create(path, project, postgres=False)
+    lite = sqlite3.connect(path) if a.back else sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    try:
+        if not a.back:
+            v = migrations.current_version(lite)
+            if v != migrations.LATEST:
+                sys.exit(f"{path} has version {v} of the tables, this program needs {migrations.LATEST}. Start GeoPulse once with this database, then try again.")
+            lite.execute("BEGIN")       # one consistent state
+        todo = tables(lite)
+        with psycopg.connect(db.url()) as pg:       # commits at the end, rolls back on an error
+            print(f"{project or 'shared workspace'}: {'PostgreSQL to SQLite' if a.back else 'SQLite to PostgreSQL'}, schema {schema}\n  {'table':<22}{'SQLite':>9}{'PostGIS':>9}")
+            if a.back:
+                fill_lite(lite, pg, schema, todo)
+            elif not a.check_only:
+                if has_rows(pg, schema) and not a.replace:
+                    sys.exit(f"The schema {schema} holds data already. Use --replace to write it again.")
+                pg.commit()
+                create(path, project, postgres=True)
+                fill_pg(lite, pg, schema, todo)
+            wrong = compare(lite, pg, schema, todo)
+            if wrong:
+                pg.rollback()
+                lite.rollback()
+            elif a.back:
+                lite.commit()
+    finally:
+        lite.close()
     print(f"  {'FAILED: ' + ', '.join(wrong) if wrong else 'All tables are identical.'} {time.monotonic() - t0:.1f} s\n")
     return not wrong
 
 
 def main() -> int:
-    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("--from", dest="source", default=os.environ.get("TERRAMIND_DB_PATH", "data/events.sqlite"))
-    a.add_argument("--to", default=os.environ.get("GEOPULSE_POSTGRES_URL"), help="or set GEOPULSE_POSTGRES_URL, so that a password is not in the command history")
-    a.add_argument("--replace", action="store_true")
-    a.add_argument("--check-only", action="store_true", help="compare an earlier copy with the source, without writing")
-    a = a.parse_args()
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--from", dest="source", default=os.environ.get("TERRAMIND_DB_PATH", "data/events.sqlite"))
+    p.add_argument("--to", default=os.environ.get(db.URL_ENV) or os.environ.get("GEOPULSE_POSTGRES_URL"), help="or set GEOPULSE_DATABASE_URL, so that a password is not in the command history")
+    p.add_argument("--replace", action="store_true", help="write over the rows an earlier copy left in PostgreSQL")
+    p.add_argument("--check-only", action="store_true", help="compare both sides without writing")
+    p.add_argument("--back", type=Path, help="write a new SQLite database from PostgreSQL; the file must not exist")
+    a = p.parse_args()
     if not a.to:
-        sys.exit("Say where to copy to with --to or GEOPULSE_POSTGRES_URL.")
-    db = Path(a.source)
-    if not db.is_file():
-        sys.exit(f"There is no database at {db}.")
-    todo = [(db, "geopulse")] + [(p, "geopulse_" + p.parent.name.lower().replace("-", "_")) for p in sorted((db.parent / "projects").glob("PRJ-*/events.sqlite"))]
-    return 0 if all([move(p, s, a.to, a.replace, a.check_only) for p, s in todo]) else 1
+        sys.exit("Name the PostgreSQL database with --to or GEOPULSE_DATABASE_URL.")
+    os.environ[db.URL_ENV] = a.to
+    if a.back:
+        if a.back.exists():
+            sys.exit(f"{a.back} exists already. Choose a new file.")
+        with psycopg.connect(a.to) as pg:
+            pids = [r[0] for r in pg.execute(sql.SQL("SELECT project_id FROM {} ORDER BY 1").format(I(db.schema(None), "gp_projects")))]
+        todo = [(a.back, None)] + [(a.back.parent / "projects" / p / a.back.name, p) for p in pids]
+    else:
+        src = Path(a.source)
+        if not src.is_file():
+            sys.exit(f"There is no database at {src}.")
+        todo = [(src, None)] + [(f, f.parent.name) for f in sorted((src.parent / "projects").glob(f"PRJ-*/{src.name}"))]
+    try:
+        return 0 if all([move(f, pid, a) for f, pid in todo]) else 1
+    finally:
+        db.close_pool()
 
 
 if __name__ == "__main__":

@@ -3,6 +3,7 @@ Offline: rasters are synthetic and only exercise the program logic; no accuracy 
 from __future__ import annotations
 
 from datetime import date
+import os
 import sqlite3
 import threading
 
@@ -34,6 +35,7 @@ def _setup(c, name="boss"):
 
 # ---------------------------------------------------------------- database
 
+@pytest.mark.skipif(os.environ.get("GEOPULSE_TEST_BACKEND") == "postgres", reason="version 0.6 only existed on SQLite")
 def test_v2_database_is_migrated_and_keeps_its_events(tmp_path, monkeypatch):
     from terramind import event_store, migrations
     from terramind.event_engine import new_event

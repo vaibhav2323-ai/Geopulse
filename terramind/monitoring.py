@@ -258,8 +258,8 @@ def notify(m: dict, kind: str, title: str, body: str, link: str | None = None, s
         except Exception as exc:
             sent["webhook"] = f"failed: {type(exc).__name__}"
     with event_store._connect() as c:
-        i = c.execute("INSERT INTO gp_notifications(created_at, username, kind, title, body, link, monitor_id, delivery_json) VALUES (?,?,?,?,?,?,?,?)",
-                      (_now(), m.get("created_by"), kind, title, body, link, m["monitor_id"], json.dumps(sent))).lastrowid
+        i = c.execute("INSERT INTO gp_notifications(created_at, username, kind, title, body, link, monitor_id, delivery_json) VALUES (?,?,?,?,?,?,?,?) RETURNING id",
+                      (_now(), m.get("created_by"), kind, title, body, link, m["monitor_id"], json.dumps(sent))).fetchone()[0]
     say("Notification created" + "".join(f"; {k} {v}" for k, v in sent.items()))
     return i
 

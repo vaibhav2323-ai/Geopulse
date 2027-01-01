@@ -143,7 +143,7 @@ def set_member(pid: str, username: str, role: str | None, by: str) -> list[dict]
     if role is not None and role not in ROLES:
         raise ProjectError(f"Unknown project role '{role}'.")
     with event_store._connect_main() as c:
-        c.execute("BEGIN IMMEDIATE")
+        c.begin_write()
         u = c.execute("SELECT user_id FROM gp_users WHERE username=? AND disabled=0", (username.strip(),)).fetchone()
         if not u:
             raise ProjectError("There is no active account with this user name.")

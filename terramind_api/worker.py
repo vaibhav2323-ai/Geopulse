@@ -59,7 +59,7 @@ def index_loop(stop: threading.Event, every_s: float = 10) -> None:
             now = time.time()
             with event_store._connect_main() as c:
                 mine = c.execute("INSERT INTO tm_meta(key, value) VALUES ('index_lease', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value "
-                                 "WHERE CAST(substr(value, 1, instr(value, ' ')) AS REAL) < ? OR value LIKE ?", (f"{now + 120:.0f} {me}", now, f"% {me}")).rowcount
+                                 "WHERE CAST(substr(tm_meta.value, 1, 10) AS REAL) < ? OR tm_meta.value LIKE ?", (f"{now + 120:.0f} {me}", now, f"% {me}")).rowcount
             for pid in projects.scopes() if mine else ():
                 with projects.use(pid):
                     if pid not in noted:

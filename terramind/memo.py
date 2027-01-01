@@ -1,6 +1,6 @@
 """Results that stay valid until something is written to the database of the active project.
 
-The key holds the size and time of the database files, which change with every commit of any process. Every entry also ends after a minute."""
+The key changes with every commit of any process (`db.stamp`), on every server that shares the database. Every entry also ends after a minute."""
 from __future__ import annotations
 
 from collections import OrderedDict
@@ -8,7 +8,7 @@ import threading
 import time
 from typing import Any, Callable
 
-from . import event_store
+from . import db, event_store
 
 KEEP, SECONDS = 400, 60.0
 _store: OrderedDict[tuple, tuple[float, Any]] = OrderedDict()
@@ -18,14 +18,7 @@ _making: dict[tuple, threading.Lock] = {}
 
 def stamp() -> tuple:
     """Changes with every write to the active project's database."""
-    p, out = event_store.db_path(), []
-    for f in (p, p.with_name(p.name + "-wal")):
-        try:
-            s = f.stat()
-            out += [s.st_mtime_ns, s.st_size]
-        except OSError:
-            out += [0, 0]
-    return (str(p), *out)
+    return db.stamp(event_store.db_path(), event_store.PROJECT.get())
 
 
 def _get(key: tuple) -> tuple[bool, Any]:

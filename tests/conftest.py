@@ -16,6 +16,39 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 AKURDI = {"type": "Polygon", "coordinates": [[[73.75, 18.63], [73.80, 18.63], [73.80, 18.68], [73.75, 18.68], [73.75, 18.63]]]}
 
 
+# The same tests run on PostgreSQL with  GEOPULSE_TEST_BACKEND=postgres GEOPULSE_TEST_POSTGRES=postgresql://…  Every test gets its own schemas there.
+POSTGRES = os.environ.get("GEOPULSE_TEST_BACKEND") == "postgres"
+if POSTGRES:
+    os.environ["GEOPULSE_DATABASE_URL"] = os.environ["GEOPULSE_TEST_POSTGRES"]
+    os.environ.setdefault("GEOPULSE_DATABASE_POOL", "12")
+
+
+@pytest.fixture(autouse=True)
+def own_schemas():
+    """One schema per database file, so that tests cannot see each other's rows. They are dropped afterwards."""
+    if not POSTGRES:
+        yield
+        return
+    import hashlib
+
+    import psycopg
+
+    from terramind import db, event_store
+
+    used: set[str] = set()
+
+    def name() -> str:
+        used.add("t_" + hashlib.md5(str(event_store.DB_PATH).encode()).hexdigest()[:16])
+        return "t_" + hashlib.md5(str(event_store.DB_PATH).encode()).hexdigest()[:16]
+    before, db.main_schema = db.main_schema, name
+    yield
+    db.main_schema = before
+    with psycopg.connect(db.url(), autocommit=True) as c:
+        for (s,) in c.execute("SELECT nspname FROM pg_namespace WHERE nspname LIKE 't\\_%'").fetchall():
+            if s[:18] in used:
+                c.execute(f'DROP SCHEMA "{s}" CASCADE')
+
+
 @pytest.fixture
 def temp_db(tmp_path, monkeypatch):
     from terramind import event_store

@@ -97,7 +97,7 @@ def list_users() -> list[dict]:
 
 def update_user(user_id: str, *, role: str | None = None, disabled: bool | None = None, password: str | None = None, email: str | None = None, shared_access: bool | None = None) -> dict:
     with event_store._connect_main() as c:
-        c.execute("BEGIN IMMEDIATE")
+        c.begin_write()
         u = c.execute("SELECT * FROM gp_users WHERE user_id=?", (user_id,)).fetchone()
         if not u:
             raise AccountError("This user does not exist.")

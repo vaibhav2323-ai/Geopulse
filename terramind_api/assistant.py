@@ -469,7 +469,7 @@ def say(body: Say, request: Request) -> dict[str, Any]:
         if body.area:
             ctx["area"] = {"name": (body.area_name or "the selected area").strip(), "geometry": platform._geometry(body.area)}
         c.execute("INSERT INTO gp_messages(thread_id, role, text, status, created_at) VALUES (?,?,?,?,?)", (tid, "user", text, "done", now))
-        mid = c.execute("INSERT INTO gp_messages(thread_id, role, text, status, created_at) VALUES (?,?,?,?,?)", (tid, "assistant", "", "working", now)).lastrowid
+        mid = c.execute("INSERT INTO gp_messages(thread_id, role, text, status, created_at) VALUES (?,?,?,?,?) RETURNING id", (tid, "assistant", "", "working", now)).fetchone()[0]
     _start(tid, mid, user, ctx, text, prev["text"] if prev else None)
     return {"thread_id": tid, "message_id": mid}
 
@@ -490,7 +490,7 @@ def confirm(thread_id: str, body: Confirm, request: Request) -> dict[str, Any]:
         if not body.yes:
             return {"thread_id": thread_id, "message_id": m["id"]}
         asked = c.execute("SELECT text FROM gp_messages WHERE thread_id=? AND id<? AND role='user' ORDER BY id DESC LIMIT 1", (thread_id, m["id"])).fetchone()
-        mid = c.execute("INSERT INTO gp_messages(thread_id, role, text, status, created_at) VALUES (?,?,?,?,?)", (thread_id, "assistant", "", "working", _now())).lastrowid
+        mid = c.execute("INSERT INTO gp_messages(thread_id, role, text, status, created_at) VALUES (?,?,?,?,?) RETURNING id", (thread_id, "assistant", "", "working", _now())).fetchone()[0]
         ctx = json.loads(t["context_json"])
         if s.get("map", {}).get("area"):         # the area the question was about, even when the map moved since
             a = s["map"]["area"]

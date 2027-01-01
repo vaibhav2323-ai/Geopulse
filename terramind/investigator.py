@@ -220,7 +220,7 @@ class Investigation:
             raise ValueError("this area was never analysed with radar")
         rows = intelligence.find(geometry=self.area, limit=1_000_000)["events"]
         with event_store._connect() as c:
-            data = c.execute("SELECT event_id, geometry_geojson, instr(doc_json, 'sar-logratio') > 0 AS sar FROM tm_events WHERE event_id IN (SELECT value FROM json_each(?))", (json.dumps([r["event_id"] for r in rows]),)).fetchall()
+            data = c.execute("SELECT event_id, geometry_geojson, (CASE WHEN doc_json LIKE '%sar-logratio%' THEN 1 ELSE 0 END) AS sar FROM tm_events WHERE event_id IN (SELECT value FROM json_each(?))", (json.dumps([r["event_id"] for r in rows]),)).fetchall()
         fam = {r["event_id"]: r["family"] for r in rows}
         opt = [(shapely.make_valid(shapely.from_geojson(d[1])), bool(d[2])) for d in data if fam[d[0]] != "radar"]
         rad = [shapely.make_valid(shapely.from_geojson(d[1])) for d in data if fam[d[0]] == "radar"]

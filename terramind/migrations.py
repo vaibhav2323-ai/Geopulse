@@ -1,9 +1,102 @@
 """Ordered database migrations. `apply(conn)` runs every step newer than the stored schema version, one transaction per step;
-a step is never edited after release, a new one is added. Version 2 is the v0.6.0 schema created by `event_store.init_db`."""
+a step is never edited after release, a new one is added. Version 2 is the v0.6.0 schema, created by `base`. The steps are written for SQLite;
+`db.ddl` turns them into PostgreSQL and `db.EXTRA` adds what only PostgreSQL needs."""
 from __future__ import annotations
 
 from datetime import datetime, timezone
 import sqlite3
+
+from . import db
+
+V2 = """
+CREATE TABLE IF NOT EXISTS change_events (
+    event_id TEXT PRIMARY KEY,
+    created_at TEXT NOT NULL,
+    roi_name TEXT NOT NULL,
+    roi_geometry TEXT NOT NULL,
+    period_start TEXT NOT NULL,
+    period_end TEXT NOT NULL,
+    before_item_id TEXT NOT NULL,
+    after_item_id TEXT NOT NULL,
+    before_observation_date TEXT NOT NULL,
+    after_observation_date TEXT NOT NULL,
+    before_cloud_pct REAL,
+    after_cloud_pct REAL,
+    signal_threshold REAL,
+    analysis_mode TEXT NOT NULL,
+    changed_pixel_pct REAL,
+    estimated_area_ha REAL,
+    mean_abs_ndvi_change REAL,
+    assessment_note TEXT NOT NULL,
+    status TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS tm_rois (
+    roi_id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    geometry_geojson TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    watch INTEGER NOT NULL DEFAULT 0,
+    collection TEXT,
+    max_cloud REAL,
+    last_checked_at TEXT,
+    last_seen_acquisition TEXT,
+    notes TEXT
+);
+CREATE TABLE IF NOT EXISTS tm_events (
+    event_id TEXT PRIMARY KEY,
+    schema_version TEXT NOT NULL,
+    roi_id TEXT,
+    roi_name TEXT,
+    lifecycle_state TEXT NOT NULL,
+    review_status TEXT NOT NULL,
+    change_category TEXT NOT NULL,
+    first_observed_at TEXT,
+    last_observed_at TEXT,
+    affected_area_ha REAL,
+    evidence_score REAL,
+    min_lon REAL, min_lat REAL, max_lon REAL, max_lat REAL,
+    geometry_geojson TEXT,
+    doc_json TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_tm_events_roi ON tm_events(roi_id);
+CREATE INDEX IF NOT EXISTS idx_tm_events_state ON tm_events(lifecycle_state);
+CREATE INDEX IF NOT EXISTS idx_tm_events_bbox ON tm_events(min_lon, max_lon, min_lat, max_lat);
+CREATE TABLE IF NOT EXISTS tm_event_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    event_id TEXT NOT NULL,
+    at TEXT NOT NULL,
+    action TEXT NOT NULL,
+    actor TEXT NOT NULL,
+    details_json TEXT NOT NULL,
+    UNIQUE(event_id, at, action, details_json)
+);
+CREATE TABLE IF NOT EXISTS tm_runs (
+    run_id TEXT PRIMARY KEY,
+    roi_id TEXT,
+    created_at TEXT NOT NULL,
+    params_json TEXT NOT NULL,
+    observations_json TEXT NOT NULL,
+    summary_json TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS tm_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS tm_jobs (
+    job_id TEXT PRIMARY KEY,
+    kind TEXT NOT NULL,
+    status TEXT NOT NULL,
+    progress REAL NOT NULL DEFAULT 0,
+    message TEXT,
+    params_json TEXT NOT NULL,
+    run_id TEXT,
+    roi_id TEXT,
+    error_json TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    finished_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_tm_jobs_created ON tm_jobs(created_at);
+"""
 
 V3 = """
 CREATE TABLE gp_users (
@@ -137,7 +230,29 @@ MIGRATIONS: list[tuple[int, str]] = [(3, V3), (4, V4), (5, V5), (6, V6), (7, V7)
 LATEST = MIGRATIONS[-1][0]
 
 
-def current_version(conn: sqlite3.Connection) -> int:
+def _run(conn, version: int, script: str) -> None:
+    for stmt in _statements(script):
+        stmt = db.ddl(stmt) if conn.dialect == "postgres" else stmt
+        if stmt:
+            conn.raw.execute(stmt) if conn.dialect == "postgres" else conn.execute(stmt)
+    if conn.dialect == "postgres":
+        for stmt in db.EXTRA.get(version, ()):
+            conn.raw.execute(stmt)
+
+
+def base(conn) -> None:
+    """The tables of version 2. Does nothing when they exist."""
+    if conn.dialect == "postgres":
+        conn.begin_write()
+        if conn.execute("SELECT to_regclass('tm_meta')").fetchone()[0]:
+            conn.commit()
+            return
+    _run(conn, 2, V2)
+    conn.execute("INSERT OR IGNORE INTO tm_meta(key, value) VALUES ('db_schema_version', '2')")
+    conn.commit()
+
+
+def current_version(conn) -> int:
     row = conn.execute("SELECT value FROM tm_meta WHERE key='db_schema_version'").fetchone()
     return int(row[0]) if row else 2
 
@@ -152,19 +267,18 @@ def _statements(script: str) -> list[str]:
     return out
 
 
-def apply(conn: sqlite3.Connection) -> list[int]:
+def apply(conn) -> list[int]:
     done = []
     for version, script in MIGRATIONS:
         if current_version(conn) >= version:
             continue
         conn.commit()
-        conn.execute("BEGIN IMMEDIATE")
+        conn.begin_write()
         try:
             if current_version(conn) < version:  # another process may have migrated while this one waited for the lock
-                for stmt in _statements(script):
-                    conn.execute(stmt)
+                _run(conn, version, script)
                 conn.execute("UPDATE tm_meta SET value=? WHERE key='db_schema_version'", (str(version),))
-                conn.execute("INSERT OR REPLACE INTO tm_meta(key, value) VALUES (?, ?)",
+                conn.execute("INSERT INTO tm_meta(key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
                              (f"migrated_to_{version}", datetime.now(timezone.utc).isoformat(timespec="seconds")))
                 done.append(version)
             conn.commit()

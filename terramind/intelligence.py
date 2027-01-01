@@ -8,9 +8,9 @@ from datetime import date
 import json
 import math
 import re
-import sqlite3
 from typing import Any
 
+from . import db
 from .sensors import SIGNAL_LABELS
 
 FAMILY = {"new_construction_signal": "building", "builtup_or_bare_increase_signal": "building", "builtup_or_bare_decrease_signal": "building", "vegetation_loss_signal": "vegetation",
@@ -22,6 +22,7 @@ WEIGHTS = {"size": 35.0, "lasting": 30.0, "independent": 25.0, "evidence": 10.0}
 WEIGHT_TEXT = {"size": "Affected area, 0.1 ha counts nothing and 100 ha counts fully", "lasting": "Seen at several times more than 45 days apart, four or more count fully",
                "independent": "Found by different methods (index, neural network, radar)", "evidence": "Strength of the clearest detection"}
 NEAR_M, SAME_PLACE_OVERLAP, FOLLOWS_DAYS = 500.0, 0.3, 3 * 366
+COLUMNS = ("id", "event_id", "category", "family", "roi_id", "state", "review", "lon", "lat", "mx", "my", "first", "last", "area", "evidence", "dates", "span_days", "detectors", "episodes", "open_water", "priority")
 _RUN = re.compile(r'"(RUN-[A-Z0-9-]+)"')
 
 
@@ -70,7 +71,7 @@ def priority(p: dict[str, float], weights: dict[str, float], *, review: str = "p
     return round(v * (0.3 if water else 1.0), 1)
 
 
-def weights(conn: sqlite3.Connection) -> dict[str, float]:
+def weights(conn) -> dict[str, float]:
     r = conn.execute("SELECT value FROM tm_meta WHERE key='priority_weights'").fetchone()
     return WEIGHTS | (json.loads(r[0]) if r else {})
 
@@ -89,25 +90,25 @@ def profile(event: dict) -> dict[str, Any]:
             "episodes": episodes(dets) if dets else 0, "area": float(event.get("affected_area_ha") or 0), "evidence": float(conf.get("evidence_score") or 0), "open_water": open_water(event)}
 
 
-def index_event(conn: sqlite3.Connection, event: dict, w: dict | None = None, *, relate: bool = True) -> None:
+def index_event(conn, event: dict, w: dict | None = None, *, relate: bool = True) -> None:
     """Runs in the transaction that saves the event, so the index can never disagree with it."""
     eid = event["event_id"]
     row = conn.execute("SELECT rowid FROM tm_events WHERE event_id=?", (eid,)).fetchone()
     text = json.dumps([event.get("provenance"), event.get("history"), [d.get("run_id") for d in event.get("detection_records") or []]], default=str)
     conn.executemany("INSERT OR IGNORE INTO gp_run_events VALUES (?,?)", [(r, eid) for r in set(_RUN.findall(text)) | {(event.get("provenance") or {}).get("run_id")} - {None}])
     conn.execute("DELETE FROM gp_detections WHERE event_id=?", (eid,))
-    conn.executemany("INSERT OR REPLACE INTO gp_detections VALUES (?,?,?,?,?,?,?,?)",
+    conn.executemany("INSERT INTO gp_detections VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(event_id, detection_id) DO UPDATE SET detector=excluded.detector, category=excluded.category, before=excluded.before, after=excluded.after, area=excluded.area, delta=excluded.delta",
                      [(eid, d["detection_id"], d["index"], d["change_category"], d["before"]["date"], d["after"]["date"], d["area_ha"], d.get("mean_delta")) for d in event.get("detection_records") or []])
     c = (event.get("centroid") or {}).get("coordinates") or ([(event["bbox"][0] + event["bbox"][2]) / 2, (event["bbox"][1] + event["bbox"][3]) / 2] if event.get("bbox") else None)
     if c:
         p, cat = profile(event), event["change_category"]
         pr = priority(parts(p["area"], p["dates"], p["detectors"], p["evidence"]), w or weights(conn), review=event["review_status"], water=p["open_water"])
-        conn.execute("INSERT OR REPLACE INTO gp_event_index VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        conn.execute(f"INSERT INTO gp_event_index({', '.join(COLUMNS)}) VALUES ({','.join('?' * len(COLUMNS))}) ON CONFLICT(event_id) DO UPDATE SET {', '.join(f'{c}=excluded.{c}' for c in COLUMNS if c != 'event_id')}",
                      (row[0], eid, cat, FAMILY.get(cat, "other"), event.get("roi_id"), event["lifecycle_state"], event["review_status"], *c, *mercator(*c), event.get("first_observed_at"), event.get("last_observed_at"),
                       p["area"], p["evidence"], p["dates"], p["span_days"], p["detectors"], p["episodes"], int(p["open_water"]), pr))
         if relate:
             relate_event(conn, event)
-    conn.execute("INSERT INTO tm_meta(key, value) VALUES ('events_version', '1') ON CONFLICT(key) DO UPDATE SET value=CAST(value AS INTEGER)+1")
+    conn.execute("INSERT INTO tm_meta(key, value) VALUES ('events_version', '1') ON CONFLICT(key) DO UPDATE SET value=CAST(tm_meta.value AS INTEGER)+1")
 
 
 def rebuild(*, only_missing: bool = False) -> int:
@@ -141,6 +142,7 @@ def set_weights(new: dict[str, float]) -> dict[str, float]:
     if set(new) - set(WEIGHTS) or any(not 0 <= v <= 100 for v in new.values()):
         raise ValueError(f"Use weights from 0 to 100 for {', '.join(WEIGHTS)}.")
     with event_store._connect() as conn:
+        conn.begin_write()
         w = weights(conn) | new
         if not sum(w.values()):
             raise ValueError("At least one weight must be above 0.")
@@ -153,7 +155,7 @@ def set_weights(new: dict[str, float]) -> dict[str, float]:
 
 # ---------------------------------------------------------------- connections between events
 
-def relate_event(conn: sqlite3.Connection, event: dict, keep: int = 12) -> None:
+def relate_event(conn, event: dict, keep: int = 12) -> None:
     """near: within 500 m. followed_by: touching, and b was first seen after a was last seen. same_place: the outlines share at least
     30 % of the smaller one. reversed: same place with the opposite signal later. All are positions in space and time, not causes."""
     import shapely
@@ -164,8 +166,9 @@ def relate_event(conn: sqlite3.Connection, event: dict, keep: int = 12) -> None:
     conn.execute("DELETE FROM gp_relations WHERE a=? OR b=?", (eid, eid))
     if event["lifecycle_state"] == "resolved":
         return
-    cand = conn.execute("SELECT i.*, t.geometry_geojson FROM gp_event_index i JOIN tm_events t ON t.rowid=i.id WHERE i.id IN (SELECT id FROM tm_events_rtree WHERE max_lon>=? AND min_lon<=? AND max_lat>=? AND min_lat<=?) "
-                        "AND i.event_id!=? AND i.state!='resolved' ORDER BY (i.lon-?)*(i.lon-?)+(i.lat-?)*(i.lat-?) LIMIT 80", (w - mx, e + mx, s - m, n + m, eid, *(event["centroid"]["coordinates"][0],) * 2, *(event["centroid"]["coordinates"][1],) * 2)).fetchall()
+    q, box = db.in_box("i.id", (w - mx, s - m, e + mx, n + m))
+    cand = conn.execute(f"SELECT i.*, t.geometry_geojson FROM gp_event_index i JOIN tm_events t ON t.rowid=i.id WHERE {q} "
+                        "AND i.event_id!=? AND i.state!='resolved' ORDER BY (i.lon-?)*(i.lon-?)+(i.lat-?)*(i.lat-?) , i.id LIMIT 80", (*box, eid, *(event["centroid"]["coordinates"][0],) * 2, *(event["centroid"]["coordinates"][1],) * 2)).fetchall()
     if not cand:
         return
     # Metres on a local flat map around the event: exact to well under 1 % at 500 m, and much faster than a projection for each pair.
@@ -189,7 +192,7 @@ def relate_event(conn: sqlite3.Connection, event: dict, keep: int = 12) -> None:
             rows.append((a[3], b[3], "followed_by", d, _days(a[1], b[0]), ov))
         rows.append((a[3], b[3], "near", d, days, ov))
     near = sorted((r for r in rows if r[2] == "near"), key=lambda r: r[3])[:keep]
-    conn.executemany("INSERT OR REPLACE INTO gp_relations VALUES (?,?,?,?,?,?)", near + [r for r in rows if r[2] != "near"])
+    conn.executemany("INSERT INTO gp_relations VALUES (?,?,?,?,?,?) ON CONFLICT(a, kind, b) DO UPDATE SET distance_m=excluded.distance_m, days=excluded.days, overlap=excluded.overlap", near + [r for r in rows if r[2] != "near"])
 
 
 RELATION_TEXT = {"near": "nearby", "followed_by_out": "came after this one, touching it", "followed_by_in": "came before this one, touching it", "same_place": "same ground", "reversed_out": "later the opposite signal on the same ground",
@@ -203,7 +206,7 @@ def relations(event_id: str) -> list[dict]:
         rows = c.execute("SELECT r.*, i.* FROM gp_relations r JOIN gp_event_index i ON i.event_id = CASE WHEN r.a=? THEN r.b ELSE r.a END WHERE r.a=? OR r.b=?", (event_id,) * 3).fetchall()
     out: dict[str, dict] = {}
     order = ["followed_by", "reversed", "same_place", "near"]
-    for r in sorted(rows, key=lambda r: (order.index(r["kind"]), r["distance_m"])):
+    for r in sorted(rows, key=lambda r: (order.index(r["kind"]), r["distance_m"], r["event_id"])):
         way = "_out" if r["a"] == event_id else "_in"
         text = RELATION_TEXT.get(r["kind"]) or RELATION_TEXT[r["kind"] + way]
         o = out.setdefault(r["event_id"], row_out(r) | {"distance_m": round(r["distance_m"]), "relations": []})
@@ -255,7 +258,7 @@ def row_out(r) -> dict:
             "area_ha": round(r["area"], 2), "dates": r["dates"], "span_days": r["span_days"], "detectors": r["detectors"], "episodes": r["episodes"], "priority": r["priority"], "review": r["review"], "state": r["state"], "open_water": bool(r["open_water"])}
 
 
-SORT = {"priority": "i.priority DESC, i.area DESC", "largest": "i.area DESC", "first": "i.first, i.priority DESC", "newest": "i.last DESC, i.priority DESC", "longest": "i.span_days DESC, i.dates DESC, i.area DESC"}
+SORT = {"priority": "i.priority DESC, i.area DESC", "largest": "i.area DESC", "first": "i.first NULLS FIRST, i.priority DESC", "newest": "i.last DESC, i.priority DESC", "longest": "i.span_days DESC, i.dates DESC, i.area DESC"}
 
 
 def where_sql(*, bbox=None, families=None, categories=None, start=None, end=None, min_priority=None, min_area=None, min_dates=None, min_detectors=None, repeated=False, run_id=None, roi_id=None, roi_ids=None, seen=None, first_seen=None, review=None, include_rejected=False) -> tuple[str, list]:
@@ -264,9 +267,9 @@ def where_sql(*, bbox=None, families=None, categories=None, start=None, end=None
     if not include_rejected:
         q.append("i.review!='rejected'")
     if bbox:
-        w, s, e, n = bbox
-        q.append("i.id IN (SELECT id FROM tm_events_rtree WHERE max_lon>=? AND min_lon<=? AND max_lat>=? AND min_lat<=?)")
-        a += [w, e, s, n]
+        sql, box = db.in_box("i.id", bbox)
+        q.append(sql)
+        a += box
     for col, vals in (("family", families), ("category", categories)):
         if vals:
             q.append(f"i.{col} IN ({','.join('?' * len(vals))})")
@@ -319,8 +322,8 @@ def find(*, geometry: dict | None = None, near: tuple[float, float, float] | Non
     with event_store._connect() as c:
         if box:
             rows = c.execute(f"SELECT i.* FROM gp_event_index i WHERE {sql} ORDER BY {SORT[sort]}, i.id LIMIT ?", (*args, limit)).fetchall()
-            tot = c.execute(f"SELECT COUNT(*), COALESCE(SUM(i.area), 0), MIN(i.first), MAX(i.last), SUM(i.episodes>1) FROM gp_event_index i WHERE {sql}", args).fetchone()
-            fam = c.execute(f"SELECT i.category, COUNT(*) n, SUM(i.area) ha FROM gp_event_index i WHERE {sql} GROUP BY 1 ORDER BY n DESC", args).fetchall()
+            tot = c.execute(f"SELECT COUNT(*), COALESCE(SUM(i.area), 0), MIN(i.first), MAX(i.last), COUNT(*) FILTER (WHERE i.episodes>1) FROM gp_event_index i WHERE {sql}", args).fetchone()
+            fam = c.execute(f"SELECT i.category, COUNT(*) n, SUM(i.area) ha FROM gp_event_index i WHERE {sql} GROUP BY 1 ORDER BY n DESC, 1", args).fetchall()
         else:
             g = shape(geometry)
             prepare(g)

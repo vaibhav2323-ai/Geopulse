@@ -1,12 +1,8 @@
-"""SQLite persistence for Change Events, event history, saved ROIs (watchlist) and analysis runs.
+"""Change Events, event history, saved areas (watchlist), analysis runs and jobs.
 
-v0.2's `change_events` table and its functions (`init_db`, `save_event`, `list_events`,
-`export_event_json`) are preserved. v0.3 adds versioned JSON event documents in `tm_events`
-with indexed columns (state, category, dates, bbox) for filtering.
-
-PostGIS migration path: `tm_events.geometry_geojson` -> `geometry(MultiPolygon, 4326)` with a
-GiST index; bbox columns become unnecessary; `doc_json` -> JSONB. See docs/architecture/DATABASE.md.
-"""
+Runs on SQLite or on PostgreSQL with PostGIS: `db` hides the difference, `migrations` holds the tables. v0.2's `change_events` table and its
+functions (`init_db`, `save_event`, `list_events`, `export_event_json`) are kept. An event is one versioned JSON document in `tm_events`, with
+columns (state, category, dates, box) for filtering."""
 from __future__ import annotations
 
 from contextvars import ContextVar
@@ -16,22 +12,12 @@ from pathlib import Path
 import sqlite3
 import uuid
 
-from . import intelligence, migrations
+from . import db, intelligence, migrations
 
 DB_PATH = Path(__file__).resolve().parents[1] / "data" / "events.sqlite"
 # The project whose data this request or job works on. None is the shared workspace. Every private project has its own database file, so
 # no query can return another project's rows, whatever its WHERE clause says. Set with `projects.use()`.
 PROJECT: ContextVar[str | None] = ContextVar("geopulse_project", default=None)
-
-
-class _Connection(sqlite3.Connection):
-    """`with conn:` commits or rolls back (as in sqlite3) and also closes, so worker processes do not collect open files."""
-
-    def __exit__(self, *exc):
-        try:
-            return super().__exit__(*exc)
-        finally:
-            self.close()
 
 
 def db_path() -> Path:
@@ -48,17 +34,17 @@ def project_dir(pid: str) -> Path:
 
 def _connect_main():
     """The main database: accounts, sessions, the audit log and the list of projects, whatever project is active."""
-    return _connect(DB_PATH)
+    return db.connect(DB_PATH, None)
 
 
-def _connect(path: Path | None = None):
-    path = path or db_path()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(path, timeout=30, factory=_Connection)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA foreign_keys = ON")
-    conn.execute("PRAGMA synchronous = NORMAL")
-    return conn
+def _connect():
+    """The database of the active project, in SQLite or PostgreSQL (see `db`)."""
+    return db.connect(db_path(), PROJECT.get())
+
+
+def lock(name: str, *, wait: bool = True):
+    """`with lock("linking"):` runs in one place at a time within the active project, over all processes and servers."""
+    return db.lock(name, db_path(), PROJECT.get(), wait=wait)
 
 
 def _now() -> str:
@@ -66,101 +52,14 @@ def _now() -> str:
 
 
 def init_db() -> None:
+    """Creates or migrates the tables of the active project. Safe to repeat and to run in several processes at once."""
+    if db.postgres():
+        db.create_schema(PROJECT.get())
     with _connect() as conn:
-        conn.execute("PRAGMA journal_mode = WAL")  # readers never block the writer (API and workers share the file)
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS change_events (
-                event_id TEXT PRIMARY KEY,
-                created_at TEXT NOT NULL,
-                roi_name TEXT NOT NULL,
-                roi_geometry TEXT NOT NULL,
-                period_start TEXT NOT NULL,
-                period_end TEXT NOT NULL,
-                before_item_id TEXT NOT NULL,
-                after_item_id TEXT NOT NULL,
-                before_observation_date TEXT NOT NULL,
-                after_observation_date TEXT NOT NULL,
-                before_cloud_pct REAL,
-                after_cloud_pct REAL,
-                signal_threshold REAL,
-                analysis_mode TEXT NOT NULL,
-                changed_pixel_pct REAL,
-                estimated_area_ha REAL,
-                mean_abs_ndvi_change REAL,
-                assessment_note TEXT NOT NULL,
-                status TEXT NOT NULL
-            )
-        """)
-        conn.executescript("""
-            CREATE TABLE IF NOT EXISTS tm_rois (
-                roi_id TEXT PRIMARY KEY,
-                name TEXT NOT NULL,
-                geometry_geojson TEXT NOT NULL,
-                created_at TEXT NOT NULL,
-                watch INTEGER NOT NULL DEFAULT 0,
-                collection TEXT,
-                max_cloud REAL,
-                last_checked_at TEXT,
-                last_seen_acquisition TEXT,
-                notes TEXT
-            );
-            CREATE TABLE IF NOT EXISTS tm_events (
-                event_id TEXT PRIMARY KEY,
-                schema_version TEXT NOT NULL,
-                roi_id TEXT,
-                roi_name TEXT,
-                lifecycle_state TEXT NOT NULL,
-                review_status TEXT NOT NULL,
-                change_category TEXT NOT NULL,
-                first_observed_at TEXT,
-                last_observed_at TEXT,
-                affected_area_ha REAL,
-                evidence_score REAL,
-                min_lon REAL, min_lat REAL, max_lon REAL, max_lat REAL,
-                geometry_geojson TEXT,
-                doc_json TEXT NOT NULL,
-                created_at TEXT NOT NULL,
-                updated_at TEXT NOT NULL
-            );
-            CREATE INDEX IF NOT EXISTS idx_tm_events_roi ON tm_events(roi_id);
-            CREATE INDEX IF NOT EXISTS idx_tm_events_state ON tm_events(lifecycle_state);
-            CREATE INDEX IF NOT EXISTS idx_tm_events_bbox ON tm_events(min_lon, max_lon, min_lat, max_lat);
-            CREATE TABLE IF NOT EXISTS tm_event_history (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                event_id TEXT NOT NULL,
-                at TEXT NOT NULL,
-                action TEXT NOT NULL,
-                actor TEXT NOT NULL,
-                details_json TEXT NOT NULL,
-                UNIQUE(event_id, at, action, details_json)
-            );
-            CREATE TABLE IF NOT EXISTS tm_runs (
-                run_id TEXT PRIMARY KEY,
-                roi_id TEXT,
-                created_at TEXT NOT NULL,
-                params_json TEXT NOT NULL,
-                observations_json TEXT NOT NULL,
-                summary_json TEXT NOT NULL
-            );
-            CREATE TABLE IF NOT EXISTS tm_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-            CREATE TABLE IF NOT EXISTS tm_jobs (
-                job_id TEXT PRIMARY KEY,
-                kind TEXT NOT NULL,
-                status TEXT NOT NULL,
-                progress REAL NOT NULL DEFAULT 0,
-                message TEXT,
-                params_json TEXT NOT NULL,
-                run_id TEXT,
-                roi_id TEXT,
-                error_json TEXT,
-                created_at TEXT NOT NULL,
-                updated_at TEXT NOT NULL,
-                finished_at TEXT
-            );
-            CREATE INDEX IF NOT EXISTS idx_tm_jobs_created ON tm_jobs(created_at);
-        """)
-        conn.execute("INSERT OR IGNORE INTO tm_meta(key, value) VALUES ('db_schema_version', '2')")
-        if migrations.MIGRATIONS and migrations.current_version(conn) < migrations.LATEST and conn.execute("SELECT EXISTS(SELECT 1 FROM tm_events) OR EXISTS(SELECT 1 FROM tm_jobs)").fetchone()[0]:
+        if conn.dialect == "sqlite":
+            conn.execute("PRAGMA journal_mode = WAL")  # readers never block the writer (API and workers share the file)
+        migrations.base(conn)
+        if conn.dialect == "sqlite" and migrations.current_version(conn) < migrations.LATEST and conn.execute("SELECT EXISTS(SELECT 1 FROM tm_events) OR EXISTS(SELECT 1 FROM tm_jobs)").fetchone()[0]:
             conn.commit()
             copy = Path(f"{db_path()}.before_v{migrations.LATEST}")
             if not copy.exists():  # a filled database is copied once before its schema changes
@@ -201,6 +100,7 @@ def upsert_change_event(event: dict) -> None:
     bbox = event.get("bbox") or [None, None, None, None]
     doc = {k: v for k, v in event.items() if k != "history"}
     with _connect() as conn:
+        conn.begin_write()      # the index and the relations of neighbours are read and written below, so events are saved one after the other
         conn.execute(
             """INSERT INTO tm_events(event_id, schema_version, roi_id, roi_name, lifecycle_state, review_status,
                    change_category, first_observed_at, last_observed_at, affected_area_ha, evidence_score,
@@ -241,6 +141,15 @@ def get_event_history(event_id: str) -> list[dict]:
     return [{"at": r["at"], "action": r["action"], "actor": r["actor"], "details": json.loads(r["details_json"])} for r in rows]
 
 
+def _histories(ids: list[str]) -> dict[str, list[dict]]:
+    """The history of many events in one query."""
+    out: dict[str, list[dict]] = {}
+    with _connect() as conn:
+        for r in conn.execute("SELECT event_id, at, action, actor, details_json FROM tm_event_history WHERE event_id IN (SELECT value FROM json_each(?)) ORDER BY id", (json.dumps(ids),)):
+            out.setdefault(r["event_id"], []).append({"at": r["at"], "action": r["action"], "actor": r["actor"], "details": json.loads(r["details_json"])})
+    return out
+
+
 def get_change_event(event_id: str, with_history: bool = True) -> dict | None:
     with _connect() as conn:
         row = conn.execute("SELECT doc_json FROM tm_events WHERE event_id=?", (event_id,)).fetchone()
@@ -279,10 +188,9 @@ def _event_filters(roi_id, state, include_resolved, bbox, category=None, review_
     if not include_resolved:
         sql += " AND lifecycle_state != 'resolved'"
     if bbox:
-        west, south, east, north = bbox
-        # R-tree lookup: stays fast with events from many countries in one database. Boxes are stored in 32 bit and rounded outwards.
-        sql += " AND rowid IN (SELECT id FROM tm_events_rtree WHERE max_lon >= ? AND min_lon <= ? AND max_lat >= ? AND min_lat <= ?)"
-        args += [west, east, south, north]
+        q, a = db.in_box("rowid", bbox)      # stays fast with events from many countries in one database
+        sql += " AND " + q
+        args += a
     return sql, args
 
 
@@ -305,12 +213,8 @@ def list_change_events(roi_id: str | None = None, state: str | None = None, *, i
     args += [limit, max(0, offset)]
     with _connect() as conn:
         rows = conn.execute(sql, args).fetchall()
-    out = []
-    for r in rows:
-        doc = json.loads(r["doc_json"])
-        doc["history"] = get_event_history(r["event_id"]) if with_history else []
-        out.append(doc)
-    return out
+    past = _histories([r["event_id"] for r in rows]) if with_history else {}
+    return [json.loads(r["doc_json"]) | {"history": past.get(r["event_id"], [])} for r in rows]
 
 
 def load_events_for_association(roi_id: str | None, bbox: tuple[float, float, float, float] | None) -> list[dict]:
@@ -370,7 +274,8 @@ def mark_roi_checked(roi_id: str, last_seen_acquisition: str | None) -> None:
 
 def save_run(run_id: str, roi_id: str | None, params: dict, observations: list[dict], summary: dict) -> None:
     with _connect() as conn:
-        conn.execute("INSERT OR REPLACE INTO tm_runs(run_id, roi_id, created_at, params_json, observations_json, summary_json) VALUES (?,?,?,?,?,?)",
+        conn.execute("INSERT INTO tm_runs(run_id, roi_id, created_at, params_json, observations_json, summary_json) VALUES (?,?,?,?,?,?) ON CONFLICT(run_id) DO UPDATE SET "
+                     "roi_id=excluded.roi_id, created_at=excluded.created_at, params_json=excluded.params_json, observations_json=excluded.observations_json, summary_json=excluded.summary_json",
                      (run_id, roi_id, _now(), json.dumps(params, default=str), json.dumps(observations, default=str), json.dumps(summary, default=str)))
 
 
@@ -448,7 +353,7 @@ def claim_job(worker: str, kinds: list[str] | None = None) -> dict | None:
     with _connect() as conn:
         row = conn.execute(
             f"""UPDATE tm_jobs SET status='running', worker=?, heartbeat_at=?, updated_at=?, attempts=attempts+1, message='Starting'
-                WHERE job_id=(SELECT job_id FROM tm_jobs WHERE status='queued'{flt} ORDER BY parent_id IS NOT NULL, created_at, rowid LIMIT 1)
+                WHERE job_id=(SELECT job_id FROM tm_jobs WHERE status='queued'{flt} ORDER BY parent_id IS NOT NULL, created_at, rowid LIMIT 1{db.skip_locked()})
                   AND status='queued' RETURNING *""", (worker, _now(), _now(), *(kinds or []))).fetchone()
     return _job_row(row) if row else None
 

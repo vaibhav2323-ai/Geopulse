@@ -15,7 +15,7 @@ import threading
 
 import numpy as np
 
-from . import event_store, gazetteer, llm
+from . import db, event_store, gazetteer, llm
 from .evidence import event_items, label, place_of
 from .intelligence import circle
 from .geo import area_km2, roi_bounds
@@ -247,7 +247,7 @@ def _load() -> _Index:
                     vec[i] = v / max(float(np.linalg.norm(v)), 1e-9)
             has, kind = np.fromiter((r["embedding"] is not None for r in rows), bool, n), np.fromiter((_KIND.get(r["kind"], -1) for r in rows), np.int8, n)
             if len(old.ids):
-                alive = np.fromiter((r[0] for r in c.execute("SELECT rowid FROM gp_documents INDEXED BY idx_gp_documents_rev")), np.int64)
+                alive = np.fromiter((r[0] for r in c.execute("SELECT rowid FROM gp_documents")), np.int64)
                 keep = np.isin(old.ids, alive) & ~np.isin(old.ids, ids)
                 ids, box, when, vec, has, kind = (np.concatenate([getattr(old, k)[keep], x]) for k, x in (("ids", ids), ("box", box), ("when", when), ("vec", vec), ("has", has), ("kind", kind)))
             new.ids, new.box, new.when, new.vec, new.has, new.kind = ids, box, when, vec, has, kind
@@ -257,7 +257,7 @@ def _load() -> _Index:
 
 def _changed(c) -> int:
     """The next change number of the record table. Every write uses it, inside its own transaction."""
-    c.execute("INSERT INTO tm_meta(key, value) VALUES ('doc_rev', '1') ON CONFLICT(key) DO UPDATE SET value=CAST(value AS INTEGER)+1")
+    c.execute("INSERT INTO tm_meta(key, value) VALUES ('doc_rev', '1') ON CONFLICT(key) DO UPDATE SET value=CAST(tm_meta.value AS INTEGER)+1")
     return int(c.execute("SELECT value FROM tm_meta WHERE key='doc_rev'").fetchone()[0])
 
 
@@ -280,7 +280,7 @@ def retrieve(q: str, k: int = 8, *, bbox=None, start=None, end=None, mode: str =
     kw: list[int] = []
     with event_store._connect() as c:
         if mode != "vector" and words and len(allowed):
-            hits = np.fromiter((r[0] for r in c.execute("SELECT rowid FROM gp_documents_fts WHERE gp_documents_fts MATCH ? ORDER BY bm25(gp_documents_fts, 2.0, 1.0)", (" OR ".join(f'"{w}"' for w in dict.fromkeys(words)),))), np.int64)
+            hits = np.fromiter(db.search_words(c, words), np.int64)
             kw = hits if len(allowed) == len(ix.ids) else hits[np.isin(hits, allowed)]   # filter after ranking: asking the word index for single rows is far slower
             kw = kw[:60].tolist()
         vec, vec_state = [], "not used"

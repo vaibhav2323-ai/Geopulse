@@ -10,7 +10,7 @@ from datetime import date, datetime, timezone
 from statistics import median
 from typing import Any
 
-from . import event_store, intelligence
+from . import db, event_store, intelligence
 
 UNUSUAL_TIMES, UNUSUAL_HA, UNUSUAL_YEARS = 2.0, 5.0, 3
 STALE_DAYS, HIGH_PRIORITY, MAX_AREAS = 200, 70.0, 200
@@ -63,13 +63,13 @@ def discover(today: date | None = None) -> list[dict[str, Any]]:
         found = intelligence.areas(c)
         group = {rid: i for i, a in enumerate(found) for rid in a["roi_ids"]}       # the tiles of a large area belong together
         fresh = dict.fromkeys(range(len(found)), 0)
-        for r in c.execute("SELECT roi_id, SUM(first>=?) FROM gp_event_index WHERE state!='resolved' AND review!='rejected' AND roi_id IS NOT NULL GROUP BY roi_id", (f"{today.year - 1}-01-01",)):
+        for r in c.execute("SELECT roi_id, COUNT(*) FILTER (WHERE first>=?) FROM gp_event_index WHERE state!='resolved' AND review!='rejected' AND roi_id IS NOT NULL GROUP BY roi_id", (f"{today.year - 1}-01-01",)):
             if r[0] in group:
                 fresh[group[r[0]]] += r[1]
         per_year = c.execute(
             # Only images about one year apart are counted, once per place and year. Otherwise a year that was looked at more often would seem to have more change.
             "SELECT roi_id, family, y, SUM(area) ha, COUNT(*) n FROM (SELECT i.roi_id, i.family, CAST(substr(d.after, 1, 4) AS INTEGER) y, d.event_id, MAX(d.area) area FROM gp_detections d JOIN gp_event_index i ON i.event_id=d.event_id "
-            "WHERE i.state!='resolved' AND i.review!='rejected' AND i.roi_id IS NOT NULL AND julianday(substr(d.after, 1, 10))-julianday(substr(d.before, 1, 10)) BETWEEN 270 AND 460 GROUP BY 1, 2, 3, 4) GROUP BY 1, 2, 3").fetchall()
+            "WHERE i.state!='resolved' AND i.review!='rejected' AND i.roi_id IS NOT NULL AND " + db.days_between("substr(d.before, 1, 10)", "substr(d.after, 1, 10)") + " BETWEEN 270 AND 460 GROUP BY 1, 2, 3, 4) x GROUP BY 1, 2, 3").fetchall()
         looked: dict[int, tuple[set[int], str]] = {}
         for r in c.execute("SELECT roi_id, observations_json FROM tm_runs WHERE roi_id IS NOT NULL"):
             if r["roi_id"] not in group:
@@ -158,4 +158,4 @@ def due(hours: float = 6) -> bool:
         newest = c.execute("SELECT MAX(created_at) FROM tm_runs").fetchone()[0] or ""
         if at and (datetime.now(timezone.utc) - datetime.fromisoformat(at[0])).total_seconds() < (120 if newest > at[0] else hours * 3600):
             return False
-        return c.execute("INSERT INTO tm_meta(key, value) VALUES ('suggestions_at', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value WHERE value=?", (_now(), at[0] if at else "")).rowcount == 1
+        return c.execute("INSERT INTO tm_meta(key, value) VALUES ('suggestions_at', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value WHERE tm_meta.value=?", (_now(), at[0] if at else "")).rowcount == 1

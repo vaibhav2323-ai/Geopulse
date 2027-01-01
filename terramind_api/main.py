@@ -193,7 +193,7 @@ def ready():
     checks = {}
     try:
         with event_store._connect_main() as c:
-            c.execute("BEGIN IMMEDIATE")
+            c.begin_write()
             c.rollback()
         checks["database"] = "ok"
     except Exception as exc:

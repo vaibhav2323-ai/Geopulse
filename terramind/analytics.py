@@ -44,15 +44,15 @@ def _rings(g: dict) -> list:
 def categories(**flt) -> list[dict[str, Any]]:
     sql, a = where_sql(**flt)
     with event_store._connect() as c:
-        rows = c.execute(f"SELECT i.category, i.family, COUNT(*) n, SUM(i.area) ha FROM gp_event_index i WHERE {sql} GROUP BY 1 ORDER BY n DESC", a).fetchall()
+        rows = c.execute(f"SELECT i.category, i.family, COUNT(*) n, SUM(i.area) ha FROM gp_event_index i WHERE {sql} GROUP BY 1, 2 ORDER BY n DESC, 1", a).fetchall()
     return [{"category": r["category"], "family": r["family"], "name": PLAIN.get(r["category"], r["category"]), "events": r["n"], "area_ha": round(r["ha"], 1)} for r in rows]
 
 
 def totals(**flt) -> dict[str, Any]:
     sql, a = where_sql(**flt)
     with event_store._connect() as c:
-        r = c.execute("SELECT COUNT(*) n, COALESCE(SUM(i.area), 0) ha, MIN(i.first) first, MAX(i.last) last, SUM(i.review='pending') pending, SUM(i.review='confirmed') confirmed, SUM(i.episodes>1) repeated, "
-                      f"SUM(i.dates>1) lasting, MAX(i.area) largest FROM gp_event_index i WHERE {sql}", a).fetchone()
+        r = c.execute("SELECT COUNT(*) n, COALESCE(SUM(i.area), 0) ha, MIN(i.first) first, MAX(i.last) last, COUNT(*) FILTER (WHERE i.review='pending') pending, COUNT(*) FILTER (WHERE i.review='confirmed') confirmed, COUNT(*) FILTER (WHERE i.episodes>1) repeated, "
+                      f"COUNT(*) FILTER (WHERE i.dates>1) lasting, MAX(i.area) largest FROM gp_event_index i WHERE {sql}", a).fetchone()
     return {"events": r["n"], "area_ha": round(r["ha"], 1), "first": r["first"], "last": r["last"], "waiting_for_review": r["pending"] or 0, "confirmed": r["confirmed"] or 0, "repeated": r["repeated"] or 0,
             "seen_more_than_once": r["lasting"] or 0, "largest_ha": round(r["largest"] or 0, 2)}
 
@@ -71,7 +71,7 @@ def overview(*, region: str | None = None, families: tuple[str, ...] = (), start
     with event_store._connect() as c:
         sql, a = where_sql(**flt)
         new = c.execute(f"SELECT COUNT(*) FROM gp_event_index i WHERE {sql} AND i.first>?", (*a, year_ago)).fetchone()[0] if year_ago else 0
-        m = c.execute("SELECT COUNT(*) n, SUM(enabled) active, SUM(enabled AND consecutive_failures>0) failing, MIN(CASE WHEN enabled THEN next_run_at END) next, MAX(last_run_at) last FROM gp_monitors").fetchone()
+        m = c.execute("SELECT COUNT(*) n, COUNT(*) FILTER (WHERE enabled=1) active, COUNT(*) FILTER (WHERE enabled=1 AND consecutive_failures>0) failing, MIN(CASE WHEN enabled=1 THEN next_run_at END) next, MAX(last_run_at) last FROM gp_monitors").fetchone()
         alerts = [dict(r) for r in c.execute("SELECT id, created_at, kind, title, body, link FROM gp_notifications ORDER BY id DESC LIMIT 4")]
         jobs = c.execute("SELECT job_id, kind, status, progress, message, params_json, created_at, finished_at, created_by FROM tm_jobs WHERE parent_id IS NULL AND kind IN ('investigation','large_area','prediction') ORDER BY created_at DESC LIMIT 60").fetchall()
         reports = [dict(r) for r in c.execute("SELECT report_id, kind, title, status, created_at FROM gp_reports ORDER BY created_at DESC LIMIT 5")]

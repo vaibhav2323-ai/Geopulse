@@ -9,7 +9,7 @@ from typing import Any, Iterator, Literal
 from fastapi import APIRouter, Query, Response
 from fastapi.responses import StreamingResponse
 
-from terramind import analytics, event_store, memo, projects
+from terramind import analytics, db, event_store, memo, projects
 from terramind.intelligence import FAMILY, PLAIN
 
 from .results import event_summary
@@ -18,7 +18,7 @@ router = APIRouter(prefix="/api")
 Family = Literal["building", "vegetation", "water", "radar", "other"]
 _DATE = r"^\d{4}-\d{2}-\d{2}$"
 Sort = Literal["newest", "oldest", "largest", "smallest", "priority", "evidence", "updated"]
-ORDER = {"newest": "t.last_observed_at DESC", "oldest": "t.first_observed_at", "largest": "t.affected_area_ha DESC", "smallest": "t.affected_area_ha", "priority": "i.priority DESC",
+ORDER = {"newest": "t.last_observed_at DESC", "oldest": "t.first_observed_at NULLS FIRST", "largest": "t.affected_area_ha DESC", "smallest": "t.affected_area_ha NULLS FIRST", "priority": "i.priority DESC",
          "evidence": "t.evidence_score DESC", "updated": "t.updated_at DESC"}
 Region = Query(None, max_length=120, description="Name of an analysed area. The tiles of a large area count as one.")
 
@@ -42,8 +42,9 @@ def _where(*, q=None, region=None, roi_id=None, state=None, category=None, revie
         head = region + " · tile "
         a += [region, len(head), head]
     if bbox:
-        w.append("t.rowid IN (SELECT id FROM tm_events_rtree WHERE max_lon>=? AND min_lon<=? AND max_lat>=? AND min_lat<=?)")
-        a += [bbox[0], bbox[2], bbox[1], bbox[3]]
+        sql, box = db.in_box("t.rowid", bbox)
+        w.append(sql)
+        a += box
     for word in (q or "").split()[:6]:      # every word must appear in the number, the area or the kind of change
         like = "%" + word.replace("\\", "\\\\").replace("%", r"\%").replace("_", r"\_") + "%"
         kinds = [k for k, v in PLAIN.items() if word.lower() in v.lower()]

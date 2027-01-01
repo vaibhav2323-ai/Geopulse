@@ -10,7 +10,7 @@ import threading
 import mapbox_vector_tile as mvt
 import shapely
 
-from . import event_store
+from . import db, event_store
 from .intelligence import where_sql
 
 KINDS = ("building", "vegetation", "water", "radar")
@@ -59,10 +59,14 @@ def _points(c, z: int, x: int, y: int, flt: dict) -> bytes:
     n, sql, args = 2 ** z, *where_sql(**flt)
     g = n * CELLS
     # SQLite takes the other columns from the row of MAX(), the event with the highest priority. A group is named after a kind only if that kind is most of it.
-    counts = ", ".join(f"SUM(i.family='{f}') {f}" for f in KINDS)
+    counts = ", ".join(f"COUNT(*) FILTER (WHERE i.family='{f}') {f}" for f in KINDS)
+    if db.postgres():
+        top, cell = ", ".join(f"(array_agg(i.{k} ORDER BY i.priority DESC, i.id))[1] {k}" for k in ("event_id", "family", "category", "area")), "floor({}*?)"
+    else:
+        top, cell = "i.event_id, i.family, i.category, i.area", "CAST({}*? AS INTEGER)"
     kind = lambda r: next((f for f in KINDS if r[f] > 0.6 * r["n"]), "mixed") if r["n"] > 1 else r["family"]
-    rows = c.execute(f"SELECT COUNT(*) n, MAX(i.priority) priority, AVG(i.mx) mx, AVG(i.my) my, i.event_id, i.family, i.category, i.area, {counts} FROM gp_event_index i "
-                     f"WHERE {sql} AND i.mx>=? AND i.mx<? AND i.my>=? AND i.my<? GROUP BY CAST(i.mx*? AS INTEGER), CAST(i.my*? AS INTEGER)", (*args, x / n, (x + 1) / n, y / n, (y + 1) / n, g, g)).fetchall()
+    rows = c.execute(f"SELECT COUNT(*) n, MAX(i.priority) priority, AVG(i.mx) mx, AVG(i.my) my, {top}, {counts} FROM gp_event_index i "
+                     f"WHERE {sql} AND i.mx>=? AND i.mx<? AND i.my>=? AND i.my<? GROUP BY {cell.format('i.mx')}, {cell.format('i.my')}", (*args, x / n, (x + 1) / n, y / n, (y + 1) / n, g, g)).fetchall()
     feats = [{"geometry": shapely.Point((r["mx"] * n - x) * 4096, (r["my"] * n - y) * 4096), "properties": {"n": r["n"], "priority": round(r["priority"]), "family": kind(r), "category": r["category"]} | ({"id": r["event_id"], "area": round(r["area"], 2)} if r["n"] == 1 else {})} for r in rows]
     return mvt.encode([{"name": "events", "features": feats}], default_options={"y_coord_down": True})
 
@@ -73,7 +77,7 @@ def _outlines(c, z: int, x: int, y: int, flt: dict) -> bytes:
     n, box = 2 ** z, tile_bounds(z, x, y)
     pad = (box[2] - box[0]) / 32
     sql, args = where_sql(**{**flt, "bbox": (box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad)})
-    rows = c.execute(f"SELECT i.event_id, i.priority, i.family, i.category, i.area, i.mx, i.my, t.geometry_geojson FROM gp_event_index i JOIN tm_events t ON t.rowid=i.id WHERE {sql} ORDER BY i.priority DESC LIMIT ?", (*args, MAX_OUTLINES)).fetchall()
+    rows = c.execute(f"SELECT i.event_id, i.priority, i.family, i.category, i.area, i.mx, i.my, t.geometry_geojson FROM gp_event_index i JOIN tm_events t ON t.rowid=i.id WHERE {sql} ORDER BY i.priority DESC, i.id LIMIT ?", (*args, MAX_OUTLINES)).fetchall()
     if not rows:
         return mvt.encode([{"name": "events", "features": []}])
 
