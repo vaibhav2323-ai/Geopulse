@@ -43,7 +43,7 @@ def value(a, label):
     ("How many confirmed changes are there?", 1), ("How many events larger than 5 ha?", 2), ("How many changes in Hinjawadi before 2023?", 1)])
 def test_counts(db, q, n):
     a = questions.answer(q)
-    assert value(a, "Change events") == n and a["text"].startswith(f"{n} change event"), a["text"]
+    assert value(a, "Change events") == n and a["text"].startswith(f"{n} stored change"), a["text"]
 
 
 def test_area_is_the_sum_of_the_outlines(db):
@@ -53,7 +53,7 @@ def test_area_is_the_sum_of_the_outlines(db):
 
 def test_which_area_most(db):
     a = questions.answer("Which region has the most changes?")
-    assert a["text"].startswith("Hinjawadi has the most change events: 4.") and "Ulwe" in a["text"] and [r[:2] for r in a["table"]["rows"]] == [["Hinjawadi", 4], ["Ulwe, Raigad", 1]]
+    assert a["text"].startswith("Hinjawadi has the most changes: 4.") and "Ulwe" in a["text"] and [r[:2] for r in a["table"]["rows"]] == [["Hinjawadi", 4], ["Ulwe, Raigad", 1]]
 
 
 def test_kinds_years_and_comparison(db):
@@ -61,7 +61,7 @@ def test_kinds_years_and_comparison(db):
     years = questions.answer("How many changes per year in Hinjawadi?")
     assert [r[:2] for r in years["table"]["rows"]] == [[2022, 1], [2023, 3], [2024, 1]]
     a = questions.answer("Were there more changes in Hinjawadi in 2023 than in 2022?")
-    assert "3 change events (changes) had a change in 2023, 2 more than in 2022" in a["text"]
+    assert "3 stored changes had a change in 2023, 2 more than in 2022" in a["text"]
 
 
 def test_largest_and_latest_name_real_events(db):
@@ -72,7 +72,7 @@ def test_largest_and_latest_name_real_events(db):
 
 def test_summary_of_an_area(db):
     a = questions.answer("Summarise the changes in Hinjawadi")
-    assert "4 change events" in a["text"] and db[2]["event_id"] in a["text"] and "2021-01-01 to 2024-06-01" in a["coverage"]
+    assert "4 stored changes" in a["text"] and a["events"][0] == db[2]["event_id"] and "TM-" not in a["text"] and "2021-01-01 to 2024-06-01" in a["coverage"]
 
 
 def test_a_place_without_an_analysis_is_said_to_be_unknown_not_zero(db):
@@ -92,7 +92,7 @@ def test_other_questions_are_left_to_the_evidence_search(db, q):
     ("Which events in Hinjawadi show new construction?", 2, "1.44 ha"), ("List the changes in Ulwe", 1, "25.0 ha"), ("Show me the vegetation loss events since 2023", 2, "25.0 ha"), ("Which building changes are there near Hinjawadi?", 2, "1.44 ha")])
 def test_lists_come_from_the_database(db, q, n, first):
     a = questions.answer(q)
-    assert a["intent"] == "list" and a["text"].startswith(f"{n} change event") and len(a["table"]["rows"]) == n, a["text"]
+    assert a["intent"] == "list" and a["text"].startswith(f"{n} stored change") and len(a["table"]["rows"]) == n, a["text"]
 
 
 def test_when_did_it_begin(db):

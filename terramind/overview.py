@@ -274,10 +274,16 @@ _CODE = re.compile(r"\b(?:EVT|TM|DET|RUN|INV)-[0-9A-Z]+\b")
 _POSITION = re.compile(r"\s*[,(]?\s*(?:\b(?:at|near|located at|position)\s+)?\d{1,3}(?:\.\d+)?\s*°\s*[NS]?\s*,?\s*(?:and\s+)?\d{1,3}(?:\.\d+)?\s*°\s*[EW]?\)?")
 
 
+# Levels of an index or of the radar echo: "from 0.48 to 0.04", "by 0.32", "from -11.35 to -8.20 dB". Sizes and distances have a unit behind them and stay.
+_NUM = r"[-−+]?\d+\.\d+"
+_LEVEL = re.compile(rf"\s*\(?\b(?:from|by|of|at|to|about|around)\s+(?:about\s+)?(?:{_NUM}(?:\s*dB)?\s+to\s+{_NUM}\s*dB|{_NUM}\s*dB|[-−+]?[01]\.\d+(?:\s+to\s+[-−+]?[01]\.\d+)?)(?!\.?\d|\s*(?:to\b|ha\b|hectare|km|m²|m\b|%|percent|square|football))\)?")
+
+
 def plain(text: str, names: dict[str, str]) -> str:
     """A sentence of the language model without codes and positions. A place is called by its name; `names` holds one for each code."""
     text = re.sub(rf"\s*\((?:[Ee]vents? )?{_CODE.pattern}(?:(?:, | and ){_CODE.pattern})*\)", "", text)
     text = re.sub(rf"(?:\b(?:[Tt]he )?(?:[Cc]hange )?[Ee]vent\s+)?{_CODE.pattern}", lambda m: names.get(_CODE.search(m[0])[0], "this place"), text)
+    text = re.sub(r"\b[Rr]adar backscatter\b", "radar echo", re.sub(r"\b(?:vegetation index |greenness index )?\(?NDVI\)?", "greenness", _LEVEL.sub("", text)))
     text = re.sub(r"\s+([,.;])", r"\1", _POSITION.sub("", text)).strip()
     return text[:1].upper() + text[1:]
 

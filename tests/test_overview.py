@@ -77,3 +77,9 @@ def test_a_rejected_change_is_not_told(temp_db):
     event_store.upsert_change_event(ev)
     assert a not in [p["event_id"] for p in overview.build(TOWN, "Town")["look_first"]]
     assert intelligence.find()["total"] >= 1
+
+
+def test_index_values_leave_the_text_and_sizes_stay():
+    said = overview.plain("Greenness fell from 0.48 to 0.04 on 0.9 ha near Jammu, and radar backscatter rose from -11.35 to -8.20 dB, 1.5 km from the river.", {})
+    assert said == "Greenness fell on 0.9 ha near Jammu, and radar echo rose, 1.5 km from the river."
+    assert overview.plain("It grew from 0.5 to 1.2 ha.", {}) == "It grew from 0.5 to 1.2 ha."

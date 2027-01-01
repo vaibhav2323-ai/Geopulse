@@ -16,7 +16,7 @@ from typing import Any
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 
-from terramind import area_report, event_store, gazetteer, imagery, intelligence, llm, planner, questions, rag, tiling
+from terramind import area_report, event_store, gazetteer, imagery, intelligence, llm, overview, planner, questions, rag, scan, smalltalk, tiling
 from terramind.geo import area_km2, bbox_to_polygon, roi_bounds
 
 from . import actions, auth, platform, schemas, storage
@@ -24,11 +24,12 @@ from .errors import ApiError
 
 log = logging.getLogger("terramind.assistant")
 router = APIRouter(prefix="/api")
-LABELS = {"show_changes": "Search stored changes", "rank_places": "Rank places", "compare_years": "Compare two years", "show_pictures": "Satellite pictures", "similar_events": "Find similar changes",
+LABELS = {"overview": "What changed", "show_changes": "Search stored changes", "rank_places": "Rank places", "compare_years": "Compare two years", "show_pictures": "Satellite pictures", "similar_events": "Find similar changes",
           "predict": "Prediction", "monitor": "Regular check", "investigate": "Investigation", "report": "Report", "analyse": "New analysis", "answer": "Answer from stored evidence", "status": "Work in progress"}
 KIND_WORDS = {"building": "building", "vegetation": "vegetation", "water": "water", "radar": "radar"}
 ASK_ABOVE_KM2, REFUSE_ABOVE_KM2 = 400.0, actions.MAX_SCAN_KM2
 MAX_OPEN = 3
+_EVERYWHERE = re.compile(r"\b(everywhere|worldwide|world|overall|all (?:analy[sz]ed |scanned )?(?:areas|places|regions|cities)|(?:which|what) (?:areas|cities|regions|towns|districts)|(?:per|by|each|every) (?:area|city|region))\b", re.I)
 
 
 class Problem(Exception):
@@ -105,12 +106,28 @@ class Work:
             ev = event_store.get_change_event(self.ctx["event_id"], with_history=False)
             if ev:
                 w, s, e, n = ev["bbox"]
-                return self._area(f"change {ev['event_id']}", bbox_to_polygon(w - 0.01, s - 0.01, e + 0.01, n + 0.01), event_id=ev["event_id"])
+                return self._area("the selected change", bbox_to_polygon(w - 0.01, s - 0.01, e + 0.01, n + 0.01), event_id=ev["event_id"])
         a = self.ctx.get("area")
         if a:
             return self._area(a["name"], a["geometry"])
         v = self.ctx.get("view")
-        return self._area("this view", bbox_to_polygon(*v)) if v and (v[2] - v[0]) < 3 else None
+        if not v or v[2] - v[0] >= 3:
+            return None
+        near = gazetteer.reverse((v[1] + v[3]) / 2, (v[0] + v[2]) / 2, max_km=50)
+        return self._area(f"the map around {near['name']}" if near else "the part on the map", bbox_to_polygon(*v), view=True)
+
+    def _near(self, sel: dict | None) -> dict[str, Any] | None:
+        """A place that the sentence names in small letters, when it lies in or beside the chosen ground: "near jammu cantonment"."""
+        if not sel or sel.get("event_id"):
+            return None
+        w, s, e, n = sel["bbox"]
+        for m in re.finditer(r"\b(?:near|around|in|at|of|for|beside)\s+(?=((?:[^\W\d_]+\s*){1,3}))", self.text.lower()):
+            words = m[1].split()
+            for k in range(len(words), 0, -1):
+                for p in gazetteer.search(" ".join(words[:k]), 1, online=False)["items"]:
+                    if p["name"].lower() == " ".join(words[:k]) and w - 0.3 < p["lon"] < e + 0.3 and s - 0.3 < p["lat"] < n + 0.3 and p["name"].lower() != sel["name"].lower():
+                        return self._area(p["name"], bbox_to_polygon(*p["bbox"]))
+        return None
 
     def must(self, a: dict | None, what: str) -> dict[str, Any]:
         if not a:
@@ -136,7 +153,7 @@ class Work:
         if s["tool"] in ("show_changes", "rank_places", "compare_years"):
             self.ctx["kinds"] = s.get("kinds") or []
         if a:
-            r.setdefault("map", {})["area"] = {"name": a["name"], "geometry": a["geometry"], "bbox": a["bbox"], "km2": round(a["km2"], 2)} if not a.get("event_id") and a["name"] != "this view" else None
+            r.setdefault("map", {})["area"] = {"name": a["name"], "geometry": a["geometry"], "bbox": a["bbox"], "km2": round(a["km2"], 2)} if not a.get("event_id") and not a.get("view") else None
             if a.get("others"):
                 r["text"] += f" I took {a['label']}. There is also {' and '.join(a['others'])}."
         return r
@@ -178,10 +195,24 @@ class Work:
         first = max(2017, s.get("from") or date.today().year - 5)
         if a["km2"] > ASK_ABOVE_KM2 and not yes:
             n = max(2, round(a["km2"] / tiling.SCAN_TILE_KM ** 2))
-            return {"text": lead + f"The area has {a['km2']:,.0f} km², which means about {n} parts of 14 by 14 km that run in the background for a long time. Should I start?", "confirm": {**s, "tool": "analyse", "yes": True}, "status": "ask"}
+            return {"text": lead + f"The area has {a['km2']:,.0f} km², which means about {n} parts. They run in the background for about {max(2, round(a['km2'] * scan.seconds_per_km2(['index', 'cnn', 'sar']) / 60))} minutes, and changes appear as soon as a part is ready. Should I start?", "confirm": {**s, "tool": "analyse", "yes": True}, "status": "ask"}
         # the first year needs an image from before it to be compared with
         j = actions.start_changes(actions.Changes(name=a["name"][:100], geometry=a["geometry"], start=date(max(2017, first - 1), 1, 1), end=date(s["to"], 12, 31) if s.get("to") and s["to"] < date.today().year else None, kinds=s.get("kinds") or []), self.request)
         return {"text": lead + f"I started a satellite analysis of {a['name']} from {max(2017, first - 1)} on. It takes a few minutes for a town and longer for large areas. The result will appear here.", "job_id": j["job_id"], "link": j["url"], "status": "running"}
+
+    def do_overview(self, s, a) -> dict[str, Any]:
+        """The same short answer as in the panel: what changed, why it matters, how sure it is, what to do next."""
+        if a and a.get("event_id"):
+            p = overview.of_event(a["event_id"])
+            if p:
+                return {"text": f"{p['what']} {p['why']} {p['sure']}. {p['next']}", "events": intelligence.find(event_ids=[a["event_id"]], limit=1)["events"]}
+        a = self.must(a, "describe")
+        f = self.flt(s)
+        o = overview.build(a["geometry"], a["name"], f["start"], f["end"], f["families"])
+        if not o["checked"]["seen_share"] and not o["counts"]["changes"]:
+            return self._look(s, a, f"Nobody has scanned {a['name']} yet. ") if not a.get("view") else {"text": f"Nobody has scanned {a['name']} yet. Search a place or draw an area, and I can scan it."}
+        self.ctx["events"] = [p["event_id"] for p in o["look_first"]]
+        return {"text": "", "overview": o}
 
     def do_analyse(self, s, a) -> dict[str, Any]:
         a = self.must(a, "analyse")
@@ -306,9 +337,16 @@ class Work:
         return {"text": f"I am making the report on {a['name']}.", "job_id": r["job_id"], "report_id": r["report_id"], "status": "running"}
 
     def do_answer(self, s, a) -> dict[str, Any]:
-        sel = self._selected() if s["where"] == "selected" else None
-        r = rag.ask(self.text, bbox=sel["bbox"] if sel else None, partial=lambda c: self.partial({"text": "", "claims": c}))
+        # a question about change means the place on the map, unless it names another place or asks about all of them
+        about = re.search(questions._ABOUT, self.text.lower()) and not _EVERYWHERE.search(self.text) and not rag.understand(self.text)["place"]
+        sel = self._selected() if s["where"] == "selected" or about else None
+        sel = self._near(sel) or sel
+        r = rag.ask(self.text, bbox=sel["bbox"] if sel else None, partial=lambda c: self.partial({"text": "", "claims": c, "overview": c.get("overview")}))
         if st := r.get("statistics"):
+            if st["intent"] == "count" and sel and st["facts"] is not None and (kind := rag._families(self.text)) == ["building"]:       # many marks are one site, so the number alone misleads
+                told = overview.build(sel["geometry"], sel["name"], families=kind)
+                if told["counts"]["real"]:
+                    st = st | {"text": st["text"] + f" Many of them belong to the same building site or are weak. {told['headline']}"}
             out = {"text": st["text"], "table": st["table"], "note": st["coverage"], "counted": True}
             ids = st.get("events") or []
             if ids:         # the rows can be opened on the map, and "them" in the next request means these
@@ -319,8 +357,8 @@ class Work:
                 out["map"] = {"boxes": st["regions"]}
             return out
         n = sum(len(r[k]) for k in ("observations", "predictions", "interpretations"))
-        return {"text": "" if r["answered"] else (r["message"] or "The stored evidence does not answer this."), "claims": {k: r[k] for k in ("observations", "interpretations", "predictions", "rejected", "evidence")} if n else None,
-                "evidence_only": None if n else [{"title": e["text"][:160], "source": e["source"], "ref": e["ref"]} for e in r["evidence"][:4]]}
+        return {"text": "" if r["answered"] else (r["message"] or "The stored evidence does not answer this."), "claims": {k: r[k] for k in ("observations", "interpretations", "predictions", "rejected", "evidence")} if n else None, "overview": r.get("overview"),
+                "evidence_only": None if n or r.get("overview") else [{"title": e["text"][:160], "source": e["source"], "ref": e["ref"]} for e in r["evidence"][:4]]}
 
     def do_status(self, s, a) -> dict[str, Any]:
         jobs = [j for k in ("running", "queued") for j in event_store.list_jobs(None, limit=200) if j["status"] == k and not j.get("parent_id")]
@@ -404,8 +442,36 @@ def _save(mid: int, status: str, text: str, doc: dict) -> None:
         c.execute("UPDATE gp_messages SET status=?, text=?, doc_json=? WHERE id=?", (status, text, json.dumps(doc, default=str), mid))
 
 
+def _town(view: list[float] | None) -> bool:
+    """The map shows a town or less, so "here" has a meaning."""
+    return bool(view) and view[2] - view[0] < 1
+
+
+def _at_once(text: str, ctx: dict) -> tuple[str | None, list[dict] | None]:
+    """Small talk and a yes to the question at its end need no record and no model."""
+    offered = ctx.pop("offer", False)
+    if offered and re.fullmatch(r"\W*(yes|yeah|yep|ya|y|sure|ok|okay|please|yes please|haan?|ji)\W*", text.lower()):
+        return None, [{"tool": "overview", "where": "selected"}]
+    a, v = ctx.get("area"), ctx.get("view")
+    near = None if a or not _town(v) else gazetteer.reverse((v[1] + v[3]) / 2, (v[0] + v[2]) / 2, max_km=50)
+    if said := smalltalk.reply(text, f"in {a['name']}" if a else f"around {near['name']}" if near else None):
+        ctx["offer"] = "Do you want to know" in said
+        return said, None
+    if smalltalk.unclear(text):
+        items, name = gazetteer.search(text, 1)["items"], text.strip(" ?!.,")
+        if items and items[0]["name"].lower() == name.lower():      # only the name of a place
+            return None, [{"tool": "overview", "where": "named", "place": items[0]["label"]}]
+        if items:
+            return None, None
+        return f"I did not understand that. {smalltalk.CAN}", None
+    return None, None
+
+
 def _without_model(text: str, ctx: dict) -> list[dict] | None:
     """The steps of a request that the fixed rules understand completely. The AI model would need half a minute to fill in the same form."""
+    here = bool(ctx.get("area")) or _town(ctx.get("view")) and not _EVERYWHERE.search(text)
+    if s := smalltalk.steps(text, selected=bool(ctx.get("area") or ctx.get("event_id")), view=_town(ctx.get("view"))):
+        return s
     p = None if ctx.get("event_id") else questions.parse(text)
     if p is None or p.intent == "summary":
         return None
@@ -413,11 +479,11 @@ def _without_model(text: str, ctx: dict) -> list[dict] | None:
         year = lambda d: int(d[:4]) if "1900" < d[:4] < "2900" else None
         a, b = map(year, p.period) if p.period else (None, None)
         place = p.unanalysed or p.unknown_place or p.region and p.region["name"] or p.flt.get("bbox") and p.where.removeprefix("the surroundings of ")
-        where = {"where": "named", "place": place} if place else {"where": "selected" if ctx.get("area") else "world"}
+        where = {"where": "named", "place": place} if place else {"where": "selected" if here else "world"}
         s = where | {"from": a, "to": b or (a and date.today().year), "sort": {"largest": "largest", "recent": "newest"}.get(p.intent), "kinds": p.flt.get("families") or sorted({intelligence.FAMILY[c] for c in p.flt.get("categories") or []})}
         return [{"tool": "show_changes", **{k: v for k, v in s.items() if v}}]
     named = p.region or p.regions or p.unknown_place or p.flt.get("bbox")
-    return [{"tool": "answer", "where": "selected" if ctx.get("area") and not named else "world"}]
+    return [{"tool": "answer", "where": "selected" if here and not named else "world"}]
 
 
 def _reply(thread_id: str, mid: int, user: dict, ctx: dict, text: str, before: str | None, steps: list[dict] | None = None) -> None:
@@ -430,12 +496,22 @@ def _reply(thread_id: str, mid: int, user: dict, ctx: dict, text: str, before: s
     try:
         w = Work(user, ctx, text)
         if steps is None:
-            steps = _without_model(text, ctx)
+            said, steps = _at_once(text, ctx)
+            if said:
+                return end("done", said)
+            steps = steps or _without_model(text, ctx)
         if steps is None:
             sel = w._selected()
             ev = intelligence.describe(ctx["event_id"]) if ctx.get("event_id") else None
-            p = planner.plan(text, area=(ctx.get("area") or {}).get("name") or (sel["name"] if sel and not ev else None), event=f"{ev['name']}, {ev['area_ha']} ha" if ev else None, before=before)
+            lead = ""
+            try:
+                p = planner.plan(text, area=(ctx.get("area") or {}).get("name") or (sel["name"] if sel and not ev else None), event=f"{ev['name']}, {ev['area_ha']} ha" if ev else None, before=before)
+            except llm.ModelOffline:        # what is stored can be told without it
+                if not sel:
+                    raise
+                p, lead = {"steps": [{"tool": "overview", "where": "selected"}], "model": None}, "The AI is not answering right now, so I could not read your request fully. This is what is stored for the place on the map."
             steps, doc["understood_by"] = p["steps"], p["model"]
+            doc["lead"] = lead
         for s in steps:
             doc["steps"].append({"tool": s["tool"], "label": LABELS[s["tool"]], "status": "waiting", "args": {k: v for k, v in s.items() if k not in ("tool", "yes")}})
         for s, d in zip(steps, doc["steps"]):
@@ -460,9 +536,9 @@ def _reply(thread_id: str, mid: int, user: dict, ctx: dict, text: str, before: s
             except Exception as exc:
                 log.exception("Assistant step %s failed", s["tool"])
                 d |= {"status": "failed", "text": f"This step failed: {type(exc).__name__}. Nothing was changed by it."}
-        end("done", "")
-    except llm.ModelOffline as exc:
-        end("failed", f"I could not read the request because the AI model is not running. {exc}")
+        end("done", doc.get("lead") or "")
+    except llm.ModelOffline:
+        end("failed", "The AI is not answering right now, so I could not read your request. Choose a place on the map and ask “What changed here?”. That works without the AI.")
     except Exception as exc:
         log.exception("Assistant failed")
         end("failed", f"I could not work on this request ({type(exc).__name__}). Please try again.")
@@ -601,7 +677,7 @@ def thread(thread_id: str, request: Request) -> dict[str, Any]:
     busy = False
     for m in rows:
         doc = json.loads(m.pop("doc_json"))
-        if m["status"] == "working" and (datetime.now(timezone.utc) - datetime.fromisoformat(m["created_at"])).total_seconds() > 600:
+        if m["status"] == "working" and (datetime.now(timezone.utc) - datetime.fromisoformat(m["created_at"])).total_seconds() > 420:
             m |= {"status": "failed", "text": "The server was restarted while I worked on this. Please ask again."}
             _save(m["id"], "failed", m["text"], doc)
         changed = [_finish(s, user) for s in doc.get("steps") or [] if s.get("status") == "running" and s.get("job_id")]

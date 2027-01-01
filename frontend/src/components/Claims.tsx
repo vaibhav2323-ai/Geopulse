@@ -38,9 +38,9 @@ export default function Claims({ data }: { data: ClaimSet }) {
           </ul>
         </div>
       ))}
-      <div>
-        <div className="mb-1.5 flex items-center justify-between">
-          <h3 className="text-[13.5px] font-semibold">Sources</h3>
+      <details open={!!open} className="text-[13px]">
+        <summary className="text-accent">The {data.evidence.length} records behind this</summary>
+        <div className="my-1.5 flex items-center justify-end">
           {cited.size > 0 && data.evidence.length > cited.size && <button className="text-[12.5px] text-accent" onClick={() => setAll(!all)}>{all ? "Show cited only" : `Show all ${data.evidence.length}`}</button>}
         </div>
         <ul className="divide-y divide-line rounded-[4px] border border-line text-[13px]">
@@ -58,7 +58,7 @@ export default function Claims({ data }: { data: ClaimSet }) {
             </li>
           ))}
         </ul>
-      </div>
+      </details>
       {data.rejected.length > 0 && (
         <details className="text-[13px]">
           <summary className="text-accent">{data.rejected.length} sentence{data.rejected.length === 1 ? "" : "s"} removed by the evidence check</summary>

@@ -12,7 +12,7 @@ from . import event_store, gazetteer, intelligence
 from .intelligence import FAMILY, PLAIN
 
 REACH_M = 150.0         # a site takes in changes this close to its main change
-MAX_EVENTS = 4000       # beyond this only the highest ranked changes are grouped
+MAX_EVENTS = 12_000      # beyond this only the highest ranked changes are grouped
 SHARE = 0.2             # a signal of a second change names the site when it covers this part of the main change
 WORK_SHARE = 0.3        # building work names the change when it makes up this part of its detected ground
 SAME_TIME_DAYS = 45     # image pairs of two methods may differ by this much and still mean the same period
@@ -312,7 +312,10 @@ def finish(best: list[dict]) -> list[dict]:
 
 def top(*, limit: int = 10, surest: bool = False, **where_) -> dict[str, Any]:
     """The most important sites of a view or an area, best first, and what kinds of site there are in all. `surest`: the level of confidence counts before the importance."""
+    from .overview import importance        # the map, the short answer and the report put the same places first
+
     found, sites = ranked(**where_)
+    sites.sort(key=lambda s: -importance(s))
     if surest:
         sites.sort(key=lambda s: -LEVELS.index(s["confidence"]["level"]))
     kinds: dict[str, dict] = {}

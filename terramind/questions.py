@@ -241,7 +241,15 @@ def _day(s: str) -> str:
     return date.fromisoformat(s).strftime("%-d %B %Y")
 
 
-def _n(n: int, one: str = "change event") -> str:
+def _spot(e: dict) -> str:
+    """Where a change lies, in words. The rows below carry the code for whoever needs it."""
+    from . import sites
+
+    at = sites.where(e["lon"], e["lat"])
+    return f", {at}" if at else ""
+
+
+def _n(n: int, one: str = "stored change") -> str:
     return f"{n:,} {one}{'' if n == 1 else 's'}"
 
 
@@ -328,7 +336,7 @@ def _cat_table(cats: list[dict]) -> dict:
 def _by_category(p: Query) -> dict:
     cats = analytics.categories(**p.flt)
     if not cats:
-        return {"text": f"No change events in {p.where}{p.when}."}
+        return {"text": f"No changes are stored in {p.where}{p.when}."}
     big = max(cats, key=lambda c: c["area_ha"])
     text = f"{cats[0]['name']} is the most frequent kind in {p.where}{p.when}, with {_n(cats[0]['events'], 'event')}." + (f" {big['name']} covers the most ground, {_ha(big['area_ha'])}." if len(cats) > 1 else "")
     return {"text": text, "table": _cat_table(cats)}
@@ -341,7 +349,7 @@ def _by_region(p: Query) -> dict:
         return {"text": "No area has been analysed yet."}
     by_n, by_ha = rows[0], max(rows, key=lambda r: r["area_ha"])
     what = f" ({p.what})" if p.what != "changes" else ""
-    text = f"{by_n['name']} has the most change events{what}{p.when}: {by_n['events']:,}."
+    text = f"{by_n['name']} has the most changes{what}{p.when}: {by_n['events']:,}."
     if len(rows) > 1:
         text += f" The largest changed area is in {by_ha['name']}: {_ha(by_ha['area_ha'])}." if by_ha is not by_n else f" It also has the largest changed area: {_ha(by_ha['area_ha'])}."
         text += " The areas differ in size and in the images used, so a higher number does not prove faster development."
@@ -378,7 +386,7 @@ def _compare(p: Query) -> dict:
     a, b = int(p.period[0][:4]), int(p.other[0][:4])
     (na, ha), (nb, hb) = ys.get(a, (0, 0.0)), ys.get(b, (0, 0.0))
     more = f"{abs(nb - na):,} {'more' if nb > na else 'fewer'} than in {a}" if na != nb else f"the same number as in {a}"
-    text = f"In {p.where}, {_n(nb)} ({p.what}) had a change in {b}, {more}. In {a} there were {na:,}. The detected area was {_ha(ha)} in {a} and {_ha(hb)} in {b}."
+    text = f"In {p.where}, {_n(nb)}{'' if p.what == 'changes' else f' ({p.what})'} had a change in {b}, {more}. In {a} there were {na:,}. The detected area was {_ha(ha)} in {a} and {_ha(hb)} in {b}."
     return {"text": text + " The number of satellite images can differ between the two years.", "table": {"columns": ["Year", "Events with a change", "Detected area (ha)"], "rows": [[a, na, round(ha, 1)], [b, nb, round(hb, 1)]]}}
 
 
@@ -387,8 +395,8 @@ def _list(p: Query, sort: str, word: str) -> dict:
     if not ev:
         return {"text": f"No {p.what} in {p.where}{p.when}."}
     e = ev[0]
-    text = f"The {word} {'of the ' + p.what + ' ' if p.what != 'changes' else 'change '}in {p.where}{p.when} is {e['event_id']}: {e['name'].lower()}, {_ha(e['area_ha'])}, seen from {e['first']} to {e['last']}." if e["first"] != e["last"] else \
-        f"The {word} {'of the ' + p.what + ' ' if p.what != 'changes' else 'change '}in {p.where}{p.when} is {e['event_id']}: {e['name'].lower()}, {_ha(e['area_ha'])}, seen on {e['first']}."
+    text = f"The {word} {'of the ' + p.what + ' ' if p.what != 'changes' else 'change '}in {p.where}{p.when} is {e['name'].lower()}{_spot(e)}, {_ha(e['area_ha'])}, seen from {e['first']} to {e['last']}." if e["first"] != e["last"] else \
+        f"The {word} {'of the ' + p.what + ' ' if p.what != 'changes' else 'change '}in {p.where}{p.when} is {e['name'].lower()}{_spot(e)}, {_ha(e['area_ha'])}, seen on {e['first']}."
     return {"text": text, "table": _event_rows(ev), "events": [x["event_id"] for x in ev]}
 
 
@@ -401,7 +409,7 @@ def _matches(p: Query, began: bool) -> dict:
     if began:
         text = f"{_n(t['events'])}{what} in {p.where}{p.when}. The earliest was first seen on {_day(ev[0]['first'])}, the newest on {_day(intelligence.find(sort='latest_start', limit=1, **p.flt)['events'][0]['first'])}. A change began some time between the image before that day and that day; the page of each event gives the range."
     else:
-        text = f"{_n(t['events'])}{what} in {p.where}{p.when}, together {_ha(t['area_ha'])}. The largest is {ev[0]['event_id']}: {ev[0]['name'].lower()}, {_ha(ev[0]['area_ha'])}, first seen on {_day(ev[0]['first'])}."
+        text = f"{_n(t['events'])}{what} in {p.where}{p.when}, together {_ha(t['area_ha'])}. The largest is {ev[0]['name'].lower()}{_spot(ev[0])}, {_ha(ev[0]['area_ha'])}, first seen on {_day(ev[0]['first'])}."
     if not began and not p.region and "event_ids" not in p.flt:
         by = [r for r in analytics.regions(**p.flt) if r["events"]]
         if len(by) > 1:
@@ -414,8 +422,8 @@ def _matches(p: Query, began: bool) -> dict:
 def _summary(p: Query) -> dict:
     t, cats, big = analytics.totals(**p.flt), analytics.categories(**p.flt), intelligence.find(sort="largest", limit=3, **p.flt)["events"]
     if not t["events"]:
-        return {"text": f"No stored change events in {p.where}{p.when}."}
-    text = f"{p.where[:1].upper() + p.where[1:]}{p.when}: {_n(t['events'])} with {_ha(t['area_ha'])} in total, seen from {_span(t)}. The most frequent kind is {cats[0]['name'].lower()} ({cats[0]['events']:,}). The largest event is {big[0]['event_id']} ({big[0]['name'].lower()}, {_ha(big[0]['area_ha'])}). " \
+        return {"text": f"No changes are stored in {p.where}{p.when}."}
+    text = f"{p.where[:1].upper() + p.where[1:]}{p.when}: {_n(t['events'])} with {_ha(t['area_ha'])} in total, seen from {_span(t)}. The most frequent kind is {cats[0]['name'].lower()} ({cats[0]['events']:,}). The largest one is {big[0]['name'].lower()}{_spot(big[0])}, {_ha(big[0]['area_ha'])}. " \
            f"{t['seen_more_than_once']:,} of them were seen on more than one date and {t['confirmed']:,} are confirmed by a person."
     return {"text": text, "table": _cat_table(cats), "events": [e["event_id"] for e in big], "facts": [{"label": "Change events", "value": t["events"]}, {"label": "Area (ha)", "value": t["area_ha"]}]}
 
@@ -427,7 +435,7 @@ def _surest(p: Query) -> dict:
     if not top:
         return {"text": f"No {p.what} in {p.where}{p.when}."}
     lv, s = got["levels"], top[0]
-    text = f"{lv['high']:,} of {got['total_sites']:,} sites in {p.where}{p.when} have high confidence, {lv['medium']:,} medium and {lv['low']:,} low. At the top is {s['event_id']}: {s['headline'].lower()}, {_ha(s['area_ha'])}, {s['where'] or s['place'] or ''}. " \
+    text = f"{lv['high']:,} of {got['total_sites']:,} sites in {p.where}{p.when} have high confidence, {lv['medium']:,} medium and {lv['low']:,} low. At the top is {s['headline'].lower()}, {_ha(s['area_ha'])}, {s['where'] or s['place'] or ''}. " \
            + ("Reasons: " + "; ".join(x[:1].lower() + x[1:] for x in s["confidence"]["for"]) + ". " if s["confidence"]["for"] else "") + "The level counts the evidence. It is not a probability."
     return {"text": text, "events": [s["event_id"] for s in top], "table": {"columns": ["Event", "What", "Where", "Confidence", "Why", "Size (ha)"], "link": 0,
             "rows": [[s["event_id"], s["headline"], s["where"] or s["place"], s["confidence"]["level"], "; ".join(s["confidence"]["for"]) or "-", s["area_ha"]] for s in top]}}

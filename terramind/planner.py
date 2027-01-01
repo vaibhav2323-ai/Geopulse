@@ -12,6 +12,7 @@ from typing import Any
 from . import llm, rag
 
 TOOLS = {
+    "overview": "what changed in an area, in short: a general question, a summary, or what matters there",
     "show_changes": "list stored changes, or look for new ones when the area was not analysed yet",
     "rank_places": "which places or parts changed most, or fastest",
     "compare_years": "compare how much changed in two years or periods",
@@ -37,6 +38,7 @@ SCHEMA = {"type": "object", "additionalProperties": False, "required": ["steps"]
         "years_ahead": {"type": "integer"}, "every_days": {"type": "integer"}}}}}}
 SYSTEM = ("You translate requests to GeoPulse, a system that finds changes on Earth in satellite images, into steps. Fill the form only. Tools:\n" + "\n".join(f"- {k}: {v}" for k, v in TOOLS.items()) + """
 Rules:
+- overview for "what changed", "what is important", "give me insights". show_changes when the user wants a list, one kind of change, or to see them on the map.
 - Use one step for one request. Use two or three only when the user asks for several things.
 - where: "named" when the sentence names a place, and copy the name into place. "selected" for here, this area, this region, this event, it, them, or when no place is named and one is selected. "world" only when nothing is named and nothing is selected.
 - kinds: building for construction, urban expansion, houses, roads. vegetation for forest, crops, trees, green. water for lakes, rivers, floods. radar only when the user says radar. Leave kinds out when none is named.
@@ -50,17 +52,17 @@ Examples (current year 2026):
 "How sure is a radar signal?" -> {"steps":[{"tool":"answer","where":"world"}]}""")
 
 
-def plan(text: str, *, area: str | None = None, event: str | None = None, before: str | None = None, today: date | None = None) -> dict[str, Any]:
+def plan(text: str, *, area: str | None = None, event: str | None = None, before: str | None = None, today: date | None = None, timeout: float = 90) -> dict[str, Any]:
     """{"steps": [...], "model": ...}. `before` is the previous request, so that "and vegetation?" can be understood."""
     today = today or date.today()
     ctx = f"Current year: {today.year}. Selected area: {area or 'none'}. Selected change: {event or 'none'}." + (f'\nPrevious request: "{before[:200]}"' if before else "")
-    raw, info = llm.chat_json(SYSTEM, f'{ctx}\nRequest: "{text[:500]}"', SCHEMA, max_tokens=260, timeout=180)
+    raw, info = llm.chat_json(SYSTEM, f'{ctx}\nRequest: "{text[:500]}"', SCHEMA, max_tokens=260, timeout=timeout)
     return {"steps": check(raw.get("steps") or [], text, selected=bool(area or event), today=today), "model": info}
 
 
 _WORDS = {"building": r"build|construct|urban|hous|road|built|city|cities|settlement|develop|factor|airport|industr|sprawl|grow", "vegetation": r"vegetat|forest|tree|crop|green|farm|agricul|plant|jungle|mangrove|ndvi",
           "water": r"water|lake|river|flood|reservoir|pond|dam\b|coast|shore|wetland", "radar": r"radar|sar\b|backscatter|sentinel-1"}
-_NEEDS = {"report": r"\b(reports?|pdf|documents?|export|summary)\b", "analyse": r"\b(scan|re-?analy[sz]e|analy[sz]e|new analysis|another analysis|run)\b", "monitor": r"\b(monitor|watch\w*|keep|alerts?|notif\w*|tell me|every|daily|weekly|monthly|check|each)\b"}
+_NEEDS = {"report": r"\b(reports?|pdf|documents?|export|summary)\b", "investigate": r"\b(investigat\w*|look into|find out|dig|in depth|deep\w*|detail\w*)\b", "analyse": r"\b(scan|re-?analy[sz]e|analy[sz]e|new analysis|another analysis|run)\b", "monitor": r"\b(monitor|watch\w*|keep|alerts?|notif\w*|tell me|every|daily|weekly|monthly|check|each)\b"}
 _SORTS = (("newest", r"\b(latest|newest|most recent|recent)\b"), ("largest", r"\b(biggest|largest|major)\b"), ("longest", r"\b(longest|long-lasting)\b"), ("first", r"\b(first|earliest|oldest)\b"))
 
 
@@ -92,6 +94,7 @@ def check(steps: list[dict], text: str, *, selected: bool, today: date) -> list[
     steps = [{**s, "where": "named", "place": place} if s.get("where") == "world" and place else s for s in steps]     # one step names the place, the others mean it too
     several = re.search(r"\b(and|then|also|plus|afterwards)\b|[,;&]", low)
     wants = {k: bool(re.search(p, low)) for k, p in _NEEDS.items()}
+    steps = [{**s, "tool": "answer"} if s.get("tool") == "investigate" and not wants["investigate"] else s for s in steps]      # "why is this?" wants an answer, not a job of some minutes
     steps = [s for s in steps if wants.get(s.get("tool"), True)] or [{**s, "tool": "show_changes"} for s in steps[:1]]     # long work only when the words ask for it
     if wants["report"] and not any(s["tool"] in ("report", "investigate", "answer", "status") for s in steps):
         steps = [*steps[:1], {**steps[0], "tool": "report"}] if several and steps[0]["tool"] != "show_changes" else [{**steps[0], "tool": "report"}]

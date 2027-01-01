@@ -32,6 +32,25 @@ test("start page shows the map, the search box and the stored changes", async ({
   expect(errors).toEqual([]);
 });
 
+test("a chosen area tells what was scanned, gives the short answer and shows every change", async ({ page }) => {
+  const errors = collectErrors(page);
+  const found = (await (await page.request.get("/api/events?page_size=1")).json()) as { items: { centroid: { coordinates: [number, number] } }[] };
+  const [lon, lat] = found.items[0].centroid.coordinates;
+  await page.goto("/");
+  await page.getByPlaceholder(/Search a city/).fill(`${lat}, ${lon}`);
+  await page.getByRole("option").first().click();
+  await expect(page.getByText(/scanned/).first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("button", { name: /Scan the (whole area|rest)|Scan again/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Look here first|Places you could check/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What to do next" })).toBeVisible();
+  await expect(page.getByLabel("Short answer")).not.toContainText(/TM-[0-9A-F]{6}|°/);       // names, not codes and positions
+  await expect(page.getByRole("radio", { name: "All changes" })).toBeChecked();
+  await page.getByRole("button", { name: "Hide possible ones" }).click();
+  await expect(page.getByRole("button", { name: "Hide possible ones" })).toHaveAttribute("aria-pressed", "true");
+  await shot(page, "01b_area");
+  expect(errors).toEqual([]);
+});
+
 test("prototype flow: guided investigation from saved area to results, events and report", async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto("/new/");

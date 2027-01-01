@@ -214,3 +214,63 @@ def test_one_person_cannot_take_all_of_the_language_model(app, monkeypatch):
     assert codes == [202] * assistant.MAX_OPEN + [429]
     h = app.member("nina", "viewer")
     assert app.post("/api/assistant/messages", json={"text": "What is running?"}, headers=h).status_code == 202
+
+
+def no_model(app, monkeypatch, exc=AssertionError("the language model was asked")):
+    def plan(*a, **k):
+        raise exc
+    monkeypatch.setattr(assistant.planner, "plan", plan)
+
+
+def say(app, text, **body):
+    r = app.post("/api/assistant/messages", json={"text": text, **body}).json()
+    return read(app, r["thread_id"])
+
+
+HERE = {"area": {"geometry": AREA}, "area_name": "Testville"}
+
+
+def test_small_talk_is_answered_as_small_talk_and_a_yes_goes_on(app, monkeypatch):
+    seed()
+    no_model(app, monkeypatch)
+    t = say(app, "how are ur", **HERE)
+    m = t["messages"][-1]
+    assert m["status"] == "done" and not m["doc"]["steps"] and m["text"].startswith("I am fine") and "Testville" in m["text"]
+    s = last(say(app, "yes", thread_id=t["thread_id"], **HERE))
+    assert s["tool"] == "overview" and s["overview"]["counts"]["changes"] == 1
+    assert "did not understand" in say(app, "qwrt zzxx", **HERE)["messages"][-1]["text"]
+
+
+def test_a_general_question_gets_the_plain_answer_about_the_place_on_the_map(app, monkeypatch):
+    """No place is named and nothing is chosen: the part on the map is meant, not some other town in the database."""
+    ev = seed()
+    add(event_store, "FAR", box(20, 40), "2022-01-01", "2023-01-01")
+    no_model(app, monkeypatch)
+    s = last(say(app, "give me insights", view=[9.98, 49.98, 10.03, 50.03]))
+    assert [p["event_id"] for p in s["overview"]["look_first"]] == [ev["event_id"]]
+    assert ev["event_id"] not in " ".join([s["text"], s["overview"]["headline"], *s["overview"]["said"]])
+    s = last(say(app, "How many changes are there?", view=[9.98, 49.98, 10.03, 50.03]))
+    assert "1 " in s["text"] and "2 " not in s["text"].split(".")[0]
+
+
+def test_without_the_model_the_stored_answer_is_given_and_said_so(app, monkeypatch):
+    seed()
+    no_model(app, monkeypatch, assistant.llm.ModelOffline("The local AI model did not answer in time."))
+    m = say(app, "kindly explain the situation to a buyer of land", **HERE)["messages"][-1]
+    assert m["status"] == "done" and "AI is not answering" in m["text"] and m["doc"]["steps"][0]["overview"]["headline"]
+    m = say(app, "kindly explain the situation to a buyer of land")["messages"][-1]
+    assert m["status"] == "failed" and "What changed here?" in m["text"]
+
+
+def test_a_place_in_small_letters_beside_the_map_is_meant(app):
+    w = assistant.Work({"username": "x", "role": "admin"}, {}, "why is land being cleared near jammu cantonment")
+    view = w._area("the map", assistant.bbox_to_polygon(74.75, 32.64, 74.98, 32.83), view=True)
+    assert w._near(view)["name"] == "Jammu Cantonment"
+    w.text = "why is land being cleared in pune"        # far away from the map: the name decides, not the map
+    assert w._near(view) is None
+
+
+def test_the_name_of_a_place_alone_asks_what_changed_there(app, monkeypatch):
+    no_model(app, monkeypatch)
+    s = last(say(app, "latur"))
+    assert s["tool"] == "overview" and "Nobody has scanned Latur yet" in s["text"]

@@ -26,7 +26,7 @@ if (typeof window !== "undefined") void loadMap().catch(() => undefined);
 const ExploreMap = dynamic(loadMap, { ssr: false, loading: () => <div className="absolute inset-0 flex items-center justify-center text-[13px] text-muted">Loading the map…</div> });
 
 const VIEW = "geopulse.view";
-const PANEL = 408;
+const PANEL = 408, TOOLS_HEIGHT = 130, BAR_HEIGHT = 130;
 
 function savedView() {
   try { const v = JSON.parse(window.localStorage.getItem(VIEW) || ""); if (Number.isFinite(v.lon) && Number.isFinite(v.lat) && Number.isFinite(v.zoom)) return v as { lon: number; lat: number; zoom: number }; } catch { /* first visit */ }
@@ -178,9 +178,9 @@ export default function Explore() {
         pictures={pictures} swipe={swipe} predictions={predictions} boxes={boxes} missing={area ? missing : null} panel={open} hideEvents={hideEvents} sites={mode === "top" ? sites?.sites || NO_SITES : null} hovered={hovered} />
 
       {/* search, kinds and tools */}
-      <div className="pointer-events-none absolute inset-x-3 top-3 z-30 flex flex-col gap-2 md:right-auto md:w-[430px]">
-        <div className="pointer-events-auto rounded-[6px] border border-line-strong bg-white shadow-[0_1px_4px_rgba(22,33,46,.12)]"><PlaceSearch hideLabel label="Search any place on Earth" placeholder="Search a city, village, country or coordinates" onPick={onPlace} /></div>
-        <div className="pointer-events-auto flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] md:flex-wrap [&>*]:shrink-0">
+      <div className="pointer-events-none absolute inset-x-3 top-3 z-30 flex flex-col gap-2 md:right-auto md:w-max md:[&>*]:max-w-[430px]">
+        <div className="pointer-events-auto rounded-[6px] border border-line-strong bg-white md:w-[430px] shadow-[0_1px_4px_rgba(22,33,46,.12)]"><PlaceSearch hideLabel label="Search any place on Earth" placeholder="Search a city, village, country or coordinates" onPick={onPlace} /></div>
+        <div className={`pointer-events-auto flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] md:flex-wrap [&>*]:shrink-0 ${open ? "md:!max-w-[calc(100vw-510px)]" : "md:!max-w-[calc(100vw-280px)]"}`}>
           <Segmented label="How many changes to show" value={mode} onChange={setMode} options={[{ key: "top", label: `Top ${many}` }, { key: "all", label: "All changes" }]} />
           <Tab2 on={filters.sure} set={() => setFilters((v) => ({ ...v, sure: !v.sure }))} title="Possible changes have weak evidence. They are drawn as rings.">Hide possible ones</Tab2>
           {FAMILIES.map((f) => { const on = filters.families.length === 0 || filters.families.includes(f.key); return (
@@ -242,7 +242,11 @@ export default function Explore() {
 
 const NO_SITES: Site[] = [];
 /** The part of the map that the panel does not cover. On a phone the panel stands below the map. */
-const uncovered = (b: Bbox, panel: boolean): Bbox => (panel && window.innerWidth >= 768 ? [b[0], b[1], b[0] + (b[2] - b[0]) * Math.max(0.2, 1 - PANEL / (window.innerWidth - 116)), b[3]] : b);
+const uncovered = (b: Bbox, panel: boolean): Bbox => {
+  const top = b[3] - (b[3] - b[1]) * Math.min(0.3, TOOLS_HEIGHT / window.innerHeight);       // search box and filter buttons lie over the upper edge
+  const bottom = b[1] + (b[3] - b[1]) * Math.min(0.3, BAR_HEIGHT / window.innerHeight);      // and the bar with the years over the lower one
+  return [b[0], bottom, panel && window.innerWidth >= 768 ? b[0] + (b[2] - b[0]) * Math.max(0.2, 1 - PANEL / (window.innerWidth - 116)) : b[2], top];
+};
 const grow = (b: Bbox): Bbox => { const w = Math.max(b[2] - b[0], 0.006), h = Math.max(b[3] - b[1], 0.006); return [b[0] - w, b[1] - h, b[2] + w, b[3] + h]; };
 /** True when the change is already visible and large enough to see, so that the map does not jump. */
 const inside = (v: View | null, b: Bbox) => !!v && v.zoom > 12.5 && b[0] > v.bbox[0] && b[2] < v.bbox[0] + (v.bbox[2] - v.bbox[0]) * 0.68 && b[1] > v.bbox[1] && b[3] < v.bbox[3];
