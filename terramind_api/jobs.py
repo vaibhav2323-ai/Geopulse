@@ -48,7 +48,7 @@ class Stopping(RuntimeError):
     """This worker shuts down; the job goes back to the queue."""
 
 
-PASSING = {"provider_unreachable", "ai_offline"}        # faults that usually go away by themselves
+PASSING = {"provider_unreachable", "ai_offline", "database_away"}        # faults that usually go away by themselves
 
 
 AI_KINDS = ["agent", "explain"]   # minutes of waiting for the language model; they have one slot of their own

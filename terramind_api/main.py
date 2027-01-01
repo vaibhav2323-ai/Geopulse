@@ -180,7 +180,7 @@ async def unhandled(request: Request, exc: Exception):
         accounts.record_error(getattr(request.state, "rid", ""), request.method, request.url.path, exc, (getattr(request.state, "user", None) or {}).get("username"))
     except Exception:
         log.exception("The error could not be recorded")
-    status = 400 if code == "invalid_input" else 502 if code in ("provider_unreachable", "authentication") else 500
+    status = 400 if code == "invalid_input" else 502 if code in ("provider_unreachable", "authentication") else 503 if code == "database_away" else 500
     platform.METRICS.add(status, 0)
     vitals.note("request", 0, status < 500)
     user = getattr(request.state, "user", None) or {}

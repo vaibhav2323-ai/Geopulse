@@ -182,6 +182,7 @@ def test_a_place_is_described_by_counted_sentences(temp_db):
 
 
 def test_sentences_do_not_speak_of_evidence_numbers():
+    from terramind import grounding
     from terramind.grounding import OBSERVATION, Evidence, check_claims, number
 
     items = number([Evidence(OBSERVATION, "5 changes lie on the same ground.", "s"), Evidence(OBSERVATION, "TM-AAAAAAAAAA: New construction, 3.00 ha.", "s", None, {"event_id": "TM-AAAAAAAAAA"})])

@@ -5,7 +5,11 @@ first-time user, `detail` keeps the technical text for the Diagnostics view.
 """
 from __future__ import annotations
 
+import sqlite3
+
 from fastapi import HTTPException
+
+from terramind import db
 
 FRIENDLY = {
     "invalid_input": ("Some of the investigation settings are not valid.", "Check the highlighted values and try again."),
@@ -24,6 +28,7 @@ FRIENDLY = {
                              "Check the backend's internet connection and try again. Planetary Computer and Copernicus are free services that are occasionally unavailable."),
     "processing_failed": ("The analysis stopped because of an unexpected processing error.",
                           "Try it again. If it happens again, tell the administrator the time or the reference number."),
+    "database_away": ("The database did not answer.", "Nothing that was stored is lost. Try again in a few seconds."),
     "unsupported_provider": ("This data source is not supported for this action.", "Choose Sentinel-2 or Landsat."),
     "conflict": ("This action is not allowed in the event's current state.", "See the allowed next states in the event panel."),
     "landcover_unavailable": ("The land-cover maps needed for this comparison are not available for this area or period.",
@@ -45,6 +50,8 @@ def classify_exception(exc: BaseException) -> str:
         return "ai_offline"
     text = str(exc)
     low = text.lower()
+    if isinstance(exc, db.Unavailable) and (not isinstance(exc, sqlite3.OperationalError) or "locked" in low or "unable to open" in low):
+        return "database_away"
     if name == "LandcoverUnavailable":
         return "landcover_unavailable"
     if name == "SourceMismatchError":

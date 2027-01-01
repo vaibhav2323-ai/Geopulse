@@ -38,7 +38,7 @@ export function apiUrl(path: string): string {
   return `${apiBase()}${path}`;
 }
 
-export async function api<T>(path: string, init?: RequestInit & { json?: unknown }): Promise<T> {
+export async function api<T>(path: string, init?: RequestInit & { json?: unknown }, again = false): Promise<T> {
   const { json, ...rest } = init || {};
   let res: Response;
   const cross = !!apiBase();
@@ -63,6 +63,11 @@ export async function api<T>(path: string, init?: RequestInit & { json?: unknown
     data = text ? JSON.parse(text) : null;
   } catch {
     data = text;
+  }
+  // A server that restarts or a short cut to the database: reading again is harmless, so one more try before the person sees an error.
+  if (!again && (!rest.method || rest.method === "GET") && json === undefined && [502, 503, 504].includes(res.status) && ["database_away", undefined].includes((data as { error?: ApiErrorBody })?.error?.code)) {
+    await new Promise((ok) => setTimeout(ok, 1500));
+    return api<T>(path, init, true);
   }
   if (!res.ok) {
     const body = (data as { error?: ApiErrorBody })?.error;

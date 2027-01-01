@@ -78,7 +78,7 @@ def test_failures_go_to_their_source(clean, code, source):
 def test_every_error_code_has_a_source():
     from terramind_api.errors import FRIENDLY
 
-    plain = {"processing_failed", "sign_in_required", "sign_in_failed", "forbidden", "no_project", "rate_limited", "method_not_allowed", "conflict"}
+    plain = {"processing_failed", "sign_in_required", "sign_in_failed", "forbidden", "no_project", "rate_limited", "method_not_allowed", "conflict", "database_away"}
     assert set(FRIENDLY) - plain == set(vitals._CODE)
 
 

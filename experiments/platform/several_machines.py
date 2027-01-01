@@ -157,7 +157,7 @@ def main():
                     ids.append(d["job_id"])
             return ids
 
-        def finish(ids, limit=150):
+        def finish(ids, limit=260):      # a silent worker counts as lost after 180 s
             t = time.time()
             while time.time() - t < limit:
                 states = {}
@@ -206,6 +206,8 @@ def main():
         log["errors"] = sorted({str(r[3])[:160] for r in rows if r[1] in (0, 500, 502, 503)})[:12]
         log["total"] = {"requests": len(rows), "failed": sum(r[1] not in (200, 304) for r in rows), "http_500": sum(r[1] == 500 for r in rows)}
         print(json.dumps(log["total"]), log["errors"])
+        for m in "abcd":
+            open(OUT + f".{m}.log", "w").write(sh("sh", "-c", f"docker logs {P}{m} 2>&1"))
         logs = {m: [x for x in sh("sh", "-c", f"docker logs {P}{m} 2>&1 | grep -c Traceback || true").split()] for m in "abcd"}
         log["tracebacks"] = logs
         print(logs)

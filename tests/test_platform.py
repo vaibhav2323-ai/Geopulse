@@ -474,3 +474,21 @@ def test_report_of_an_interrupted_job_does_not_stay_running(temp_db):
     temp_db.recover_stale_jobs()
     with temp_db._connect() as c:
         assert c.execute("SELECT status FROM gp_reports").fetchone()[0] == "failed"
+
+
+def test_a_database_that_is_away_is_said_so(secured, monkeypatch):
+    """Not the message about satellite services, and a status after which the browser reads once more."""
+    psycopg = pytest.importorskip("psycopg")
+    from terramind_api import jobs, platform
+    from terramind_api.errors import classify_exception
+
+    assert classify_exception(psycopg.OperationalError("connection refused")) == "database_away"
+    assert classify_exception(sqlite3.OperationalError("database is locked")) == "database_away" and "database_away" in jobs.PASSING
+    assert classify_exception(sqlite3.OperationalError("no such column: x")) == "processing_failed"
+    _setup(secured)
+
+    def gone(*a, **k):
+        raise psycopg.OperationalError("server closed the connection unexpectedly")
+    monkeypatch.setattr(platform.event_store, "list_jobs", gone)
+    r = secured.get("/api/jobs")
+    assert r.status_code == 503 and r.json()["error"]["code"] == "database_away"
