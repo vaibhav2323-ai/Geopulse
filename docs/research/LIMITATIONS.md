@@ -6,8 +6,8 @@
 |---|---|
 | Does it run anywhere in the world? | Tested in 20 places on all continents, and images checked at 120 random points on land. |
 | Is the new-building network exact? | Measured on 15 areas with outlines drawn by people. Outside these areas, and in the four study regions, its accuracy is **not known**. |
-| Are vegetation, water and radar changes correct? | **Not measured.** No labels drawn by people were available for them. |
-| Are changes linked to the right event? | Measured for buildings and construction sites. Not for vegetation, water and radar. |
+| Are vegetation, water and radar changes correct? | **Only partly known.** There are no labels drawn by people. Season or lasting was compared with maps of other groups on 18 places, water on 2 only. On fields, radar marked up to 28 % of the ground even between the same months of two years ([results](../../experiments/detection_1_3/RESULTS.md)). |
+| Are changes linked to the right event? | Measured for buildings and construction sites: on 20 new areas 78 % of the links were right, and 4 of 10 sites were still split. Not measured for vegetation, water and radar. |
 | Do event forecasts hold? | Measured in the four study regions, on places with enough images. |
 | Does the growth prediction hold? | How much: measured on past years in 40 places on six continents. Where: in the four study regions only. Both against yearly maps made by a model, not against a survey. |
 | Can other land cover be predicted? | Crops and bare ground better than "nothing changes" in 48 places. Trees, water, wetland and grass not. Where trees will disappear could not be predicted better than with a simple rule, so there is no such map. |
@@ -21,11 +21,13 @@ Working in a place does not mean that the result there was checked.
 - Clouds, smoke and polar night can hide a place for weeks or months.
 - The start of a change is only known as a range between two images.
 - Harvest, dry seasons, floods, snow and low sun look like change. Compare the same months of different years.
-- Radar shows that a surface became rougher, wetter or higher. It does not say what it is. Wind, tides and ships change the echo of open water, so radar events on rivers and bays often mean nothing lasting.
-
+- Radar shows that a surface became rougher, wetter or higher. It does not say what it is. Wind, tides and ships change the echo of open water, so radar events on rivers and bays often mean nothing lasting. On farmland, another crop than last year is enough for a radar signal.
+- "Same in an earlier year" on a radar change is a hint. The same check also hits about one in six real building patches, so these changes are ranked lower but not removed.
+- "It lasted" on water needs a look at the pictures: 11 % of seasonal water was wrongly called lasting.
 - Of each image pair and signal only the 40 largest patches become events (`GEOPULSE_MAX_PATCHES`). The change maps and area sums contain all pixels.
 
 ## Neural network
+- It misses most small houses: it found 13 % of new buildings under 150 m² and 51 % of those over 400 m².
 - It looks for new buildings only. It finds about 3 of 10 labelled pixels, and about 3 of 10 pixels it flags are labelled.
 - It finds little where houses are small or scattered.
 - The score is not a probability.
@@ -60,7 +62,9 @@ Working in a place does not mean that the result there was checked.
 
 ## System
 - PDF reports contain Latin, Greek and Cyrillic letters only. Place names in Hindi, Arabic or Chinese letters can appear as empty boxes in the PDF; the web page shows them correctly.
-- One server, with one SQLite file for the shared workspace and one per private project. Everybody on the server who may see shared data sees the shared workspace. Request limits count per process.
+- Everybody on the server who may see shared data sees the shared workspace.
+- Several web servers need PostgreSQL. They were tested on one machine, not on several. On one machine PostgreSQL is slower than SQLite.
+- The security tests were written by the same developer as the code. Nobody independent has audited the application.
 - On a server with two processor cores, an AI answer takes minutes.
 - Large areas of many thousands of km² need hours or days on one server.
 - The first online place search and the background map come from OpenStreetMap servers, which allow light use only.

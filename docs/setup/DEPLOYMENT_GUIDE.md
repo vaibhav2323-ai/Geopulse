@@ -1,6 +1,6 @@
 # Deployment (version 1.3.0)
 
-Version 1.2 runs on a public server with the steps of section 1. Version 1.3 was installed, updated from 1.2 and taken back with these scripts on a test machine, not yet on the public server.
+Version 1.2 runs on a public server with the steps of section 1. Version 1.3 was installed, updated from 1.2 and taken back with these scripts on a test machine, on SQLite and on PostgreSQL. It is not yet on the public server.
 
 ## 1. One server with Docker (recommended)
 
@@ -51,7 +51,7 @@ git clone https://github.com/vaibhav2323-ai/Geopulse.git /opt/geopulse-new
 sudo bash /opt/geopulse-new/deploy/update.sh /opt/geopulse
 ```
 
-The script builds the new version while the old one goes on working, makes a checked backup, switches, and runs `scripts/smoke_test.py`. If the new version does not answer or a test fails, the old version and the old database come back by themselves. The site is away only while it switches, less than a minute in our test.
+The script builds the new version while the old one goes on working, makes a checked backup, switches, and runs `scripts/smoke_test.py`. If the new version does not answer or a test fails, the old version and the old database come back by themselves. In our drills the site was away for 7 to 10 seconds, and for 35 seconds when a test failed and the old version came back. With a large database, the backup and its return take longer.
 
 To go back later:
 

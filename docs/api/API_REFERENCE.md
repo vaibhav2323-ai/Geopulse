@@ -1,4 +1,4 @@
-# GeoPulse API reference (version 1.2.0)
+# GeoPulse API reference (version 1.3.0)
 
 Generated from the FastAPI OpenAPI schema (`python scripts/generate_reference_docs.py`). The live, interactive version is served by the backend at **`/api/docs`** (Swagger UI) and the raw schema at `/api/openapi.json`.
 
@@ -73,6 +73,18 @@ Providers Status
 
 Responses: `200`, `422`
 
+### `GET /api/admin/storage`
+
+Files that belong to nothing and analyses whose files are missing. Only looks.
+
+Responses: `200`
+
+### `POST /api/admin/storage/clean`
+
+Moves files that belong to nothing to the trash folder on the server, where they stay for the days named in /admin/storage.
+
+Responses: `200`
+
 ### `GET /api/admin/errors`
 
 Unexpected errors since the database was created (the last 500).
@@ -126,6 +138,16 @@ Responses: `202`
 Live state of every part. Each value is measured, not assumed: the file check of the database at most every five minutes, the rest now.
 
 Responses: `200`
+
+### `GET /api/admin/health`
+
+For the administrator: what needs attention now, every server and worker, the work of the last hours, and failures by where they come from.
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `hours` | query | integer | no | Default `24`. (minimum 1, maximum 720) |
+
+Responses: `200`, `422`
 
 ## Rois
 
@@ -631,11 +653,93 @@ Responses: `200`, `422`
 
 ### `DELETE /api/projects/{pid}`
 
-Archives the project: nobody can open it any more and its checks stop. The files stay until an administrator removes them.
+Moves the project to the trash. An owner can restore it until the day in the answer; after that the worker removes it with all its files.
 
 | Parameter | In | Type | Required | Notes |
 |---|---|---|---|---|
 | `pid` | path | string | yes |  |
+
+Responses: `200`, `422`
+
+### `GET /api/projects-closed`
+
+Archived projects, and projects in the trash, that you own.
+
+Responses: `200`
+
+### `POST /api/projects/{pid}/archive`
+
+Closes the project: nobody can open it and its checks stop. Nothing is removed, and an owner can restore it at any time.
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `pid` | path | string | yes |  |
+
+Responses: `200`, `422`
+
+### `POST /api/projects/{pid}/restore`
+
+Brings an archived or deleted project back with everything in it.
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `pid` | path | string | yes |  |
+
+Responses: `200`, `422`
+
+### `POST /api/projects/{pid}/remove`
+
+Removes a project in the trash now. It cannot be brought back, so its exact name must be sent.
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `pid` | path | string | yes |  |
+
+Request body (application/json): `terramind_api__projects_api__Confirm`
+
+Responses: `200`, `422`
+
+### `GET /api/projects/{pid}/usage`
+
+Space used, by kind of result and by person.
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `pid` | path | string | yes |  |
+
+Responses: `200`, `422`
+
+### `GET /api/projects/{pid}/areas`
+
+The areas of a project with the number of their analyses and changes, to choose one for a copy or a move.
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `pid` | path | string | yes |  |
+
+Responses: `200`, `422`
+
+### `POST /api/projects/{pid}/export`
+
+Everything the project stores as one ZIP file with open formats (JSON lines, GeoJSON, GeoTIFF, PNG, HTML).
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `pid` | path | string | yes |  |
+| `files` | query | boolean | no | Also the pictures, maps and reports of every analysis Default `True`. |
+
+Responses: `200`, `422`
+
+### `POST /api/projects/{pid}/areas/{roi_id}/transfer`
+
+Copies or moves an area with its analyses, changes, history, reports and files to another project. Editors may copy; moving needs an owner here.
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `pid` | path | string | yes |  |
+| `roi_id` | path | string | yes |  |
+
+Request body (application/json): `Transfer`
 
 Responses: `200`, `422`
 
@@ -667,6 +771,16 @@ Responses: `200`, `422`
 Names, owners and sizes. An administrator does not see what is inside a private project without being added to it.
 
 Responses: `200`
+
+### `POST /api/admin/projects/{pid}/restore`
+
+For a project whose owner cannot do it. The administrator still does not see its contents.
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `pid` | path | string | yes |  |
+
+Responses: `200`, `422`
 
 ## Accounts
 
@@ -1171,7 +1285,7 @@ Confirm
 |---|---|---|---|---|
 | `thread_id` | path | string | yes |  |
 
-Request body (application/json): `Confirm`
+Request body (application/json): `terramind_api__assistant__Confirm`
 
 Responses: `202`, `422`
 
@@ -1228,7 +1342,7 @@ Responses: `200`, `422`
 |---|---|---|---|---|
 | `min_iou` | number | no | `0.1` minimum 0.0 maximum 1.0 |  |
 | `min_overlap_of_smaller` | number | no | `0.5` minimum 0.0 maximum 1.0 |  |
-| `max_gap_days` | integer | no | `400` minimum 1.0 maximum 3650.0 |  |
+| `max_gap_days` | integer | null | no |  |  |
 | `ambiguity_margin` | number | no | `0.1` minimum 0.0 maximum 1.0 |  |
 | `adjacency_m` | number | no | `25.0` minimum 0.0 maximum 1000.0 |  |
 | `simplify_m` | number | no | `0.0` minimum 0.0 maximum 100.0 |  |
@@ -1238,7 +1352,7 @@ Responses: `200`, `422`
 | `min_geometry_score` | number | no | `0.3` minimum 0.0 maximum 1.0 |  |
 | `min_link_confidence` | number | no | `0.94` minimum 0.0 maximum 1.0 |  |
 | `search_m` | number | no | `60` minimum 0.0 maximum 1000.0 |  |
-| `auto_merge` | boolean | no | `false` |  |
+| `auto_merge` | boolean | null | no |  |  |
 | `merge_confidence` | number | no | `0.99` minimum 0.0 maximum 1.0 |  |
 | `max_extent_m` | number | no | `1500` minimum 50.0 maximum 20000.0 |  |
 | `auto_demerge` | boolean | no | `true` |  |
@@ -1254,14 +1368,6 @@ Responses: `200`, `422`
 | `end` | string | null | no |  |  |
 | `kinds` | array of string | no | `[]` |  |
 | `place` | string | no | `"building"` |  |
-
-### Confirm
-
-| Field | Type | Required | Default / limits | Notes |
-|---|---|---|---|---|
-| `message_id` | integer | yes |  |  |
-| `step` | integer | yes | minimum 0.0 maximum 2.0 |  |
-| `yes` | boolean | yes |  |  |
 
 ### DocumentIn
 
@@ -1396,6 +1502,8 @@ Either a GeoJSON geometry/Feature/FeatureCollection (WGS84) or a bounding box [w
 | `updated_at` | string | yes |  |  |
 | `finished_at` | string | null | no |  |  |
 | `error` | object | null | no |  |  |
+| `attempts` | integer | no | `0` |  |
+| `next_try_at` | string | null | no |  |  |
 | `params` | object | no | `{}` |  |
 | `results_available` | boolean | no | `false` |  |
 
@@ -1627,6 +1735,13 @@ When a check sends an alert and what else it starts. Priority runs from 0 to 100
 | `bbox` | array of number | null | no |  |  |
 | `tile_km` | number | no | `20.0` minimum 5.0 maximum 45.0 |  |
 
+### Transfer
+
+| Field | Type | Required | Default / limits | Notes |
+|---|---|---|---|---|
+| `to` | string | yes | maxLength 40 |  |
+| `move` | boolean | no | `false` |  |
+
 ### UserIn
 
 | Field | Type | Required | Default / limits | Notes |
@@ -1654,3 +1769,17 @@ When a check sends an alert and what else it starts. Priority runs from 0 to 100
 | `lasting` | number | null | no |  |  |
 | `independent` | number | null | no |  |  |
 | `evidence` | number | null | no |  |  |
+
+### terramind_api__assistant__Confirm
+
+| Field | Type | Required | Default / limits | Notes |
+|---|---|---|---|---|
+| `message_id` | integer | yes |  |  |
+| `step` | integer | yes | minimum 0.0 maximum 2.0 |  |
+| `yes` | boolean | yes |  |  |
+
+### terramind_api__projects_api__Confirm
+
+| Field | Type | Required | Default / limits | Notes |
+|---|---|---|---|---|
+| `name` | string | yes | maxLength 80 |  |

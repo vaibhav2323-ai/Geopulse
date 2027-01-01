@@ -407,7 +407,7 @@ def _reply(thread_id: str, mid: int, user: dict, ctx: dict, text: str, before: s
         w = Work(user, ctx, text)
         if steps is None:
             counted = None if ctx.get("event_id") else questions.parse(text)
-            if counted and counted.intent not in ("summary", "largest", "recent"):       # the database counts: no need to wait for the AI model. Lists of events are shown on the map instead
+            if counted and counted.intent not in ("summary", "largest", "recent", "list"):       # the database counts: no need to wait for the AI model. Lists of events are shown on the map instead
                 named = counted.region or counted.unknown_place or counted.flt.get("bbox")
                 steps = [{"tool": "answer", "where": "selected" if ctx.get("area") and not named else "world"}]
         if steps is None:

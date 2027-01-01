@@ -1,4 +1,4 @@
-# GeoPulse glossary (version 1.2.0)
+# GeoPulse glossary (version 1.3.0)
 
 Generated from `frontend/src/lib/help.ts`: the same definitions appear in the interface tooltips (ⓘ) and on the Help page. Every entry describes what the code computes; *Source* names the function.
 
@@ -122,11 +122,6 @@ Patches smaller than the minimum pixel count are removed. At most 40 detections 
 
 The same acquisition published twice (different orbit numbering or reprocessing). Duplicates are removed before analysis.
 
-## Event association thresholds
-<a id="association"></a>
-
-Minimum IoU (0.10), minimum overlap of the smaller polygon (0.50), adjacency distance (25 m), maximum time gap (400 days) and ambiguity margin (0.10) used to link detections to events.
-
 ## Evidence score
 <a id="evidence_score"></a>
 
@@ -198,6 +193,11 @@ Imagery corrected for the atmosphere, so values represent ground reflectance rat
 <a id="lifecycle"></a>
 
 Where an event is in the analyst workflow: candidate → analyzing → verified → monitoring → escalated → resolved. Only allowed transitions are offered.
+
+## Linking detections to changes
+<a id="association"></a>
+
+A new detection joins a stored change when both are of a fitting kind and lie close enough together. The distance depends on the kind and on whether single buildings or whole sites are followed. Each link stores its reason in words.
 
 ## Maximum cloud cover
 <a id="max_cloud"></a>
@@ -418,7 +418,7 @@ Each changed pixel belongs to exactly one group; the first matching rule wins (s
 ## Uncertainty flags
 <a id="uncertainty_flags"></a>
 
-Automatic warnings: season_mismatch (images > 60 days apart in the year), low_clear_fraction (< 70 % clear), cross_platform_pair, small_relative_to_pixel_size, single_pair_support.
+Automatic warnings: season_mismatch (images > 60 days apart in the year), low_clear_fraction (< 70 % clear), cross_platform_pair, small_relative_to_pixel_size, single_pair_support, same_in_an_earlier_year (radar: the same month of an earlier year looked alike, so it is probably the season).
 
 ## Δ (index difference)
 <a id="delta"></a>

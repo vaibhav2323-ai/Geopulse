@@ -14,12 +14,15 @@
 - **Change Event engine**: building sites keep one event through long pauses. On 20 areas that were not used before, the share of correct links rose from 0.70 to 0.78 ([results](experiments/event_engine/RESULTS_1_3.md)).
 - The job queue survives crashes and restarts, tries again when a service does not answer, and does not run the same request twice.
 - A job can be cancelled while the language model is writing.
+- Radar changes that look the same in the same month of an earlier year carry a mark, are called the yearly cycle and are ranked lower.
+- The website loads the map library only where a map is shown, and goes straight to the place on the first visit.
 - The strength of a building signal comes with its measured hit rate.
 
 ### Fixed
 - Several web servers each counted sign-in attempts and request limits for themselves.
 - Crashes were not counted as server errors on the health page.
 - Error messages showed internal paths and table names to everybody. Too long names gave a server error, and guessable passwords were accepted.
+- A backup that failed its check stayed in the folder under the name of a good one.
 - In a short window the narrow menu showed a scrollbar and cut off its words.
 
 ## 1.2.0
