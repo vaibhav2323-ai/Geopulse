@@ -22,6 +22,9 @@ Nothing is required for a first test on your own computer. For a server, set at 
 | `GEOPULSE_TRUST_PROXY` | 0 | 1 when a reverse proxy stands in front, so that limits count the real address. Docker Compose sets it |
 | `GEOPULSE_AUTH` | on | `off` removes the sign-in. Only for tests on your own computer |
 | `GEOPULSE_CNN_THREADS` | 0 | Processor threads of the building network, 0 = automatic |
+| `GEOPULSE_DATABASE_URL` | empty | `postgresql://user:password@host/name` uses PostgreSQL with PostGIS instead of SQLite |
+| `GEOPULSE_TRASH_DAYS` | 30 | How long a deleted project can be restored |
+| `GEOPULSE_STOP_SECONDS` | worker 45, server 8 | How long a stopping process waits for its jobs to reach their next step |
 | `TERRAMIND_DATA_DIR`, `TERRAMIND_DB_PATH` | `data`, `data/events.sqlite` | Storage |
 | `TERRAMIND_CORS_ORIGINS` | empty | Other web origins that may call the API |
 | `TERRAMIND_SERVE_FRONTEND`, `TERRAMIND_FRONTEND_DIR` | 1, `frontend/out` | Serve the built web app |

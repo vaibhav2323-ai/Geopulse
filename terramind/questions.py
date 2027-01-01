@@ -27,7 +27,7 @@ _KIND_WORDS = [  # the more exact wording first
 ]
 _ABOUT = r"\b(changes?|events?|detections?|construction|buil[dt]\w*|urban\w*|vegetation|forest\w*|trees?|crops?|water|flood\w*|radar|sites?|hectares?|ha|changed|developments?|trends?|lost|gained|happen\w*)\b"
 _NOT_OURS = r"\b(people|persons?|population|inhabitants|residents|jobs?|price|prices|cost|money|rupees|dollars|families|cars|schools?|hospitals?|floors?|stor(e|ey)s|owners?|compan(y|ies)|temperature|rain\w*|satellites?|bands?|images?)\b"
-_EXPLAIN = r"\b(who|whom|whose|why|mean|means|meaning|explain|how (do|does|did|is|are|can|sure|accurate|reliable)|cause[sd]?|reasons?|should|could|will|would|predict\w*|forecast\w*|future|next year)\b"
+_EXPLAIN = r"\b(who|whom|whose|why|mean|means|meaning|explain|how (do|does|did|is|are|can|sure|accurate|reliable)|(be)?cause[sd]?|reasons?|should|could|will|would|predict\w*|forecast\w*|future|next year)\b"
 
 
 @dataclass
@@ -70,13 +70,20 @@ def parse(q: str, *, bbox: list[float] | None = None, start: str | None = None, 
         intent = "count"
     elif re.search(r"\b(summar\w+|overview|statistics|stats)\b|\bwhat (has )?(changed|happened)\b", low):
         intent = "summary"
-    if intent is None:
+    elif re.search(r"\bwhen (did|was|were|has|have)\b.*\b(beg[aiu]n|start(ed)?|first|appear(ed)?)\b", low):
+        intent = "began"
+    elif re.search(r"\b(which|what|list|show|find|are there|is there)\b", low):
+        intent = "list"
+    if intent is None or rag.parse_point(q):
         return None
-    if rag.parse_point(q) or re.search(r"\b(near|around|within|close to)\b", low):
+    near = bool(re.search(r"\b(near|around|close to)\b", low))
+    if re.search(r"\bwithin\b", low) or near and intent not in ("list", "began"):
         return None         # the evidence search ranks by distance
     out = Query(intent)
+    rest = low
     for pat, flt, name in _KIND_WORDS:
         if re.search(rf"\b(?:{pat})\b", low):
+            rest = re.sub(rf"\b(?:{pat})\b", " ", low)
             out.flt |= flt
             out.what = name
             break
@@ -109,7 +116,12 @@ def parse(q: str, *, bbox: list[float] | None = None, start: str | None = None, 
     # ---- place
     if bbox:
         out.flt["bbox"], out.where = tuple(bbox), "the selected area"
-        return out
+        return None if intent in ("list", "began") and set(re.findall(r"[^\W\d_]+", rest)) - _LIST_WORDS else out
+    def clear(place: str) -> Query | None:
+        """A list is given only when every word of the question was used. "Which changes are harvest?" asks for something the filters do not know."""
+        left = set(re.findall(r"[^\W\d_]+", rest)) - set(re.findall(r"[^\W\d_]+", place.lower())) - _LIST_WORDS
+        return None if intent in ("list", "began") and left else out
+
     known = sorted(analytics.regions(), key=lambda r: -len(r["name"]))
     hit = next((r for r in known if len(r["name"]) > 2 and re.search(rf"(?<!\w){re.escape(r['name'].lower())}(?!\w)", low)), None)
     if hit is None:     # "Hinjawadi" finds the area "Hinjawadi, Maharashtra"
@@ -119,17 +131,24 @@ def parse(q: str, *, bbox: list[float] | None = None, start: str | None = None, 
     if hit:
         out.region, out.where = hit, hit["name"]
         out.flt["roi_ids"] = hit["roi_ids"]
-        return out
+        return clear(hit["name"])
     p = gazetteer.find_in_text(re.sub(r"\b(Change|Events?|Show|List|Give|Total|Number|Count|Summar\w+|Compare|Top|Rank|Overview|Recent|Latest|Largest|Biggest)\b", lambda m: m[0].lower(), q))
     if p and p["kind"] != "coordinates":
-        out.where = p["label"]
-        out.flt["bbox"] = tuple(p["bbox"])
+        out.where = ("the surroundings of " if near else "") + p["label"]
+        w, south, e, n = p["bbox"]
+        pad = 0.03 if near else 0.0             # about 3 km
+        out.flt["bbox"] = (w - pad, south - pad, e + pad, n + pad)
         if not any(_touch(r["bbox"], p["bbox"]) for r in known):
             out.unanalysed = p["label"]
     elif m := re.search(r"\b(?:in|for|of|at|inside)\s+(?:the\s+)?((?:[A-Z][\w’'-]+\s?)+)", q):
         out.unknown_place = m[1].strip()
-    return out
+        return None if intent in ("list", "began") else out
+    return clear(p["label"] if p else "")
 
+
+_LIST_WORDS = set("""which what when list show shows showing me find are is there any all the a an of in near around close to at from since until before after between and during within do does did was were has have had been
+we you begin began begun start started first appear appeared seen visible detected found stored known new confirmed change changes event events detection detections site sites signal signals place places area areas region please
+january february march april may june july august september october november december year years month months""".split())
 
 _COMMON = set("area areas changes change events event total number many which have been most more year years each with from since until large largest recent latest construction building buildings vegetation water forest radar hectares "
               "analysed analyzed region regions place places show list what happened changed new city north south east west central lake river park village".split())
@@ -276,6 +295,21 @@ def _list(p: Query, sort: str, word: str) -> dict:
     return {"text": text, "table": _event_rows(ev), "events": [x["event_id"] for x in ev]}
 
 
+def _matches(p: Query, began: bool) -> dict:
+    got = intelligence.find(sort="first" if began else "largest", limit=10, **p.flt)
+    ev, t = got["events"], analytics.totals(**p.flt)
+    if not ev:
+        return {"text": f"No {p.what} {'is' if p.what == 'new construction' else 'are'} stored in {p.where}{p.when}."}
+    what = f" ({p.what})" if p.what != "changes" else ""
+    if began:
+        text = f"{_n(t['events'])}{what} in {p.where}{p.when}. The earliest was first seen on {_day(ev[0]['first'])}, the newest on {_day(intelligence.find(sort='latest_start', limit=1, **p.flt)['events'][0]['first'])}. A change began some time between the image before that day and that day; the page of each event gives the range."
+    else:
+        text = f"{_n(t['events'])}{what} in {p.where}{p.when}, together {_ha(t['area_ha'])}. The largest is {ev[0]['event_id']}: {ev[0]['name'].lower()}, {_ha(ev[0]['area_ha'])}, first seen on {_day(ev[0]['first'])}."
+    if t["events"] > len(ev):
+        text += f" The table shows the {len(ev)} {'earliest' if began else 'largest'}."
+    return {"text": text, "table": _event_rows(ev), "events": [x["event_id"] for x in ev]}
+
+
 def _summary(p: Query) -> dict:
     t, cats, big = analytics.totals(**p.flt), analytics.categories(**p.flt), intelligence.find(sort="largest", limit=3, **p.flt)["events"]
     if not t["events"]:
@@ -286,4 +320,5 @@ def _summary(p: Query) -> dict:
 
 
 _ANSWERS = {"count": _count, "area": _area, "by_category": _by_category, "by_region": _by_region, "by_year": _by_year, "compare": _compare, "summary": _summary,
-            "largest": lambda p: _list(p, "largest", "largest"), "recent": lambda p: _list(p, "newest", "latest")}
+            "largest": lambda p: _list(p, "largest", "largest"), "recent": lambda p: _list(p, "newest", "latest"),
+            "list": lambda p: _matches(p, False), "began": lambda p: _matches(p, True)}

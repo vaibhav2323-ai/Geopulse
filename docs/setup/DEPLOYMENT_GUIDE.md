@@ -1,6 +1,6 @@
-# Deployment (version 1.2.0)
+# Deployment (version 1.3.0)
 
-The containers were tested on a local machine. No public server with a real domain has been set up yet, so treat the public part of this guide as untested.
+Version 1.2 runs on a public server with the steps of section 1. Version 1.3 was installed, updated from 1.2 and taken back with these scripts on a test machine, not yet on the public server.
 
 ## 1. One server with Docker (recommended)
 
@@ -42,34 +42,76 @@ This starts the API with a worker and the scheduler inside the same process. For
 
 All settings are explained in `.env.example`. The most important ones: `TERRAMIND_JOB_WORKERS` (analyses at the same time), `LLM_THREADS`, `GEOPULSE_SMTP_*` (email alerts), `TERRAMIND_MAX_ROI_KM2` (largest area of one analysis; bigger areas use Large areas).
 
-## 4. Update
+## 4. Update and go back
+
+**Try the new version on a staging server first**: the same steps on a second machine, or on your own computer with `GEOPULSE_DOMAIN=localhost`, with a copy of the database. Then on the real server:
 
 ```bash
-docker compose exec backup python scripts/backup.py     # copy of the database first
-git pull && docker compose --profile public up -d --build
+git clone https://github.com/vaibhav2323-ai/Geopulse.git /opt/geopulse-new
+sudo bash /opt/geopulse-new/deploy/update.sh /opt/geopulse
 ```
 
-Database changes run by themselves at the start. Each has a number and runs in one transaction; the version is stored in `tm_meta`. A v0.6.0 database is upgraded in place, after a copy `events.sqlite.before_v3` was written beside it.
+The script builds the new version while the old one goes on working, makes a checked backup, switches, and runs `scripts/smoke_test.py`. If the new version does not answer or a test fails, the old version and the old database come back by themselves. The site is away only while it switches, less than a minute in our test.
+
+To go back later:
+
+```bash
+sudo bash /opt/geopulse/deploy/update.sh --back                 # version and database as before the update
+sudo bash /opt/geopulse/deploy/update.sh --back --keep-data     # the old version with everything stored since
+```
+
+Version 1.2 can open a database of version 1.3, because 1.3 only adds tables and columns. This was tested. It shows archived projects as 1.2 did and ignores the new information.
+
+Database changes run by themselves at the start. Each has a number and runs in one transaction; the version is stored in `tm_meta`.
+
+**Smoke test by hand.** It reads only, so it is safe on the real server. `--write` also creates and removes a project and runs a job; use that on staging.
+
+```bash
+python scripts/smoke_test.py https://your.domain --user admin
+```
 
 ## 5. Backup and restore
 
-Backups are in `/data/backups`. Each private project is copied into a folder of its own there. To restore: stop the services, copy the chosen file over `/data/events.sqlite`, delete `events.sqlite-wal` and `events.sqlite-shm`, start again. Copy backups to another machine as well.
+- SQLite: daily copies in `/data/backups`, seven kept, each tested after writing. Private projects have a folder of their own there. To restore: stop `api`, `worker` and `backup`, copy the chosen file over `/data/events.sqlite`, delete `events.sqlite-wal` and `events.sqlite-shm`, start again. The same for `/data/projects/<project>/events.sqlite`.
+- PostgreSQL: `/data/backups/geopulse_*.dump` holds all projects. Restore it into an empty database: `pg_restore --no-owner -d geopulse FILE`.
+- Pictures, maps and reports are files in `/data/runs` and `/data/projects`. They are **not** in these copies. Copy the whole data volume to another machine from time to time.
+- A deleted project stays in the trash for 30 days (`GEOPULSE_TRASH_DAYS`).
 
 ## 6. Watching the server
 
-- `GET /api/health` answers when the API is up. `GET /api/health/ready` also tests the database and the storage and is the one for load balancers and container checks. **Administration** lists unexpected errors. The page **System** shows queue, worker, scheduler, disk, AI models and the last errors.
-- Logs: `docker compose logs -f api worker`. One JSON line per event.
+**More > System health** shows administrators what needs attention as sentences, every server and worker with processor, memory and storage, the number, failures and times of requests, image reading and AI answers, and failed work sorted by where the fault lies: GeoPulse itself, an outside service, the AI models, the satellite images, an analysis, or the settings. The numbers are kept for 30 days and survive a restart.
 
-## 7. Copy to PostgreSQL with PostGIS
+| For | Address |
+|---|---|
+| Is the process alive | `GET /api/health` |
+| Can it work (database and storage) | `GET /api/health/ready`, for load balancers and an outside watcher |
+| Everything above as data | `GET /api/admin/health`, administrators only |
+
+GeoPulse cannot tell you that the whole machine is off. Let a free outside service ask `/api/health/ready` every few minutes. Logs: `docker compose logs -f api worker`, one JSON line per request. A person who sees an error gets a reference number; the same number is in **Administration > Errors** and in the log.
+
+## 7. PostgreSQL with PostGIS, several servers
+
+**When it is worth it.** One server with SQLite is as fast or faster ([measurements](../research/RELEASE_1_3_RESULTS.md)). Choose PostgreSQL when one machine is not enough, or when the site must stay up while one server restarts.
+
+Start with an empty database: set `POSTGRES_PASSWORD` in `.env`, then
 
 ```bash
-pip install "psycopg[binary]"
-export GEOPULSE_POSTGRES_URL=postgresql://user:password@host/dbname      # PostGIS must be installed on that server
-python scripts/migrate_to_postgis.py --from data/events.sqlite           # copy and compare every row
-python scripts/migrate_to_postgis.py --from data/events.sqlite --check-only
+export COMPOSE_FILE=docker-compose.yml:docker-compose.postgres.yml
+docker compose --profile public up -d --build --scale api=2 --scale worker=2
 ```
 
-The source is only read, also while GeoPulse runs. Every table is compared by number of rows and checksum, and a database that differs is rolled back. Outlines become geometry columns with a spatial index, so QGIS can open them directly. GeoPulse itself still works on SQLite; the copy is for analysis, and the tested data step of a later move.
+Move an existing installation:
+
+```bash
+docker compose stop api worker backup                      # nobody writes during the move
+docker compose up -d db                                    # with COMPOSE_FILE as above
+docker compose run --rm --no-deps worker python scripts/migrate_to_postgis.py --from /data/events.sqlite
+docker compose --profile public up -d --scale api=2 --scale worker=2
+```
+
+Every table is compared by number of rows and checksum, and a move that differs is taken back. The SQLite file is only read. To return to SQLite, use `--back /data/sqlite/events.sqlite` with the same script; it compares in the same way.
+
+Servers on several machines need the same database address and the same `/data` folder, for example over NFS. We tested several servers on one machine only.
 
 ## 8. Problems
 

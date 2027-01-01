@@ -1,4 +1,4 @@
-# User guide (version 1.2.0)
+# User guide (version 1.3.0)
 
 **Overview** shows what is stored in the open project. The **Map** is the place to work: everything a new user needs can be done from there. **Changes** is the same data as a list that can be searched and downloaded. More detailed pages are under **More**.
 
@@ -61,6 +61,20 @@ It understands English. For a place with a common name it says which one it took
 - **Predictions** are always marked as such. The 80 % range is as important as the number.
 - **Building detector**: about 3 of 10 flagged pixels were labelled buildings in the test. It misses small houses.
 - **Radar** shows that the surface became rougher or smoother, not what it is.
+
+- **Did it stay?** on the page of a change: *normal yearly cycle*, *it lasted*, *it went back*, or *not checked*. Harvest and dry seasons look like change, so this matters most for plants and water. **Read 5 years of images**, under Forecast, finds out.
+
+## Projects
+
+**More > Projects** lists yours. The owner can:
+
+| Button | Effect |
+|---|---|
+| Copy or move (beside an area) | Takes the area to another project with its analyses, changes, history and reports. Monitoring has to be switched on again there. |
+| Export everything | One ZIP file with open formats: tables, GeoJSON, GeoTIFF, pictures, reports |
+| Archive | Nobody can open the project. It is kept until you decide. |
+| Delete | The project goes to the trash. You can restore it for 30 days. |
+| Remove now | Only for a project in the trash. You type its name, and it cannot be brought back. |
 
 ## Predictions
 

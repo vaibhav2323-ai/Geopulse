@@ -20,6 +20,7 @@ from rasterio.transform import from_origin
 from rasterio.vrt import WarpedVRT
 from rasterio.warp import transform_bounds, transform_geom
 
+from . import vitals
 from .geo import roi_bounds, utm_epsg
 from .sensors import INDEX_DEFINITIONS, SENTINEL2_L2A, SensorProfile
 
@@ -80,6 +81,7 @@ def roi_mask(geometry: dict, grid: Grid) -> np.ndarray:
     return geometry_mask([geom_proj], out_shape=(grid.height, grid.width), transform=grid.transform, invert=True, all_touched=True)
 
 
+@vitals.timed("image read")
 def read_band(href: str, grid: Grid, resampling: Resampling = Resampling.bilinear) -> np.ndarray:
     """Read one raster band warped onto `grid` (reads only the blocks it needs). NaN = nodata."""
     options = {"GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR", "GDAL_HTTP_MAX_RETRY": "4", "GDAL_HTTP_RETRY_DELAY": "2"}

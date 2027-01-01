@@ -53,7 +53,7 @@ SYSTEM = (rag.SYSTEM + "\n\nYou work on one investigation. The last lines of eac
           "Choosing: exactly one action that adds missing evidence for the question. Do not repeat a done action. Look at the events first, then at the history of the most important ones, "
           "then check them with an independent source (radar or land cover). Use an empty string for unused fields.\nActions:\n" + "\n".join(f"- {k}: {v}" for k, v in ACTIONS.items()))
 REPORT_TASK = ("Write the investigation report: findings first, then the timeline, connections between events, possible explanations (kind interpretation) and one conclusion. "
-               "The first finding answers the question directly. Each statement is one or two short sentences about one event. Name the events, places, dates and sizes that the evidence gives. If the evidence answers only a part, say which part.")
+               "The first finding answers the question directly. Each statement is one or two short sentences about one event or one point that no other statement covers. Name the events, places, dates and sizes that the evidence gives. If the evidence answers only a part, say which part.")
 READ_CHARS = 9000
 REPORT_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["claims"], "properties": {"claims": {"type": "array", "minItems": 3, "maxItems": 7, "items": {
     "type": "object", "additionalProperties": False, "required": ["section", "text", "kind", "evidence"], "properties": {
@@ -287,6 +287,8 @@ class Investigation:
         for p in self.plan:
             self.run_action({"action": p["action"], "event_id": self._main_event() or "", "reason": f"The question asks about {p['need']}."}, "needed by the question")
             p["status"] = "covered" if self.steps[-1]["status"] == "ok" else "not available"
+        if self.partial and any(self._counted().values()):      # what was asked to be counted is known now, minutes before the report
+            self.partial(self._base([]) | {"observations": [], "interpretations": [], "predictions": [], "rejected": []} | self._counted() | {"partial": True})
         if self.plan and all(p["status"] == "covered" for p in self.plan):   # what was asked for is there: only a few more checks, each takes up to a minute
             max_steps = min(max_steps, len(self.steps) + FREE_STEPS)
         while len(self.steps) < max_steps and self.events:
@@ -309,11 +311,22 @@ class Investigation:
             self.run_action(missing, "required check before the report")
         return self.report(calls)
 
+    def _asked(self) -> set[str]:
+        return {i for st in self.steps if st["planned_by"] == "needed by the question" and (st["action"] != "area_timeline" or ABOUT_YEARS.search(self.question)) for i in st.get("evidence", [])}
+
+    def _counted(self) -> dict[str, list[dict]]:
+        """What the question asked to be counted is answered with the counted text itself. The model once turned "52 % of the optical changes" into "52 % of the radar changes"."""
+        asked = self._asked()
+        return {part: [{"text": e.text, "evidence": [e.id], "section": "finding", "counted": True} for e in self.items if e.id in asked and e.kind == kind][:2] for kind, part in ((OBSERVATION, "observations"), (PREDICTION, "predictions"))}
+
     def _show(self, raw: dict) -> None:
         """Finished statements can be read while the model still writes. They pass the same check as the final report, and `say` ends the work when it was cancelled."""
         n = len(raw["claims"])
         self.say(f"Writing the report: {n} statement{'s' if n > 1 else ''} so far", min(0.85 + 0.02 * n, 0.98))
-        self.partial(self._base([]) | check_claims([dict(k) for k in raw["claims"]], self.items) | {"partial": True})
+        c = check_claims([dict(k) for k in raw["claims"]], self.items)
+        for part, known in self._counted().items():
+            c[part][:0] = known
+        self.partial(self._base([]) | c | {"partial": True})
 
     def _read(self) -> str:
         return f"Question: {self.question}\n\nEvidence:\n{as_prompt(self.items, READ_CHARS)}"
@@ -347,15 +360,20 @@ class Investigation:
             return self._empty(calls, {"message": "No change event is stored for this area. Run an analysis first.", "suggestion": {"action": "analyse", "kinds": self.kinds}})
         base = self._base(calls)
         self.say("Writing the report from the collected evidence", 0.85)
-        raw, info = llm.chat_json(SYSTEM, f"{self._read()}\n\n{REPORT_TASK}", REPORT_SCHEMA, max_tokens=1100, on_part=self._show if self.partial else None)
+        known = self._counted()
+        said = "".join(f"\n- {x['text']}" for part in known.values() for x in part)
+        schema = json.loads(json.dumps(REPORT_SCHEMA))
+        if said:            # a repeated statement would be thrown away below, after half a minute of writing
+            schema["properties"]["claims"]["maxItems"] = 5
+        task = REPORT_TASK + (f" These statements are already in the report. Do not repeat them, go on from them:{said}" if said else "")
+        raw, info = llm.chat_json(SYSTEM, f"{self._read()}\n\n{task}", schema, max_tokens=1100, on_part=self._show if self.partial else None)
         calls.append(info)
         c = check_claims([k | {"kind": k["kind"]} for k in raw["claims"]], self.items)
-        # What the question asked to be counted is answered with the counted text itself. The model once turned "52 % of the optical changes" into "52 % of the radar changes".
-        asked = {i for st in self.steps if st["planned_by"] == "needed by the question" and (st["action"] != "area_timeline" or ABOUT_YEARS.search(self.question)) for i in st.get("evidence", [])}
+        asked = self._asked()
         for part in ("observations", "predictions", "interpretations"):
             c[part] = [x for x in c[part] if not set(x["evidence"]) <= asked]
-        for kind, part in ((OBSERVATION, "observations"), (PREDICTION, "predictions")):
-            c[part][:0] = [{"text": e.text, "evidence": [e.id], "section": "finding", "counted": True} for e in self.items if e.id in asked and e.kind == kind][:2]
+        for part, x in known.items():
+            c[part][:0] = x
         sect = [(" ".join(k["text"].split()).lower(), k["section"]) for k in raw["claims"]]
         for part in c.values():
             for r in part:

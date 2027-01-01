@@ -1,4 +1,4 @@
-# Limitations (version 1.2.0)
+# Limitations (version 1.3.0)
 
 ## What is tested and what is not
 

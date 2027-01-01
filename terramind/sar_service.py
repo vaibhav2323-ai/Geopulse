@@ -19,6 +19,7 @@ import xml.etree.ElementTree as ET
 
 import numpy as np
 
+from . import vitals
 from .geo import coverage_pct
 from .raster_analysis import Grid
 
@@ -308,6 +309,7 @@ def lee_filter(img: np.ndarray, size: int = 5, looks: float = 4.4) -> np.ndarray
     return np.where(ok, mean + k * (x - mean), np.nan).astype(np.float32)
 
 
+@vitals.timed("radar read", expected=(NotCovered,))
 def read_sigma0(scene: SarScene, pol: str, grid: Grid, session: Any | None = None, speckle: int = 5,
                 dem: np.ndarray | None = None) -> np.ndarray:
     """Calibrated, geocoded, speckle-filtered sigma0 (linear) on `grid`."""

@@ -155,6 +155,13 @@ def project_usage(pid: str, request: Request) -> dict[str, Any]:
     return lifecycle.usage(pid)
 
 
+@router.get("/projects/{pid}/areas", tags=["projects"])
+def project_areas(pid: str, request: Request) -> list[dict]:
+    """The areas of a project with the number of their analyses and changes, to choose one for a copy or a move."""
+    _mine(request, pid)
+    return lifecycle.areas(pid)
+
+
 @router.post("/projects/{pid}/export", tags=["projects"])
 def export_project(pid: str, request: Request, files: bool = Query(True, description="Also the pictures, maps and reports of every analysis")) -> FileResponse:
     """Everything the project stores as one ZIP file with open formats (JSON lines, GeoJSON, GeoTIFF, PNG, HTML)."""

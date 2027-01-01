@@ -88,6 +88,24 @@ def test_other_questions_are_left_to_the_evidence_search(db, q):
     assert questions.parse(q, today=TODAY) is None
 
 
+@pytest.mark.parametrize("q, n, first", [
+    ("Which events in Hinjawadi show new construction?", 2, "1.44 ha"), ("List the changes in Ulwe", 1, "25.0 ha"), ("Show me the vegetation loss events since 2023", 2, "25.0 ha"), ("Which building changes are there near Hinjawadi?", 2, "1.44 ha")])
+def test_lists_come_from_the_database(db, q, n, first):
+    a = questions.answer(q)
+    assert a["intent"] == "list" and a["text"].startswith(f"{n} change event") and len(a["table"]["rows"]) == n, a["text"]
+
+
+def test_when_did_it_begin(db):
+    a = questions.answer("When did the construction in Hinjawadi begin?")
+    assert a["table"]["rows"][0][3] == "2022-03-01" and "first seen on 1 March 2022, the newest on 1 April 2023" in a["text"]
+
+
+@pytest.mark.parametrize("q", ["Which changes in Hinjawadi are harvest?", "Which events were confirmed by radar and optical images?", "When did the changes near Hinjawadi begin and what could they be?", "Which changes look suspicious?", "What changed in Hinjawadi because of the metro?",
+                               "Show me events where the model was wrong"])
+def test_a_list_is_given_only_when_every_word_was_understood(db, q):
+    assert questions.parse(q, today=TODAY) is None
+
+
 def test_ask_counts_without_a_language_model(db):
     r = rag.ask("How many changes in Hinjawadi?")       # the tests point to a model address where nothing runs
     assert r["route"] == "database" and r["answered"] and r["statistics"]["facts"][0]["value"] == 4

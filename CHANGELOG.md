@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.3.0
+
+### Added
+- **PostgreSQL with PostGIS** can run the whole application, with several web servers and workers (`docker-compose.postgres.yml`). SQLite stays the default. The move works in both directions and compares every row.
+- **Projects**: archive, trash with restore for 30 days, final removal by typing the name, copy or move of an area with its whole history, export as one ZIP file, storage by kind and person.
+- **Does a change stay?** With enough images, a change is named as yearly cycle, lasting or gone back. The page of a change can read five years of images for it.
+- **System health** for administrators: what needs attention, every server and worker, load and failures of the last day, failures sorted by cause, and a check for files that belong to nothing.
+- Investigations and answers show their statements while the model is still writing.
+- `deploy/update.sh` updates a server, tests it and goes back by itself when a test fails. `scripts/smoke_test.py` tests a running server from outside.
+
+### Changed
+- **Change Event engine**: building sites keep one event through long pauses. On 20 areas that were not used before, the share of correct links rose from 0.70 to 0.78 ([results](experiments/event_engine/RESULTS_1_3.md)).
+- The job queue survives crashes and restarts, tries again when a service does not answer, and does not run the same request twice.
+- A job can be cancelled while the language model is writing.
+- The strength of a building signal comes with its measured hit rate.
+
+### Fixed
+- Several web servers each counted sign-in attempts and request limits for themselves.
+- Crashes were not counted as server errors on the health page.
+- Error messages showed internal paths and table names to everybody. Too long names gave a server error, and guessable passwords were accepted.
+- In a short window the narrow menu showed a scrollbar and cut off its words.
+
 ## 1.2.0
 
 ### Added

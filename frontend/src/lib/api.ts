@@ -71,3 +71,16 @@ export async function api<T>(path: string, init?: RequestInit & { json?: unknown
   }
   return data as T;
 }
+
+/** Saves a file the server makes on request. */
+export async function apiDownload(path: string, init: RequestInit, name: string): Promise<void> {
+  const res = await fetch(apiUrl(path), { ...init, credentials: apiBase() ? "omit" : "same-origin" }).catch((e) => { throw new ApiError(0, { code: "backend_unreachable", message: "The GeoPulse backend could not be reached.", detail: String(e) }); });
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null))?.error as ApiErrorBody | undefined;
+    throw new ApiError(res.status, body || { code: "http_" + res.status, message: `The backend answered with HTTP ${res.status}.` });
+  }
+  const url = URL.createObjectURL(await res.blob());
+  const a = Object.assign(document.createElement("a"), { href: url, download: name });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}

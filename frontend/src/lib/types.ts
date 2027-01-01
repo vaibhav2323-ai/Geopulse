@@ -138,6 +138,8 @@ export type ChangeEvent = EventSummary & {
   detection_records: DetectionRecord[];
   evidence_records: (Record<string, unknown> & { evidence_id: string; kind: string; source: string; year?: number; composition?: Record<string, unknown>[]; caveat?: string })[];
   hypotheses: { hypothesis_id: string; statement: string; status: string; created_by: string; created_at: string }[];
+  persistence?: { kind: "yearly" | "lasting" | "returned" | "new" | "unclear"; text: string } | null;
+  growth?: { steps: { date: string; total_ha: number }[]; pattern: "single_date" | "growing" | "same_ground" } | null;
   related: { event_id: string; relation: string }[];
   confidence: { evidence_score?: number; method?: string; supporting_detections?: number; supporting_observation_dates?: number };
   uncertainty: { flags: string[]; notes: string[]; association_ambiguity: boolean };

@@ -18,6 +18,7 @@ from typing import Any
 
 from pyproj import Transformer
 
+from . import vitals
 from .geo import coverage_pct, roi_bounds
 
 BUCKET_URL = "https://sentinel-cogs.s3.us-west-2.amazonaws.com"
@@ -111,6 +112,10 @@ class AwsCatalog:
 
     def search(self, *, collections=None, intersects: dict, datetime: str, max_items: int = 500, limit: int | None = None,
                query: dict | None = None, months: list[int] | None = None, **_: Any) -> _Search:
+        with vitals.timed("image search"):
+            return self._search(intersects=intersects, datetime=datetime, max_items=max_items, query=query, months=months)
+
+    def _search(self, *, intersects: dict, datetime: str, max_items: int, query: dict | None, months: list[int] | None) -> _Search:
         import pystac
 
         start, end = (date.fromisoformat(x[:10]) for x in datetime.split("/"))

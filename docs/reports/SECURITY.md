@@ -1,4 +1,4 @@
-# Security (version 1.2.0)
+# Security (version 1.3.0)
 
 | Topic | What is in place |
 |---|---|
@@ -8,6 +8,9 @@
 | Request limits | Per address; too many requests are answered with 429. |
 | First account | From `GEOPULSE_ADMIN_USER` and `GEOPULSE_ADMIN_PASSWORD`, or in the browser with a one-time code from the server log. |
 | Password guessing | Repeated wrong sign-ins for one name or address are blocked for a while. |
+| Weak passwords | Fewer than 10 characters, the user name, and common passwords are refused. |
+| Scripts on pages | Every page allows only its own scripts, named by their checksum (content security policy). Frames, camera and microphone are off. |
+| Errors | People see a reference number. Paths, table names and addresses of other services are shown to administrators only. |
 | Other sites | Requests that change data must come from the same site. Cross-origin access is off unless `TERRAMIND_CORS_ORIGINS` is set. |
 | Input | All request bodies are checked by schema: size of the area, number of points, dates, text length. |
 | Webhooks | Alert addresses must be public HTTPS addresses. Private and local addresses are refused. |
@@ -30,4 +33,5 @@
 - There is no second factor and no single sign-on.
 - The shared workspace is visible to everyone who may see shared data. Use a private project for anything else.
 - An administrator can read the files of the server, also those of private projects.
-- The system has not been tested by an outside security company.
+- The system has not been tested by an outside security company. The attack tests in `tests/test_security.py` (every address without sign-in, other people's projects, about 800 hostile inputs, paths, cookies, sessions) were written and run by the developers themselves.
+- Pillow 13.0.0 has a known fault in its formula function (CVE-2026-137940). GeoPulse does not use that function, and no corrected version was available on 1 January 2027.

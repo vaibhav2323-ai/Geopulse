@@ -1,4 +1,4 @@
-# Architecture (version 1.2.0)
+# Architecture (version 1.3.0)
 
 GeoPulse finds change on the ground in satellite images anywhere in the world, keeps each change as an event with its evidence, and explains, forecasts and watches it. One database, one job queue and one web app serve all functions.
 
@@ -10,7 +10,7 @@ flowchart LR
   API --> STORE
   subgraph STORE["Storage"]
     direction TB
-    DB[("SQLite<br/>events, history, jobs,<br/>monitors, documents")]
+    DB[("SQLite or PostgreSQL<br/>events, history, jobs,<br/>monitors, documents")]
     FS[("Run folders<br/>images, exports")]
   end
   subgraph AI["AI models on the server (llama.cpp)"]
@@ -58,12 +58,16 @@ flowchart LR
 | Private projects | `projects.py`, `terramind_api/projects_api.py` | members and roles; one database and result folder per project |
 | Counted answers | `questions.py`, `analytics.py` | numbers, sums and rankings straight from the database |
 | Large areas | `tiling.py` | splits up to several countries into tiles, one job per tile |
+| Lasting or not | `persistence.py` | tells a yearly cycle from a lasting change, with up to five years of images |
+| Life of a project | `lifecycle.py` | trash, restore, removal, copy or move of an area with its history, export, storage use |
+| Two databases | `db.py` | SQLite and PostgreSQL behind one interface |
+| Health | `vitals.py` | every process reports itself and its work; failures sorted by cause |
 | Accounts | `accounts.py`, `terramind_api/auth.py` | scrypt passwords, sessions, roles, login limits, audit log |
 | Schema changes | `migrations.py` | numbered, one transaction each, backup before the first |
 
 ## Jobs
 
-Every long task is a row in `tm_jobs`. AI investigations and explanations have a slot of their own, so they do not hold up analyses. A worker claims a row with one database update, so two workers can never run the same job. A running job renews its claim; if a worker dies, the claim runs out and the job is tried again. Jobs can be cancelled, show progress, and keep their error text. More workers can be started on the same data folder. The scheduler is part of the worker and starts monitoring checks that are due; a check that was missed while the server was off runs once after the restart.
+Every long task is a row in `tm_jobs`. AI investigations and explanations have a slot of their own, so they do not hold up analyses. A worker claims a row with one database update, so two workers can never run the same job. A running job renews its claim; if a worker dies, the claim runs out and the job is tried again, three times at most. A worker that is told to stop gives its jobs back. If the satellite archive does not answer, the job waits and is tried again. Two equal requests give one job. Jobs can be cancelled, also while the language model is writing, show progress, and keep their error text. More workers can be started on the same data folder. The scheduler is part of the worker and starts monitoring checks that are due; a check that was missed while the server was off runs once after the restart.
 
 ## How a change becomes an event
 
@@ -102,6 +106,6 @@ The check compares numbers, dates and sources. It cannot find every wrong senten
 
 ## Limits of the design
 
-- SQLite serves one server. For several servers, move the tables in `event_store.py` to PostGIS.
+- SQLite serves one machine. For several, use PostgreSQL ([guide](../setup/DEPLOYMENT_GUIDE.md)). Result files need a folder that all machines share.
 - One job uses one worker thread. A large area is faster with more workers, not with a larger grid.
 - The language model runs on the processor. An answer takes from half a minute to a few minutes, depending on the server.

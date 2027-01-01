@@ -130,13 +130,86 @@ test("a private project starts empty and the shared one is unchanged", async ({ 
   await page.waitForURL(/\/overview\//);
   await expect(page.getByText("This project is still empty")).toBeVisible();
   await shot(page, "16_empty_project");
+});
+
+test("an area is copied to another project; the project is exported, deleted, restored and removed for good", async ({ page }) => {
+  const errors = collectErrors(page);
+  const changes = async () => ((await (await page.request.get("/api/events?page_size=1")).json()) as { total: number }).total;
+  await page.goto("/projects/");
+  const card = (name: string) => page.locator("ul.panel > li").filter({ has: page.getByRole("heading", { name: new RegExp(name) }) });
+  await card("Shared workspace").getByRole("button", { name: "Open" }).click();
+  await page.waitForURL(/\/overview\//);
+  const before = await changes();
+  expect(before).toBeGreaterThan(0);
+
+  await page.goto("/projects/");
+  await card("Shared workspace").getByRole("button", { name: "Areas and storage" }).click();
+  await page.getByRole("button", { name: /Copy or move Synthetic test area/ }).first().click();
+  await page.getByLabel("To", { exact: true }).selectOption({ label: "Trial project" });
+  await page.getByRole("button", { name: "Copy area" }).click();
+  await expect(page.getByRole("status")).toContainText("copied to Trial project", { timeout: 30_000 });
+  await shot(page, "17_area_copied");
+  expect(await changes()).toBe(before);                 // the source is untouched
+
+  await card("Trial project").getByRole("button", { name: "Open" }).click();
+  await page.waitForURL(/\/overview\//);
+  expect(await changes()).toBe(before);                 // and the copy holds the same number
   await page.goto("/projects/");
   await page.getByRole("button", { name: "Members and settings" }).click();
-  await page.getByRole("button", { name: "Archive project" }).click();
+  await expect(page.getByText(/in total:/)).toBeVisible();
+  const [zip] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Export everything" }).click()]);
+  expect(fs.statSync(await zip.path()).size).toBeGreaterThan(10_000);
+
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await page.getByRole("button", { name: "Yes, move it to the trash" }).click();
+  await expect(page.getByText(/In the trash since/)).toBeVisible();
+  await shot(page, "18_trash");
+  await page.getByRole("button", { name: "Restore" }).click();
+  await expect(card("Trial project")).toBeVisible();
+  await card("Trial project").getByRole("button", { name: "Members and settings" }).click();
+  await page.getByRole("button", { name: "Archive", exact: true }).click();
   await page.getByRole("button", { name: "Yes, archive it" }).click();
+  await page.getByRole("button", { name: "Move to trash" }).click();
+  await page.getByRole("button", { name: "Remove now" }).click();
+  await expect(page.getByRole("button", { name: "Remove for good" })).toBeDisabled();
+  await page.getByLabel(/Type "Trial project"/).fill("Trial project");
+  await page.getByRole("button", { name: "Remove for good" }).click();
   await expect(page.getByText("Trial project")).toHaveCount(0);
   await page.goto("/overview/");
   await expect(page.locator("dl dd a").first()).not.toHaveText("0");
+  expect(errors).toEqual([]);
+});
+
+test("system health names what needs attention and lists the running processes", async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto("/system/");
+  await expect(page.getByRole("heading", { name: /needs attention/i })).toBeVisible();
+  await expect(page.getByText("The language model does not answer.")).toBeVisible();     // true on this test server
+  await expect(page.getByRole("cell", { name: /Server and worker/ })).toBeVisible();
+  await page.getByRole("button", { name: "Check now" }).click();
+  await expect(page.getByText(/Every file belongs to a record|Found/).first()).toBeVisible();
+  await shot(page, "19_system_health");
+  expect(errors).toEqual([]);
+});
+
+test("the menu fits into a short window", async ({ page }) => {
+  for (const [width, height] of [[1100, 760], [1100, 620], [1100, 480], [1440, 620]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await expect(page.getByPlaceholder(/Search a city/)).toBeVisible();
+    const r = await page.locator("nav.main-nav").evaluate((n) => ({ bar: (n as HTMLElement).offsetWidth - n.clientWidth, hidden: n.scrollHeight - n.clientHeight,
+      cut: [...n.querySelectorAll<HTMLElement>(".nav-label")].filter((e) => getComputedStyle(e).position !== "absolute" && e.getBoundingClientRect().right > n.getBoundingClientRect().right).length }));
+    expect(r, `${width} x ${height}`).toEqual({ bar: 0, hidden: 0, cut: 0 });
+  }
+});
+
+test("no page is wider than a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const p of ["/", "/overview/", "/events/", "/investigations/", "/monitoring/", "/ask/", "/agent/", "/reports/", "/projects/", "/system/", "/more/", "/new/"]) {
+    await page.goto(p);
+    await page.waitForLoadState("networkidle");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), p).toBeLessThanOrEqual(0);
+  }
 });
 
 test("an unknown address leads back to the app", async ({ page }) => {

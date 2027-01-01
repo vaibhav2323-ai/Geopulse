@@ -37,3 +37,18 @@ Same idea, checked against the JRC Global Surface Water seasonality and transiti
 ## Radar
 
 No truth exists. Measured: share of area marked between two periods in which independent data shows no change, and the effect of the speckle steps on it.
+
+### Radar, fixed before the first radar image of this study was read
+
+Places: 14 windows of 3 km, half `dev` and half `test`: fields, forest without loss, forest with loss (Hansen), and built-up land of old cities. Dates: January 2021 (B0), July 2021 (A1), July 2022 (A2), January 2023 (B2), four images each of one track.
+
+Ground that should not be marked: forest without loss in Hansen, built-up land and cropland in WorldCover. Fields do change between seasons, but this is not a change a user looks for. Ground that should be marked: Hansen loss of the years 2021 and 2022.
+
+| Name | Marks a cell when |
+| --- | --- |
+| now | A1 to B2 (or A1 to A2) differs by 3 dB, mean of both polarisations over 3 by 3 cells |
+| wider | the same over 5 by 5 cells |
+| season | now, and B2 also differs from B0, the same month before the change, in the same direction by half the threshold or more |
+| wider and season | both |
+
+Choice on `dev`: the lowest share of stable ground marked among those that keep at least 90 % of the lost forest that `now` finds. It is used in the application only if `test` shows the same.

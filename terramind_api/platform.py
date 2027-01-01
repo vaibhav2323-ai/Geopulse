@@ -11,7 +11,7 @@ from typing import Any, Literal
 from fastapi import APIRouter, Query, Request, Response
 from pydantic import BaseModel, Field, field_validator
 
-from terramind import __version__, accounts, automation, db, event_store, gazetteer, llm, memo, monitoring, projects, rag, tiling
+from terramind import __version__, accounts, automation, db, event_store, gazetteer, llm, memo, monitoring, projects, rag, tiling, vitals
 from terramind.detectors import CNN_MAX_CELL_M
 from terramind.geo import ROIError, area_km2, bbox_to_polygon, normalize_geometry
 from terramind.sensors import get_profile
@@ -608,6 +608,21 @@ def system_status():
             "job_times_7d": [{"kind": r["kind"], "finished": r["n"], "failed": r["failed"], "mean_seconds": round(r["s"] or 0, 1)} for r in perf],
             "workers": [{"name": r["worker"], "heartbeat_at": r["h"], "running": r["n"]} for r in workers], "embedded_worker": RUNNER.embedded, "scheduler": _scheduler(),
             "ai_models": memo.remember("ai status", (), llm.status, seconds=10, depends=False), "cnn_weights": learned_change.installed(), "search_index": rag.stats(), "requests": METRICS.snapshot()}
+
+
+@router.get("/admin/health", tags=["system"])
+def admin_health(hours: int = Query(24, ge=1, le=720)) -> dict[str, Any]:
+    """For the administrator: what needs attention now, every server and worker, the work of the last hours, and failures by where they come from."""
+    s = system_status()
+    now, waiting = datetime.now(timezone.utc), {"count": 0, "oldest_minutes": 0.0}
+    for pid in [None, *projects.busy()]:
+        with projects.use(pid), event_store._connect() as c:
+            n, old = c.execute("SELECT COUNT(*), MIN(created_at) FROM tm_jobs WHERE status='queued' AND (not_before IS NULL OR not_before <= ?)", (now.isoformat(timespec="seconds"),)).fetchone()
+        if n:
+            waiting = {"count": waiting["count"] + n, "oldest_minutes": round(max(waiting["oldest_minutes"], (now - datetime.fromisoformat(old)).total_seconds() / 60), 1)}
+    ms, work = vitals.machines(), vitals.load(hours)
+    return {"problems": vitals.problems(ms, work, waiting, s["ai_models"], s["scheduler"]["alive"], s["database"]["ok"]), "machines": ms, "kinds": vitals.KINDS, "load": work,
+            "waiting": waiting, "failures": vitals.failures(), "status": s}
 
 
 class Metrics:

@@ -162,11 +162,11 @@ function Frame({ children }: { children: ReactNode }) {
           </Link>
           <div className={`hidden ${wide ? "md:block xl:hidden" : "md:block"}`}><ProjectSwitch wide={false} data={projects} /></div>
           {wide && <div className="hidden xl:block"><ProjectSwitch wide data={projects} /></div>}
-          <nav className="flex w-full flex-1 flex-row justify-around md:flex-col md:justify-start md:gap-0.5 md:overflow-y-auto md:px-1.5" aria-label="Main">
+          <nav className={`main-nav flex min-h-0 w-full flex-1 flex-row justify-around md:flex-col md:justify-start md:gap-0.5 md:overflow-y-auto md:px-1.5 ${wide ? "wide" : ""}`} aria-label="Main">
             {MAIN_NAV.map((i) => { const on = here(i) || (i.href === "/more/" && phoneOnly); return (
-              <Link key={i.href} href={i.href} aria-current={here(i) ? "page" : undefined} className={`relative min-w-0 flex-col items-center gap-0.5 rounded-[5px] px-1 py-1.5 text-[11px] no-underline ${i.phone ? "flex" : "hidden md:flex"} ${wide ? "xl:flex-row xl:gap-2.5 xl:px-2.5 xl:py-[7px] xl:text-[13.5px]" : ""} ${here(i) ? "font-semibold text-accent-strong md:bg-accent-wash" : on ? "text-ink-2 max-md:font-semibold max-md:text-accent-strong" : "text-ink-2 hover:bg-wash hover:text-ink"}`}>
+              <Link key={i.href} href={i.href} title={i.label} aria-current={here(i) ? "page" : undefined} className={`relative min-w-0 flex-col items-center gap-0.5 rounded-[5px] px-1 py-1.5 text-[11px] no-underline ${i.phone ? "flex" : "hidden md:flex"} ${wide ? "xl:flex-row xl:gap-2.5 xl:px-2.5 xl:py-[7px] xl:text-[13.5px]" : ""} ${here(i) ? "font-semibold text-accent-strong md:bg-accent-wash" : on ? "text-ink-2 max-md:font-semibold max-md:text-accent-strong" : "text-ink-2 hover:bg-wash hover:text-ink"}`}>
                 <svg className="shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" aria-hidden>{i.icon}</svg>
-                {i.label}
+                <span className="nav-label">{i.label}</span>
                 {i.href === "/monitoring/" && unread > 0 && <span className={`num absolute right-2 top-0.5 rounded-full bg-accent px-1.5 text-[10px] font-semibold leading-4 text-white ${wide ? "xl:top-2.5" : ""}`} aria-label={`${unread} unread alerts`}>{unread}</span>}
               </Link>); })}
           </nav>

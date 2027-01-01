@@ -71,9 +71,10 @@ function Invite() {
 }
 
 function ProjectTable() {
-  const { data, error } = useApi<{ project_id: string; name: string; owner: string; created_at: string; archived_at: string | null; members: number; size_mb: number }[]>("/api/admin/projects");
-  return <Section title="Private projects" description="You see names and sizes here. The contents stay closed to you unless an owner adds you."><ErrorPanel error={error} compact />{!data && !error && <Loading />}{data?.length === 0 && <p className="caption">Nobody has created a private project yet.</p>}
-    {!!data?.length && <table className="data"><thead><tr><th>Project</th><th>Created by</th><th className="!text-right">Members</th><th className="!text-right">Size (MB)</th><th>Created</th><th>State</th></tr></thead><tbody>{data.map((p) => <tr key={p.project_id}><td>{p.name}<span className="caption block font-mono">{p.project_id}</span></td><td>{p.owner}</td><td className="num text-right">{p.members}</td><td className="num text-right">{fmt(p.size_mb, 1)}</td><td>{fmtDate(p.created_at)}</td><td>{p.archived_at ? `archived ${fmtDate(p.archived_at)}` : "in use"}</td></tr>)}</tbody></table>}</Section>;
+  const [err, setErr] = useState<ApiError | null>(null);
+  const { data, error, reload } = useApi<{ project_id: string; name: string; owner: string; created_at: string; archived_at: string | null; deleted_at: string | null; members: number; size_mb: number }[]>("/api/admin/projects");
+  return <Section title="Private projects" description="You see names and sizes here. The contents stay closed to you unless an owner adds you."><ErrorPanel error={error || err} compact />{!data && !error && <Loading />}{data?.length === 0 && <p className="caption">Nobody has created a private project yet.</p>}
+    {!!data?.length && <table className="data"><thead><tr><th>Project</th><th>Created by</th><th className="!text-right">Members</th><th className="!text-right">Size (MB)</th><th>Created</th><th>State</th></tr></thead><tbody>{data.map((p) => <tr key={p.project_id}><td>{p.name}<span className="caption block font-mono">{p.project_id}</span></td><td>{p.owner}</td><td className="num text-right">{p.members}</td><td className="num text-right">{fmt(p.size_mb, 1)}</td><td>{fmtDate(p.created_at)}</td><td>{p.deleted_at ? `in the trash since ${fmtDate(p.deleted_at)}` : p.archived_at ? `archived ${fmtDate(p.archived_at)}` : "in use"}{p.archived_at && <Button size="sm" variant="ghost" className="ml-2" onClick={() => { setErr(null); api(`/api/admin/projects/${p.project_id}/restore`, { method: "POST" }).then(reload).catch(setErr); }}>Restore</Button>}</td></tr>)}</tbody></table>}</Section>;
 }
 
 function Log() {

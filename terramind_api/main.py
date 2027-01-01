@@ -28,7 +28,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from terramind import EVENT_SCHEMA_VERSION, __version__, accounts, event_engine, event_store, memo, projects
+from terramind import EVENT_SCHEMA_VERSION, __version__, accounts, event_engine, event_store, memo, projects, vitals
 from terramind import copernicus_service as cdse
 from terramind.config import PROJECT_ROOT, get_settings
 from terramind.event_engine import EventError
@@ -76,8 +76,11 @@ async def lifespan(app: FastAPI):
         RUNNER.start()
         threading.Thread(target=worker.scheduler_loop, args=(stop, RUNNER._wake), name="geopulse-scheduler", daemon=True).start()
         threading.Thread(target=worker.index_loop, args=(stop,), name="geopulse-index", daemon=True).start()
+    told = threading.Thread(target=vitals.loop, args=(stop, RUNNER.name, "both" if RUNNER.embedded else "server", lambda: len(RUNNER.active)), name="geopulse-vitals", daemon=True)
+    told.start()
     yield
     stop.set()
+    told.join(3)
     RUNNER.stop(wait=float(os.environ.get("GEOPULSE_STOP_SECONDS", "8")))
 
 
@@ -130,6 +133,7 @@ async def request_log_and_pna(request: Request, call_next):
     response.headers["X-Request-ID"] = rid
     if request.url.path.startswith("/api"):
         platform.METRICS.add(response.status_code, 1000 * (time.perf_counter() - t0))
+        vitals.note("request", 1000 * (time.perf_counter() - t0), response.status_code < 500)
         log.info(json.dumps({"rid": rid, "method": request.method, "path": request.url.path, "status": response.status_code,
                              "ms": round(1000 * (time.perf_counter() - t0), 1), "user": (request.state.user or {}).get("username"), "project": _project_of(request)}))
     return response
@@ -171,6 +175,8 @@ async def unhandled(request: Request, exc: Exception):
     except Exception:
         log.exception("The error could not be recorded")
     status = 400 if code == "invalid_input" else 502 if code in ("provider_unreachable", "authentication") else 500
+    platform.METRICS.add(status, 0)
+    vitals.note("request", 0, status < 500)
     user = getattr(request.state, "user", None) or {}
     # Paths, table names and addresses of other services are for the administrator only. Everybody else gets a number to name.
     detail = f"{type(exc).__name__}: {exc}" if user.get("role") == "admin" else f"Reference {getattr(request.state, 'rid', '')}"

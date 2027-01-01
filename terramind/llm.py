@@ -13,6 +13,8 @@ from typing import Any, Callable
 import numpy as np
 import requests
 
+from . import vitals
+
 
 class ModelOffline(RuntimeError):
     pass
@@ -31,6 +33,11 @@ _session.trust_env = False  # the models are local: never send evidence through 
 
 
 def _post(url: str, body: dict, timeout: float) -> dict:
+    with vitals.timed("embedding" if url.startswith(embed_url()) else "language"):
+        return _send(url, body, timeout)
+
+
+def _send(url: str, body: dict, timeout: float) -> dict:
     headers = {"Authorization": f"Bearer {os.environ['GEOPULSE_LLM_KEY']}"} if os.environ.get("GEOPULSE_LLM_KEY") else {}
     try:
         r = _session.post(url, json=body, headers=headers, timeout=(5, timeout))
@@ -81,6 +88,7 @@ def chat_json(system: str, user: str, schema: dict, *, max_tokens: int = 700, te
         raise RuntimeError(f"The local AI model stopped before its answer was complete ({c['finish_reason']}).") from exc
 
 
+@vitals.timed("language", only=(ModelOffline, requests.RequestException))
 def _stream(url: str, body: dict, timeout: float, on_part: Callable[[dict], None]) -> dict:
     """The same answer as `_post`, read while it is written. Closing the connection tells the model server to stop."""
     headers = {"Authorization": f"Bearer {os.environ['GEOPULSE_LLM_KEY']}"} if os.environ.get("GEOPULSE_LLM_KEY") else {}

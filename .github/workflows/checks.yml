@@ -25,6 +25,9 @@ jobs:
       - run: ruff check --isolated --select F,E9 terramind terramind_api scripts tests
       - run: python -m pytest -q
         env: { GEOPULSE_TEST_POSTGRES: "postgresql://postgres:test@localhost:5432/geopulse" }
+      - name: The same tests with PostgreSQL as the database
+        run: python -m pytest -q
+        env: { GEOPULSE_TEST_POSTGRES: "postgresql://postgres:test@localhost:5432/geopulse", GEOPULSE_TEST_BACKEND: postgres }
 
   web:
     runs-on: ubuntu-latest

@@ -158,6 +158,12 @@ def _tidy() -> dict[str, int]:
 
 # ---------------------------------------------------------------- storage use and files without an owner
 
+def areas(pid: str | None) -> list[dict[str, Any]]:
+    with projects.use(None if pid == projects.SHARED else pid), event_store._connect() as c:
+        return [dict(r) for r in c.execute("SELECT r.roi_id, r.name, (SELECT COUNT(*) FROM tm_runs t WHERE t.roi_id=r.roi_id) analyses, "
+                                           "(SELECT COUNT(*) FROM tm_events e WHERE e.roi_id=r.roi_id) events FROM tm_rois r ORDER BY r.name, r.roi_id")]
+
+
 def usage(pid: str | None) -> dict[str, Any]:
     """What a project stores, by kind of result and by person."""
     with projects.use(pid):

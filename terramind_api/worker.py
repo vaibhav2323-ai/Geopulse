@@ -11,7 +11,7 @@ import signal
 import threading
 import time
 
-from terramind import automation, event_store, lifecycle, llm, monitoring, projects, rag
+from terramind import automation, event_store, lifecycle, llm, monitoring, projects, rag, vitals
 
 log = logging.getLogger("terramind.worker")
 STATE: dict = {"last_tick": None, "started_checks": 0}
@@ -87,9 +87,12 @@ def main() -> None:
         signal.signal(s, lambda *_: stop.set())
     RUNNER.start()
     threading.Thread(target=index_loop, args=(stop,), daemon=True).start()
+    told = threading.Thread(target=vitals.loop, args=(stop, RUNNER.name, "worker", lambda: len(RUNNER.active)), daemon=True)
+    told.start()
     log.info("Worker %s started with %s thread(s)", RUNNER.name, RUNNER.workers)
     scheduler_loop(stop, RUNNER._wake)
     RUNNER.stop(wait=float(os.environ.get("GEOPULSE_STOP_SECONDS", "45")))
+    told.join(3)
 
 
 if __name__ == "__main__":

@@ -258,7 +258,7 @@ def row_out(r) -> dict:
             "area_ha": round(r["area"], 2), "dates": r["dates"], "span_days": r["span_days"], "detectors": r["detectors"], "episodes": r["episodes"], "priority": r["priority"], "review": r["review"], "state": r["state"], "open_water": bool(r["open_water"]), "stays": r["stays"]}
 
 
-SORT = {"priority": "i.priority DESC, i.area DESC", "largest": "i.area DESC", "first": "i.first NULLS FIRST, i.priority DESC", "newest": "i.last DESC, i.priority DESC", "longest": "i.span_days DESC, i.dates DESC, i.area DESC"}
+SORT = {"priority": "i.priority DESC, i.area DESC", "largest": "i.area DESC", "first": "i.first NULLS FIRST, i.priority DESC", "newest": "i.last DESC, i.priority DESC", "longest": "i.span_days DESC, i.dates DESC, i.area DESC", "latest_start": "i.first DESC NULLS LAST, i.id"}
 
 
 def where_sql(*, bbox=None, families=None, categories=None, start=None, end=None, min_priority=None, min_area=None, min_dates=None, min_detectors=None, repeated=False, run_id=None, roi_id=None, roi_ids=None, seen=None, first_seen=None, review=None, include_rejected=False) -> tuple[str, list]:

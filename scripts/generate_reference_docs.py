@@ -19,7 +19,7 @@ DOCS = ROOT / "docs"
 
 
 def glossary(data: dict) -> str:
-    lines = ["# GeoPulse glossary (version 1.2.0)", "",
+    lines = ["# GeoPulse glossary (version 1.3.0)", "",
              "Generated from `frontend/src/lib/help.ts`: the same definitions appear in the interface tooltips (ⓘ) and on the "
              "Help page. Every entry describes what the code computes; *Source* names the function.", ""]
     for key, e in sorted(data["help"].items(), key=lambda kv: kv[1]["term"].lower()):
@@ -54,7 +54,7 @@ def _schema_name(s: dict) -> str:
 
 
 def api_reference(spec: dict) -> str:
-    out = ["# GeoPulse API reference (version 1.2.0)", "",
+    out = ["# GeoPulse API reference (version 1.3.0)", "",
            "Generated from the FastAPI OpenAPI schema (`python scripts/generate_reference_docs.py`). The live, interactive "
            "version is served by the backend at **`/api/docs`** (Swagger UI) and the raw schema at `/api/openapi.json`.", "",
            "## Conventions", "",

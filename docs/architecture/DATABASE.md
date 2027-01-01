@@ -1,6 +1,6 @@
 # Database
 
-GeoPulse uses one SQLite file (`TERRAMIND_DB_PATH`, default `data/events.sqlite`) in WAL mode. Rasters and exports are files in `data/runs/`; the database holds only their descriptions. The schema has version 6. Numbered migrations in `terramind/migrations.py` upgrade older files at the start, each in one transaction.
+GeoPulse runs on SQLite or on PostgreSQL with PostGIS. Without a setting it uses one SQLite file (`TERRAMIND_DB_PATH`, default `data/events.sqlite`) in WAL mode and one more file per private project. With `GEOPULSE_DATABASE_URL` it uses PostgreSQL: the schema `geopulse` for the shared workspace and one schema per private project. Both pass the same tests. Rasters and exports are files in `data/runs/`; the database holds only their descriptions. The schema has version 9. Numbered migrations in `terramind/migrations.py` upgrade older files at the start, each in one transaction.
 
 ```mermaid
 erDiagram
@@ -24,11 +24,11 @@ Links between users and sessions, monitors and their runs, and conversations and
 | `tm_rois` | Saved areas |
 | `tm_runs` | Finished analyses: settings, images, summary |
 | `tm_events` | Change Events: common fields as columns, the full event as a JSON document |
-| `tm_events_rtree` | Spatial index of the event boxes |
+| `tm_events_rtree` | Spatial index of the event boxes. In PostgreSQL a geometry column with a GiST index |
 | `tm_event_history` | One row per change of an event |
-| `tm_jobs` | Job queue: state, progress, worker, attempts, error |
+| `tm_jobs` | Job queue: state, progress, worker, attempts, error, urgency, earliest start, and a key that stops the same request from being queued twice |
 | `tm_meta` | Schema version and internal counters |
-| `gp_event_index` | One short row per event for the map, ranking and exact questions |
+| `gp_event_index` | One short row per event for the map, ranking and exact questions. `stays` says whether the change lasted, came back or belongs to the year |
 | `gp_detections` | One row per detection, for yearly numbers |
 | `gp_relations` | Relations between events: near, followed by, same place, reversed |
 | `gp_run_events` | Which analysis touched which event |
@@ -39,11 +39,21 @@ Links between users and sessions, monitors and their runs, and conversations and
 | `gp_threads`, `gp_messages` | Assistant conversations of each user |
 | `gp_users`, `gp_sessions`, `gp_audit` | Accounts, hashed session tokens, audit log |
 | `gp_projects`, `gp_project_members`, `gp_busy_projects` | Private projects, who may open them, and which have waiting work. Only in the main file |
+| `gp_transfers` | Which area was copied or moved to or from another project, when and by whom |
+| `gp_limits`, `gp_workers`, `gp_load` | Request limits, running processes, load per minute. In SQLite a file of their own (`live.sqlite`), because they change all the time and can be lost without harm |
 | `gp_invites`, `gp_errors` | Hashed invitation codes, unexpected errors |
 | `change_events` | Table of the first prototype, kept so that old files can be opened |
 
-## Limits
+## Which database
 
-SQLite serves one server with many readers and one writer at a time. In a load test with 200,000 events, normal calls took milliseconds ([design assessment](DESIGN_ASSESSMENT.md)). A private project has a file of its own, so projects do not wait for each other's writes.
+| | SQLite | PostgreSQL with PostGIS |
+|---|---|---|
+| Servers | one machine | several web servers and workers |
+| Speed on one machine | faster for most pages ([measurements](../research/RELEASE_1_3_RESULTS.md)) | slower for single calls, because every query crosses a network connection |
+| Writing at the same time | one writer per project at a time | many |
+| Extra work | none | one more service, about 0.5 GB of memory |
+| Maps in QGIS | after an export | directly, all outlines are geometry columns |
 
-For several servers the tables have to move to PostgreSQL with PostGIS. `scripts/migrate_to_postgis.py` does the data step: one schema per project, geometry columns with GiST indexes, and a comparison of every row ([how to run it](../setup/DEPLOYMENT_GUIDE.md)). The queries of the application (`rtree`, `fts5`, `json_each`, `substr` on dates) would still have to be ported, about 30 places. We recommend that step only when one server is no longer enough: with one server it adds a service and memory without making pages faster.
+SQLite stays the default because most installations have one server. `scripts/migrate_to_postgis.py` moves the data in both directions and compares every row ([how to](../setup/DEPLOYMENT_GUIDE.md)).
+
+The application writes one dialect of SQL. `terramind/db.py` translates the few places where the two differ (search index, place search, JSON lists, time differences, upserts) and keeps one connection pool. Locks that concern more than one server, such as linking the changes of one project, are advisory locks in PostgreSQL and file locks in SQLite.

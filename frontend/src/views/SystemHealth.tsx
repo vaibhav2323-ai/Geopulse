@@ -4,8 +4,8 @@ import { BgJob, isActive } from "@/components/JobProgress";
 import { Button, ErrorPanel, Facts, Loading, PageHeader, Section, Status } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { fmt, fmtDateTime, fmtInt, humanize } from "@/lib/format";
-import { usePoll } from "@/lib/hooks";
+import { fmt, fmtBytes, fmtDateTime, fmtInt, humanize } from "@/lib/format";
+import { useApi, usePoll } from "@/lib/hooks";
 import type { Page } from "@/lib/types";
 
 type Sys = {
@@ -15,10 +15,68 @@ type Sys = {
   search_index: { documents: Record<string, number>; without_vector: number }; requests: { total: number; server_errors: number; median_ms: number | null; p95_ms: number | null };
 };
 
+type Machine = { name: string; role: "server" | "worker" | "both"; host: string; version: string; alive: boolean; heartbeat_at: string; cores: number; cpu_pct: number | null; own_cpu_pct: number; total_mb: number | null; free_mb: number | null; own_mb: number | null; disk_free_gb: number; disk_used_pct: number; running: number };
+type Hour = { hour: string; n: number; errors: number; mean_ms: number; worst_p95_ms: number };
+type Health = {
+  problems: { level: "bad" | "warn"; source: string; text: string }[]; machines: Machine[]; kinds: Record<string, string>; load: Record<string, Hour[]>; waiting: { count: number; oldest_minutes: number };
+  failures: { days: number; sources: { key: string; label: string; advice: string; count: number }[]; latest: { at: string; source: string; what: string; reference: string; message: string; private: boolean }[] };
+};
+type StorageCheck = { keep_days: number; items: { what: string; path: string; bytes: number; movable: boolean }[] };
+
+const ROLE = { server: "Server", worker: "Worker", both: "Server and worker" };
+const took = (ms: number) => (ms < 950 ? `${fmt(ms, 0)} ms` : `${fmt(ms / 1000, 1)} s`);
+
+/** For administrators: what needs attention, each process, the work of the last day, and where failures come from. */
+function ForAdmin({ h }: { h: Health }) {
+  const [source, setSource] = useState("");
+  const rows = Object.entries(h.kinds).map(([k, label]) => { const all = h.load[k] || [], n = all.reduce((t, x) => t + x.n, 0), last = all[all.length - 1]; return { k, label, n, errors: all.reduce((t, x) => t + x.errors, 0), mean: n ? all.reduce((t, x) => t + x.n * x.mean_ms, 0) / n : 0, last }; }).filter((r) => r.n > 0);
+  const shown = h.failures.latest.filter((f) => !source || f.source === source);
+  return (
+    <>
+      <Section title={h.problems.length ? "Needs attention" : "Nothing needs attention"}>
+        {h.problems.length === 0 ? <p className="text-[13.5px]">All parts answer, and no kind of work fails more often than usual.</p>
+          : <ul className="space-y-1.5">{h.problems.map((p) => <li key={p.text} className="flex gap-2 text-[13.5px]"><Status value={p.level === "bad" ? "failed" : "limited"} label={p.level === "bad" ? "Urgent" : "Look at it"} /><span>{p.text}</span></li>)}</ul>}
+      </Section>
+      <Section title="Servers and workers" description="Each process reports every 30 seconds.">
+        <div className="overflow-x-auto"><table className="data"><thead><tr><th>Process</th><th>State</th><th className="!text-right">Processors in use</th><th className="!text-right">Memory free</th><th className="!text-right">Own memory</th><th className="!text-right">Storage free</th><th className="!text-right">Jobs</th></tr></thead><tbody>
+          {h.machines.map((m) => <tr key={m.name}><td>{ROLE[m.role]}<span className="caption block font-mono">{m.host} · {m.version}</span></td><td>{m.alive ? <Status value="ready" label="Running" /> : <Status value="failed" label={`Silent since ${fmtDateTime(m.heartbeat_at)}`} />}</td>
+            <td className="num text-right">{m.cpu_pct === null ? "—" : `${fmt(m.cpu_pct, 0)} % of ${m.cores}`}</td><td className="num text-right">{m.free_mb === null ? "—" : `${fmt(m.free_mb / 1024, 1)} of ${fmt((m.total_mb || 0) / 1024, 1)} GB`}</td><td className="num text-right">{m.own_mb === null ? "—" : `${fmtInt(m.own_mb)} MB`}</td><td className="num text-right">{fmt(m.disk_free_gb, 0)} GB</td><td className="num text-right">{m.running}</td></tr>)}
+        </tbody></table></div>
+      </Section>
+      <Section title="Work in the last 24 hours" description="Counted by every process and kept for 30 days.">{rows.length === 0 ? <p className="caption">Nothing was counted yet. The first numbers come after a minute.</p> : <div className="overflow-x-auto"><table className="data"><thead><tr><th>Kind</th><th className="!text-right">Number</th><th className="!text-right">Failed</th><th className="!text-right">Mean time</th><th className="!text-right">Latest hour: number, failed, mean time</th></tr></thead><tbody>
+        {rows.map((r) => <tr key={r.k}><td>{r.label}</td><td className="num text-right">{fmtInt(r.n)}</td><td className="num text-right">{fmtInt(r.errors)}</td><td className="num text-right">{took(r.mean)}</td><td className="num text-right">{fmtInt(r.last.n)}, {fmtInt(r.last.errors)}, {took(r.last.mean_ms)}</td></tr>)}</tbody></table></div>}</Section>
+      <Section title={`Failures in the last ${h.failures.days} days, by where they come from`}>
+        <ul className="mb-3 divide-y divide-line">{h.failures.sources.map((x) => <li key={x.key}><button className="flex w-full items-baseline justify-between gap-4 py-2 text-left text-[13.5px] disabled:cursor-default" disabled={!x.count} aria-pressed={source === x.key} onClick={() => setSource(source === x.key ? "" : x.key)}><span><span className={`font-medium ${source === x.key ? "text-accent-strong" : ""}`}>{x.label}</span><span className="caption block">{x.advice}</span></span><span className="num font-semibold">{x.count}</span></button></li>)}</ul>
+        {shown.length > 0 && <div className="overflow-x-auto"><table className="data"><thead><tr><th>Time</th><th>What</th><th>Reason</th><th>Reference</th></tr></thead><tbody>{shown.slice(0, 20).map((f) => <tr key={f.reference + f.at}><td className="whitespace-nowrap">{fmtDateTime(f.at)}</td><td>{humanize(f.what)}{f.private && <span className="caption block">in a private project</span>}</td><td className="max-w-md">{f.message}</td><td className="font-mono text-[12px]">{f.reference}</td></tr>)}</tbody></table></div>}
+      </Section>
+      <Leftovers />
+    </>
+  );
+}
+
+/** Looks for files that belong to nothing. They go to a trash folder, not away. */
+function Leftovers() {
+  const [look, setLook] = useState(false);
+  const { data, error, loading, reload } = useApi<StorageCheck>(look ? "/api/admin/storage" : null);
+  const [msg, setMsg] = useState("");
+  const [err, setErr] = useState<ApiError | null>(null);
+  const movable = data?.items.filter((i) => i.movable) || [];
+  return (
+    <Section title="Storage check" description="Finds files that belong to no record, and analyses whose files are missing. Looking changes nothing." actions={<Button size="sm" disabled={loading} onClick={() => { setMsg(""); if (look) reload(); else setLook(true); }}>{loading ? "Looking…" : "Check now"}</Button>}>
+      <ErrorPanel error={error || err} compact />
+      {data && (data.items.length === 0 ? <p className="text-[13.5px]">Every file belongs to a record, and no finished analysis misses its files.</p> : <>
+        <table className="data"><thead><tr><th>Found</th><th>Where</th><th className="!text-right">Size</th></tr></thead><tbody>{data.items.slice(0, 50).map((i) => <tr key={i.path}><td>{i.what}</td><td className="font-mono text-[12px]">{i.path}</td><td className="num text-right">{fmtBytes(i.bytes)}</td></tr>)}</tbody></table>
+        {movable.length > 0 && <div className="mt-3 flex items-center gap-3"><Button size="sm" onClick={() => { setErr(null); api<{ moved: number; bytes: number }>("/api/admin/storage/clean", { method: "POST" }).then((r) => { setMsg(`${r.moved} item(s), ${fmtBytes(r.bytes)}, moved to the trash folder.`); reload(); }).catch(setErr); }}>Move {movable.length} to the trash folder</Button><span className="caption">They stay there for {data.keep_days} days.</span></div>}</>)}
+      {msg && <p role="status" className="mt-2 text-[13px] text-ok">{msg}</p>}
+    </Section>
+  );
+}
+
 export default function SystemHealth() {
   const { state } = useAuth();
   const admin = !state?.auth_enabled || state.user?.role === "admin";
   const { data: s, error } = usePoll<Sys>("/api/system/status", () => true, 10000);
+  const health = usePoll<Health>(admin ? "/api/admin/health" : null, () => true, 15000);
   const jobs = usePoll<Page<BgJob>>("/api/jobs?limit=30", () => true, 5000);
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState<ApiError | null>(null);
@@ -29,6 +87,8 @@ export default function SystemHealth() {
   return (
     <div className="space-y-4">
       <PageHeader title="System health" description={`GeoPulse ${s.version}, running for ${up}. Every value is measured now and refreshes by itself.`} />
+      <ErrorPanel error={health.error} compact />
+      {health.data && <ForAdmin h={health.data} />}
       <div className="grid gap-4 xl:grid-cols-2">
         <Section title="Parts"><Facts cols={1} rows={[
           { label: "Database", value: ok(s.database.ok, "Healthy", "Damaged"), hint: `schema ${s.database.schema_version}, ${fmtInt(s.database.events)} events, checked in ${s.database.check_ms} ms` },
@@ -38,7 +98,7 @@ export default function SystemHealth() {
           { label: "Change network", value: ok(s.cnn_weights.length > 0, `${s.cnn_weights.length} networks installed`, "Not installed") },
           { label: "Disk", value: `${fmt(s.disk.free_gb, 0)} GB free (${fmt(s.disk.used_pct, 0)} % used)` },
         ]} /></Section>
-        <Section title="Load"><Facts cols={1} rows={[
+        <Section title="This server since its start"><Facts cols={1} rows={[
           { label: "Requests since start", value: fmtInt(s.requests.total), hint: `${s.requests.server_errors} server errors` },
           { label: "Response time, median and 95 %", value: `${fmt(s.requests.median_ms, 0)} and ${fmt(s.requests.p95_ms, 0)} ms` },
           { label: "Jobs waiting and running", value: `${s.jobs.queued || 0} and ${s.jobs.running || 0}` },

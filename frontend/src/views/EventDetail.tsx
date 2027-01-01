@@ -17,6 +17,7 @@ import { useApi } from "@/lib/hooks";
 import type { Bbox, ChangeEvent, EventSummary, Meta, Page } from "@/lib/types";
 
 const HELP_LINK = "GeoPulse links a new detection to a stored change when it lies close enough and is of a fitting kind. The sentence says what decided it.";
+const STAYS: Record<string, string> = { yearly: "Normal yearly cycle", lasting: "Yes, it lasted", returned: "No, it went back", new: "Too new to say", unclear: "Unclear" };
 const DET_COLOURS = ["#0e6178", "#a35f00", "#6b3fa0", "#2f7d4f", "#b42318", "#3d4a5a"];
 
 export default function EventDetail({ advanced = false }: { advanced?: boolean }) {
@@ -63,6 +64,8 @@ function Detail({ ev, meta, advanced, onUpdate, reload }: { ev: ChangeEvent; met
             { label: "Signal", value: ev.category_label, term: ev.index },
             { label: "Affected area", value: `${fmt(ev.affected_area_ha, 2)} ha`, term: "affected_area" },
             { label: "Change started between", value: ow ? `${fmtDate(ow.after)} and ${fmtDate(ow.before)}` : "—", term: "onset_window" },
+            { label: "Did it stay?", value: ev.persistence ? STAYS[ev.persistence.kind] : "not checked", hint: ev.persistence?.text || "Read 5 years of images under Forecast to find out" },
+            ...(ev.growth && ev.growth.steps.length > 1 ? [{ label: "Course", value: ev.growth.pattern === "growing" ? "It grew" : "It stayed on the same ground", hint: `${fmt(ev.growth.steps[0].total_ha, 2)} ha on ${fmtDate(ev.growth.steps[0].date)}, ${fmt(ev.growth.steps[ev.growth.steps.length - 1].total_ha, 2)} ha on ${fmtDate(ev.growth.steps[ev.growth.steps.length - 1].date)}` }] : []),
             { label: "Supporting detections / image dates", value: `${ev.confidence.supporting_detections} / ${ev.confidence.supporting_observation_dates}`, term: "detection" },
             { label: "Evidence score (heuristic, not a probability)", value: fmt(ev.confidence.evidence_score ?? null, 2), term: "evidence_score" },
             { label: "Uncertainty flags", value: ev.uncertainty.flags.length ? ev.uncertainty.flags.map(humanize).join(", ") : "none", term: "uncertainty_flags" },
@@ -180,7 +183,7 @@ export function EventForecast({ ev, reload }: { ev: ChangeEvent; reload: () => v
   const [job, setJob] = useState<string | null>(null);
   const [err, setErr] = useState<ApiError | null>(null);
   const more = <>
-    {canEdit && !job && <div className="mt-3"><Button size="sm" onClick={() => { setErr(null); api<{ job_id: string }>(`/api/events/${ev.event_id}/forecast`, { method: "POST" }).then((j) => setJob(j.job_id)).catch(setErr); }}>{f.status === "ok" ? "Update from monthly images" : "Read 4 years of monthly images"}</Button></div>}
+    {canEdit && !job && <div className="mt-3"><Button size="sm" onClick={() => { setErr(null); api<{ job_id: string }>(`/api/events/${ev.event_id}/forecast`, { method: "POST" }).then((j) => setJob(j.job_id)).catch(setErr); }}>{f.status === "ok" ? "Update from new images" : "Read 5 years of images"}</Button></div>}
     {job && <div className="mt-3"><JobProgress id={job} onDone={(j) => { if (j.status === "succeeded") { setJob(null); reload(); } }} /></div>}
     <ErrorPanel error={err} compact />
   </>;
