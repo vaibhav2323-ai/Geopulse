@@ -53,7 +53,7 @@ def _submit(kind: str, prefix: str, params: dict, user: dict, job_id: str | None
 
 
 def job_out(j: dict) -> dict:
-    return {k: j[k] for k in ("job_id", "kind", "status", "progress", "message", "error", "created_at", "updated_at", "finished_at", "created_by", "parent_id", "attempts", "priority")} | {"next_try_at": j["not_before"], "name": j["params"].get("roi_name") or j["params"].get("question")}
+    return {k: j[k] for k in ("job_id", "kind", "status", "progress", "message", "error", "created_at", "updated_at", "finished_at", "created_by", "parent_id", "attempts", "priority")} | {"error": auth.shown_error(j["error"]), "next_try_at": j["not_before"], "name": j["params"].get("roi_name") or j["params"].get("question")}
 
 
 def _job(job_id: str, kind: str | None = None) -> dict:

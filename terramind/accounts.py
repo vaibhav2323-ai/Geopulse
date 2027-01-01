@@ -47,12 +47,19 @@ def verify_password(password: str, stored: str) -> bool:
 _DUMMY = None
 
 
+# Words that lists of stolen passwords begin with, compared after common replacements (0 for o, 1 for l, 3 for e, 4 for a, 5 for s, 7 for t) and without signs.
+_GUESSED = {"password", "passwort", "administrator", "welcome", "letmein", "iloveyou", "qwertyuiop", "changeme", "geopulse", "football", "baseball", "sunshine", "princess", "superman", "trustnol", "masterkey", "secret", "default"}
+
+
 def check_new_password(password: str, username: str = "") -> None:
     if len(password) < 10:
         raise AccountError("The password needs at least 10 characters.")
     if username and username.lower() in password.lower():
         raise AccountError("The password must not contain the user name.")
-    if len(set(password)) < 5:
+    plain = re.sub(r"[^a-z]", "", password.lower().translate(str.maketrans("013457@$", "oleastas")))
+    letters = re.sub(r"[^a-z]", "", re.sub(r"[^a-z]+$", "", password.lower()).translate(str.maketrans("013457@$", "oleastas")))      # without the numbers and signs at the end
+    runs = ("abcdefghijklmnopqrstuvwxyz", "qwertyuiopasdfghjklzxcvbnm")
+    if len(set(password)) < 5 or password.isdigit() or any(plain in r * 2 or plain in r[::-1] * 2 for r in runs) or letters in _GUESSED:
         raise AccountError("The password is too simple.")
 
 

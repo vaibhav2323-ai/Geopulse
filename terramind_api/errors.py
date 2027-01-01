@@ -23,7 +23,7 @@ FRIENDLY = {
     "provider_unreachable": ("The satellite data service could not be reached.",
                              "Check the backend's internet connection and try again. Planetary Computer and Copernicus are free services that are occasionally unavailable."),
     "processing_failed": ("The analysis stopped because of an unexpected processing error.",
-                          "Open Advanced Workspace › Diagnostics for the technical details."),
+                          "Try it again. If it happens again, tell the administrator the time or the reference number."),
     "unsupported_provider": ("This data source is not supported for this action.", "Choose Sentinel-2 or Landsat."),
     "conflict": ("This action is not allowed in the event's current state.", "See the allowed next states in the event panel."),
     "landcover_unavailable": ("The land-cover maps needed for this comparison are not available for this area or period.",

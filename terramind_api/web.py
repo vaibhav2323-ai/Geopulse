@@ -1,14 +1,19 @@
 """What every request passes through: version alias, compression, request limits."""
 from __future__ import annotations
 
+import base64
 from collections import OrderedDict, deque
+from functools import lru_cache
+import hashlib
 import os
+from pathlib import Path
 import random
 import re
 import threading
 import time
 
 from starlette.middleware.gzip import GZipMiddleware
+from starlette.staticfiles import StaticFiles
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from terramind import event_store
@@ -117,3 +122,32 @@ def too_many(request, user: dict | None) -> float:
             return SHARED.wait(("heavy", who), n(40), 60)
         return SHARED.wait(("write", who), n(240), 60)
     return LIMITER.wait(("read", who), n(3000 if user else 120), 60)
+
+
+# ---------------------------------------------------------------- what a page may load and run
+
+_SCRIPT = re.compile(rb"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", re.S)
+# Scripts only from this server, and inline ones only when they are exactly those of the built page. Pictures and data also come from map services.
+PAGE_POLICY = ("default-src 'self'; script-src 'self' {scripts}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; worker-src 'self' blob:; child-src 'self' blob:; "
+               "connect-src 'self' https: http://localhost:* http://127.0.0.1:*; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'")
+# Reports are documents: they hold their pictures themselves, and nothing in them may run.
+REPORT_POLICY = "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; sandbox allow-popups allow-modals allow-same-origin"
+
+
+@lru_cache(maxsize=512)
+def _policy(path: str, changed: int) -> str:
+    found = {base64.b64encode(hashlib.sha256(x).digest()).decode() for x in _SCRIPT.findall(Path(path).read_bytes())}
+    return PAGE_POLICY.format(scripts=" ".join(f"'sha256-{h}'" for h in sorted(found)))
+
+
+class Pages(StaticFiles):
+    """The built website, every page with the list of scripts that may run in it."""
+
+    async def get_response(self, path, scope):
+        r = await super().get_response(path, scope)
+        f = getattr(r, "path", None)
+        if f and str(f).endswith(".html"):
+            r.headers["Content-Security-Policy"] = _policy(str(f), Path(f).stat().st_mtime_ns)
+        elif "/_next/static/" in "/" + path and r.status_code == 200:
+            r.headers["Cache-Control"] = "public, max-age=31536000, immutable"      # these names change with their content
+        return r

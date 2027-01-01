@@ -1,0 +1,195 @@
+{
+ "chosen": "flips and dates",
+ "methods": {
+  "now": {
+   "precision": 0.284,
+   "recall": 0.329,
+   "f1": 0.305,
+   "difference_95": [
+    0.0,
+    0.0
+   ],
+   "better_places": 0,
+   "by_season_gap": {
+    "0-1 months": 0.301,
+    "2-6 months": 0.315
+   },
+   "seconds_per_place": 1.28,
+   "buildings_found": {
+    "0-150 m2": [
+     384,
+     2953,
+     0.13
+    ],
+    "150-400 m2": [
+     1117,
+     3511,
+     0.318
+    ],
+    "400-more m2": [
+     476,
+     940,
+     0.506
+    ]
+   },
+   "patches": 1297,
+   "patches_on_new_building": 0.54
+  },
+  "flips": {
+   "precision": 0.283,
+   "recall": 0.331,
+   "f1": 0.305,
+   "difference_95": [
+    -0.002,
+    0.003
+   ],
+   "better_places": 9,
+   "by_season_gap": {
+    "0-1 months": 0.3,
+    "2-6 months": 0.318
+   },
+   "seconds_per_place": 4.99
+  },
+  "dates": {
+   "precision": 0.294,
+   "recall": 0.316,
+   "f1": 0.305,
+   "difference_95": [
+    -0.011,
+    0.017
+   ],
+   "better_places": 6,
+   "by_season_gap": {
+    "0-1 months": 0.3,
+    "2-6 months": 0.318
+   },
+   "seconds_per_place": 4.96
+  },
+  "flips and dates": {
+   "precision": 0.274,
+   "recall": 0.336,
+   "f1": 0.302,
+   "difference_95": [
+    -0.012,
+    0.013
+   ],
+   "better_places": 5,
+   "by_season_gap": {
+    "0-1 months": 0.296,
+    "2-6 months": 0.32
+   },
+   "seconds_per_place": 19.9,
+   "buildings_found": {
+    "0-150 m2": [
+     374,
+     2953,
+     0.127
+    ],
+    "150-400 m2": [
+     1071,
+     3511,
+     0.305
+    ],
+    "400-more m2": [
+     482,
+     940,
+     0.513
+    ]
+   },
+   "patches": 1273,
+   "patches_on_new_building": 0.511
+  },
+  "shift": {
+   "precision": 0.287,
+   "recall": 0.329,
+   "f1": 0.306,
+   "difference_95": [
+    -0.001,
+    0.003
+   ],
+   "better_places": 6,
+   "by_season_gap": {
+    "0-1 months": 0.303,
+    "2-6 months": 0.315
+   },
+   "seconds_per_place": 6.24
+  },
+  "lasting": {
+   "precision": 0.252,
+   "recall": 0.326,
+   "f1": 0.285,
+   "difference_95": [
+    -0.038,
+    -0.001
+   ],
+   "better_places": 3,
+   "by_season_gap": {
+    "0-1 months": 0.285,
+    "2-6 months": 0.282
+   },
+   "seconds_per_place": 2.49
+  },
+  "pixel trees": {
+   "precision": 0.216,
+   "recall": 0.231,
+   "f1": 0.223,
+   "difference_95": [
+    -0.158,
+    -0.039
+   ],
+   "better_places": 1,
+   "by_season_gap": {
+    "0-1 months": 0.21,
+    "2-6 months": 0.249
+   },
+   "seconds_per_place": 2.1
+  },
+  "pixel trees, months": {
+   "precision": 0.142,
+   "recall": 0.213,
+   "f1": 0.17,
+   "difference_95": [
+    -0.216,
+    -0.069
+   ],
+   "better_places": 1,
+   "by_season_gap": {
+    "0-1 months": 0.198,
+    "2-6 months": 0.127
+   },
+   "seconds_per_place": 2.5
+  },
+  "index": {
+   "precision": 0.018,
+   "recall": 0.115,
+   "f1": 0.031,
+   "difference_95": [
+    -0.357,
+    -0.19
+   ],
+   "better_places": 1,
+   "by_season_gap": {
+    "0-1 months": 0.043,
+    "2-6 months": 0.019
+   },
+   "seconds_per_place": 0.0
+  }
+ },
+ "places_by_gap": [
+  1,
+  2,
+  1,
+  3,
+  0,
+  3,
+  3,
+  3,
+  5,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1
+ ]
+}

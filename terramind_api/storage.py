@@ -30,7 +30,7 @@ from terramind.config import get_settings
 from terramind.models import Observation
 from terramind.raster_analysis import Grid
 
-_SAFE = re.compile(r"^[A-Za-z0-9_.\-]+$")
+_SAFE = re.compile(r"[A-Za-z0-9_.\-]{1,200}\Z")
 
 
 def base_dir() -> Path:
@@ -48,9 +48,13 @@ def data_dir() -> Path:
     return d
 
 
+class BadName(ValueError):
+    """An id or file name that this program never gives out."""
+
+
 def safe_name(name: str) -> str:
     if not _SAFE.match(name or "") or ".." in name:
-        raise ValueError("Invalid identifier.")
+        raise BadName("Invalid identifier.")
     return name
 
 

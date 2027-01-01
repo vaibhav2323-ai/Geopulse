@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from concurrent.futures import ProcessPoolExecutor
 from datetime import date
+import multiprocessing
 import json
 import os
 from pathlib import Path
@@ -146,7 +147,7 @@ if __name__ == "__main__":
     what = sys.argv[1]
     if not MODEL.exists():
         train()
-    pool = ProcessPoolExecutor(4)
+    pool = ProcessPoolExecutor(4, mp_context=multiprocessing.get_context("spawn"))      # a forked copy of a process that used OpenMP hangs
     if what == "choose":
         names = sorted(k for k, v in SP["split"].items() if v == "val")
         rows = list(pool.map(area, [(n, None, {}) for n in names]))

@@ -26,7 +26,6 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
-from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from terramind import EVENT_SCHEMA_VERSION, __version__, accounts, event_engine, event_store, memo, projects
@@ -110,17 +109,22 @@ async def request_log_and_pna(request: Request, call_next):
         pid = project["project_id"] if project and project["private"] else None
         if pid:
             await run_in_threadpool(projects.prepare, pid)
+        role = auth.ROLE.set((request.state.user or {}).get("role") or "")
         active = event_store.PROJECT.set(pid)       # every query and file path of this request now belongs to this project
         try:
             response = await call_next(request)
         finally:
             event_store.PROJECT.reset(active)
+            auth.ROLE.reset(role)
     if request.url.path.startswith("/api"):
         response.headers.setdefault("Cache-Control", "private, no-store")
         response.headers["X-API-Version"] = web.API_VERSION
+        if response.headers.get("content-type", "").startswith("text/html") and request.url.path != "/api/docs":
+            response.headers["Content-Security-Policy"] = web.REPORT_POLICY
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), payment=(), usb=(), geolocation=(self)")
     if request.headers.get("access-control-request-private-network"):
         response.headers["Access-Control-Allow-Private-Network"] = "true"
     response.headers["X-Request-ID"] = rid
@@ -153,6 +157,11 @@ async def validation_error(request: Request, exc: RequestValidationError):
     return JSONResponse(error_body("invalid_input", problems, message=f"Some settings are not valid: {problems}"), status_code=422)
 
 
+@app.exception_handler(storage.BadName)
+async def bad_name(request: Request, exc: storage.BadName):
+    return JSONResponse(error_body("not_found", str(exc)), status_code=404)
+
+
 @app.exception_handler(Exception)
 async def unhandled(request: Request, exc: Exception):
     code = classify_exception(exc)
@@ -162,7 +171,11 @@ async def unhandled(request: Request, exc: Exception):
     except Exception:
         log.exception("The error could not be recorded")
     status = 400 if code == "invalid_input" else 502 if code in ("provider_unreachable", "authentication") else 500
-    return JSONResponse(error_body(code, f"{type(exc).__name__}: {exc}"), status_code=status)
+    user = getattr(request.state, "user", None) or {}
+    # Paths, table names and addresses of other services are for the administrator only. Everybody else gets a number to name.
+    detail = f"{type(exc).__name__}: {exc}" if user.get("role") == "admin" else f"Reference {getattr(request.state, 'rid', '')}"
+    # This answer does not pass the middleware above, so it carries the common headers itself.
+    return JSONResponse(error_body(code, detail), status_code=status, headers={"X-Request-ID": getattr(request.state, "rid", ""), "X-Content-Type-Options": "nosniff", "X-Frame-Options": "SAMEORIGIN", "Cache-Control": "private, no-store"})
 
 
 def _geometry(body: schemas.GeometryIn) -> dict:
@@ -343,7 +356,7 @@ def _job_out(j: dict) -> dict:
     rd = storage.run_dir(j["job_id"])
     return {"investigation_id": j["job_id"], "status": j["status"], "progress": j["progress"], "message": j["message"],
             "run_id": j["run_id"], "roi_id": j["roi_id"], "roi_name": j["params"].get("roi_name"),
-            "created_at": j["created_at"], "updated_at": j["updated_at"], "finished_at": j["finished_at"], "error": j["error"], "attempts": j["attempts"], "next_try_at": j["not_before"],
+            "created_at": j["created_at"], "updated_at": j["updated_at"], "finished_at": j["finished_at"], "error": auth.shown_error(j["error"]), "attempts": j["attempts"], "next_try_at": j["not_before"],
             "params": {k: v for k, v in j["params"].items() if k != "geometry"},
             "results_available": (rd / "manifest.json").exists()}
 
@@ -800,4 +813,4 @@ def unknown_address(rest: str, request: Request):
 
 _FRONTEND = Path(os.environ.get("TERRAMIND_FRONTEND_DIR") or PROJECT_ROOT / "frontend" / "out")
 if _FRONTEND.is_dir() and os.environ.get("TERRAMIND_SERVE_FRONTEND", "1") != "0":
-    app.mount("/", StaticFiles(directory=_FRONTEND, html=True), name="frontend")
+    app.mount("/", web.Pages(directory=_FRONTEND, html=True), name="frontend")

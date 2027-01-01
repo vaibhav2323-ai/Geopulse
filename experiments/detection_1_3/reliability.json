@@ -1,0 +1,88 @@
+{
+ "score_limits": [
+  0.45,
+  0.6
+ ],
+ "val": {
+  "low": {
+   "patches": 185,
+   "touch": 0.249,
+   "within_10_m": 0.314,
+   "touch_95": [
+    0.16,
+    0.37
+   ]
+  },
+  "middle": {
+   "patches": 534,
+   "touch": 0.474,
+   "within_10_m": 0.519,
+   "touch_95": [
+    0.36,
+    0.58
+   ]
+  },
+  "high": {
+   "patches": 733,
+   "touch": 0.686,
+   "within_10_m": 0.719,
+   "touch_95": [
+    0.59,
+    0.77
+   ]
+  },
+  "4 to 8 cells": {
+   "patches": 663,
+   "touch": 0.419
+  },
+  "8 to 20 cells": {
+   "patches": 492,
+   "touch": 0.608
+  },
+  "20 to 1e+09 cells": {
+   "patches": 297,
+   "touch": 0.758
+  }
+ },
+ "test": {
+  "low": {
+   "patches": 302,
+   "touch": 0.185,
+   "within_10_m": 0.235,
+   "touch_95": [
+    0.13,
+    0.27
+   ]
+  },
+  "middle": {
+   "patches": 912,
+   "touch": 0.354,
+   "within_10_m": 0.399,
+   "touch_95": [
+    0.24,
+    0.47
+   ]
+  },
+  "high": {
+   "patches": 1620,
+   "touch": 0.643,
+   "within_10_m": 0.675,
+   "touch_95": [
+    0.47,
+    0.74
+   ]
+  },
+  "4 to 8 cells": {
+   "patches": 1481,
+   "touch": 0.432
+  },
+  "8 to 20 cells": {
+   "patches": 835,
+   "touch": 0.544
+  },
+  "20 to 1e+09 cells": {
+   "patches": 518,
+   "touch": 0.631
+  }
+ }
+}

@@ -6,6 +6,7 @@ else it does not exist. Both are checked here for every request, whatever the we
 GEOPULSE_AUTH=off removes sign-in; use that only on a computer nobody else can reach."""
 from __future__ import annotations
 
+from contextvars import ContextVar
 import os
 from urllib.parse import urlparse
 
@@ -24,6 +25,17 @@ OPEN = {"/api/health", "/api/auth/login", "/api/auth/state", "/api/auth/setup", 
 READ_POSTS = ("/api/geometry/validate", "/api/observations/search", "/api/ask", "/api/context/", "/api/notifications/read", "/api/auth/", "/api/projects", "/api/tools/", "/api/large-areas/plan", "/api/events/find", "/api/assistant/")
 ADMIN_ONLY = ("/api/admin/",)
 LOCAL_USER = {"user_id": "local", "username": "local", "role": "admin", "email": None, "disabled": False, "shared_access": True}
+
+
+# The role behind the request that is being answered. Jobs and other code without a request count as the administrator.
+ROLE: ContextVar[str] = ContextVar("geopulse_role", default="admin")
+
+
+def shown_error(error: dict | None) -> dict | None:
+    """The error of a job as the person asking may see it: internals of an unexpected fault are for administrators."""
+    if not error or ROLE.get() == "admin" or error.get("code") not in ("processing_failed", "authentication"):
+        return error
+    return error | {"detail": None}
 
 
 def enabled() -> bool:

@@ -1,0 +1,47 @@
+{
+ "now": {
+  "threshold": 0.32,
+  "f1": 0.3475,
+  "seconds_per_place": 1.26
+ },
+ "flips": {
+  "threshold": 0.32,
+  "f1": 0.3512,
+  "seconds_per_place": 4.82
+ },
+ "dates": {
+  "threshold": 0.34,
+  "f1": 0.3599,
+  "seconds_per_place": 4.76
+ },
+ "flips and dates": {
+  "threshold": 0.29,
+  "f1": 0.3612,
+  "seconds_per_place": 19.34
+ },
+ "shift": {
+  "threshold": 0.34,
+  "f1": 0.3484,
+  "seconds_per_place": 6.15
+ },
+ "lasting": {
+  "threshold": 0.13,
+  "f1": 0.3411,
+  "seconds_per_place": 2.47
+ },
+ "pixel trees": {
+  "threshold": 0.92,
+  "f1": 0.2348,
+  "seconds_per_place": 2.15
+ },
+ "pixel trees, months": {
+  "threshold": 0.92,
+  "f1": 0.2711,
+  "seconds_per_place": 2.52
+ },
+ "index": {
+  "threshold": 0.37,
+  "f1": 0.0717,
+  "seconds_per_place": 0.0
+ }
+}
