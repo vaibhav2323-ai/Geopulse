@@ -201,8 +201,8 @@ def test_a_long_ai_job_does_not_hold_up_an_analysis(temp_db, monkeypatch):
     from terramind import event_store
     from terramind_api import jobs
 
-    let_go, done = threading.Event(), threading.Event()
-    monkeypatch.setitem(jobs.HANDLERS, "agent", lambda *a: let_go.wait(20) and None)
+    let_go, done, started = threading.Event(), threading.Event(), threading.Event()
+    monkeypatch.setitem(jobs.HANDLERS, "agent", lambda *a: started.set() or let_go.wait(20) and None)
     monkeypatch.setitem(jobs.HANDLERS, "prediction", lambda *a: done.set())
     r = jobs.JobRunner(workers=1)
     for i in range(2):
@@ -211,6 +211,7 @@ def test_a_long_ai_job_does_not_hold_up_an_analysis(temp_db, monkeypatch):
     r.start()
     try:
         assert done.wait(10), "the forecast waited for the language model"
+        assert started.wait(10)
         assert sorted(event_store.get_job(f"AGNT-{i}")["status"] for i in range(2)) == ["queued", "running"]
         let_go.set()
         t = time.time()
