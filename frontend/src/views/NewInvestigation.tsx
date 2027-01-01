@@ -305,8 +305,8 @@ function Wizard({ meta, advanced }: { meta: Meta; advanced: boolean }) {
       <ol className="mb-4 flex flex-wrap gap-1" aria-label="Steps">
         {STEPS.map((s, i) => (
           <li key={s}>
-            <button onClick={() => (i <= step || (i === step + 1 && canNext) ? go(i) : null)} aria-current={i === step ? "step" : undefined}
-              className={`flex items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-[13px] ${i === step ? "bg-white font-semibold text-ink ring-1 ring-line-strong" : i < step ? "text-accent hover:bg-white" : "text-muted"}`}>
+            <button disabled={!(i <= step || (i === step + 1 && canNext))} onClick={() => go(i)} aria-current={i === step ? "step" : undefined}
+              className={`flex items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-[13px] ${i === step ? "bg-white font-semibold text-ink ring-1 ring-line-strong" : i < step ? "text-accent hover:bg-white" : "text-muted disabled:cursor-default"}`}>
               <span className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px] ${i < step ? "bg-accent text-white" : i === step ? "border border-accent text-accent" : "border border-line-strong"}`}>{i < step ? "✓" : i + 1}</span>
               {s}
             </button>

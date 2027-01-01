@@ -1,56 +1,99 @@
 "use client";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
-import { EventTable } from "./Investigation";
-import { Button, Empty, ErrorPanel, Explain, LinkButton, Loading, PageHeader, Section } from "@/components/ui";
+import { useEffect, useState } from "react";
+import { Button, Empty, ErrorPanel, Explain, Info, LinkButton, Loading, PageHeader, Section, Status } from "@/components/ui";
 import { apiUrl } from "@/lib/api";
-import { humanize } from "@/lib/format";
+import { FAMILIES, familyColor, familyOf } from "@/lib/explore";
+import { fmt, fmtDate, fmtInt, humanize } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
 import type { EventSummary, Meta, Page } from "@/lib/types";
 
+const KEYS = ["q", "region", "category", "family", "review", "state", "start", "end", "min_area", "sort", "roi"] as const;
+type Choice = Record<(typeof KEYS)[number], string>;
+const SORTS = [["newest", "Newest first"], ["oldest", "Oldest first"], ["largest", "Largest first"], ["priority", "Highest priority first"], ["evidence", "Strongest evidence first"], ["updated", "Last edited first"]];
+const PLAIN_COUNT = (n: number) => `${fmtInt(n)} change${n === 1 ? "" : "s"}`;
+
+/** The stored changes as a table. The choice stands in the address, so that a link or the back button brings back the same list. */
 export default function Events({ advanced = false }: { advanced?: boolean }) {
   const router = useRouter();
+  const params = useSearchParams();
+  const c = Object.fromEntries(KEYS.map((k) => [k, params.get(k) || ""])) as Choice;
+  const page = Math.max(1, Number(params.get("page")) || 1);
+  const here = advanced ? "/advanced/events/" : "/events/";
+  const go = (next: Partial<Choice>, p = 1) => {
+    const q = new URLSearchParams(Object.entries({ ...c, ...next }).filter(([, v]) => v));
+    if (p > 1) q.set("page", String(p));
+    router.replace(`${here}${q.size ? `?${q}` : ""}`, { scroll: false });
+  };
   const meta = useApi<Meta>("/api/meta");
-  const roi = useSearchParams().get("roi") || "";
-  const [state, setState] = useState("");
-  const [review, setReview] = useState("");
-  const [category, setCategory] = useState("");
-  const [page, setPage] = useState(1);
-  const qs = new URLSearchParams({ page: String(page), page_size: "25", ...(state && { state }), ...(review && { review_status: review }), ...(category && { category }), ...(roi && { roi_id: roi }) });
-  const { data, error, loading, reload } = useApi<Page<EventSummary>>(`/api/events?${qs}`);
+  const places = useApi<{ areas: { name: string; events: number }[] }>("/api/overview");
+  const filter = new URLSearchParams(Object.entries({ q: c.q, region: c.region, category: c.category, family: c.family, review_status: c.review, state: c.state, start: c.start, end: c.end, min_area: c.min_area, roi_id: c.roi }).filter(([, v]) => v));
+  const { data, error, loading, reload } = useApi<Page<EventSummary> & { area_ha: number }>(`/api/events?${filter}${filter.size ? "&" : ""}sort=${c.sort || "newest"}&page=${page}&page_size=25`);
+  const [q, setQ] = useState(c.q);
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    if (q.trim() === c.q) return;
+    const t = setTimeout(() => go({ q: q.trim() }), 300);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q]);
+  const narrowed = filter.size > 0;
+  const detail = (id: string) => (advanced ? `/advanced/event/?id=${id}` : `/event/?id=${id}`);
+  const download = (kind: string) => apiUrl(`/api/events/export/${kind}${narrowed ? `?${filter}` : ""}`);
+  const pages = data ? Math.max(1, Math.ceil(data.total / data.page_size)) : 1;
+  const families = c.family ? c.family.split(",") : [];
+  const flip = (k: string) => go({ family: (families.includes(k) ? families.filter((x) => x !== k) : [...families, k]).join(","), category: "" });
   return (
     <div>
-      <PageHeader
-        kicker={advanced ? "Advanced Workspace" : undefined}
-        title={advanced ? "Event management" : "Change events"}
-        description="The persistent register of detected changes across all investigations. Open an event to see its history, evidence and review status."
-        actions={<><LinkButton size="sm" href={apiUrl("/api/events/export/geojson")}>Export GeoJSON</LinkButton>{advanced && <LinkButton size="sm" href={apiUrl("/api/events/export/json")}>Export JSON with history</LinkButton>}</>}
-      />
-      <div className="mb-3 flex flex-wrap items-end gap-3">
-        <label className="text-[13px]"><span className="label block">Lifecycle</span>
-          <select className="input !w-44" value={state} onChange={(e) => { setState(e.target.value); setPage(1); }}><option value="">All</option>{meta.data?.lifecycle_states.map((s) => <option key={s} value={s}>{humanize(s)}</option>)}</select></label>
-        <label className="text-[13px]"><span className="label block">Review</span>
-          <select className="input !w-44" value={review} onChange={(e) => { setReview(e.target.value); setPage(1); }}><option value="">All</option>{meta.data?.review_statuses.map((s) => <option key={s} value={s}>{humanize(s)}</option>)}</select></label>
-        <label className="text-[13px]"><span className="label block">Signal</span>
-          <select className="input !w-72" value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }}><option value="">All</option>{meta.data && Object.entries(meta.data.signal_labels).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+      <PageHeader kicker={advanced ? "Advanced Workspace" : undefined} title={advanced ? "Event management" : "Changes"}
+        description="Every change that was found, in one list. Open one to see its pictures, history and evidence."
+        actions={<div className="flex flex-wrap items-center gap-2"><span className="caption">Download this list:</span><LinkButton size="sm" href={download("csv")}>Table (CSV)</LinkButton><LinkButton size="sm" href={download("geojson")}>Map data (GeoJSON)</LinkButton>{advanced && <LinkButton size="sm" href={download("json")}>JSON with history</LinkButton>}</div>} />
+
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <input type="search" className="input !w-full sm:!w-72" aria-label="Search the changes" placeholder="Search by number, area or kind" value={q} maxLength={100} onChange={(e) => setQ(e.target.value)} />
+        {FAMILIES.map((f) => <button key={f.key} aria-pressed={families.includes(f.key)} onClick={() => flip(f.key)} className={`inline-flex items-center gap-1.5 rounded-full border bg-white px-3 py-1 text-[13px] ${families.includes(f.key) ? "border-ink font-semibold" : "border-line-strong text-ink-2 hover:border-ink"}`}><span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: f.color }} />{f.label}</button>)}
+        {(narrowed || q) && <button className="text-[13px] text-accent" onClick={() => { setQ(""); router.replace(here, { scroll: false }); }}>Clear all filters</button>}
       </div>
-      {roi && <p className="caption mb-2">Showing events of saved area <code>{roi}</code>. <a href={advanced ? "/advanced/events/" : "/events/"}>Show all areas</a></p>}
+      <button className="mb-3 text-[13px] text-accent md:hidden" aria-expanded={more} onClick={() => setMore(!more)}>{more ? "Hide filters and order" : "More filters and order"}</button>
+      <div className={`mb-4 grid-cols-2 gap-3 ${more ? "grid" : "hidden md:grid"} md:grid-cols-4 xl:grid-cols-7`}>
+        <Pick label="Area" value={c.region} onChange={(region) => go({ region, roi: "" })} options={(places.data?.areas || []).map((a) => [a.name, a.name])} all="All areas" />
+        <Pick label="Kind of change" value={c.category} onChange={(category) => go({ category, family: "" })} options={Object.entries(meta.data?.signal_labels || {})} all="All kinds" />
+        <Pick label="Review" value={c.review} onChange={(review) => go({ review })} options={(meta.data?.review_statuses || []).map((s) => [s, humanize(s)])} all="Any" />
+        {advanced && <Pick label="Lifecycle" value={c.state} onChange={(state) => go({ state })} options={(meta.data?.lifecycle_states || []).map((s) => [s, humanize(s)])} all="Any" />}
+        <label className="block"><span className="label block">Seen from</span><input type="date" className="input" value={c.start} max={c.end || undefined} onChange={(e) => go({ start: e.target.value })} /></label>
+        <label className="block"><span className="label block">Seen until</span><input type="date" className="input" value={c.end} min={c.start || undefined} onChange={(e) => go({ end: e.target.value })} /></label>
+        <label className="block"><span className="label block">At least (ha)</span><input type="number" min={0} step={0.5} className="input" value={c.min_area} onChange={(e) => go({ min_area: e.target.value })} /></label>
+        <label className="block"><span className="label block">Order</span><select className="input" value={c.sort || "newest"} onChange={(e) => go({ sort: e.target.value })}>{SORTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
+      </div>
+      {c.roi && <p className="caption mb-2">Showing one saved area. <button className="text-accent" onClick={() => go({ roi: "" })}>Show all areas</button></p>}
+
       <ErrorPanel error={error} onRetry={reload} />
-      {loading && <Loading />}
-      {data && data.total === 0 && <Empty title={state || review || category ? "No events match these filters" : "The event register is empty"} action={!state && !review && !category ? <LinkButton href="/new/" variant="primary">Run an investigation</LinkButton> : undefined}>Events are created automatically when an analysis finds changed patches.</Empty>}
+      {!data && loading && <Loading />}
+      {data && data.total === 0 && <Empty title={narrowed ? "No change matches these filters" : "No change is stored yet"} action={narrowed ? undefined : <LinkButton href="/" variant="primary">Choose a place on the map</LinkButton>}>{narrowed ? "Remove a filter or widen the dates." : "Changes appear here as soon as an analysis finds some."}</Empty>}
       {data && data.total > 0 && (
-        <Section>
-          <EventTable events={data.items} onOpen={(id) => router.push(advanced ? `/advanced/event/?id=${id}` : `/event/?id=${id}`)} />
+        <Section title={`${PLAIN_COUNT(data.total)}, ${fmt(data.area_ha, 1)} ha added up`} className={loading ? "opacity-60" : ""}>
+          <div className="overflow-x-auto"><table className="data">
+            <thead><tr><th>Change</th><th>Area</th><th className="!text-right">Size (ha) <Info term="affected_area" /></th><th>First seen <Info term="first_observed" /></th><th>Last seen</th><th className="!text-right">Dates <Info text="On how many image dates the change was seen. More dates make it more certain." /></th><th>Review</th>{advanced && <th>Lifecycle</th>}</tr></thead>
+            <tbody>{data.items.map((e) => <tr key={e.event_id} className="clickable" onClick={() => router.push(detail(e.event_id))}>
+              <td className="min-w-[230px]"><span className="flex gap-2"><span aria-hidden className="mt-[6px] h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: familyColor(familyOf(e.change_category)) }} /><span><Link href={detail(e.event_id)} onClick={(x) => x.stopPropagation()} className="font-medium">{e.category_label?.replace(/ \(.*\)$/, "")}</Link><span className="caption num block">{e.event_id}</span></span></span></td>
+              <td>{e.roi_name}</td><td className="num text-right">{fmt(e.affected_area_ha, 2)}</td><td className="whitespace-nowrap">{fmtDate(e.first_observed_at)}</td><td className="whitespace-nowrap">{fmtDate(e.last_observed_at)}</td>
+              <td className="num text-right">{e.supporting_observation_dates}</td><td><Status value={e.review_status} label={humanize(e.review_status)} /></td>{advanced && <td><Status value={e.lifecycle_state} /></td>}
+            </tr>)}</tbody></table></div>
           <div className="mt-3 flex items-center gap-2 text-[13px]">
-            <Button size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>
-            <span className="text-muted">Page {page} of {Math.max(1, Math.ceil(data.total / data.page_size))} · {data.total} events</span>
-            <Button size="sm" disabled={page * data.page_size >= data.total} onClick={() => setPage(page + 1)}>Next</Button>
+            <Button size="sm" disabled={page <= 1} onClick={() => go({}, page - 1)}>Previous</Button>
+            <span className="text-muted">Page {fmtInt(page)} of {fmtInt(pages)}</span>
+            <Button size="sm" disabled={page >= pages} onClick={() => go({}, page + 1)}>Next</Button>
           </div>
           <Explain title="How to read this table">
-            <p><strong>Signal</strong> is the spectral change (e.g. vegetation-loss signal), not a verified land-use class. <strong>First / last observed</strong> are the later image dates of the earliest and latest detections. <strong>Dates</strong> is the number of distinct image dates that support the event; one date means single-pair support.</p>
+            <p>The kind names the signal in the satellite data, for example vegetation loss. It is not a checked land-use class. “First seen” and “last seen” are the dates of the later image of the first and the last comparison. A change seen on one date only rests on a single pair of images.</p>
           </Explain>
         </Section>
       )}
     </div>
   );
+}
+
+function Pick({ label, value, onChange, options, all }: { label: string; value: string; onChange: (v: string) => void; options: [string, string][] | string[][]; all: string }) {
+  return <label className="block"><span className="label block">{label}</span><select className="input" value={value} onChange={(e) => onChange(e.target.value)}><option value="">{all}</option>{options.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>;
 }

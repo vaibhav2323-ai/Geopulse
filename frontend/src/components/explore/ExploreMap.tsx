@@ -60,6 +60,7 @@ export default function ExploreMap(p: Props) {
   const [split, setSplit] = useState(50);
   const [tip, setTip] = useState<{ x: number; y: number; text: string } | null>(null);
   const [count, setCount] = useState(0);
+  const [noBase, setNoBase] = useState(false);      // the changes are still right without the background
   useEffect(() => { now.current = p; });
 
   const finish = () => {
@@ -123,6 +124,9 @@ export default function ExploreMap(p: Props) {
       tell();
     });
     m.on("moveend", tell);
+    const base = (e: { sourceId?: string }) => e.sourceId === "osm" || e.sourceId === "imagery";
+    m.on("error", (e) => { if (base(e as { sourceId?: string })) setNoBase(true); });
+    m.on("sourcedata", (e) => { if (base(e) && e.tile) setNoBase(false); });
     m.on("move", () => { top.current?.jumpTo({ center: m.getCenter(), zoom: m.getZoom() }); setTip(null); });
     const hover = (e: MapLayerMouseEvent) => {
       if (now.current.draw !== "none") return;
@@ -131,7 +135,7 @@ export default function ExploreMap(p: Props) {
       m.getCanvas().style.cursor = "pointer";
       const kind = FAMILIES.find((f) => f.key === q.family)?.label || "Change";
       const n = q.n ?? 1;
-      setTip({ x: e.point.x, y: e.point.y, text: n > 1 ? `${n} changes, mostly ${kind.toLowerCase()}. Click to zoom in.` : `${kind}${q.area ? `, ${Number(q.area).toFixed(1)} ha` : ""}${q.priority ? `, priority ${Math.round(q.priority)}` : ""}` });
+      setTip({ x: e.point.x, y: e.point.y, text: n > 1 ? `${n} changes, ${q.family === "mixed" ? "of several kinds" : `mostly ${kind.toLowerCase()}`}. Click to zoom in.` : `${kind}${q.area ? `, ${Number(q.area).toFixed(1)} ha` : ""}${q.priority ? `, priority ${Math.round(q.priority)}` : ""}` });
     };
     m.on("mousemove", "pins", (e) => {
       if (now.current.draw !== "none") return;
@@ -303,6 +307,7 @@ export default function ExploreMap(p: Props) {
           <div className="absolute left-1/2 top-1/2 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-line-strong bg-white text-[13px] text-ink" aria-hidden>⇄</div>
         </div>
       </>}
+      {noBase && <div role="status" className="pointer-events-none absolute bottom-[84px] left-3 z-10 rounded-[4px] bg-white/95 px-2 py-1 text-[12px] text-ink-2 max-md:hidden">The background map cannot be reached. Changes are shown without it.</div>}
       {tip && <div className="pointer-events-none absolute z-20 max-w-60 rounded-[4px] bg-ink px-2 py-1 text-[12px] text-white" style={{ left: tip.x + 12, top: tip.y + 12 }}>{tip.text}</div>}
       {p.draw !== "none" && <div className="absolute left-1/2 top-28 z-20 flex -translate-x-1/2 items-center gap-2 rounded-[4px] bg-ink px-3 py-1.5 text-[13px] text-white md:top-4">
         {p.draw === "rectangle" ? (count ? "Click the opposite corner" : "Click one corner of the area") : count < 3 ? "Click the corners of the area" : <><span>Click more corners, or</span><button className="rounded-[3px] bg-white px-2 py-0.5 text-ink" onClick={finish}>Finish</button></>}

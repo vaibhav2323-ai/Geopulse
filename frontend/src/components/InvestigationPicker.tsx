@@ -21,10 +21,10 @@ export function InvestigationPicker() {
   const { data } = useApi<Page<Job>>("/api/investigations?page_size=100");
   const done = data?.items.filter((j) => j.status === "succeeded") || [];
   return (
-    <label className="flex items-center gap-2 text-[13px]">
+    <label className="flex w-full min-w-0 flex-wrap items-center gap-2 text-[13px] sm:w-auto">
       <span className="label">Investigation</span>
       <select
-        className="input !w-[340px]"
+        className="input sm:!w-[340px]"
         aria-label="Investigation"
         value={id || ""}
         onChange={(e) => {

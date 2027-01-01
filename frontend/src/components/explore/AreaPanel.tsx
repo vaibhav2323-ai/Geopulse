@@ -16,6 +16,7 @@ export default function AreaPanel({ area, found, onRename, onClear, onChanged, o
   const canEdit = useCanEdit();
   const [since, setSince] = useState(new Date().getUTCFullYear() - 5);
   const [kinds, setKinds] = useState<Exclude<Family, "other">[]>(["building", "vegetation", "radar"]);
+  const [place, setPlace] = useState<"building" | "site">("building");
   const [job, setJob] = useState<Started | null>(null);
   const [done, setDone] = useState<Started | null>(null);
   const [err, setErr] = useState<ApiError | null>(null);
@@ -29,7 +30,7 @@ export default function AreaPanel({ area, found, onRename, onClear, onChanged, o
   const tiles = side > 14 ? Math.max(2, Math.round(area.km2 / 196)) : 0;
   const start = async () => {
     setBusy(true); setErr(null); setDone(null);
-    try { setJob(await api<Started>("/api/actions/changes", { method: "POST", json: { name: area.name.trim() || "Area", geometry: area.geometry, start: `${since}-01-01`, kinds } })); } catch (e) { setErr(e as ApiError); } finally { setBusy(false); }
+    try { setJob(await api<Started>("/api/actions/changes", { method: "POST", json: { name: area.name.trim() || "Area", geometry: area.geometry, start: `${since}-01-01`, kinds, place } })); } catch (e) { setErr(e as ApiError); } finally { setBusy(false); }
   };
   const go = (href: string) => { handOver(area); router.push(href); };
   return (
@@ -42,8 +43,9 @@ export default function AreaPanel({ area, found, onRename, onClear, onChanged, o
       {canEdit && <Section title="Look for changes">
         {job ? <JobProgress id={job.job_id} onDone={(j) => { if (j.status === "succeeded") { setDone(job); onChanged(); } setJob(null); }} /> : <>
           <div className="flex flex-wrap gap-1.5">{FAMILIES.map((f) => { const on = kinds.includes(f.key); return <button key={f.key} aria-pressed={on} onClick={() => setKinds(on ? kinds.filter((k) => k !== f.key) : [...kinds, f.key])} className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[12.5px] ${on ? "border-ink bg-white text-ink" : "border-line-strong text-muted"}`}><span aria-hidden className="h-2 w-2 rounded-full" style={{ background: on ? f.color : "transparent", boxShadow: `inset 0 0 0 1.5px ${f.color}` }} />{f.label}</button>; })}</div>
-          <div className="mt-2.5 flex items-center gap-2 text-[13px]"><label className="flex items-center gap-2">Since<select className="input !w-auto !py-1" value={since} onChange={(e) => setSince(+e.target.value)}>{Array.from({ length: new Date().getUTCFullYear() - 2017 + 1 }, (_, i) => 2017 + i).map((y) => <option key={y}>{y}</option>)}</select></label>
+          <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[13px]"><label className="flex items-center gap-2">Since<select className="input !w-auto !py-1" value={since} onChange={(e) => setSince(+e.target.value)}>{Array.from({ length: new Date().getUTCFullYear() - 2017 + 1 }, (_, i) => 2017 + i).map((y) => <option key={y}>{y}</option>)}</select></label>
             <Button variant="primary" size="sm" disabled={busy || !kinds.length} onClick={start}>{busy ? "Starting…" : "Find changes"}</Button></div>
+          <label className="mt-2.5 flex items-center gap-2 text-[13px]">One change is<select className="input !w-auto !py-1" value={place} onChange={(e) => setPlace(e.target.value as typeof place)}><option value="building">one building or field</option><option value="site">a whole building site</option></select></label>
           <p className="caption mt-2">Compares one clear image per year from the clearest season here.{tiles > 0 && ` This area is large, so it is split into about ${tiles} parts that run one after another.`}</p>
           {area.km2 > 40000 && <div className="mt-2"><Note tone="warn">This would take very long on one server. Choose a smaller area, for example a city.</Note></div>}
         </>}

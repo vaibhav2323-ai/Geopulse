@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Claims, { ClaimSet } from "@/components/Claims";
+import Statistics, { Counted } from "@/components/Statistics";
 import { Button, ErrorPanel, Field, Loading, Note, PageHeader, Section } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 import { useCanEdit } from "@/lib/auth";
@@ -9,20 +10,21 @@ import { useApi } from "@/lib/hooks";
 import type { Bbox } from "@/lib/types";
 import PlaceSearch from "@/components/PlaceSearch";
 
-type Answer = ClaimSet & { question: string; answered: boolean; message: string | null; vector_search: string; searched_documents: number; understood: { place: string | null; bbox: Bbox | null; start: string | null; end: string | null }; model?: { model: string; seconds: number } };
+type Answer = ClaimSet & { route?: "database" | "evidence"; statistics?: Counted; cached?: boolean; question: string; answered: boolean; message: string | null; vector_search?: string; searched_documents?: number; understood?: { place: string | null; bbox: Bbox | null; start: string | null; end: string | null }; model?: { model: string; seconds: number } };
 type Doc = { doc_id: string; title: string; text: string; source: string; url: string | null; date_start: string | null; date_end: string | null; added_by: string | null };
+
+const IDEAS = ["How many changes are there per area?", "Which are the largest changes?", "How many changes were found per year?", "Which kinds of change are most frequent?"];
 
 export default function Ask() {
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
   const [a, setA] = useState<Answer | null>(null);
   const [err, setErr] = useState<ApiError | null>(null);
-  const ask = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (q.trim().length < 3) return;
+  const ask = async (text: string) => {
+    if (text.trim().length < 3 || busy) return;
     setBusy(true); setErr(null); setA(null);
     try {
-      setA(await api<Answer>("/api/ask", { method: "POST", json: { question: q.trim() } }));
+      setA(await api<Answer>("/api/ask", { method: "POST", json: { question: text.trim() } }));
     } catch (x) {
       setErr(x as ApiError);
     } finally {
@@ -32,22 +34,24 @@ export default function Ask() {
   const u = a?.understood;
   return (
     <div className="space-y-4">
-      <PageHeader title="Ask a question" description="Answers come only from stored change events, analyses, predictions and documents, and every sentence names its sources." />
+      <PageHeader title="Ask a question" description="Questions about numbers are counted in the database and answered at once. Other questions are answered by the AI model on this server from stored records only, with the source of every sentence." />
       <Section>
-        <form onSubmit={ask} className="space-y-3">
+        <form onSubmit={(e) => { e.preventDefault(); ask(q); }} className="space-y-3">
           <Field label="Your question" help="Name a place and a period to narrow the search, for example: What changed in Navi Mumbai since 2023?">
             <textarea className="input" rows={2} maxLength={500} value={q} onChange={(e) => setQ(e.target.value)} />
           </Field>
           <Button variant="primary" type="submit" disabled={busy || q.trim().length < 3}>{busy ? "Reading the evidence…" : "Ask"}</Button>
+          {!a && !busy && <p className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]"><span className="text-muted">For example</span>{IDEAS.map((x) => <button key={x} type="button" className="text-accent" onClick={() => { setQ(x); ask(x); }}>{x}</button>)}</p>}
         </form>
         {busy && <Loading label="The local AI model is writing an answer. This can take a minute or two." />}
         {err && <div className="mt-3"><ErrorPanel error={err} compact /></div>}
       </Section>
-      {a && (
-        <Section title={a.question} description={`Searched ${a.searched_documents} stored records${u?.place ? ` for ${u.place}` : ""}${u?.start || u?.end ? `, ${u.start ? `from ${fmtDate(u.start)}` : ""} ${u.end ? `until ${fmtDate(u.end)}` : ""}` : ""}.${a.vector_search !== "used" ? ` Note: ${a.vector_search}.` : ""}`}>
+      {a?.statistics && <Section title={a.question}><Statistics s={a.statistics} /></Section>}
+      {a && !a.statistics && (
+        <Section title={a.question} description={`Searched ${a.searched_documents} stored records${u?.place ? ` for ${u.place}` : ""}${u?.start || u?.end ? `, ${u.start ? `from ${fmtDate(u.start)}` : ""} ${u.end ? `until ${fmtDate(u.end)}` : ""}` : ""}.${a.vector_search && a.vector_search !== "used" ? ` Note: ${a.vector_search}.` : ""}`}>
           {a.message && <div className="mb-3"><Note tone="warn">{a.message}</Note></div>}
           {a.evidence.length > 0 && <Claims data={a} />}
-          {a.model && <p className="caption mt-3">Written by {a.model.model} on this server in {a.model.seconds} s, then checked against the evidence.</p>}
+          {a.model && <p className="caption mt-3">Written by {a.model.model} on this server in {a.model.seconds} s, then checked against the evidence.{a.cached && " The same question was answered before and nothing has changed since."}</p>}
         </Section>
       )}
       <Documents />

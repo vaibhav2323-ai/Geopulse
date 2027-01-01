@@ -17,7 +17,7 @@ export type FoundEvent = {
   distance_m?: number; likeness?: number; relations?: { kind: string; text: string; days: number; overlap: number }[];
 };
 export type YearCount = { year: number; events: number; by_category: Record<string, { events: number; area_ha: number }> };
-const familyOf = (category: string): Family => (/construction|builtup/.test(category) ? "building" : /vegetation/.test(category) ? "vegetation" : /water/.test(category) ? "water" : /radar/.test(category) ? "radar" : "other");
+export const familyOf = (category: string): Family => (/construction|builtup/.test(category) ? "building" : /vegetation/.test(category) ? "vegetation" : /water/.test(category) ? "water" : /radar/.test(category) ? "radar" : "other");
 /** Changes of one year by kind, always in the same order. */
 export const yearKinds = (y?: YearCount) => FAMILIES.map((f) => ({ ...f, n: Object.entries(y?.by_category || {}).reduce((s, [c, v]) => s + (familyOf(c) === f.key ? v.events : 0), 0) })).filter((f) => f.n);
 export type Found = { events: FoundEvent[]; total: number; area_ha: number; first: string | null; last: string | null; repeated: number; by_category: { category: string; label: string; events: number; area_ha: number }[]; years: YearCount[] };

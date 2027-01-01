@@ -199,8 +199,8 @@ export const HELP: Record<string, HelpEntry> = {
   min_pixels: { term: "Minimum patch size", short: "Changed patches with fewer pixels than this are removed before they become detections (default 6 pixels ≈ 600 m² at 10 m)." },
   pair_mode: { term: "Comparison strategy", short: "Which image pairs produce detections: consecutive (1→2, 2→3…), against the first image, or first vs last only." },
   association: {
-    term: "Event association thresholds",
-    short: "Minimum IoU (0.10), minimum overlap of the smaller polygon (0.50), adjacency distance (25 m), maximum time gap (400 days) and ambiguity margin (0.10) used to link detections to events.",
+    term: "Linking detections to changes",
+    short: "A new detection joins a stored change when both are of a fitting kind and lie close enough together. The distance depends on the kind and on whether single buildings or whole sites are followed. Each link stores its reason in words.",
   },
   iou: { term: "IoU (Intersection over Union)", short: "Overlap of two polygons: shared area ÷ combined area. 1 = identical, 0 = no overlap.", formula: "IoU = area(A ∩ B) ÷ area(A ∪ B)" },
   sentinel2: { term: "Sentinel-2", short: "European Copernicus optical satellites (2A/2B/2C). 13 bands, 10 m visible/NIR, 20 m SWIR, ~5-day revisit." },

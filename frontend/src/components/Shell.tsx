@@ -1,21 +1,27 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
 import { api, apiBase } from "@/lib/api";
 import { AuthGate, useAuth } from "@/lib/auth";
+import { useApi } from "@/lib/hooks";
 import { setMode, useCurrentInvestigation } from "@/lib/mode";
+import { openProject, ProjectList } from "@/lib/projects";
 
 type NavItem = { href: string; label: string };
 
-type MainItem = NavItem & { icon: ReactNode; also?: string[] };
+type MainItem = NavItem & { icon: ReactNode; also?: string[]; phone?: boolean };
 const MAIN_NAV: MainItem[] = [
-  { href: "/", label: "Map", icon: <path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20Z M9 4v13.5 M15 6.5V20" /> },
-  { href: "/investigations/", label: "Analyses", also: ["/investigation/", "/new/", "/large-areas/"], icon: <><path d="M4 5h16M4 12h16M4 19h10" /></> },
-  { href: "/predictions/", label: "Predictions", icon: <path d="M3 19 9 12l4 3.5L21 6 M15.5 6H21v5.5" /> },
-  { href: "/monitoring/", label: "Monitoring", icon: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3.5 2" /></> },
-  { href: "/reports/", label: "Reports", also: ["/agent/"], icon: <path d="M6 3h8.5L19 7.5V21H6Z M14 3v5h5 M9 13h7 M9 17h5" /> },
-  { href: "/more/", label: "More", also: ["/events/", "/event/", "/ask/", "/regions/", "/help/", "/system/", "/settings/", "/account/", "/advanced/"], icon: <><circle cx="5" cy="12" r="1.6" fill="currentColor" /><circle cx="12" cy="12" r="1.6" fill="currentColor" /><circle cx="19" cy="12" r="1.6" fill="currentColor" /></> },
+  { href: "/overview/", label: "Overview", phone: true, icon: <><rect x="3.5" y="3.5" width="7" height="9" rx="1" /><rect x="13.5" y="3.5" width="7" height="5" rx="1" /><rect x="13.5" y="11.5" width="7" height="9" rx="1" /><rect x="3.5" y="15.5" width="7" height="5" rx="1" /></> },
+  { href: "/", label: "Map", phone: true, icon: <path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20Z M9 4v13.5 M15 6.5V20" /> },
+  { href: "/events/", label: "Changes", phone: true, also: ["/event/"], icon: <><path d="M9 6h11M9 12h11M9 18h11" /><circle cx="4.5" cy="6" r="1.2" /><circle cx="4.5" cy="12" r="1.2" /><circle cx="4.5" cy="18" r="1.2" /></> },
+  { href: "/investigations/", label: "Analyses", phone: true, also: ["/investigation/", "/new/", "/large-areas/", "/regions/"], icon: <><path d="M12 3 21 8l-9 5-9-5Z" /><path d="M3 12.5 12 17.5l9-5" /><path d="M3 17 12 22l9-5" /></> },
+  { href: "/predictions/", label: "Forecasts", icon: <path d="M3 19 9 12l4 3.5L21 6 M15.5 6H21v5.5" /> },
+  { href: "/monitoring/", label: "Monitoring", phone: true, icon: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3.5 2" /></> },
+  { href: "/ask/", label: "Ask", icon: <path d="M4 4.5h16v11.5H11L6.5 20v-4H4Z M8 9h8 M8 12h5" /> },
+  { href: "/agent/", label: "Investigate", icon: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></> },
+  { href: "/reports/", label: "Reports", icon: <path d="M6 3h8.5L19 7.5V21H6Z M14 3v5h5 M9 13h7 M9 17h5" /> },
+  { href: "/more/", label: "More", phone: true, also: ["/help/", "/system/", "/settings/", "/account/", "/projects/", "/admin/", "/advanced/"], icon: <><circle cx="5" cy="12" r="1.6" fill="currentColor" /><circle cx="12" cy="12" r="1.6" fill="currentColor" /><circle cx="19" cy="12" r="1.6" fill="currentColor" /></> },
 ];
 
 export const ADVANCED_NAV: { group: string; items: NavItem[] }[] = [
@@ -98,6 +104,34 @@ function useUnread() {
   return unread;
 }
 
+/** Which project is open, and the others one can switch to. */
+function ProjectSwitch({ wide, data }: { wide: boolean; data: ProjectList | null }) {
+  const [open, setOpen] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const out = (e: Event) => { if (e instanceof KeyboardEvent ? e.key === "Escape" : !box.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("pointerdown", out); document.addEventListener("keydown", out);
+    return () => { document.removeEventListener("pointerdown", out); document.removeEventListener("keydown", out); };
+  }, [open]);
+  const now = data?.items.find((p) => p.project_id === data.active);
+  const name = now?.name || (data ? "No project" : "…");
+  return (
+    <div ref={box} className="relative mx-1.5 mb-2">
+      <button aria-haspopup="menu" aria-expanded={open} aria-label={`Project: ${name}. Switch project`} title={name} onClick={() => setOpen(!open)} className={`flex w-full items-center gap-2 rounded-[5px] border border-line bg-wash px-2 py-1.5 text-left hover:border-line-strong ${wide ? "" : "justify-center"}`}>
+        <span aria-hidden className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] bg-accent text-[12px] font-semibold text-white">{name.slice(0, 1).toUpperCase()}</span>
+        {wide && <><span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-semibold text-ink">{name}</span><span className="block text-[11px] text-muted">{now ? (now.private ? "Private project" : "Shared with this server") : ""}</span></span><span aria-hidden className="text-[10px] text-muted">▾</span></>}
+      </button>
+      {open && <div role="menu" className="absolute left-0 top-full z-50 mt-1 w-64 rounded-[6px] border border-line-strong bg-white p-1 shadow-[0_6px_20px_rgba(22,33,46,.16)]">
+        <ul className="max-h-72 overflow-auto">{data?.items.map((p) => <li key={p.project_id}><button role="menuitemradio" aria-checked={p.project_id === data.active} onClick={() => (p.project_id === data.active ? setOpen(false) : openProject(p.project_id).catch(() => setFailed(true)))} className={`flex w-full items-center justify-between gap-2 rounded-[4px] px-2 py-1.5 text-left text-[13px] hover:bg-wash ${p.project_id === data.active ? "font-semibold" : ""}`}><span className="truncate">{p.name}</span><span className="caption shrink-0 font-normal">{p.private ? p.role : "shared"}</span></button></li>)}</ul>
+        {failed && <p role="alert" className="px-2 py-1 text-[12px] text-bad">This project could not be opened. Load the page again.</p>}
+        <Link href="/projects/" role="menuitem" onClick={() => setOpen(false)} className="mt-1 block border-t border-line px-2 py-2 text-[13px] no-underline">Manage projects</Link>
+      </div>}
+    </div>
+  );
+}
+
 export default function Shell({ children }: { children: ReactNode }) {
   return <AuthGate><Frame>{children}</Frame></AuthGate>;
 }
@@ -106,41 +140,46 @@ function Frame({ children }: { children: ReactNode }) {
   const pathname = usePathname() || "/";
   const { state, signOut } = useAuth();
   const unread = useUnread();
+  const { data: projects } = useApi<ProjectList>("/api/projects");
   const router = useRouter();
   const current = useCurrentInvestigation();
   const here = (i: MainItem) => (i.href === "/" ? pathname === "/" : [i.href, ...(i.also || [])].some((h) => pathname.startsWith(h)));
   const advanced = pathname.startsWith("/advanced");
   const map = pathname === "/";
+  const wide = !map && !advanced;       // the map and the advanced tools need the width themselves
+  const phoneOnly = MAIN_NAV.some((i) => !i.phone && here(i));      // on a phone these pages are reached through "More"
   useEffect(() => setMode(advanced ? "advanced" : "guided"), [advanced]);
   const isActive = (href: string) => pathname.startsWith(href) && !(href === "/advanced/" && pathname !== "/advanced/");
 
   return (
     <div className="flex min-h-dvh flex-col-reverse md:flex-row">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:bg-white focus:p-2">Skip to content</a>
-      <aside className="sticky bottom-0 z-40 shrink-0 border-t border-line bg-white md:top-0 md:h-dvh md:w-[84px] md:border-r md:border-t-0">
+      <aside className={`sticky bottom-0 z-40 shrink-0 border-t border-line bg-white md:top-0 md:h-dvh md:w-[72px] md:border-r md:border-t-0 ${wide ? "xl:w-[212px]" : ""}`}>
         <div className="flex h-full flex-row md:flex-col">
-          <Link href="/" aria-label="GeoPulse, open the map" className="hidden flex-col items-center gap-0.5 pb-3 pt-3.5 no-underline md:flex">
+          <Link href="/overview/" aria-label="GeoPulse, open the overview" className={`hidden items-center gap-2.5 pb-3 pt-3.5 no-underline md:flex md:justify-center ${wide ? "xl:justify-start xl:px-4" : ""}`}>
             <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden><rect x="2" y="2" width="20" height="20" rx="3" fill="none" stroke="#0e6178" strokeWidth="1.6" /><path d="M2 15 L8 10 L13 13 L22 6" fill="none" stroke="#0e6178" strokeWidth="1.6" /><circle cx="13" cy="13" r="2" fill="#0e6178" /></svg>
-            <span className="text-[12px] font-semibold text-ink">GeoPulse</span>
+            <span className={`hidden text-[15px] font-semibold text-ink ${wide ? "xl:inline" : ""}`}>GeoPulse</span>
           </Link>
-          <nav className="flex w-full flex-1 flex-row justify-around md:flex-col md:justify-start md:gap-0.5 md:px-1.5" aria-label="Main">
-            {MAIN_NAV.map((i) => { const on = here(i); return (
-              <Link key={i.href} href={i.href} aria-current={on ? "page" : undefined} className={`relative flex min-w-0 flex-col items-center gap-0.5 rounded-[5px] px-1 py-1.5 text-[11px] no-underline ${on ? "font-semibold text-accent-strong md:bg-accent-wash" : "text-ink-2 hover:bg-wash hover:text-ink"}`}>
-                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" aria-hidden>{i.icon}</svg>
+          <div className={`hidden ${wide ? "md:block xl:hidden" : "md:block"}`}><ProjectSwitch wide={false} data={projects} /></div>
+          {wide && <div className="hidden xl:block"><ProjectSwitch wide data={projects} /></div>}
+          <nav className="flex w-full flex-1 flex-row justify-around md:flex-col md:justify-start md:gap-0.5 md:overflow-y-auto md:px-1.5" aria-label="Main">
+            {MAIN_NAV.map((i) => { const on = here(i) || (i.href === "/more/" && phoneOnly); return (
+              <Link key={i.href} href={i.href} aria-current={here(i) ? "page" : undefined} className={`relative min-w-0 flex-col items-center gap-0.5 rounded-[5px] px-1 py-1.5 text-[11px] no-underline ${i.phone ? "flex" : "hidden md:flex"} ${wide ? "xl:flex-row xl:gap-2.5 xl:px-2.5 xl:py-[7px] xl:text-[13.5px]" : ""} ${here(i) ? "font-semibold text-accent-strong md:bg-accent-wash" : on ? "text-ink-2 max-md:font-semibold max-md:text-accent-strong" : "text-ink-2 hover:bg-wash hover:text-ink"}`}>
+                <svg className="shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" aria-hidden>{i.icon}</svg>
                 {i.label}
-                {i.href === "/monitoring/" && unread > 0 && <span className="num absolute right-2 top-0.5 rounded-full bg-accent px-1.5 text-[10px] font-semibold leading-4 text-white" aria-label={`${unread} unread alerts`}>{unread}</span>}
+                {i.href === "/monitoring/" && unread > 0 && <span className={`num absolute right-2 top-0.5 rounded-full bg-accent px-1.5 text-[10px] font-semibold leading-4 text-white ${wide ? "xl:top-2.5" : ""}`} aria-label={`${unread} unread alerts`}>{unread}</span>}
               </Link>); })}
           </nav>
-          <div className="hidden flex-col items-center gap-1 border-t border-line px-1 py-2 text-[11px] md:flex">
+          <div className={`hidden flex-col items-center gap-1 border-t border-line px-1 py-2 text-[11px] md:flex ${wide ? "xl:items-start xl:px-4 xl:text-[12.5px]" : ""}`}>
             <BackendStatus />
-            {state?.auth_enabled && state.user && <><Link href="/account/" title={`${state.user.username}, ${state.user.role}`} className="max-w-[76px] truncate text-ink-2 no-underline hover:text-ink">{state.user.username}</Link><button className="text-accent" onClick={signOut}>Sign out</button></>}
+            {state?.auth_enabled && state.user && <><Link href="/account/" title={`${state.user.username}, ${state.user.role}`} className="max-w-full truncate text-ink-2 no-underline hover:text-ink">{state.user.username}</Link><button className="text-accent" onClick={signOut}>Sign out</button></>}
           </div>
         </div>
       </aside>
       {advanced && (
         <aside className="hidden w-[208px] shrink-0 border-r border-line bg-white lg:block">
           <div className="sticky top-0 h-dvh overflow-y-auto px-2 py-4">
-            <button className="mb-3 px-2.5 text-[13px] text-accent" onClick={() => router.push(current ? `/investigation/?id=${current}` : "/")}>‹ Leave the advanced tools</button>
+            <button className="mb-3 px-2.5 text-[13px] text-accent" onClick={() => router.push(current ? `/investigation/?id=${current}` : "/overview/")}>‹ Leave the advanced tools</button>
             <nav aria-label="Advanced tools">{ADVANCED_NAV.map((g) => <div key={g.group} className="mb-3"><div className="kicker px-2.5 pb-1">{g.group}</div><div className="space-y-0.5">{g.items.map((i) => <NavLink key={i.href} item={i} active={isActive(i.href)} />)}</div></div>)}</nav>
           </div>
         </aside>

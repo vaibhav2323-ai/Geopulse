@@ -83,6 +83,7 @@ class UserIn(BaseModel):
 class UserPatch(BaseModel):
     role: Literal["viewer", "analyst", "admin"] | None = None
     disabled: bool | None = None
+    shared_access: bool | None = None
     password: str | None = Field(default=None, max_length=200)
     email: str | None = Field(default=None, max_length=200)
 
@@ -113,7 +114,7 @@ def _signed_in(request: Request, response: Response, username: str, password: st
 
 @router.get("/auth/state", tags=["accounts"])
 def auth_state(request: Request):
-    return {"auth_enabled": auth.enabled(), "user": request.state.user, "setup_needed": auth.enabled() and accounts.count_users() == 0}
+    return {"auth_enabled": auth.enabled(), "user": request.state.user, "setup_needed": auth.enabled() and accounts.count_users() == 0, "registration": accounts.registration()}
 
 
 @router.post("/auth/setup", tags=["accounts"])

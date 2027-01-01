@@ -12,7 +12,7 @@ export function PageHeader({ title, description, actions, kicker }: { title: str
         <h1 className="text-[22px] font-semibold leading-tight text-ink">{title}</h1>
         {description && <p className="mt-1 text-[14px] text-ink-2">{description}</p>}
       </div>
-      {actions && <div className="flex items-center gap-2">{actions}</div>}
+      {actions && <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">{actions}</div>}
     </header>
   );
 }

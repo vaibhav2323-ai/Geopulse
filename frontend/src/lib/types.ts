@@ -130,7 +130,7 @@ export type DetectionRecord = {
   area_ha: number; n_pixels: number; analysis_resolution_m: number; mean_delta: number; max_abs_delta: number; threshold: number;
   before: { item_id: string; date: string; cloud_cover_pct?: number | null }; after: { item_id: string; date: string; cloud_cover_pct?: number | null };
   clear_fraction_before: number; clear_fraction_after: number; uncertainty_flags: string[]; evidence_score: number; score_method: string;
-  association?: { action: string; reason: string; ambiguous: boolean; merge_candidates?: string[] };
+  association?: { action: string; reason: string; ambiguous: boolean; merge_candidates?: string[]; method?: string; evidence?: Record<string, number | string | null> };
 };
 export type ChangeEvent = EventSummary & {
   schema_version: string; geometry: Geometry | null; event_type: string; semantic_states: Record<string, unknown>;

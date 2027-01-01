@@ -57,12 +57,20 @@ def totals(**flt) -> dict[str, Any]:
             "seen_more_than_once": r["lasting"] or 0, "largest_ha": round(r["largest"] or 0, 2)}
 
 
-def overview() -> dict[str, Any]:
-    """Everything the dashboard shows, in one answer."""
-    t = totals()
+def overview(*, region: str | None = None, families: tuple[str, ...] = (), start: str | None = None, end: str | None = None) -> dict[str, Any]:
+    """Everything the dashboard shows, in one answer. The choices narrow the changes; checks, analyses, predictions and reports are always those of the whole project."""
+    areas = regions()
+    flt: dict[str, Any] = {"families": list(families) or None, "start": start, "end": end}
+    if region:
+        flt["roi_ids"] = next((a["roi_ids"] for a in areas if a["name"] == region), [])
+    shown = regions(**flt) if any(flt.values()) or region else areas
+    if region:
+        shown = [a for a in shown if a["name"] == region]
+    t = totals(**flt)
     year_ago = (date.fromisoformat(t["last"][:10]) - timedelta(days=365)).isoformat() if t["last"] else None
     with event_store._connect() as c:
-        new = c.execute("SELECT COUNT(*) FROM gp_event_index i WHERE i.state!='resolved' AND i.review!='rejected' AND i.first>?", (year_ago,)).fetchone()[0] if year_ago else 0
+        sql, a = where_sql(**flt)
+        new = c.execute(f"SELECT COUNT(*) FROM gp_event_index i WHERE {sql} AND i.first>?", (*a, year_ago)).fetchone()[0] if year_ago else 0
         m = c.execute("SELECT COUNT(*) n, SUM(enabled) active, SUM(enabled AND consecutive_failures>0) failing, MIN(CASE WHEN enabled THEN next_run_at END) next, MAX(last_run_at) last FROM gp_monitors").fetchone()
         alerts = [dict(r) for r in c.execute("SELECT id, created_at, kind, title, body, link FROM gp_notifications ORDER BY id DESC LIMIT 4")]
         jobs = c.execute("SELECT job_id, kind, status, progress, message, params_json, created_at, finished_at, created_by FROM tm_jobs WHERE parent_id IS NULL AND kind IN ('investigation','large_area','prediction') ORDER BY created_at DESC LIMIT 60").fetchall()
@@ -73,10 +81,10 @@ def overview() -> dict[str, Any]:
 
     def job(r):
         return {k: r[k] for k in ("job_id", "kind", "status", "progress", "message", "created_at", "finished_at", "created_by")} | {"name": json.loads(r["params_json"]).get("roi_name")}
-    areas = regions()
-    return {"totals": t | {"new_in_last_year": new, "year_from": year_ago, "areas": len(areas)}, "categories": categories(), "years": intelligence.timeline(), "regions": areas[:12],
-            "recent": intelligence.find(sort="newest", limit=8, min_priority=20)["events"] or intelligence.find(sort="newest", limit=8)["events"],
-            "important": intelligence.find(sort="priority", limit=5)["events"],
+    return {"totals": t | {"new_in_last_year": new, "year_from": year_ago, "areas": len(shown)}, "categories": categories(**flt), "years": intelligence.timeline(**{k: v for k, v in flt.items() if k not in ("start", "end")}), "regions": shown[:12],
+            "areas": [{"name": a["name"], "events": a["events"], "bbox": a["bbox"]} for a in areas],
+            "recent": intelligence.find(sort="newest", limit=8, min_priority=20, **flt)["events"] or intelligence.find(sort="newest", limit=8, **flt)["events"],
+            "important": intelligence.find(sort="priority", limit=5, **flt)["events"],
             "monitoring": {"areas": m["n"], "active": m["active"] or 0, "failing": m["failing"] or 0, "next_check_at": m["next"], "last_check_at": m["last"], "alerts": alerts},
             "analyses": {"finished": n_jobs.get("succeeded", 0), "open": n_jobs.get("open", 0), "failed": n_jobs.get("failed", 0), "latest": [job(r) for r in jobs if r["kind"] != "prediction"][:6]},
             "predictions": {"finished": n_pred, "latest": [job(r) for r in jobs if r["kind"] == "prediction"][:4]}, "reports": {"total": n_reports, "latest": reports}, "note": OVERLAP_NOTE}

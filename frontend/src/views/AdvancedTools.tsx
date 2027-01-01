@@ -119,6 +119,7 @@ export function ContextView() {
   const [end, setEnd] = useState(today());
   const lc = useAction<Landcover>();
   const osm = useAction<Osm>();
+  const hasKey = useApi<Meta>("/api/meta").data?.context_available?.ohsome;
   const y0 = Math.max(2017, +start.slice(0, 4)), y1 = Math.min(2023, +end.slice(0, 4));
   const classes = Array.from(new Set((lc.data?.years || []).flatMap((y) => (y.composition || []).map((c) => c.class_name))));
   return (
@@ -138,9 +139,9 @@ export function ContextView() {
         )}
       </Section>
       <Section title="Mapped road length (OpenStreetMap history)" description="Yearly total length of mapped roads inside the area, from the ohsome API. Needs a free OHSOME_API_KEY in the backend .env."
-        actions={<Button onClick={() => roi && osm.run(() => api<Osm>("/api/context/osm-roads", { method: "POST", json: { geometry: roi.geometry, start, end } }))} disabled={!roi || osm.busy}>{osm.busy ? "Querying…" : "Query OSM history"}</Button>}>
+        actions={<Button onClick={() => roi && osm.run(() => api<Osm>("/api/context/osm-roads", { method: "POST", json: { geometry: roi.geometry, start, end } }))} disabled={!roi || osm.busy || !hasKey}>{osm.busy ? "Querying…" : "Query OSM history"}</Button>}>
         <ErrorPanel error={osm.error} compact />
-        {!osm.data && !osm.error && <p className="caption">Not loaded yet.</p>}
+        {!osm.data && !osm.error && <p className="caption">{hasKey === false ? "This server has no ohsome key, so the road history is switched off." : "Not loaded yet."}</p>}
         {osm.data && (
           <>
             <table className="data"><thead><tr><th>Snapshot</th><th className="text-right">Mapped length (km)</th></tr></thead>

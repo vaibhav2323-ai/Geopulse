@@ -10,11 +10,12 @@ from fastapi import APIRouter, Query, Response
 from fastapi.responses import StreamingResponse
 
 from terramind import analytics, event_store, memo, projects
-from terramind.intelligence import PLAIN
+from terramind.intelligence import FAMILY, PLAIN
 
 from .results import event_summary
 
 router = APIRouter(prefix="/api")
+Family = Literal["building", "vegetation", "water", "radar", "other"]
 _DATE = r"^\d{4}-\d{2}-\d{2}$"
 Sort = Literal["newest", "oldest", "largest", "smallest", "priority", "evidence", "updated"]
 ORDER = {"newest": "t.last_observed_at DESC", "oldest": "t.first_observed_at", "largest": "t.affected_area_ha DESC", "smallest": "t.affected_area_ha", "priority": "i.priority DESC",
@@ -22,15 +23,16 @@ ORDER = {"newest": "t.last_observed_at DESC", "oldest": "t.first_observed_at", "
 Region = Query(None, max_length=120, description="Name of an analysed area. The tiles of a large area count as one.")
 
 
-def _where(*, q=None, region=None, roi_id=None, state=None, category=None, review_status=None, run_id=None, include_resolved=True, start=None, end=None, min_area=None, max_area=None, bbox=None) -> tuple[str, list]:
+def _where(*, q=None, region=None, roi_id=None, state=None, category=None, review_status=None, run_id=None, include_resolved=True, start=None, end=None, min_area=None, max_area=None, bbox=None, family=None) -> tuple[str, list]:
     w, a = ["1=1"], []
     for sql, v in (("t.roi_id=?", roi_id), ("t.lifecycle_state=?", state), ("t.review_status=?", review_status), ("t.event_id IN (SELECT event_id FROM gp_run_events WHERE run_id=?)", run_id), ("t.last_observed_at>=?", start),
                    ("t.first_observed_at<=?", end), ("t.affected_area_ha>=?", min_area), ("t.affected_area_ha<=?", max_area)):
         if v is not None and v != "":
             w.append(sql)
             a.append(v)
-    if category:
-        names = category.split(",")
+    if category or family:
+        names = [k for k in (category or "").split(",") if k] + [k for k, f in FAMILY.items() if f in (family or "").split(",")]
+        names = names or ["-"]
         w.append(f"t.change_category IN ({','.join('?' * len(names))})")
         a += names
     if not include_resolved:
@@ -52,9 +54,9 @@ def _where(*, q=None, region=None, roi_id=None, state=None, category=None, revie
 
 @router.get("/events", tags=["events"])
 def list_events(q: str | None = Query(None, max_length=100), region: str | None = Region, roi_id: str | None = None, state: str | None = None, category: str | None = Query(None, max_length=300, description="One or more, separated by commas"),
-                review_status: str | None = None, run_id: str | None = None, include_resolved: bool = True, start: str | None = Query(None, pattern=_DATE), end: str | None = Query(None, pattern=_DATE),
+                family: str | None = Query(None, max_length=60, description="building, vegetation, water or radar; one or more, separated by commas"), review_status: str | None = None, run_id: str | None = None, include_resolved: bool = True, start: str | None = Query(None, pattern=_DATE), end: str | None = Query(None, pattern=_DATE),
                 min_area: float | None = Query(None, ge=0), max_area: float | None = Query(None, ge=0), sort: Sort = "newest", page: int = Query(1, ge=1, le=1_000_000), page_size: int = Query(25, ge=1, le=500)) -> dict[str, Any]:
-    w, a = _where(q=q, region=region, roi_id=roi_id, state=state, category=category, review_status=review_status, run_id=run_id, include_resolved=include_resolved, start=start, end=end, min_area=min_area, max_area=max_area)
+    w, a = _where(q=q, region=region, roi_id=roi_id, state=state, category=category, family=family, review_status=review_status, run_id=run_id, include_resolved=include_resolved, start=start, end=end, min_area=min_area, max_area=max_area)
     with event_store._connect() as c:
         join = " LEFT JOIN gp_event_index i ON i.id=t.rowid" if sort == "priority" else ""
         rows = c.execute(f"SELECT t.doc_json FROM tm_events t{join} WHERE {w} ORDER BY {ORDER[sort]}, t.event_id LIMIT ? OFFSET ?", (*a, page_size, (page - 1) * page_size)).fetchall()
@@ -96,9 +98,9 @@ def _row(e: dict) -> list:
 
 @router.get("/events/export/{kind}", tags=["events"], response_class=Response)
 def export_events(kind: Literal["csv", "geojson", "json"], q: str | None = Query(None, max_length=100), region: str | None = Region, roi_id: str | None = None, state: str | None = None, category: str | None = Query(None, max_length=300),
-                  review_status: str | None = None, include_resolved: bool = True, start: str | None = Query(None, pattern=_DATE), end: str | None = Query(None, pattern=_DATE), min_area: float | None = Query(None, ge=0)):
+                  family: str | None = Query(None, max_length=60), review_status: str | None = None, include_resolved: bool = True, start: str | None = Query(None, pattern=_DATE), end: str | None = Query(None, pattern=_DATE), min_area: float | None = Query(None, ge=0), max_area: float | None = Query(None, ge=0)):
     """The same filters as the list. JSON includes the full history of every event."""
-    w, a = _where(q=q, region=region, roi_id=roi_id, state=state, category=category, review_status=review_status, include_resolved=include_resolved, start=start, end=end, min_area=min_area)
+    w, a = _where(q=q, region=region, roi_id=roi_id, state=state, category=category, family=family, review_status=review_status, include_resolved=include_resolved, start=start, end=end, min_area=min_area, max_area=max_area)
 
     def as_csv():
         yield "\ufeff"      # lets spreadsheet programs read names in every script
@@ -152,6 +154,7 @@ def _in_project(chunks: Iterator[str]) -> Iterator[str]:
 
 
 @router.get("/overview", tags=["events"])
-def overview() -> dict[str, Any]:
+def overview(region: str | None = Region, family: list[Family] | None = Query(None), start: str | None = Query(None, pattern=_DATE), end: str | None = Query(None, pattern=_DATE)) -> dict[str, Any]:
     """Totals, kinds, years, areas, recent changes, checks, analyses and predictions of the active project, counted now."""
-    return memo.remember("overview", (), analytics.overview)
+    flt = {"region": region or None, "families": tuple(sorted(set(family or ()))), "start": start, "end": end}
+    return memo.remember("overview", tuple(flt.values()), lambda: analytics.overview(**flt))

@@ -13,6 +13,7 @@ import shapely
 from . import event_store
 from .intelligence import where_sql
 
+KINDS = ("building", "vegetation", "water", "radar")
 OUTLINES_FROM, CELLS, MAX_OUTLINES = 13, 12, 1500     # 12 groups per tile side, about 43 screen pixels each
 _cache: OrderedDict[tuple, bytes] = OrderedDict()
 _lock = threading.Lock()
@@ -57,10 +58,12 @@ def tile(z: int, x: int, y: int, **flt) -> bytes:
 def _points(c, z: int, x: int, y: int, flt: dict) -> bytes:
     n, sql, args = 2 ** z, *where_sql(**flt)
     g = n * CELLS
-    # In a group the event with the highest priority gives the colour: SQLite takes the other columns from the row of MAX().
-    rows = c.execute(f"SELECT COUNT(*) n, MAX(i.priority) priority, AVG(i.mx) mx, AVG(i.my) my, i.event_id, i.family, i.category, i.area FROM gp_event_index i "
+    # SQLite takes the other columns from the row of MAX(), the event with the highest priority. A group is named after a kind only if that kind is most of it.
+    counts = ", ".join(f"SUM(i.family='{f}') {f}" for f in KINDS)
+    kind = lambda r: next((f for f in KINDS if r[f] > 0.6 * r["n"]), "mixed") if r["n"] > 1 else r["family"]
+    rows = c.execute(f"SELECT COUNT(*) n, MAX(i.priority) priority, AVG(i.mx) mx, AVG(i.my) my, i.event_id, i.family, i.category, i.area, {counts} FROM gp_event_index i "
                      f"WHERE {sql} AND i.mx>=? AND i.mx<? AND i.my>=? AND i.my<? GROUP BY CAST(i.mx*? AS INTEGER), CAST(i.my*? AS INTEGER)", (*args, x / n, (x + 1) / n, y / n, (y + 1) / n, g, g)).fetchall()
-    feats = [{"geometry": shapely.Point((r["mx"] * n - x) * 4096, (r["my"] * n - y) * 4096), "properties": {"n": r["n"], "priority": round(r["priority"]), "family": r["family"], "category": r["category"]} | ({"id": r["event_id"], "area": round(r["area"], 2)} if r["n"] == 1 else {})} for r in rows]
+    feats = [{"geometry": shapely.Point((r["mx"] * n - x) * 4096, (r["my"] * n - y) * 4096), "properties": {"n": r["n"], "priority": round(r["priority"]), "family": kind(r), "category": r["category"]} | ({"id": r["event_id"], "area": round(r["area"], 2)} if r["n"] == 1 else {})} for r in rows]
     return mvt.encode([{"name": "events", "features": feats}], default_options={"y_coord_down": True})
 
 

@@ -202,7 +202,7 @@ function AreasBody({ r }: { r: Results }) {
       <Section><CmpControls r={r} p={p} set={setP} onRun={run} busy={busy} meta={meta.data} /></Section>
       <ErrorPanel error={err} />
       {c && (
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[380px_1fr]">
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[380px_minmax(0,1fr)]">
           <Section title="Sector map" actions={<select className="input !w-auto" value={metric} onChange={(e) => setMetric(e.target.value as typeof metric)} aria-label="Metric"><option value="changed_pct">Changed %</option><option value="decrease_pct">Decrease %</option><option value="increase_pct">Increase %</option></select>}>
             <div className="grid gap-0.5" style={{ gridTemplateColumns: `repeat(${n}, minmax(0,1fr))` }}>
               {c.sectors.map((s) => (
@@ -247,10 +247,12 @@ function HistoryBody({ r }: { r: Results }) {
   const [h, setH] = useState<History | null>(null);
   const [err, setErr] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
+  const [shown, setShown] = useState("");
+  const now = `${index}, threshold ${thr}, ${sectors} × ${sectors} sectors`;
   const run = async () => {
     setBusy(true);
     setErr(null);
-    try { setH(await api<History>(`/api/investigations/${r.investigation_id}/history?index=${index}&threshold=${thr}&sectors=${sectors}`)); } catch (e) { setErr(e as ApiError); } finally { setBusy(false); }
+    try { setH(await api<History>(`/api/investigations/${r.investigation_id}/history?index=${index}&threshold=${thr}&sectors=${sectors}`)); setShown(now); } catch (e) { setErr(e as ApiError); } finally { setBusy(false); }
   };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { queueMicrotask(run); }, []);
@@ -262,6 +264,7 @@ function HistoryBody({ r }: { r: Results }) {
           <Field label="Threshold" term="threshold"><input type="number" className="input num !w-24" step={0.01} value={thr} onChange={(e) => setThr(+e.target.value)} /></Field>
           <Field label="Sectors"><select className="input" value={sectors} onChange={(e) => setSectors(+e.target.value)}><option value={3}>3 × 3</option><option value={5}>5 × 5</option></select></Field>
           <Button variant="primary" onClick={run} disabled={busy}>{busy ? "Computing…" : "Update"}</Button>
+          {shown && !busy && <span className="caption pb-2" role="status">{shown === now ? `Shown: ${now}` : "Press “Update” to apply the new settings"}</span>}
         </div>
       </Section>
       <ErrorPanel error={err} />

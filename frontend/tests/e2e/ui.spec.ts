@@ -85,6 +85,65 @@ test("change events register and event detail", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("overview counts the same changes as the register, and its filters carry over", async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto("/overview/");
+  const total = page.locator("dl dd a").first();
+  await expect(total).toBeVisible();
+  const n = (await total.innerText()).trim();
+  const all = (await (await page.request.get("/api/events?page_size=1")).json()) as { total: number };
+  expect(n).toBe(all.total.toLocaleString("en-GB"));
+  await page.getByRole("button", { name: "Vegetation", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Clear" })).toBeVisible();
+  await total.click();
+  await page.waitForURL(/\/events\/\?.*family=vegetation/);
+  await expect(page.getByRole("button", { name: "Vegetation", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await shot(page, "15_overview_to_register");
+  expect(errors).toEqual([]);
+});
+
+test("the register can be searched, and the download holds the same rows", async ({ page }) => {
+  await page.goto("/events/");
+  await page.getByLabel("Search the changes").fill("vegetation");
+  await page.waitForURL(/q=vegetation/);
+  const head = page.getByRole("heading", { name: /changes?, .* ha added up/ });
+  await expect(head).toBeVisible();
+  const api = (await (await page.request.get("/api/events?q=vegetation&page_size=1")).json()) as { total: number };
+  await expect(head).toContainText(`${api.total.toLocaleString("en-GB")} change`);
+  const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Table (CSV)" }).click()]);
+  expect(fs.readFileSync(await file.path(), "utf8").trim().split("\n").length - 1).toBe(api.total);
+  await page.getByLabel("Search the changes").fill("nothing-like-this");
+  await expect(page.getByText("No change matches these filters")).toBeVisible();
+});
+
+test("a number question is answered by counting, without the language model", async ({ page }) => {
+  await page.goto("/ask/");
+  await page.getByRole("button", { name: "How many changes are there per area?" }).click();
+  await expect(page.getByText(/without a language model/)).toBeVisible({ timeout: 10_000 });
+});
+
+test("a private project starts empty and the shared one is unchanged", async ({ page }) => {
+  await page.goto("/projects/");
+  await page.getByRole("button", { name: "New project" }).click();
+  await page.getByLabel("Name").fill("Trial project");
+  await page.getByRole("button", { name: "Create and open" }).click();
+  await page.waitForURL(/\/overview\//);
+  await expect(page.getByText("This project is still empty")).toBeVisible();
+  await shot(page, "16_empty_project");
+  await page.goto("/projects/");
+  await page.getByRole("button", { name: "Members and settings" }).click();
+  await page.getByRole("button", { name: "Archive project" }).click();
+  await page.getByRole("button", { name: "Yes, archive it" }).click();
+  await expect(page.getByText("Trial project")).toHaveCount(0);
+  await page.goto("/overview/");
+  await expect(page.locator("dl dd a").first()).not.toHaveText("0");
+});
+
+test("an unknown address leads back to the app", async ({ page }) => {
+  await page.goto("/does/not/exist/");
+  await expect(page.getByRole("heading", { name: "This page does not exist" })).toBeVisible();
+});
+
 test("advanced tools open the analysis that was looked at last", async ({ page }) => {
   const id = await finishedInvestigation(page);
   await page.goto(`/investigation/?id=${id}`);
