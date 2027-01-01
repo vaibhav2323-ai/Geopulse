@@ -76,9 +76,9 @@ class JobRunner:
     def start(self) -> None:
         with self._lock:
             self._threads = [t for t in self._threads if t.is_alive()]
-            if self._threads:
+            if self._threads and not self._stop.is_set():
                 return
-            self._stop.clear()
+            self._stop = threading.Event()      # threads of an earlier start that are still ending keep their own signal, and nobody mistakes them for working ones
             self._threads = [threading.Thread(target=self._loop, args=(i,), name=f"geopulse-worker-{i}", daemon=True) for i in range(self.workers)]
             self._threads.append(threading.Thread(target=self._loop, args=(self.workers, AI_KINDS), name="geopulse-worker-ai", daemon=True))
             self._threads.append(threading.Thread(target=self._loop, args=(self.workers + 1, ASK_KINDS), name="geopulse-worker-ask", daemon=True))
@@ -108,7 +108,8 @@ class JobRunner:
 
     def _loop(self, i: int, kinds: list[str] | None = None) -> None:
         kinds = kinds or [k for k in HANDLERS if k not in AI_KINDS + ASK_KINDS]
-        while not self._stop.is_set():
+        stop = self._stop
+        while not stop.is_set():
             try:
                 job = projects.claim_job(self.name, kinds)
             except Exception:  # e.g. the database is briefly locked: keep the worker alive
@@ -121,21 +122,22 @@ class JobRunner:
             self._execute(job)
 
     def _heartbeats(self) -> None:
-        while not self._stop.wait(min(20, event_store.STALE_SECONDS / 4)):
+        stop = self._stop
+        while not stop.wait(min(20, event_store.STALE_SECONDS / 4)):
             try:
                 projects.for_busy(lambda: (event_store.heartbeat(self.name), event_store.recover_stale_jobs()))
             except Exception:
                 log.exception("Heartbeat failed")
 
     def progress(self, job_id: str, scale: float = 0.9):
-        last = {"t": 0.0}
+        last, stop = {"t": 0.0}, self._stop
 
         def cb(message: str, fraction: float) -> None:
             frac = max(last["t"], round(min(max(fraction, 0.0), 1.0) * scale, 3))
             last["t"] = frac
             if (event_store.get_job(job_id) or {}).get("status") == "cancelled":
                 raise JobCancelled(job_id)
-            if self._stop.is_set():
+            if stop.is_set():
                 raise Stopping(job_id)
             event_store.update_job(job_id, progress=frac, message=message)
         return cb

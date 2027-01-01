@@ -492,3 +492,19 @@ def test_a_database_that_is_away_is_said_so(secured, monkeypatch):
     monkeypatch.setattr(platform.event_store, "list_jobs", gone)
     r = secured.get("/api/jobs")
     assert r.status_code == 503 and r.json()["error"]["code"] == "database_away"
+
+
+def test_workers_that_are_stopped_and_started_at_once_work_again(temp_db):
+    """The threads of the first start may still be ending. They must not keep the new ones from starting."""
+    from terramind_api.jobs import JobRunner
+
+    r = JobRunner(1)
+    r.start()
+    old = list(r._threads)
+    r.stop()
+    r.start()
+    try:
+        assert not r._stop.is_set() and any(t not in old and t.is_alive() for t in r._threads)
+        r.progress("J-1")("step", 0.5)          # raised "Stopping" before
+    finally:
+        r.stop()

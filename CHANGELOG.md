@@ -24,6 +24,7 @@
 - On a computer without sign-in, a foreign web page could start work in GeoPulse.
 - Names of worker machines were visible to every account.
 - A short outage of the database was shown as a failed analysis or as a problem of the satellite service. It has its own message now, the browser reads once more, and jobs try again.
+- Workers that were stopped and started again in the same program at once took no more work.
 - A machine that had been restarted stayed on the list of silent machines.
 
 ## 1.3.0

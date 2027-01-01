@@ -19,7 +19,7 @@ Test machine: 4 processor cores, 15 GB memory, no graphics card. Version 1.3.0 (
 | Page of one change, main part visible on a slow connection | 2.96 s | **2.56 s** |
 | Linking of building sites | 77.7 % | unchanged |
 | New buildings, F1 | 0.305 | unchanged |
-| Python tests, on SQLite and on PostgreSQL | 390 | 416 |
+| Python tests, on SQLite and on PostgreSQL | 390 | 417 |
 | Browser tests | 37 | 38 |
 
 **What got worse or did not get better**
@@ -121,8 +121,8 @@ Open: **CVE-2026-137940** in Pillow 13.0.0. The fault is in ImageMath; GeoPulse 
 
 | | |
 |---|---|
-| Python on SQLite | 416 passed, 7 skipped |
-| Python on PostgreSQL 16 with PostGIS 3.4 | 416 passed, 7 skipped |
+| Python on SQLite | 417 passed, 7 skipped |
+| Python on PostgreSQL 16 with PostGIS 3.4 | 417 passed, 7 skipped |
 | Browser | 38 of 38 |
 | Frontend: types, lint, unit tests, build | pass, 12 of 12 |
 | Docker: build, start, smoke test through the update | pass |
