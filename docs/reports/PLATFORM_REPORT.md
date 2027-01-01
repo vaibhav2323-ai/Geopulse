@@ -114,7 +114,7 @@ Analyses depend on the network and ran once each. Word questions depend on the p
 
 | Test | Result |
 |---|---|
-| Python tests | 294 pass, after one test was corrected and rerun. One of them copies data to a real PostgreSQL with PostGIS |
+| Python tests | 300 pass and 6 are skipped, in the final run on GitHub. The skipped ones need the old Streamlit page or keys for outside services. Two tests were corrected on the way. One test copies data to a real PostgreSQL with PostGIS |
 | Browser tests on artificial data | 33 of 33 pass |
 | Frontend unit tests, types, lint, build | 12 of 12 pass, no errors |
 | Use on real data: search, filters, download, notes, questions, invitation, roles, archive | all steps pass |
