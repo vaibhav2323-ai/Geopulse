@@ -14,6 +14,7 @@ import time
 from terramind import automation, event_store, lifecycle, llm, monitoring, projects, rag, vitals
 
 log = logging.getLogger("terramind.worker")
+logging.getLogger("fontTools").setLevel(logging.WARNING)
 WATCH_SECONDS = 120          # two checks in a row see a problem before somebody is told
 STATE: dict = {"last_tick": None, "started_checks": 0}
 

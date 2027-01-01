@@ -43,6 +43,7 @@ from .jobs import RUNNER, new_investigation_id
 from .results import compare_any, event_summary, history_any
 
 log = logging.getLogger("terramind.api")
+logging.getLogger("fontTools").setLevel(logging.WARNING)      # otherwise every PDF writes its letters to the log
 logging.basicConfig(level=os.environ.get("TERRAMIND_LOG_LEVEL", "INFO"),
                     format='{"t":"%(asctime)s","level":"%(levelname)s","logger":"%(name)s","msg":%(message)r}')
 

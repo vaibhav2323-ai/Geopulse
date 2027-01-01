@@ -1,0 +1,12 @@
+{
+ "choose": {
+  "now": {
+   "threshold": 0.32,
+   "f1": 0.347
+  },
+  "three": {
+   "threshold": 0.12,
+   "f1": 0.351
+  }
+ }
+}

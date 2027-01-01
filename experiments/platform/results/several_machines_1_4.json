@@ -1,0 +1,194 @@
+{
+ "simulated": "all machines are containers on one computer",
+ "steps": [
+  {
+   "at_s": 8.6,
+   "step": "started: 2 web servers, 2 workers, PostgreSQL, proxy"
+  },
+  {
+   "at_s": 19.0,
+   "step": "all machines well",
+   "phase": "normal",
+   "requests": 613,
+   "failed": 0,
+   "kinds": {},
+   "median_ms": 22,
+   "p95_ms": 65,
+   "slowest_s": 0.2
+  },
+  {
+   "at_s": 29.1,
+   "step": "cable of web server b to the database cut",
+   "phase": "one server without database",
+   "requests": 448,
+   "failed": 0,
+   "kinds": {},
+   "median_ms": 21,
+   "p95_ms": 53,
+   "slowest_s": 0.1
+  },
+  {
+   "at_s": 39.1,
+   "step": "cable of b back",
+   "phase": "after reconnecting",
+   "requests": 532,
+   "failed": 0,
+   "kinds": {},
+   "median_ms": 32,
+   "p95_ms": 93,
+   "slowest_s": 0.3
+  },
+  {
+   "at_s": 49.6,
+   "step": "web server a killed",
+   "phase": "one server dead",
+   "requests": 581,
+   "failed": 0,
+   "kinds": {},
+   "median_ms": 35,
+   "p95_ms": 107,
+   "slowest_s": 0.2
+  },
+  {
+   "at_s": 66.2,
+   "step": "web server a started again",
+   "phase": "both servers",
+   "requests": 603,
+   "failed": 0,
+   "kinds": {},
+   "median_ms": 29,
+   "p95_ms": 83,
+   "slowest_s": 0.2
+  },
+  {
+   "at_s": 250.9,
+   "step": "worker c cut off while jobs wait or run",
+   "jobs": 40,
+   "seconds": 181.7,
+   "states": {
+    "succeeded": 40
+   },
+   "taken_over": 1
+  },
+  {
+   "at_s": 443.3,
+   "step": "worker d killed, c back on the network",
+   "jobs": 40,
+   "seconds": 189.2,
+   "states": {
+    "succeeded": 40
+   },
+   "taken_over": 1
+  },
+  {
+   "at_s": 454.8,
+   "step": "database restarted",
+   "phase": "database restart",
+   "requests": 558,
+   "failed": 0,
+   "kinds": {},
+   "median_ms": 25,
+   "p95_ms": 80,
+   "slowest_s": 0.1
+  },
+  {
+   "at_s": 469.8,
+   "step": "after the database restart",
+   "phase": "recovered",
+   "requests": 600,
+   "failed": 0,
+   "kinds": {},
+   "median_ms": 25,
+   "p95_ms": 66,
+   "slowest_s": 0.2
+  },
+  {
+   "at_s": 478.2,
+   "step": "jobs after everything",
+   "jobs": 12,
+   "seconds": 8.0,
+   "states": {
+    "succeeded": 12
+   },
+   "taken_over": 0
+  },
+  {
+   "at_s": 478.4,
+   "step": "health page",
+   "status": 200,
+   "machines": [
+    [
+     "a",
+     "server",
+     false
+    ],
+    [
+     "b",
+     "server",
+     true
+    ],
+    [
+     "a",
+     "server",
+     true
+    ],
+    [
+     "d",
+     "worker",
+     false
+    ],
+    [
+     "c",
+     "worker",
+     true
+    ],
+    [
+     "d",
+     "worker",
+     true
+    ]
+   ],
+   "problems": [
+    "The server on a stopped reporting. Its jobs go to another worker by themselves.",
+    "The worker on d stopped reporting. Its jobs go to another worker by themselves.",
+    "The language model does not answer. Explanations, questions and investigations wait for it.",
+    "The search model does not answer. Search works with words only."
+   ],
+   "connections": {
+    "open": 26,
+    "most": 120,
+    "pool_open": 9,
+    "pool_most": 20,
+    "waiting": 0
+   }
+  },
+  {
+   "at_s": 478.4,
+   "step": "nothing lost",
+   "areas": 12,
+   "duplicates": 0
+  }
+ ],
+ "errors": [
+  "IncompleteRead"
+ ],
+ "total": {
+  "requests": 28308,
+  "failed": 1,
+  "http_500": 0
+ },
+ "tracebacks": {
+  "a": [
+   "0"
+  ],
+  "b": [
+   "0"
+  ],
+  "c": [
+   "9"
+  ],
+  "d": [
+   "0"
+  ]
+ }
+}

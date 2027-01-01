@@ -1,6 +1,6 @@
 # Deployment (version 1.4.0)
 
-Version 1.2 runs on a public server with the steps of section 1. Version 1.3 was installed, updated from 1.2 and taken back with these scripts on a test machine, on SQLite and on PostgreSQL. It is not yet on the public server.
+Version 1.2 runs on a public server with the steps of section 1. Versions 1.3 and 1.4 were installed, updated and taken back with these scripts on a test machine. They are not yet on the public server. How to try a version on a second server first, and with real people: [STAGING_AND_USER_TEST.md](STAGING_AND_USER_TEST.md).
 
 ## 1. One server with Docker (recommended)
 
@@ -111,7 +111,9 @@ docker compose --profile public up -d --scale api=2 --scale worker=2
 
 Every table is compared by number of rows and checksum, and a move that differs is taken back. The SQLite file is only read. To return to SQLite, use `--back /data/sqlite/events.sqlite` with the same script; it compares in the same way.
 
-Servers on several machines need the same database address and the same `/data` folder, for example over NFS. We tested several servers on one machine only.
+Servers on several machines need the same database address and the same `/data` folder, for example over NFS. We tested this with simulated machines: containers with networks of their own on one computer, whose cables were cut and which were killed while people worked ([results](../research/RELEASE_1_4_RESULTS.md)). Several real machines, and a folder shared over NFS, have **not** been tested.
+
+A job whose worker is lost goes to another worker after three minutes without a sign of life (`GEOPULSE_STALE_SECONDS`, 180).
 
 ## 8. Problems
 

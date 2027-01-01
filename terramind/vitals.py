@@ -250,8 +250,9 @@ def problems(ms: list[dict], work: dict[str, list[dict]], waiting: dict[str, Any
         add("bad", "application", "The scheduler has not reported for three minutes, so monitoring checks do not start. Restart the worker.")
     if not any(m["role"] in ("worker", "both") for m in alive):
         add("bad", "processing", "No worker is running. New analyses wait until one starts.")
+    back = {(m["host"], m["role"]) for m in alive}        # the same machine has started again
     for m in ms:
-        if not m["alive"]:
+        if not m["alive"] and (m["host"], m["role"]) not in back:
             add("warn", "application", f"The {'worker' if m['role'] == 'worker' else 'server'} on {m['host']} stopped reporting. Its jobs go to another worker by themselves.")
     if waiting.get("oldest_minutes", 0) > 30:
         add("warn", "processing", f"{waiting['count']} job(s) wait, the oldest for {waiting['oldest_minutes']:.0f} minutes. Another worker would help.")

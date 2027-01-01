@@ -63,6 +63,8 @@ def test_a_silent_process_is_named(clean):
     ready = {"language": {"ready": True}, "embedding": {"ready": True}}
     found = vitals.problems(vitals.machines(), {}, {"count": 0, "oldest_minutes": 0}, ready, True, True)
     assert found[0]["text"].startswith("No worker is running") and "stopped reporting" in found[1]["text"]
+    vitals.report("w2", "worker", vitals._Cpu())        # the same machine has started again
+    assert not any("stopped reporting" in p["text"] for p in vitals.problems(vitals.machines(), {}, {"count": 0, "oldest_minutes": 0}, ready, True, True))
 
 
 @pytest.mark.parametrize("code,source", [("provider_unreachable", "service"), ("ai_offline", "ai"), ("insufficient_clear_imagery", "data"), ("processing_failed", "processing"), ("invalid_input", "input"), (None, "processing")])
