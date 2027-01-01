@@ -246,7 +246,7 @@ test("the menu fits into a short window", async ({ page }) => {
 
 test("no page is wider than a phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const p of ["/", "/overview/", "/events/", "/investigations/", "/monitoring/", "/ask/", "/agent/", "/reports/", "/projects/", "/system/", "/more/", "/new/"]) {
+  for (const p of ["/", "/overview/", "/events/", "/investigations/", "/monitoring/", "/ask/", "/agent/", "/reports/", "/projects/", "/system/", "/more/", "/new/", "/predictions/", "/regions/", "/settings/", "/help/", "/compare/", "/large-areas/"]) {
     await page.goto(p);
     await page.waitForLoadState("networkidle");
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), p).toBeLessThanOrEqual(0);
@@ -263,9 +263,9 @@ test("advanced tools open the analysis that was looked at last", async ({ page }
   await page.goto(`/investigation/?id=${id}`);
   await expect(page.getByLabel("Result sections")).toBeVisible({ timeout: 15_000 });
   await page.goto("/advanced/compare/");
-  await expect(page.getByRole("combobox", { name: "Investigation", exact: true })).toHaveValue(id);
+  await expect(page.getByRole("combobox", { name: "Analysis", exact: true })).toHaveValue(id);
   await page.goto("/advanced/history/");
-  await expect(page.getByRole("combobox", { name: "Investigation", exact: true })).toHaveValue(id);
+  await expect(page.getByRole("combobox", { name: "Analysis", exact: true })).toHaveValue(id);
 });
 
 const ADVANCED = ["", "new", "observations", "compare", "history", "areas", "inspect", "pairs", "events", "context", "copernicus", "rois", "exports", "tools", "diagnostics"];
@@ -388,9 +388,40 @@ test("land-cover transition: wizard to results page (synthetic maps, labelled te
 
 test("regions page lists finished results and only compares like with like", async ({ page }) => {
   await page.goto("/regions/");
-  await expect(page.getByRole("heading", { name: "Regions", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Compare regions", exact: true })).toBeVisible();
   await expect(page.getByText(/Synthetic test area/).first()).toBeVisible();
   await expect(page.getByText(/Regions are listed alphabetically, not ranked/)).toBeVisible();
   await expect(page.getByText("test data").first()).toBeVisible();
   await shot(page, "14_regions");
+});
+
+test("the list of analyses leads from a result to exactly its changes", async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto("/investigations/?state=finished");
+  const link = page.getByRole("link", { name: /^[\d,]+ changes?$/ }).first();
+  const n = (await link.innerText()).split(" ")[0];
+  await link.click();
+  await page.waitForURL(/\/events\/\?run=RUN-/);
+  await expect(page.getByRole("heading", { name: new RegExp(`^${n} changes?, .* ha added up`) })).toBeVisible();
+  await page.goto("/investigations/");
+  await page.getByLabel("Search by area or number").fill("nothing like this");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await expect(page.getByText("No analysis matches this choice.")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("settings keep the appearance and the speed mode, and the page follows at once", async ({ page }) => {
+  await page.goto("/settings/");
+  await page.getByRole("radio", { name: /^Dark/ }).check();
+  await page.getByRole("radio", { name: /^Lightweight/ }).check();
+  await page.goto("/overview/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator("html")).toHaveAttribute("data-mode", "light");
+});
+
+test("pages without a movable map do not load the map engine", async ({ page }) => {
+  const big: string[] = [];
+  page.on("response", async (r) => { if (r.url().endsWith(".js") && (await r.body().catch(() => Buffer.alloc(0))).length > 600_000) big.push(r.url()); });
+  for (const p of ["/overview/", "/events/", "/ask/", "/agent/", "/predictions/", "/new/", "/monitoring/", "/reports/"]) { await page.goto(p); await page.waitForLoadState("networkidle"); }
+  expect(big).toEqual([]);
 });

@@ -21,7 +21,7 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setenv("GEOPULSE_AUTH", "off")
     monkeypatch.setenv("TERRAMIND_DB_PATH", str(tmp_path / "p.sqlite"))
     monkeypatch.setenv("TERRAMIND_DATA_DIR", str(tmp_path / "data"))
-    monkeypatch.setenv("GEOPULSE_EMBEDDED_WORKER", "0")
+    monkeypatch.setattr(api.RUNNER, "embedded", False)      # no worker: the jobs here are rows only
     with TestClient(api.app) as c:
         yield c
 

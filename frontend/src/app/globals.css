@@ -114,6 +114,7 @@ details > summary::-webkit-details-marker { color: var(--color-muted); }
 
 /* on a phone a wide table scrolls inside its card instead of widening the whole page */
 @media (max-width: 1023px) { table.data { display: block; overflow-x: auto; } }
+.overflow-x-auto, table.data { position: relative; }      /* hidden labels for screen readers stay inside what scrolls */
 @media (max-width: 767px) { main { overflow-x: clip; } select { max-width: 100%; } }
 
 /* The menu in a short window: closer rows first, then icons without words. A scrollbar would take the width the words need. */

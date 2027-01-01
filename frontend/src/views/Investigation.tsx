@@ -270,7 +270,7 @@ function ResultMap({ r, L }: { r: Results; L: (f: string) => string }) {
   const ov = layer === "classes" ? r.layers.overall.classes : layer === "difference" ? r.layers.overall.difference : layer === "natural" ? sc.natural : layer === "false" ? sc.false_colour : sc.index[r.index];
   const outlines: GeoJSON.FeatureCollection = useMemo(() => ({
     type: "FeatureCollection",
-    features: r.overall.boundaries.map((b) => ({ type: "Feature", id: b.id, geometry: b.geometry as GeoJSON.Geometry, properties: { id: b.id, colour: r.palette_hex[b.class] || "var(--color-ink)", cls: b.class } })),
+    features: r.overall.boundaries.map((b) => ({ type: "Feature", id: b.id, geometry: b.geometry as GeoJSON.Geometry, properties: { id: b.id, colour: r.palette_hex[b.class] || "#5f6d79", cls: b.class } })),
   }), [r]);
   const doInspect = async (lng: number, lat: number) => {
     setInspect({ lng, lat });
@@ -303,7 +303,7 @@ function ResultMap({ r, L }: { r: Results; L: (f: string) => string }) {
           overlays={ov ? [{ id: "main", url: L(ov.file), coordinates: ov.coordinates, opacity }] : []}
           vectors={[
             ...(showOutlines && ["classes", "difference", "natural"].includes(layer) ? [{ id: "outlines", data: outlines, colorProp: "colour", width: 1.4 }] : []),
-            ...(showEvents && events ? [{ id: "events", data: events, color: "var(--color-ink)", width: 1.2 }] : []),
+            ...(showEvents && events ? [{ id: "events", data: events, color: "#16212e", width: 1.2 }] : []),
           ]}
           onMapClick={doInspect}
           onFeatureClick={(lid, p) => lid === "outlines" && setPicked(r.overall.boundaries.find((b) => b.id === p.id) || null)}
