@@ -49,3 +49,26 @@ For plants the rule is clearly better. For water it names the season less often,
 
 The rule needs about one and a half years of images before the change. Without them the app says "not checked" and keeps the old, weaker hint about the time of year.
 
+## Radar
+
+**On ground that did not change.** Share marked by the comparison at 3 dB, as the app does it. Windows of 3 km; fields, built-up land and forest from ESA WorldCover and Hansen. Two of the 14 windows had no radar image for one date and were left out.
+
+| Ground | Same season, one year apart | Opposite season | Opposite season with the new check |
+|---|---|---|---|
+| Fields, 3 places for the choice | 0.9 % | 17.5 % | 0.8 % |
+| Fields, 3 test places | **28.1 %** | 27.2 % | 14.4 % |
+| Built-up land, 4 and 2 places | 1.9 %, 1.6 % | 2.4 %, 0.8 % | 1.8 %, 0.8 % |
+
+On farmland a radar signal alone therefore says little. Another crop than last year is enough for it.
+
+**Real changes.** Radar finds almost no forest loss (0.5 % and 1.3 % of the cells). At places with new buildings (SpaceNet 7, January 2018 to July 2019):
+
+| | 10 places: new building cells marked | other ground marked | 15 places: new building cells marked | other ground marked |
+|---|---|---|---|---|
+| before | 28.9 % | 7.1 % | 10.7 % | 8.6 % |
+| wider smoothing | 26.9 % | 6.2 % | 10.1 % | 8.0 % |
+| new check, whole patches | 24.6 % | 4.7 % | 8.9 % | **3.3 %** |
+
+The new check compares the newer image also with the same month of a year before the change. It removes 62 % of the wrong marks on the 15 places, but also 17 % of the right ones. Our condition was that at least 90 % of the right ones stay, so the app does **not** delete these patches. It marks them as "probably the season", ranks them lower and says why. Wider smoothing met the condition, but the relation of right to wrong marks did not get better on the 15 places (1.25 before and after), so it was not adopted.
+
+The check reads one more set of radar images when the two dates are of different seasons. This costs about as much time as one more date in the analysis.

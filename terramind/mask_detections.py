@@ -18,8 +18,8 @@ from .sensors import SIGNAL_LABELS
 def detections_from_mask(mask: np.ndarray, values: np.ndarray, grid: Grid, *, category: str, direction: str, detector: str,
                          index: str, threshold: float, before: dict, after: dict, score_fn, score_method: str,
                          min_pixels: int = 6, max_detections: int = MAX_PATCHES, clear_before: float = 1.0, clear_after: float = 1.0,
-                         flags: list[str] | None = None, extra: dict[str, Any] | None = None) -> list[dict]:
-    """`values` is the per-pixel strength (dB change, probability). `score_fn(mean_value, n_pixels)` returns 0..1."""
+                         flags: list[str] | None = None, extra: dict[str, Any] | None = None, marks: dict[str, np.ndarray] | None = None) -> list[dict]:
+    """`marks`: flag -> cells it concerns; a patch gets the flag when this is half of its cells or more. `values` is the per-pixel strength (dB change, probability). `score_fn(mean_value, n_pixels)` returns 0..1."""
     m = mask.astype(np.uint8)
     if not m.any():
         return []
@@ -41,6 +41,7 @@ def detections_from_mask(mask: np.ndarray, values: np.ndarray, grid: Grid, *, ca
         fl = list(flags or [])
         if n < 3 * min_pixels:
             fl.append("small_relative_to_pixel_size")
+        fl += [k for k, cells in (marks or {}).items() if cells[inside].mean() >= 0.5]
         out.append({
             "detection_id": "DET-" + uuid.uuid4().hex[:10].upper(), "index": index, "detector": detector, "direction": direction,
             "change_category": category, "category_label": SIGNAL_LABELS.get(category, category),

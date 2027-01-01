@@ -76,8 +76,8 @@ class _Cpu:
         return sum(v), v[3] + v[4], time.process_time(), time.time()
 
     def __call__(self) -> tuple[float | None, float]:
-        (total, idle, own, at), (total0, idle0, own0, at0) = now, old = self._look(), self.last
-        self.last = now
+        total0, idle0, own0, at0 = self.last
+        total, idle, own, at = self.last = self._look()
         return (round(100 * (1 - (idle - idle0) / (total - total0)), 1) if total > total0 else None), round(100 * (own - own0) / max(at - at0, 1e-3) / (os.cpu_count() or 1), 1)
 
 

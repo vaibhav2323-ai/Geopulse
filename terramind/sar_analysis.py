@@ -18,6 +18,23 @@ from .sar_service import SarCatalog, SarScene, composite
 
 DETECTOR = "sar-logratio-v1"
 DEFAULT_THRESHOLD_DB = 3.0
+SEASON_DAYS = 45            # images of more different times of the year are also compared with the same month of an earlier year
+
+
+SEASON_FLAG = "same_in_an_earlier_year"
+
+
+def same_month_before(before: date, after: date) -> date | None:
+    """The day of `after` in the latest year that ends before the change, when the two dates are of different seasons. None when no such check is needed or possible."""
+    apart = abs(before.timetuple().tm_yday - after.timetuple().tm_yday)
+    if min(apart, 365 - apart) <= SEASON_DAYS:
+        return None
+    year = after.year
+    while True:
+        day = date(year, after.month, min(after.day, 28))
+        if day <= before:
+            return day if day >= date(2015, 1, 1) else None         # Sentinel-1 covers the land regularly since then
+        year -= 1
 
 
 def combined_change(before: dict[str, np.ndarray], after: dict[str, np.ndarray], smooth: int = 3) -> np.ndarray:
@@ -42,32 +59,39 @@ def _ref(scenes: list[SarScene]) -> dict[str, Any]:
 
 
 def detect(before: list[SarScene], after: list[SarScene], grid: Grid, roi_geometry: dict, *, threshold_db: float = DEFAULT_THRESHOLD_DB,
-           min_pixels: int = 8, max_detections: int = MAX_PATCHES, composites: dict | None = None) -> dict:
+           min_pixels: int = 8, max_detections: int = MAX_PATCHES, composites: dict | None = None, reference: list[SarScene] | None = None) -> dict:
+    """`reference`: images of the same month as `after` from a year before the change. A patch that looked the same then is the season rather than a change, and gets the flag
+    SEASON_FLAG. It is kept, because the same check also misses a part of the real buildings: see experiments/detection_1_3/RESULTS.md."""
     if not before or not after:
         raise RuntimeError("Radar comparison needs at least one scene on both sides.")
     if before[0].track != after[0].track:
         raise ValueError("Radar scenes of different orbit tracks must not be compared: the viewing geometry differs.")
     cache = composites if composites is not None else {}
-    for sc in (before, after):
+    for sc in (before, after, *([reference] if reference else [])):
         k = tuple(s.product_id for s in sc)
         if k not in cache:
             cache[k] = composite(sc, grid)
     cb, ca = (cache[tuple(s.product_id for s in sc)] for sc in (before, after))
     d = combined_change(cb, ca)
     valid = np.isfinite(d) & roi_mask(roi_geometry, grid)
-    dets = []
+    d0 = combined_change(cache[tuple(s.product_id for s in reference)], ca) if reference else None
+    dets, seasonal = [], 0
     for sign, direction, cat in ((1, "increase", "radar_backscatter_increase_signal"), (-1, "decrease", "radar_backscatter_decrease_signal")):
-        dets += detections_from_mask(valid & (sign * np.nan_to_num(d) >= threshold_db), d, grid, category=cat, direction=direction, detector=DETECTOR,
+        mask = valid & (sign * np.nan_to_num(d) >= threshold_db)
+        same = mask & np.isfinite(d0) & (sign * np.nan_to_num(d0) < threshold_db / 2) if d0 is not None else None
+        seasonal += int(same.sum()) if same is not None else 0
+        dets += detections_from_mask(mask, d, grid, category=cat, direction=direction, detector=DETECTOR,
                                      index="sar", threshold=threshold_db, before=_ref(before), after=_ref(after), min_pixels=min_pixels,
                                      max_detections=max_detections,
                                      score_fn=lambda m, n: 0.5 * min(1, abs(m) / (2 * threshold_db)) + 0.25 * min(1, n / (4 * min_pixels)) + 0.25 * min(1, min(len(before), len(after)) / 4),
                                      score_method="sar_heuristic_v1 (uncalibrated)",
-                                     flags=["few_radar_looks"] if min(len(before), len(after)) < 3 else [])
-    return {"change_db": d, "valid": valid, "detections": dets, "threshold_db": threshold_db, "before": cb, "after": ca}
+                                     flags=["few_radar_looks"] if min(len(before), len(after)) < 3 else [], marks={SEASON_FLAG: same} if same is not None else None)
+    return {"change_db": d, "valid": valid, "detections": dets, "threshold_db": threshold_db, "before": cb, "after": ca,
+            "season_check": {"date": _ref(reference)["date"], "seasonal_ha": round(seasonal * grid.pixel_area_m2 / 1e4, 2)} if reference else None}
 
 
-def series(geometry: dict, dates: list[date], *, catalog: SarCatalog | None = None, direction: str | None = None, looks: int = 4) -> dict:
-    """Same-track scene groups around each requested date. Dates without radar scenes are listed in `missing`."""
+def series(geometry: dict, dates: list[date], *, catalog: SarCatalog | None = None, direction: str | None = None, looks: int = 4, extra: list[date] = ()) -> dict:
+    """Same-track scene groups around each requested date. Dates without radar scenes are listed in `missing`. `extra` dates of the same track come back under `extra`."""
     cat = catalog or SarCatalog()
     best, seen = None, set()
     # The acquisition plan changes over the years, so the track that passes near the first date can be absent near the others.
@@ -79,11 +103,14 @@ def series(geometry: dict, dates: list[date], *, catalog: SarCatalog | None = No
         with ThreadPoolExecutor(min(6, len(dates))) as pool:
             found = list(pool.map(lambda d: pick_scenes(cat.same_track(anchor, geometry, d - timedelta(days=36), d + timedelta(days=36)), d, looks), dates))
         groups = [{"date": d.isoformat(), "scenes": sc} for d, sc in zip(dates, found) if sc]
-        res = {"track": anchor.track, "groups": groups, "missing": [d.isoformat() for d, sc in zip(dates, found) if not sc]}
+        res = {"track": anchor.track, "anchor": anchor, "groups": groups, "missing": [d.isoformat() for d, sc in zip(dates, found) if not sc]}
         if best is None or len(groups) > len(best["groups"]):
             best = res
         if not best["missing"]:
             break
     if best is None:
         raise RuntimeError("No Sentinel-1 pass covers the whole area near these dates.")
+    with ThreadPoolExecutor(min(6, len(extra) or 1)) as pool:
+        found = pool.map(lambda d: pick_scenes(cat.same_track(best["anchor"], geometry, d - timedelta(days=36), d + timedelta(days=36)), d, looks), extra)
+        best["extra"] = {d: sc for d, sc in zip(extra, found) if sc}
     return best

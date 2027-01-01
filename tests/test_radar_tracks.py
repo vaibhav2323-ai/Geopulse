@@ -44,3 +44,50 @@ def test_same_track_uses_every_satellite_of_the_pass():
     assert [s.date for s in got] == [d.isoformat() for d in sorted(have)]
     assert {s.track for s in got} == {"descending-7"}
     assert len(c.asked) < 31
+
+
+def test_the_same_month_of_an_earlier_year():
+    from terramind.sar_analysis import same_month_before as f
+
+    assert f(date(2021, 7, 15), date(2022, 7, 20)) is None                      # same season: nothing to check
+    assert f(date(2021, 12, 20), date(2022, 1, 10)) is None                     # also across the new year
+    assert f(date(2021, 7, 15), date(2023, 1, 15)) == date(2021, 1, 15)
+    assert f(date(2021, 7, 15), date(2021, 10, 31)) == date(2020, 10, 28)
+    assert f(date(2015, 2, 1), date(2015, 8, 1)) is None                        # no radar images that early
+
+
+def test_a_harvest_is_left_out_and_a_new_building_stays():
+    import numpy as np
+
+    from terramind.raster_analysis import make_grid
+    from terramind.sar_analysis import detect
+
+    area = bbox_to_polygon(10.0, 0.0, 10.02, 0.02)
+    grid = make_grid(area, 10)
+    full = (9, -1, 11, 1)
+    was, now, year_before = ([scene(d, "050000", full)] for d in ("2021-07-15", "2023-01-15", "2021-01-15"))
+    flat = np.full((grid.height, grid.width), -10.0, np.float32)
+    field, house = (slice(20, 60), slice(20, 60)), (slice(120, 140), slice(120, 140))
+    summer, winter, old_winter = flat.copy(), flat.copy(), flat.copy()
+    winter[field] = old_winter[field] = -16            # bare every winter
+    winter[house] = -3                                 # only now
+    both = lambda a: {"vv": a, "vh": a}
+    comps = {(s[0].product_id,): both(a) for s, a in ((was, summer), (now, winter), (year_before, old_winter))}
+    plain = detect(was, now, grid, area, composites=comps)
+    checked = detect(was, now, grid, area, composites=comps, reference=year_before)
+    assert {d["category"] if "category" in d else d["change_category"] for d in plain["detections"]} == {"radar_backscatter_increase_signal", "radar_backscatter_decrease_signal"}
+    season = {d["direction"]: "same_in_an_earlier_year" in d["uncertainty_flags"] for d in checked["detections"]}
+    assert len(plain["detections"]) == len(checked["detections"]) == 2 and season == {"increase": False, "decrease": True}
+    assert checked["season_check"]["date"] == "2021-01-15" and 15 < checked["season_check"]["seasonal_ha"] < 17
+    assert plain["season_check"] is None
+
+
+def test_a_radar_change_that_returns_every_year_is_called_the_season(temp_db):
+    from terramind import event_engine, sites
+    from test_linking_methods import det
+
+    for i, flags in enumerate((["same_in_an_earlier_year"], [])):
+        d = det(3000 * i, 0, 100, 100, day="2023-01-15", before="2022-07-15", cat="radar_backscatter_decrease_signal") | {"index": "sar", "detector": "sar-logratio-v1", "uncertainty_flags": flags}
+        temp_db.upsert_change_event(event_engine.new_event(d, "R1", "Here", {"run_id": "RUN-1"}))
+    got = sites.top(limit=5)["sites"]
+    assert sorted((s["confidence"]["seasonal"], "yearly cycle" in s["headline"]) for s in got) == [(False, False), (True, True)]

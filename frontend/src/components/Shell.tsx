@@ -140,7 +140,8 @@ function Frame({ children }: { children: ReactNode }) {
   const pathname = usePathname() || "/";
   const { state, signOut } = useAuth();
   const unread = useUnread();
-  const { data: projects } = useApi<ProjectList>("/api/projects");
+  const { data: projects, reload: reloadProjects } = useApi<ProjectList>("/api/projects");
+  useEffect(() => { window.addEventListener("geopulse:projects", reloadProjects); return () => window.removeEventListener("geopulse:projects", reloadProjects); }, [reloadProjects]);
   const router = useRouter();
   const current = useCurrentInvestigation();
   const here = (i: MainItem) => (i.href === "/" ? pathname === "/" : [i.href, ...(i.also || [])].some((h) => pathname.startsWith(h)));

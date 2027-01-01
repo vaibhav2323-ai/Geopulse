@@ -1,0 +1,491 @@
+{
+ "summary": {
+  "now": {
+   "fields": {
+    "places": 3,
+    "same_season_pct": 0.9,
+    "other_season_pct": 17.5
+   },
+   "built-up": {
+    "places": 4,
+    "same_season_pct": 1.85,
+    "other_season_pct": 2.43
+   },
+   "lost forest": {
+    "places": 3,
+    "same_season_pct": 0.25,
+    "other_season_pct": 0.5
+   }
+  },
+  "season, whole patches": {
+   "fields": {
+    "places": 3,
+    "same_season_pct": 0.9,
+    "other_season_pct": 0.77
+   },
+   "built-up": {
+    "places": 4,
+    "same_season_pct": 1.85,
+    "other_season_pct": 1.82
+   },
+   "lost forest": {
+    "places": 3,
+    "same_season_pct": 0.25,
+    "other_season_pct": 0.39
+   }
+  },
+  "season": {
+   "fields": {
+    "places": 3,
+    "same_season_pct": 0.9,
+    "other_season_pct": 1.2
+   },
+   "built-up": {
+    "places": 4,
+    "same_season_pct": 1.85,
+    "other_season_pct": 1.7
+   },
+   "lost forest": {
+    "places": 3,
+    "same_season_pct": 0.25,
+    "other_season_pct": 0.39
+   }
+  },
+  "wider": {
+   "fields": {
+    "places": 3,
+    "same_season_pct": 0.61,
+    "other_season_pct": 17.0
+   },
+   "built-up": {
+    "places": 4,
+    "same_season_pct": 1.08,
+    "other_season_pct": 1.36
+   },
+   "lost forest": {
+    "places": 3,
+    "same_season_pct": 0.23,
+    "other_season_pct": 0.17
+   }
+  },
+  "wider and season": {
+   "fields": {
+    "places": 3,
+    "same_season_pct": 0.61,
+    "other_season_pct": 0.93
+   },
+   "built-up": {
+    "places": 4,
+    "same_season_pct": 1.08,
+    "other_season_pct": 0.97
+   },
+   "lost forest": {
+    "places": 3,
+    "same_season_pct": 0.23,
+    "other_season_pct": 0.1
+   }
+  }
+ },
+ "places": [
+  {
+   "place": "henan",
+   "rule": "now",
+   "ground": "fields",
+   "cells": 79038,
+   "same": 0.0028087755256965006,
+   "other": 0.4576532807004226
+  },
+  {
+   "place": "henan",
+   "rule": "now",
+   "ground": "built-up",
+   "cells": 7932,
+   "same": 0.00529500756429652,
+   "other": 0.01626323751891074
+  },
+  {
+   "place": "henan",
+   "rule": "season, whole patches",
+   "ground": "fields",
+   "cells": 79038,
+   "same": 0.0028087755256965006,
+   "other": 0.00029099926617576357
+  },
+  {
+   "place": "henan",
+   "rule": "season, whole patches",
+   "ground": "built-up",
+   "cells": 7932,
+   "same": 0.00529500756429652,
+   "other": 0.006681795259707514
+  },
+  {
+   "place": "henan",
+   "rule": "season",
+   "ground": "fields",
+   "cells": 79038,
+   "same": 0.0028087755256965006,
+   "other": 0.014790354006933374
+  },
+  {
+   "place": "henan",
+   "rule": "season",
+   "ground": "built-up",
+   "cells": 7932,
+   "same": 0.00529500756429652,
+   "other": 0.00680786686838124
+  },
+  {
+   "place": "henan",
+   "rule": "wider",
+   "ground": "fields",
+   "cells": 79038,
+   "same": 0.0020622991472456285,
+   "other": 0.4525797717553582
+  },
+  {
+   "place": "henan",
+   "rule": "wider",
+   "ground": "built-up",
+   "cells": 7932,
+   "same": 0.002773575390821987,
+   "other": 0.008068582955118508
+  },
+  {
+   "place": "henan",
+   "rule": "wider and season",
+   "ground": "fields",
+   "cells": 79038,
+   "same": 0.0020622991472456285,
+   "other": 0.010210278600167008
+  },
+  {
+   "place": "henan",
+   "rule": "wider and season",
+   "ground": "built-up",
+   "cells": 7932,
+   "same": 0.002773575390821987,
+   "other": 0.0032778618255168935
+  },
+  {
+   "place": "punjab",
+   "rule": "now",
+   "ground": "fields",
+   "cells": 81707,
+   "same": 0.02420845215220238,
+   "other": 0.06411935329898295
+  },
+  {
+   "place": "punjab",
+   "rule": "now",
+   "ground": "built-up",
+   "cells": 5492,
+   "same": 0.01529497450837582,
+   "other": 0.0047341587764020395
+  },
+  {
+   "place": "punjab",
+   "rule": "season, whole patches",
+   "ground": "fields",
+   "cells": 81707,
+   "same": 0.02420845215220238,
+   "other": 0.01947201586155409
+  },
+  {
+   "place": "punjab",
+   "rule": "season, whole patches",
+   "ground": "built-up",
+   "cells": 5492,
+   "same": 0.01529497450837582,
+   "other": 0.0047341587764020395
+  },
+  {
+   "place": "punjab",
+   "rule": "season",
+   "ground": "fields",
+   "cells": 81707,
+   "same": 0.02420845215220238,
+   "other": 0.019496493568482504
+  },
+  {
+   "place": "punjab",
+   "rule": "season",
+   "ground": "built-up",
+   "cells": 5492,
+   "same": 0.01529497450837582,
+   "other": 0.003823743627093955
+  },
+  {
+   "place": "punjab",
+   "rule": "wider",
+   "ground": "fields",
+   "cells": 81707,
+   "same": 0.01613080886582545,
+   "other": 0.054083493458332826
+  },
+  {
+   "place": "punjab",
+   "rule": "wider",
+   "ground": "built-up",
+   "cells": 5492,
+   "same": 0.00764748725418791,
+   "other": 0.0
+  },
+  {
+   "place": "punjab",
+   "rule": "wider and season",
+   "ground": "fields",
+   "cells": 81707,
+   "same": 0.01613080886582545,
+   "other": 0.015898270650005507
+  },
+  {
+   "place": "punjab",
+   "rule": "wider and season",
+   "ground": "built-up",
+   "cells": 5492,
+   "same": 0.00764748725418791,
+   "other": 0.0
+  },
+  {
+   "place": "congo",
+   "rule": "now",
+   "ground": "lost forest",
+   "cells": 3800,
+   "same": 0.007368421052631579,
+   "other": 0.008421052631578947
+  },
+  {
+   "place": "congo",
+   "rule": "season, whole patches",
+   "ground": "lost forest",
+   "cells": 3800,
+   "same": 0.007368421052631579,
+   "other": 0.005
+  },
+  {
+   "place": "congo",
+   "rule": "season",
+   "ground": "lost forest",
+   "cells": 3800,
+   "same": 0.007368421052631579,
+   "other": 0.005
+  },
+  {
+   "place": "congo",
+   "rule": "wider",
+   "ground": "lost forest",
+   "cells": 3800,
+   "same": 0.006842105263157895,
+   "other": 0.002105263157894737
+  },
+  {
+   "place": "congo",
+   "rule": "wider and season",
+   "ground": "lost forest",
+   "cells": 3800,
+   "same": 0.006842105263157895,
+   "other": 0.0
+  },
+  {
+   "place": "rondonia",
+   "rule": "now",
+   "ground": "lost forest",
+   "cells": 655,
+   "same": 0.0,
+   "other": 0.0
+  },
+  {
+   "place": "rondonia",
+   "rule": "season, whole patches",
+   "ground": "lost forest",
+   "cells": 655,
+   "same": 0.0,
+   "other": 0.0
+  },
+  {
+   "place": "rondonia",
+   "rule": "season",
+   "ground": "lost forest",
+   "cells": 655,
+   "same": 0.0,
+   "other": 0.0
+  },
+  {
+   "place": "rondonia",
+   "rule": "wider",
+   "ground": "lost forest",
+   "cells": 655,
+   "same": 0.0,
+   "other": 0.0
+  },
+  {
+   "place": "rondonia",
+   "rule": "wider and season",
+   "ground": "lost forest",
+   "cells": 655,
+   "same": 0.0,
+   "other": 0.0
+  },
+  {
+   "place": "borneo",
+   "rule": "now",
+   "ground": "fields",
+   "cells": 605,
+   "same": 0.0,
+   "other": 0.003305785123966942
+  },
+  {
+   "place": "borneo",
+   "rule": "now",
+   "ground": "built-up",
+   "cells": 11633,
+   "same": 0.012378578182755952,
+   "other": 0.01650477091034127
+  },
+  {
+   "place": "borneo",
+   "rule": "now",
+   "ground": "lost forest",
+   "cells": 3455,
+   "same": 0.0,
+   "other": 0.0066570188133140374
+  },
+  {
+   "place": "borneo",
+   "rule": "season, whole patches",
+   "ground": "fields",
+   "cells": 605,
+   "same": 0.0,
+   "other": 0.003305785123966942
+  },
+  {
+   "place": "borneo",
+   "rule": "season, whole patches",
+   "ground": "built-up",
+   "cells": 11633,
+   "same": 0.012378578182755952,
+   "other": 0.012894352273704118
+  },
+  {
+   "place": "borneo",
+   "rule": "season, whole patches",
+   "ground": "lost forest",
+   "cells": 3455,
+   "same": 0.0,
+   "other": 0.0066570188133140374
+  },
+  {
+   "place": "borneo",
+   "rule": "season",
+   "ground": "fields",
+   "cells": 605,
+   "same": 0.0,
+   "other": 0.001652892561983471
+  },
+  {
+   "place": "borneo",
+   "rule": "season",
+   "ground": "built-up",
+   "cells": 11633,
+   "same": 0.012378578182755952,
+   "other": 0.01203472878879051
+  },
+  {
+   "place": "borneo",
+   "rule": "season",
+   "ground": "lost forest",
+   "cells": 3455,
+   "same": 0.0,
+   "other": 0.0066570188133140374
+  },
+  {
+   "place": "borneo",
+   "rule": "wider",
+   "ground": "fields",
+   "cells": 605,
+   "same": 0.0,
+   "other": 0.003305785123966942
+  },
+  {
+   "place": "borneo",
+   "rule": "wider",
+   "ground": "built-up",
+   "cells": 11633,
+   "same": 0.009197971288575604,
+   "other": 0.010573368864437377
+  },
+  {
+   "place": "borneo",
+   "rule": "wider",
+   "ground": "lost forest",
+   "cells": 3455,
+   "same": 0.0,
+   "other": 0.002894356005788712
+  },
+  {
+   "place": "borneo",
+   "rule": "wider and season",
+   "ground": "fields",
+   "cells": 605,
+   "same": 0.0,
+   "other": 0.001652892561983471
+  },
+  {
+   "place": "borneo",
+   "rule": "wider and season",
+   "ground": "built-up",
+   "cells": 11633,
+   "same": 0.009197971288575604,
+   "other": 0.008424310152153357
+  },
+  {
+   "place": "borneo",
+   "rule": "wider and season",
+   "ground": "lost forest",
+   "cells": 3455,
+   "same": 0.0,
+   "other": 0.002894356005788712
+  },
+  {
+   "place": "madrid",
+   "rule": "now",
+   "ground": "built-up",
+   "cells": 80574,
+   "same": 0.04122918062898702,
+   "other": 0.059547744930126344
+  },
+  {
+   "place": "madrid",
+   "rule": "season, whole patches",
+   "ground": "built-up",
+   "cells": 80574,
+   "same": 0.04122918062898702,
+   "other": 0.04858887482314394
+  },
+  {
+   "place": "madrid",
+   "rule": "season",
+   "ground": "built-up",
+   "cells": 80574,
+   "same": 0.04122918062898702,
+   "other": 0.04528756174448333
+  },
+  {
+   "place": "madrid",
+   "rule": "wider",
+   "ground": "built-up",
+   "cells": 80574,
+   "same": 0.02375456102464815,
+   "other": 0.0356566634398193
+  },
+  {
+   "place": "madrid",
+   "rule": "wider and season",
+   "ground": "built-up",
+   "cells": 80574,
+   "same": 0.02375456102464815,
+   "other": 0.027291682180355947
+  }
+ ]
+}

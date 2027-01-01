@@ -1,0 +1,56 @@
+{
+ "val": {
+  "now": {
+   "places": 10,
+   "new building cells marked_pct": 28.93,
+   "other ground marked_pct": 7.05
+  },
+  "season, whole patches": {
+   "places": 10,
+   "new building cells marked_pct": 24.57,
+   "other ground marked_pct": 4.67
+  },
+  "season": {
+   "places": 10,
+   "new building cells marked_pct": 23.2,
+   "other ground marked_pct": 4.4
+  },
+  "wider": {
+   "places": 10,
+   "new building cells marked_pct": 26.94,
+   "other ground marked_pct": 6.2
+  },
+  "wider and season": {
+   "places": 10,
+   "new building cells marked_pct": 21.91,
+   "other ground marked_pct": 3.94
+  }
+ },
+ "test": {
+  "now": {
+   "places": 15,
+   "new building cells marked_pct": 10.72,
+   "other ground marked_pct": 8.55
+  },
+  "season, whole patches": {
+   "places": 15,
+   "new building cells marked_pct": 8.93,
+   "other ground marked_pct": 3.26
+  },
+  "season": {
+   "places": 15,
+   "new building cells marked_pct": 8.73,
+   "other ground marked_pct": 3.72
+  },
+  "wider": {
+   "places": 15,
+   "new building cells marked_pct": 10.06,
+   "other ground marked_pct": 8.04
+  },
+  "wider and season": {
+   "places": 15,
+   "new building cells marked_pct": 8.28,
+   "other ground marked_pct": 3.29
+  }
+ }
+}

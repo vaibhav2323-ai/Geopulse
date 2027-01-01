@@ -52,3 +52,5 @@ Ground that should not be marked: forest without loss in Hansen, built-up land a
 | wider and season | both |
 
 Choice on `dev`: the lowest share of stable ground marked among those that keep at least 90 % of the lost forest that `now` finds. It is used in the application only if `test` shows the same.
+
+**Addition after the `dev` result.** Radar at 3 dB finds only 0.5 % of the lost forest, hardly more than it marks on stable ground. So lost forest cannot tell whether a rule keeps real changes, and no rule passes the condition above. Buildings can tell it: before looking at any radar image of them, 25 SpaceNet 7 places (10 and 15, as above) were added, July 2017, January 2018 and July 2019. New condition: a rule must keep at least 90 % of the cells with new buildings that `now` marks on the 10 places; the share of other ground must fall; and the 15 places and the 7 `test` windows must show the same.

@@ -442,4 +442,4 @@ def radar_check(ev: dict) -> dict:
     ref = [s_.product_id for g in (b, a) for s_ in g["scenes"]]
     return {"agrees": agrees, "z": z, "scenes": ref, "date": a["scenes"][-1].date,
             "text": f"Radar inside event {ev['event_id']} changed by {vi.mean():+.1f} dB on average between {b['date']} and {a['date']}, against a median of {np.median(vo):+.1f} dB around it; {100 * strong:.0f} % of the outline changed by at least "
-                    f"{sa.DEFAULT_THRESHOLD_DB:g} dB. This {'supports' if agrees else 'does not clearly support'} a real change of the surface."}
+                    f"{sa.DEFAULT_THRESHOLD_DB:g} dB. This {'supports' if agrees else 'does not clearly support'} a real change of the surface." + (" The two dates are of different seasons, so a part of it can be the season." if sa.same_month_before(date.fromisoformat(b["date"]), date.fromisoformat(a["date"])) else "")}

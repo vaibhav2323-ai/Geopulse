@@ -61,7 +61,9 @@ def run_sar(dates: list[str], grid: Grid, geometry: dict, *, catalog=None, thres
         return {"status": "not_available", "reason": f"cells are {grid.resolution_m:.0f} m; radar change needs {SAR_MAX_CELL_M:.0f} m or finer. Choose a smaller area.", "pairs": []}
     say("Finding Sentinel-1 radar scenes")
     try:
-        ser = sa.series(geometry, [date.fromisoformat(d) for d in dates], catalog=catalog)
+        days = [date.fromisoformat(d) for d in dates]
+        pairs = [(days[0], days[-1])] if first_last else list(zip(days, days[1:]))
+        ser = sa.series(geometry, days, catalog=catalog, extra=sorted({x for b, a in pairs if (x := sa.same_month_before(b, a))}))
     except RuntimeError as exc:
         return {"status": "not_available", "reason": str(exc), "pairs": []}
     groups = ser["groups"]
@@ -69,12 +71,14 @@ def run_sar(dates: list[str], grid: Grid, geometry: dict, *, catalog=None, thres
         return {"status": "not_available", "reason": f"radar scenes were found for only {len(groups)} of {len(dates)} dates", "pairs": [], "missing": ser["missing"]}
     steps = [(groups[0], groups[-1])] if first_last else list(zip(groups, groups[1:]))
     out, errors, comps = [], [], {} if composites is None else composites
-    _read_composites([g["scenes"] for g in ([groups[0], groups[-1]] if first_last else groups)], grid, comps, say)
+    _read_composites([g["scenes"] for g in ([groups[0], groups[-1]] if first_last else groups)] + list(ser["extra"].values()), grid, comps, say)
     kw = {} if threshold_db is None else {"threshold_db": threshold_db}
     for i, (b, a) in enumerate(steps):
         say(f"Radar: {b['date']} against {a['date']} ({i + 1}/{len(steps)})")
         try:
-            out.append(_entry(b["date"], a["date"], sa.detect(b["scenes"], a["scenes"], grid, geometry, composites=comps, **kw), "change_db"))
+            ref = ser["extra"].get(sa.same_month_before(date.fromisoformat(b["date"]), date.fromisoformat(a["date"])))
+            r = sa.detect(b["scenes"], a["scenes"], grid, geometry, composites=comps, reference=ref, **kw)
+            out.append(_entry(b["date"], a["date"], r, "change_db") | ({"season_check": r["season_check"]} if r["season_check"] else {}))
         except Exception as exc:
             log.warning("Radar pair %s-%s failed: %s", b["date"], a["date"], exc)
             errors.append(f"{b['date']} to {a['date']}: {type(exc).__name__}: {str(exc)[:200]}")

@@ -54,7 +54,7 @@ def detector_layers(rd, run: dict) -> dict:
             ha = run["grid"].pixel_area_m2 / 1e4
             hit = p["valid"] & (np.abs(np.nan_to_num(p["values"])) >= p["threshold"])
             rows.append({"before": p["before"], "after": p["after"], "layer": lay, "file": tif, "threshold": p["threshold"], "detections": len(p["detections"]),
-                         "flagged_ha": round(float(hit.sum() * ha), 3), "compared_ha": round(float(p["valid"].sum() * ha), 2)})
+                         "flagged_ha": round(float(hit.sum() * ha), 3), "season_check": p.get("season_check"), "compared_ha": round(float(p["valid"].sum() * ha), 2)})
         out[name] = {"status": r["status"], "reason": r.get("reason"), "detector": r.get("detector"), "errors": r.get("errors", []), "track": r.get("track"),
                      "scenes": r.get("scenes"), "missing_dates": r.get("missing", []), "pairs": rows,
                      "scale": [{"value": v, "rgba": list(c)} for v, c in colours], "unit": "score 0 to 1" if name == "cnn" else "dB"}

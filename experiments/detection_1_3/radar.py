@@ -1,5 +1,5 @@
 """Radar: how much stable ground is marked, and how much lost forest is found (see PROTOCOL.md).
-usage: radar.py collect FOLDER | radar.py score FOLDER dev|test"""
+usage: radar.py collect FOLDER [buildings] | radar.py score FOLDER dev|test | radar.py buildings FOLDER"""
 from datetime import date
 import json
 import os
@@ -32,7 +32,7 @@ def one(name, out):
     lon, lat, *_ = SITES[name]
     dy = 0.0135
     dx = dy / np.cos(np.radians(lat))
-    geom = bbox_to_polygon([lon - dx, lat - dy, lon + dx, lat + dy])
+    geom = bbox_to_polygon(lon - dx, lat - dy, lon + dx, lat + dy)
     grid = make_grid(geom, 10)
     ser = sa.series(geom, list(DATES.values()))
     have = {g["date"]: g["scenes"] for g in ser["groups"]}
@@ -47,6 +47,54 @@ def one(name, out):
             data[k] = np.nan_to_num(read_band(url, grid, Resampling.nearest)).astype(np.uint8)
     np.savez_compressed(out / f"{name}.npz", **data)
     print(name, "track", ser["track"], "missing", ser["missing"], round(time.time() - t), "s", flush=True)
+
+
+def building_place(name, out):
+    """Radar of a SpaceNet 7 place: July 2017 (B0), January 2018 (A1), July 2019 (B2). Truth: buildings that people first saw after January 2018 and by July 2019."""
+    from pyproj import Transformer
+    from rasterio.transform import Affine
+    from terramind import sar_analysis as sa
+    from terramind.raster_analysis import Grid
+    from terramind.geo import bbox_to_polygon
+    from terramind.sar_service import composite
+    from rasterio.crs import CRS
+
+    t = time.time()
+    src = np.load(Path(os.environ["GEOPULSE_RESEARCH_DATA"]) / "sn7s2" / f"{name}.npz")
+    h, w = src["V"].shape[1:]
+    tr, epsg = Affine(*src["transform"][:6]), int(src["epsg"])
+    grid = Grid(crs=CRS.from_epsg(epsg), transform=tr, width=w, height=h, pixel_area_m2=abs(tr.a * tr.e))
+    lon, lat = Transformer.from_crs(epsg, 4326, always_xy=True).transform([tr.c, tr.c + w * tr.a, tr.c, tr.c + w * tr.a], [tr.f, tr.f, tr.f + h * tr.e, tr.f + h * tr.e])
+    days = {"B0": date(2017, 7, 15), "A1": date(2018, 1, 15), "B2": date(2019, 7, 15)}
+    ser = sa.series(bbox_to_polygon(min(lon), min(lat), max(lon), max(lat)), list(days.values()))
+    have = {g["date"]: g["scenes"] for g in ser["groups"]}
+    data = {f"{k}_{p}": a.astype(np.float32) for k, d in days.items() if d.isoformat() in have for p, a in composite(have[d.isoformat()], grid, workers=2).items()}
+    first = src["first"]
+    new = np.concatenate([[False], (first > 24216) & (first <= 24234)])        # 24216 = January 2018
+    share = new[np.clip(src["sub"], 0, len(new) - 1)].reshape(h, 5, w, 5).mean((1, 3))
+    np.savez_compressed(out / f"{name}.npz", new=share >= 0.25, touched=share > 0, **data)
+    print(name, "missing", ser["missing"], int((share >= 0.25).sum()), "new cells", round(time.time() - t), "s", flush=True)
+
+
+def score_buildings(folder):
+    from scipy.ndimage import binary_dilation
+    split = json.loads((Path(os.environ["GEOPULSE_RESEARCH_DATA"]) / "sn7s2" / "split.json").read_text())["split"]
+    res = {}
+    for half in ("val", "test"):
+        tot = {}
+        for f in sorted(folder.glob("*.npz")):
+            z = np.load(f)
+            if split[f.stem] != half or any(f"{k}_vv" not in z for k in ("B0", "A1", "B2")):
+                continue
+            near = binary_dilation(z["touched"], iterations=2)
+            z2 = {**{k: z[k] for k in z}, **{f"A2_{p}": z[f"B2_{p}"] for p in ("vv", "vh")}}
+            for rule, (_, m) in rules(z2).items():
+                t = tot.setdefault(rule, [0, 0, 0, 0, 0])
+                for i, v in enumerate(((m & z["new"]).sum(), z["new"].sum(), (m & ~near).sum(), (~near).sum(), 1)):
+                    t[i] += int(v)
+        res[half] = {r: {"places": t[4], "new building cells marked_pct": round(100 * t[0] / t[1], 2), "other ground marked_pct": round(100 * t[2] / t[3], 2)} for r, t in tot.items()}
+    print(json.dumps(res, indent=1))
+    Path(__file__).with_name("radar_buildings.json").write_text(json.dumps(res, indent=1))
 
 
 def rules(z):
@@ -67,6 +115,15 @@ def rules(z):
         m = [patches(s * np.nan_to_num(other) >= 3) for s in (1, -1)]
         out[name] = (patches(np.nan_to_num(same) >= 3) | patches(np.nan_to_num(same) <= -3), m[0] | m[1])
         keep = [patches((s * np.nan_to_num(other) >= 3) & (s * np.nan_to_num(before) >= 1.5)) for s in (1, -1)]
+        if size == 3:           # as the application does it: a whole patch counts as seasonal when half of its cells do
+            from scipy.ndimage import label
+            whole = np.zeros_like(m[0])
+            for s, k in ((1, m[0]), (-1, m[1])):
+                lab, n = label(k)
+                if n:
+                    real = np.bincount(lab.ravel(), (s * np.nan_to_num(before) >= 1.5).ravel(), n + 1) / np.maximum(np.bincount(lab.ravel(), minlength=n + 1), 1)
+                    whole |= k & (real > 0.5)[lab]
+            out["season, whole patches"] = (out[name][0], whole)
         out["season" if size == 3 else "wider and season"] = (out[name][0], keep[0] | keep[1])
     return out
 
@@ -100,7 +157,11 @@ if __name__ == "__main__":
     folder.mkdir(parents=True, exist_ok=True)
     if sys.argv[1] == "collect":
         from concurrent.futures import ThreadPoolExecutor
-        todo = [n for n in SITES if not (folder / f"{n}.npz").exists()]
+        names = list(SITES)
+        if sys.argv[3:] == ["buildings"]:
+            split = json.loads((Path(os.environ["GEOPULSE_RESEARCH_DATA"]) / "sn7s2" / "split.json").read_text())["split"]
+            names, one = [n for n in sorted(split) if split[n] != "train"], building_place
+        todo = [n for n in names if not (folder / f"{n}.npz").exists()]
         def safe(n):
             try:
                 one(n, folder)
@@ -108,5 +169,7 @@ if __name__ == "__main__":
                 print(n, "failed:", type(exc).__name__, str(exc)[:200], flush=True)
         with ThreadPoolExecutor(int(os.environ.get("N", "3"))) as pool:
             list(pool.map(safe, todo))
+    elif sys.argv[1] == "buildings":
+        score_buildings(folder)
     else:
         score(folder, sys.argv[3])

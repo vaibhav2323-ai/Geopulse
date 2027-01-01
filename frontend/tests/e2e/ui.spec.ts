@@ -166,7 +166,6 @@ test("an area is copied to another project; the project is exported, deleted, re
   await shot(page, "18_trash");
   await page.getByRole("button", { name: "Restore" }).click();
   await expect(card("Trial project")).toBeVisible();
-  await card("Trial project").getByRole("button", { name: "Members and settings" }).click();
   await page.getByRole("button", { name: "Archive", exact: true }).click();
   await page.getByRole("button", { name: "Yes, archive it" }).click();
   await page.getByRole("button", { name: "Move to trash" }).click();

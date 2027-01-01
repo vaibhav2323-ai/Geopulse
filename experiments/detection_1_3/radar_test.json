@@ -1,0 +1,331 @@
+{
+ "summary": {
+  "now": {
+   "fields": {
+    "places": 3,
+    "same_season_pct": 28.11,
+    "other_season_pct": 27.22
+   },
+   "built-up": {
+    "places": 2,
+    "same_season_pct": 1.59,
+    "other_season_pct": 0.82
+   },
+   "lost forest": {
+    "places": 1,
+    "same_season_pct": 0.0,
+    "other_season_pct": 1.25
+   }
+  },
+  "season, whole patches": {
+   "fields": {
+    "places": 3,
+    "same_season_pct": 28.11,
+    "other_season_pct": 14.38
+   },
+   "built-up": {
+    "places": 2,
+    "same_season_pct": 1.59,
+    "other_season_pct": 0.77
+   },
+   "lost forest": {
+    "places": 1,
+    "same_season_pct": 0.0,
+    "other_season_pct": 1.25
+   }
+  },
+  "season": {
+   "fields": {
+    "places": 3,
+    "same_season_pct": 28.11,
+    "other_season_pct": 13.88
+   },
+   "built-up": {
+    "places": 2,
+    "same_season_pct": 1.59,
+    "other_season_pct": 0.62
+   },
+   "lost forest": {
+    "places": 1,
+    "same_season_pct": 0.0,
+    "other_season_pct": 0.62
+   }
+  },
+  "wider": {
+   "fields": {
+    "places": 3,
+    "same_season_pct": 27.33,
+    "other_season_pct": 25.64
+   },
+   "built-up": {
+    "places": 2,
+    "same_season_pct": 1.06,
+    "other_season_pct": 0.48
+   },
+   "lost forest": {
+    "places": 1,
+    "same_season_pct": 0.0,
+    "other_season_pct": 0.12
+   }
+  },
+  "wider and season": {
+   "fields": {
+    "places": 3,
+    "same_season_pct": 27.33,
+    "other_season_pct": 12.74
+   },
+   "built-up": {
+    "places": 2,
+    "same_season_pct": 1.06,
+    "other_season_pct": 0.43
+   },
+   "lost forest": {
+    "places": 1,
+    "same_season_pct": 0.0,
+    "other_season_pct": 0.0
+   }
+  }
+ },
+ "places": [
+  {
+   "place": "france",
+   "rule": "now",
+   "ground": "fields",
+   "cells": 88089,
+   "same": 0.37278207267649766,
+   "other": 0.24281124771537876
+  },
+  {
+   "place": "france",
+   "rule": "now",
+   "ground": "built-up",
+   "cells": 1162,
+   "same": 0.021514629948364887,
+   "other": 0.0025817555938037868
+  },
+  {
+   "place": "france",
+   "rule": "season, whole patches",
+   "ground": "fields",
+   "cells": 88089,
+   "same": 0.37278207267649766,
+   "other": 0.08778621621314807
+  },
+  {
+   "place": "france",
+   "rule": "season, whole patches",
+   "ground": "built-up",
+   "cells": 1162,
+   "same": 0.021514629948364887,
+   "other": 0.0025817555938037868
+  },
+  {
+   "place": "france",
+   "rule": "season",
+   "ground": "fields",
+   "cells": 88089,
+   "same": 0.37278207267649766,
+   "other": 0.0939844929559877
+  },
+  {
+   "place": "france",
+   "rule": "season",
+   "ground": "built-up",
+   "cells": 1162,
+   "same": 0.021514629948364887,
+   "other": 0.0
+  },
+  {
+   "place": "france",
+   "rule": "wider",
+   "ground": "fields",
+   "cells": 88089,
+   "same": 0.3622132161790916,
+   "other": 0.23206075673466608
+  },
+  {
+   "place": "france",
+   "rule": "wider",
+   "ground": "built-up",
+   "cells": 1162,
+   "same": 0.013769363166953529,
+   "other": 0.0
+  },
+  {
+   "place": "france",
+   "rule": "wider and season",
+   "ground": "fields",
+   "cells": 88089,
+   "same": 0.3622132161790916,
+   "other": 0.08895548819943466
+  },
+  {
+   "place": "france",
+   "rule": "wider and season",
+   "ground": "built-up",
+   "cells": 1162,
+   "same": 0.013769363166953529,
+   "other": 0.0
+  },
+  {
+   "place": "konya",
+   "rule": "now",
+   "ground": "fields",
+   "cells": 80849,
+   "same": 0.4705438533562567,
+   "other": 0.36373981125307675
+  },
+  {
+   "place": "konya",
+   "rule": "season, whole patches",
+   "ground": "fields",
+   "cells": 80849,
+   "same": 0.4705438533562567,
+   "other": 0.13350814481317022
+  },
+  {
+   "place": "konya",
+   "rule": "season",
+   "ground": "fields",
+   "cells": 80849,
+   "same": 0.4705438533562567,
+   "other": 0.1318012591374043
+  },
+  {
+   "place": "konya",
+   "rule": "wider",
+   "ground": "fields",
+   "cells": 80849,
+   "same": 0.45769273584088854,
+   "other": 0.3556259199247981
+  },
+  {
+   "place": "konya",
+   "rule": "wider and season",
+   "ground": "fields",
+   "cells": 80849,
+   "same": 0.45769273584088854,
+   "other": 0.12744746379052307
+  },
+  {
+   "place": "georgia",
+   "rule": "now",
+   "ground": "fields",
+   "cells": 3253,
+   "same": 0.0,
+   "other": 0.2099600368890255
+  },
+  {
+   "place": "georgia",
+   "rule": "now",
+   "ground": "lost forest",
+   "cells": 803,
+   "same": 0.0,
+   "other": 0.012453300124533
+  },
+  {
+   "place": "georgia",
+   "rule": "season, whole patches",
+   "ground": "fields",
+   "cells": 3253,
+   "same": 0.0,
+   "other": 0.2099600368890255
+  },
+  {
+   "place": "georgia",
+   "rule": "season, whole patches",
+   "ground": "lost forest",
+   "cells": 803,
+   "same": 0.0,
+   "other": 0.012453300124533
+  },
+  {
+   "place": "georgia",
+   "rule": "season",
+   "ground": "fields",
+   "cells": 3253,
+   "same": 0.0,
+   "other": 0.19059329849369813
+  },
+  {
+   "place": "georgia",
+   "rule": "season",
+   "ground": "lost forest",
+   "cells": 803,
+   "same": 0.0,
+   "other": 0.0062266500622665
+  },
+  {
+   "place": "georgia",
+   "rule": "wider",
+   "ground": "fields",
+   "cells": 3253,
+   "same": 0.0,
+   "other": 0.1813710421149708
+  },
+  {
+   "place": "georgia",
+   "rule": "wider",
+   "ground": "lost forest",
+   "cells": 803,
+   "same": 0.0,
+   "other": 0.0012453300124533001
+  },
+  {
+   "place": "georgia",
+   "rule": "wider and season",
+   "ground": "fields",
+   "cells": 3253,
+   "same": 0.0,
+   "other": 0.16569320627113435
+  },
+  {
+   "place": "georgia",
+   "rule": "wider and season",
+   "ground": "lost forest",
+   "cells": 803,
+   "same": 0.0,
+   "other": 0.0
+  },
+  {
+   "place": "osaka",
+   "rule": "now",
+   "ground": "built-up",
+   "cells": 87603,
+   "same": 0.010285035900597012,
+   "other": 0.013732406424437519
+  },
+  {
+   "place": "osaka",
+   "rule": "season, whole patches",
+   "ground": "built-up",
+   "cells": 87603,
+   "same": 0.010285035900597012,
+   "other": 0.012842025958015136
+  },
+  {
+   "place": "osaka",
+   "rule": "season",
+   "ground": "built-up",
+   "cells": 87603,
+   "same": 0.010285035900597012,
+   "other": 0.01232834491969453
+  },
+  {
+   "place": "osaka",
+   "rule": "wider",
+   "ground": "built-up",
+   "cells": 87603,
+   "same": 0.0073970069518167186,
+   "other": 0.00960012784950287
+  },
+  {
+   "place": "osaka",
+   "rule": "wider and season",
+   "ground": "built-up",
+   "cells": 87603,
+   "same": 0.0073970069518167186,
+   "other": 0.008629841443786172
+  }
+ ]
+}

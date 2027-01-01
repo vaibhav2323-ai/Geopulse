@@ -17,7 +17,7 @@ export default function Projects() {
   const { state } = useAuth();
   const { data, error, reload } = useApi<ProjectList>("/api/projects");
   const closed = useApi<Closed>("/api/projects-closed");
-  const both = () => { reload(); closed.reload(); };
+  const both = () => { reload(); closed.reload(); window.dispatchEvent(new Event("geopulse:projects")); };
   const [form, setForm] = useState<{ name: string; description: string } | null>(null);
   const [err, setErr] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);

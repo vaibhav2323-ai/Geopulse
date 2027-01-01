@@ -22,6 +22,14 @@ WEIGHTS = {"size": 35.0, "lasting": 30.0, "independent": 25.0, "evidence": 10.0}
 WEIGHT_TEXT = {"size": "Affected area, 0.1 ha counts nothing and 100 ha counts fully", "lasting": "Seen at several times more than 45 days apart, four or more count fully",
                "independent": "Found by different methods (index, neural network, radar)", "evidence": "Strength of the clearest detection"}
 NEAR_M, SAME_PLACE_OVERLAP, FOLLOWS_DAYS = 500.0, 0.3, 3 * 366
+def _stays(event: dict) -> str | None:
+    """Whether the change lasts (persistence.py). An event that only radar saw is judged by the radar images of the same month of an earlier year."""
+    dets = event.get("detection_records") or []
+    if dets and all(d["index"] == "sar" for d in dets):
+        return "yearly" if all("same_in_an_earlier_year" in d.get("uncertainty_flags", []) for d in dets) else None
+    return (event.get("persistence") or {}).get("kind")
+
+
 COLUMNS = ("id", "event_id", "category", "family", "roi_id", "state", "review", "lon", "lat", "mx", "my", "first", "last", "area", "evidence", "dates", "span_days", "detectors", "episodes", "open_water", "priority", "stays")
 _RUN = re.compile(r'"(RUN-[A-Z0-9-]+)"')
 
@@ -105,7 +113,7 @@ def index_event(conn, event: dict, w: dict | None = None, *, relate: bool = True
         pr = priority(parts(p["area"], p["dates"], p["detectors"], p["evidence"]), w or weights(conn), review=event["review_status"], water=p["open_water"])
         conn.execute(f"INSERT INTO gp_event_index({', '.join(COLUMNS)}) VALUES ({','.join('?' * len(COLUMNS))}) ON CONFLICT(event_id) DO UPDATE SET {', '.join(f'{c}=excluded.{c}' for c in COLUMNS if c != 'event_id')}",
                      (row[0], eid, cat, FAMILY.get(cat, "other"), event.get("roi_id"), event["lifecycle_state"], event["review_status"], *c, *mercator(*c), event.get("first_observed_at"), event.get("last_observed_at"),
-                      p["area"], p["evidence"], p["dates"], p["span_days"], p["detectors"], p["episodes"], int(p["open_water"]), pr, (event.get("persistence") or {}).get("kind")))
+                      p["area"], p["evidence"], p["dates"], p["span_days"], p["detectors"], p["episodes"], int(p["open_water"]), pr, _stays(event)))
         if relate:
             relate_event(conn, event)
     conn.execute("INSERT INTO tm_meta(key, value) VALUES ('events_version', '1') ON CONFLICT(key) DO UPDATE SET value=CAST(tm_meta.value AS INTEGER)+1")
