@@ -41,7 +41,7 @@ function ForAdmin({ h }: { h: Health }) {
       </Section>
       <Section title="Servers and workers" description="Each process reports every 30 seconds.">
         <div className="overflow-x-auto"><table className="data"><thead><tr><th>Process</th><th>State</th><th className="!text-right">Processors in use</th><th className="!text-right">Memory free</th><th className="!text-right">Own memory</th><th className="!text-right">Storage free</th><th className="!text-right">Jobs</th></tr></thead><tbody>
-          {h.machines.map((m) => <tr key={m.name}><td>{ROLE[m.role]}<span className="caption block font-mono">{m.host} · {m.version}</span></td><td>{m.alive ? <Status value="ready" label="Running" /> : <Status value="failed" label={`Silent since ${fmtDateTime(m.heartbeat_at)}`} />}</td>
+          {h.machines.map((m) => <tr key={m.name}><td className="whitespace-nowrap">{ROLE[m.role]}<span className="caption block font-mono">{m.host} · {m.version}</span></td><td>{m.alive ? <Status value="ready" label="Running" /> : <Status value="failed" label={`Silent since ${fmtDateTime(m.heartbeat_at)}`} />}</td>
             <td className="num text-right">{m.cpu_pct === null ? "—" : `${fmt(m.cpu_pct, 0)} % of ${m.cores}`}</td><td className="num text-right">{m.free_mb === null ? "—" : `${fmt(m.free_mb / 1024, 1)} of ${fmt((m.total_mb || 0) / 1024, 1)} GB`}</td><td className="num text-right">{m.own_mb === null ? "—" : `${fmtInt(m.own_mb)} MB`}</td><td className="num text-right">{fmt(m.disk_free_gb, 0)} GB</td><td className="num text-right">{m.running}</td></tr>)}
         </tbody></table></div>
       </Section>

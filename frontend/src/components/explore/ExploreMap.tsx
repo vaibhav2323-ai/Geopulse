@@ -252,7 +252,7 @@ export default function ExploreMap(p: Props) {
     if (f.at) { m.jumpTo({ center: [f.at.lon, f.at.lat], zoom: f.at.zoom }); return; }
     const box = m.getContainer(), small = box.clientWidth < 760, panel = now.current.panel;
     // on a wide screen the panel covers the right side of the map, on a phone it stands below it
-    const padding = small ? { top: 100, left: 16, right: 16, bottom: panel ? 16 : 90 } : { top: 130, left: 60, right: 60 + (panel ? 408 : 0), bottom: 130 };
+    const padding = small ? { top: 100, left: 16, right: 16, bottom: panel ? 16 : 90 } : { top: 130, left: 60, right: 60 + (panel ? (window.innerWidth < 1024 ? 340 : 408) : 0), bottom: 130 };
     m.fitBounds([[f.bbox[0], f.bbox[1]], [f.bbox[2], f.bbox[3]]], { padding, maxZoom: 15.5, duration: f.key === 1 && m.getZoom() < 3 ? 0 : 700 });      // straight to the place on the first visit: a flight across the world loads every level on the way
   }, [fitKey, ready]);
 
@@ -316,7 +316,7 @@ export default function ExploreMap(p: Props) {
           <div className="absolute left-1/2 top-1/2 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-line-strong bg-paper text-[13px] text-ink" aria-hidden>⇄</div>
         </div>
       </>}
-      {noBase && <div role="status" className={`pointer-events-none absolute left-3 z-10 ${p.bare ? "bottom-[84px]" : "top-[136px]"} rounded-[4px] bg-paper/95 px-2 py-1 text-[12px] text-ink-2 max-md:hidden`}>The background map cannot be reached. Changes are shown without it.</div>}
+      {noBase && <div role="status" className={`pointer-events-none absolute z-10 ${p.bare ? "bottom-[84px] left-3" : "bottom-[104px] left-16 max-w-[calc(100%-var(--panel,0px)-80px)] truncate"} rounded-[4px] bg-paper/95 px-2 py-1 text-[12px] text-ink-2 max-md:hidden`}>The background map cannot be reached. Changes are shown without it.</div>}
       {tip && <div className="pointer-events-none absolute z-20 max-w-60 rounded-[4px] bg-shade px-2 py-1 text-[12px] text-white" style={{ left: tip.x + 12, top: tip.y + 12 }}>{tip.text}</div>}
       {p.draw !== "none" && <div className="absolute left-1/2 top-28 z-20 flex -translate-x-1/2 items-center gap-2 rounded-[4px] bg-shade px-3 py-1.5 text-[13px] text-white md:top-4">
         {p.draw === "rectangle" ? (count ? "Click the opposite corner" : "Click one corner of the area") : count < 3 ? "Click the corners of the area" : <><span>Click more corners, or</span><button className="rounded-[3px] bg-paper px-2 py-0.5 text-ink" onClick={finish}>Finish</button></>}

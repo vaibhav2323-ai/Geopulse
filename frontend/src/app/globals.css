@@ -80,6 +80,7 @@ body {
 .num { font-variant-numeric: tabular-nums; }
 :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 a { color: var(--color-accent); }
+p a:not([class]), li a:not([class]), dd a:not([class]) { text-decoration: underline; text-underline-offset: 2px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
 a:hover { color: var(--color-accent-strong); }
 }
 

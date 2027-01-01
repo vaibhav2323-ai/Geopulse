@@ -196,14 +196,14 @@ export default function Explore() {
   const predictions = pred?.layers || [];
 
   return (
-    <div ref={whole} className={`relative w-full overflow-hidden bg-paper ${full ? "h-dvh" : "h-[calc(100dvh-100px)] md:h-[calc(100dvh-48px)]"}`}>
+    <div ref={whole} className={`relative w-full overflow-hidden bg-paper ${open ? "md:[--panel:340px] lg:[--panel:408px]" : ""} ${full ? "h-dvh" : "h-[calc(100dvh-100px)] md:h-[calc(100dvh-48px)]"}`}>
       <ExploreMap query={query} version={version} basemap={basemap} draw={draw} onDrawn={onDrawn} onEvent={openEvent} onView={onView} onEmpty={() => setTool("none")} start={start} fit={fit} area={area?.geometry || null} selected={event}
         pictures={pictures} swipe={swipe} predictions={predictions} boxes={boxes} missing={area ? missing : null} panel={open} hideEvents={hideEvents} sites={mode === "top" ? sites?.sites || NO_SITES : null} hovered={hovered} />
 
       {/* search, kinds and tools */}
-      <div className="pointer-events-none absolute inset-x-3 top-3 z-30 flex flex-col gap-2 md:right-auto md:w-max md:[&>*]:max-w-[430px]">
-        <div className="pointer-events-auto rounded-[6px] border border-line-strong bg-paper md:w-[430px] shadow-[0_1px_4px_rgba(22,33,46,.12)]"><PlaceSearch hideLabel label="Search any place on Earth" placeholder="Search a city, village, country or coordinates" onPick={onPlace} /></div>
-        <div className={`pointer-events-auto flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] md:flex-wrap [&>*]:shrink-0 ${open ? "md:!max-w-[calc(100vw-510px)]" : "md:!max-w-[calc(100vw-280px)]"}`}>
+      <div className="pointer-events-none absolute inset-x-3 top-3 z-30 flex flex-col gap-2 md:right-[calc(var(--panel,0px)+12px)] md:items-start md:[&>*]:max-w-[min(430px,100%)]">
+        <div className="pointer-events-auto rounded-[6px] border border-line-strong bg-paper md:w-full shadow-[0_1px_4px_rgba(22,33,46,.12)]"><PlaceSearch hideLabel label="Search any place on Earth" placeholder="Search a city, village, country or coordinates" onPick={onPlace} /></div>
+        <div className={`pointer-events-auto flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] md:flex-wrap [&>*]:shrink-0 ${open ? "md:!max-w-full" : "md:!max-w-[calc(100%-150px)]"}`}>
           <Segmented label="How many changes to show" value={mode} onChange={setMode} options={[{ key: "top", label: `Top ${many}` }, { key: "all", label: "All changes" }]} />
           <Tab2 on={filters.sure} set={() => setFilters((v) => ({ ...v, sure: !v.sure }))} title="Possible changes have weak evidence. They are drawn as rings.">Hide possible ones</Tab2>
           {FAMILIES.map((f) => { const on = filters.families.length === 0 || filters.families.includes(f.key); return (
@@ -234,13 +234,13 @@ export default function Explore() {
       </div>}
       {pred && <div className="absolute left-3 top-[140px] z-10 max-w-[300px] rounded-[4px] border-l-[3px] border-accent bg-paper px-3 py-2 text-[12.5px] shadow-[0_1px_4px_rgba(22,33,46,.12)] max-md:hidden" role="note" hidden={tool !== "none"}><strong>Prediction, not an observation.</strong> Red shows where {pred.name} may be built up by {pred.year}. Grey is built-up land in {pred.from}.{!pred.tested && " This far ahead is untested."} <button className="text-accent" onClick={() => setPred(null)}>Remove</button></div>}
 
-      <div className={`pointer-events-none absolute inset-x-0 bottom-9 z-20 flex justify-center px-3 ${open ? "xl:right-[408px] max-md:hidden" : ""}`}><div className="max-w-full overflow-x-auto"><YearBar years={years} filters={filters} onChange={setFilters} /></div></div>
+      <div className={`pointer-events-none absolute inset-x-0 bottom-9 z-20 flex justify-center px-3 ${open ? "md:right-[var(--panel)] max-md:hidden" : ""}`}><div className="max-w-full overflow-x-auto"><YearBar years={years} filters={filters} onChange={setFilters} /></div></div>
 
       {/* side panel */}
       {open ? (
-        <aside className="absolute z-30 flex flex-col border-line-strong bg-paper max-md:inset-x-0 max-md:bottom-0 max-md:h-[52%] max-md:border-t md:inset-y-0 md:right-0 md:w-[408px] md:border-l" aria-label="Details">
-          <div className="flex items-stretch border-b border-line pr-2" role="tablist" aria-label="Panel">
-            {([["changes", "Changes"], ["assistant", "Assistant"]] as const).map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`-mb-px border-b-2 px-4 py-2.5 text-[14px] ${tab === k ? "border-accent font-semibold text-ink" : "border-transparent text-ink-2 hover:text-accent"}`}>{l}</button>)}
+        <aside className="absolute z-30 flex flex-col border-line-strong bg-paper max-md:inset-x-0 max-md:bottom-0 max-md:h-[52%] max-md:border-t md:inset-y-0 md:right-0 md:w-[var(--panel)] md:border-l" aria-label="Details">
+          <div className="flex items-stretch border-b border-line pr-2"><div role="tablist" aria-label="Panel" className="flex">
+            {([["changes", "Changes"], ["assistant", "Assistant"]] as const).map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`-mb-px border-b-2 px-4 py-2.5 text-[14px] ${tab === k ? "border-accent font-semibold text-ink" : "border-transparent text-ink-2 hover:text-accent"}`}>{l}</button>)}</div>
             <button onClick={() => setOpen(false)} className="my-auto ml-auto rounded-[3px] px-2 text-[18px] leading-7 text-muted hover:bg-wash hover:text-ink" aria-label="Close the panel">×</button>
           </div>
           <div className={`min-h-0 flex-1 ${tab === "assistant" ? "" : "hidden"}`}><Assistant area={area} eventId={event?.id || null} view={view && view.zoom > 8 ? view.bbox : null} onWish={onWish} onEvent={select} onChanged={() => setVersion((v) => v + 1)} /></div>
@@ -270,7 +270,7 @@ const NO_SITES: Site[] = [];
 const uncovered = (b: Bbox, panel: boolean): Bbox => {
   const top = b[3] - (b[3] - b[1]) * Math.min(0.3, TOOLS_HEIGHT / window.innerHeight);       // search box and filter buttons lie over the upper edge
   const bottom = b[1] + (b[3] - b[1]) * Math.min(0.3, BAR_HEIGHT / window.innerHeight);      // and the bar with the years over the lower one
-  return [b[0], bottom, panel && window.innerWidth >= 768 ? b[0] + (b[2] - b[0]) * Math.max(0.2, 1 - PANEL / (window.innerWidth - 104)) : b[2], top];
+  return [b[0], bottom, panel && window.innerWidth >= 768 ? b[0] + (b[2] - b[0]) * Math.max(0.2, 1 - (window.innerWidth < 1024 ? 340 : PANEL) / (window.innerWidth - 104)) : b[2], top];
 };
 const grow = (b: Bbox): Bbox => { const w = Math.max(b[2] - b[0], 0.006), h = Math.max(b[3] - b[1], 0.006); return [b[0] - w, b[1] - h, b[2] + w, b[3] + h]; };
 /** True when the change is already visible and large enough to see, so that the map does not jump. */
