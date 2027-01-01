@@ -104,7 +104,11 @@ def main() -> int:
         return e[0]["event_id"]
 
     def parts():
-        h = json.loads(get("/api/admin/health")[1])
+        for _ in range(20):          # a worker that has just started needs some seconds until it reports
+            h = json.loads(get("/api/admin/health")[1])
+            if any(m["alive"] and m["role"] in ("worker", "both") for m in h["machines"]):
+                break
+            time.sleep(2)
         assert any(m["alive"] and m["role"] in ("worker", "both") for m in h["machines"]), "no worker reports itself"
         urgent = [x["text"] for x in h["problems"] if x["level"] == "bad"]
         assert not urgent, "; ".join(urgent)
