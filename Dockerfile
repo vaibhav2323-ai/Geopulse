@@ -28,5 +28,5 @@ USER geopulse
 ENV TERRAMIND_DATA_DIR=/data TERRAMIND_DB_PATH=/data/events.sqlite ORT_DISABLE_TELEMETRY=1
 VOLUME /data
 EXPOSE 8000
-HEALTHCHECK --interval=30s --timeout=10s --start-period=40s CMD python -c "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/api/health')"
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s CMD python -c "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/api/health/ready')"
 CMD ["sh", "-c", "exec uvicorn terramind_api.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]

@@ -1,4 +1,4 @@
-# GeoPulse glossary (version 1.1.0)
+# GeoPulse glossary (version 1.2.0)
 
 Generated from `frontend/src/lib/help.ts`: the same definitions appear in the interface tooltips (ⓘ) and on the Help page. Every entry describes what the code computes; *Source* names the function.
 

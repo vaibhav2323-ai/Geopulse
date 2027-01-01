@@ -1,0 +1,62 @@
+# Every check runs on free GitHub runners. No secret is needed: the tests use synthetic images and never call a satellite archive.
+name: Checks
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "checks-${{ github.ref }}", cancel-in-progress: true }
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgis:
+        image: postgis/postgis:16-3.4
+        env: { POSTGRES_PASSWORD: test, POSTGRES_DB: geopulse }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: requirements*.txt }
+      - run: pip install -r requirements.txt ruff "psycopg[binary]"
+      - run: ruff check --isolated --select F,E9 terramind terramind_api scripts tests
+      - run: python -m pytest -q
+        env: { GEOPULSE_TEST_POSTGRES: "postgresql://postgres:test@localhost:5432/geopulse" }
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: requirements*.txt }
+      - run: npm ci --no-audit --no-fund
+        working-directory: frontend
+      - run: npm run typecheck && npm run lint && npm test && npm run build
+        working-directory: frontend
+      - run: pip install -r requirements.txt
+      - name: Click through the app with synthetic images
+        run: |
+          python tests/e2e/serve_synthetic.py --port 8765 --seed > server.log 2>&1 &
+          for i in $(seq 90); do curl -sf http://127.0.0.1:8765/api/health/ready && break; sleep 1; done
+          cd frontend && npx playwright test
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: browser-test, path: "frontend/test-results\nserver.log" }
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t geopulse:test .
+      - name: The image starts and answers
+        run: |
+          docker run -d --name gp -p 8000:8000 -e GEOPULSE_LLM_URL= -e GEOPULSE_EMBED_URL= geopulse:test
+          for i in $(seq 60); do curl -sf http://127.0.0.1:8000/api/health/ready && exit 0; sleep 2; done
+          docker logs gp; exit 1

@@ -1,6 +1,8 @@
-# User guide (version 1.1.0)
+# User guide (version 1.2.0)
 
-The map is the start page. Everything a new user needs can be done from there. Older, more detailed pages are under **More**.
+**Overview** shows what is stored in the open project. The **Map** is the place to work: everything a new user needs can be done from there. **Changes** is the same data as a list that can be searched and downloaded. More detailed pages are under **More**.
+
+The name above the menu is the open project. Click it to switch, or to create a private project that only its members can see.
 
 ## Ten things to do
 

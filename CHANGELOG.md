@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.2.0
+
+### Added
+- **Overview**: totals, kinds, years, areas, important and newest changes, checks, analyses, forecasts and reports of the open project, with filters for area, kind and year. Every number is counted from the stored data.
+- **Changes**: the register can be searched, filtered by area, kind, review, dates and size, and sorted. The choice stands in the address. The list as shown can be downloaded as CSV, GeoJSON or JSON.
+- **Private projects** with owners, editors and viewers. Each has its own database and result folder, so another project cannot appear in a list, a map tile, a search or an answer.
+- Registration with a one-time invitation link, or open registration if the server allows it. Administration page for people, invitations, projects, the security log and unexpected errors.
+- Number questions (how many, how much, which area, per year, compare) are counted by the database and answered in milliseconds without the language model.
+- The page of a change shows its pictures, why each detection belongs to it, connected and similar changes, and its investigations.
+- `/api/v1` addresses, `/api/health/ready`, request limits, compressed answers, `scripts/migrate_to_postgis.py`, automatic checks for GitHub.
+
+### Changed
+- Detections are linked by a distance limit per kind of change. On the development areas this is a little more accurate and faster than before; for building sites, choose "a whole building site" ([results](experiments/event_engine/RESULTS.md)).
+- Names in the history of a change come from the account and can no longer be typed in.
+- On the map, a group of changes is coloured after a kind only if that kind is more than 60 % of it. Before, the single most important change gave the whole group its colour and name.
+- Questions in words read fewer notes and are answered faster. The same question is answered from memory until the data changes.
+
+### Fixed
+- Map tiles, pictures and lists were marked as publicly cacheable. They are now private.
+- An unknown API address answered with a web page, and a wrong method with a misleading error.
+- Ranking settings accepted an empty body and reset the weights.
+- Steps of a new analysis that could not be opened yet looked clickable, tables overflowed on small screens, and the road history button worked without the key it needs.
+
 ## Unreleased
 
 ### Added

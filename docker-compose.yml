@@ -2,13 +2,14 @@
 name: geopulse
 
 x-app: &app
-  image: geopulse:1.1.0
+  image: geopulse:1.2.0
   restart: unless-stopped
   env_file: .env
   environment: &appenv
     GEOPULSE_EMBEDDED_WORKER: "0"
     GEOPULSE_LLM_URL: http://llm:8080
     GEOPULSE_EMBED_URL: http://embed:8080
+    GEOPULSE_TRUST_PROXY: "1"        # Caddy, or a proxy on this machine, stands in front; port 8000 is not open to the network
     TERRAMIND_DATA_DIR: /data
     TERRAMIND_DB_PATH: /data/events.sqlite
   volumes: [data:/data]

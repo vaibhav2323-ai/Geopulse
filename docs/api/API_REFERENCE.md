@@ -1,4 +1,4 @@
-# GeoPulse API reference (version 1.1.0)
+# GeoPulse API reference (version 1.2.0)
 
 Generated from the FastAPI OpenAPI schema (`python scripts/generate_reference_docs.py`). The live, interactive version is served by the backend at **`/api/docs`** (Swagger UI) and the raw schema at `/api/openapi.json`.
 
@@ -36,6 +36,9 @@ Generated from the FastAPI OpenAPI schema (`python scripts/generate_reference_do
 | `sign_in_failed` | job error | The user name or password is wrong. |
 | `forbidden` | job error | Your account is not allowed to do this. |
 | `ai_offline` | job error | The AI model is not running on this server. |
+| `no_project` | job error | You have no project yet. |
+| `rate_limited` | job error | Too many requests in a short time. |
+| `method_not_allowed` | job error | This address does not support this action. |
 | `busy` | 429 | The backend is already running the maximum number of analyses. |
 
 Errors inside a job (e.g. not enough clear images) are stored on the job (`error`) instead of being returned as an HTTP error, because the request that started the job has already been answered.
@@ -45,6 +48,12 @@ Errors inside a job (e.g. not enough clear images) are stored on the job (`error
 ### `GET /api/health`
 
 Public liveness check; paths and job ids are only shown to signed-in users.
+
+Responses: `200`
+
+### `GET /api/health/ready`
+
+Readiness: the database takes writes and the data folder can be written. 503 when one of them fails.
 
 Responses: `200`
 
@@ -61,6 +70,16 @@ Providers Status
 | Parameter | In | Type | Required | Notes |
 |---|---|---|---|---|
 | `check` | query | boolean | no | Also probe each catalogue over the network (≈5 s timeout each). Default `False`. |
+
+Responses: `200`, `422`
+
+### `GET /api/admin/errors`
+
+Unexpected errors since the database was created (the last 500).
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `limit` | query | integer | no | Default `50`. (minimum 1, maximum 500) |
 
 Responses: `200`, `422`
 
@@ -104,7 +123,7 @@ Responses: `202`
 
 ### `GET /api/system/status`
 
-Live state of every part. Each value is measured now, not assumed.
+Live state of every part. Each value is measured, not assumed: the file check of the database at most every five minutes, the rest now.
 
 Responses: `200`
 
@@ -324,43 +343,6 @@ Responses: `200`, `422`
 
 ## Events
 
-### `GET /api/events`
-
-List Events
-
-| Parameter | In | Type | Required | Notes |
-|---|---|---|---|---|
-| `roi_id` | query | string | null | no |  |
-| `state` | query | string | null | no |  |
-| `category` | query | string | null | no |  |
-| `review_status` | query | string | null | no |  |
-| `run_id` | query | string | null | no |  |
-| `include_resolved` | query | boolean | no | Default `True`. |
-| `page` | query | integer | no | Default `1`. (minimum 1) |
-| `page_size` | query | integer | no | Default `25`. (minimum 1, maximum 500) |
-
-Responses: `200`, `422`
-
-### `GET /api/events/export/geojson`
-
-Events Geojson
-
-| Parameter | In | Type | Required | Notes |
-|---|---|---|---|---|
-| `roi_id` | query | string | null | no |  |
-
-Responses: `200`, `422`
-
-### `GET /api/events/export/json`
-
-Events Json
-
-| Parameter | In | Type | Required | Notes |
-|---|---|---|---|---|
-| `roi_id` | query | string | null | no |  |
-
-Responses: `200`, `422`
-
 ### `GET /api/events/legacy`
 
 v0.2 change register (table `change_events`), kept readable for backward compatibility.
@@ -368,6 +350,66 @@ v0.2 change register (table `change_events`), kept readable for backward compati
 | Parameter | In | Type | Required | Notes |
 |---|---|---|---|---|
 | `limit` | query | integer | no | Default `500`. (minimum 1, maximum 5000) |
+
+Responses: `200`, `422`
+
+### `GET /api/events`
+
+List Events
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `q` | query | string | null | no |  |
+| `region` | query | string | null | no | Name of an analysed area. The tiles of a large area count as one. |
+| `roi_id` | query | string | null | no |  |
+| `state` | query | string | null | no |  |
+| `category` | query | string | null | no | One or more, separated by commas |
+| `family` | query | string | null | no | building, vegetation, water or radar; one or more, separated by commas |
+| `review_status` | query | string | null | no |  |
+| `run_id` | query | string | null | no |  |
+| `include_resolved` | query | boolean | no | Default `True`. |
+| `start` | query | string | null | no |  |
+| `end` | query | string | null | no |  |
+| `min_area` | query | number | null | no |  |
+| `max_area` | query | number | null | no |  |
+| `sort` | query | string | no | Default `newest`. |
+| `page` | query | integer | no | Default `1`. (minimum 1, maximum 1000000) |
+| `page_size` | query | integer | no | Default `25`. (minimum 1, maximum 500) |
+
+Responses: `200`, `422`
+
+### `GET /api/events/export/{kind}`
+
+The same filters as the list. JSON includes the full history of every event.
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `kind` | path | string | yes |  |
+| `q` | query | string | null | no |  |
+| `region` | query | string | null | no | Name of an analysed area. The tiles of a large area count as one. |
+| `roi_id` | query | string | null | no |  |
+| `state` | query | string | null | no |  |
+| `category` | query | string | null | no |  |
+| `family` | query | string | null | no |  |
+| `review_status` | query | string | null | no |  |
+| `include_resolved` | query | boolean | no | Default `True`. |
+| `start` | query | string | null | no |  |
+| `end` | query | string | null | no |  |
+| `min_area` | query | number | null | no |  |
+| `max_area` | query | number | null | no |  |
+
+Responses: `200`, `422`
+
+### `GET /api/overview`
+
+Totals, kinds, years, areas, recent changes, checks, analyses and predictions of the active project, counted now.
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `region` | query | string | null | no | Name of an analysed area. The tiles of a large area count as one. |
+| `family` | query | array of string | null | no |  |
+| `start` | query | string | null | no |  |
+| `end` | query | string | null | no |  |
 
 Responses: `200`, `422`
 
@@ -539,7 +581,116 @@ Request body (multipart/form-data): `Body_compare_images_api_tools_compare_image
 
 Responses: `200`, `422`
 
+## Projects
+
+### `GET /api/projects`
+
+My Projects
+
+Responses: `200`
+
+### `POST /api/projects`
+
+A new private project. Only its members can see its areas, events, analyses and reports.
+
+Request body (application/json): `ProjectIn`
+
+Responses: `201`, `422`
+
+### `POST /api/projects/{pid}/select`
+
+Every following request of this sign-in works in this project. Scripts can send the header X-GeoPulse-Project instead.
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `pid` | path | string | yes |  |
+
+Responses: `200`, `422`
+
+### `GET /api/projects/{pid}`
+
+Get Project
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `pid` | path | string | yes |  |
+
+Responses: `200`, `422`
+
+### `PATCH /api/projects/{pid}`
+
+Patch Project
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `pid` | path | string | yes |  |
+
+Request body (application/json): `ProjectPatch`
+
+Responses: `200`, `422`
+
+### `DELETE /api/projects/{pid}`
+
+Archives the project: nobody can open it any more and its checks stop. The files stay until an administrator removes them.
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `pid` | path | string | yes |  |
+
+Responses: `200`, `422`
+
+### `PUT /api/projects/{pid}/members`
+
+Put Member
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `pid` | path | string | yes |  |
+
+Request body (application/json): `Member`
+
+Responses: `200`, `422`
+
+### `DELETE /api/projects/{pid}/members/{username}`
+
+An owner removes anybody; a member can remove themselves.
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `pid` | path | string | yes |  |
+| `username` | path | string | yes |  |
+
+Responses: `200`, `422`
+
+### `GET /api/admin/projects`
+
+Names, owners and sizes. An administrator does not see what is inside a private project without being added to it.
+
+Responses: `200`
+
 ## Accounts
+
+### `POST /api/auth/register`
+
+Create an account with an invitation (or without one where the server allows open registration) and sign in.
+
+Request body (application/json): `Register`
+
+Responses: `201`, `422`
+
+### `POST /api/auth/sign-out-elsewhere`
+
+Sign Out Elsewhere
+
+Responses: `200`
+
+### `POST /api/admin/invites`
+
+A code that creates one account. It is shown once and works for seven days.
+
+Request body (application/json): `InviteIn`
+
+Responses: `201`, `422`
 
 ### `GET /api/auth/state`
 
@@ -1081,7 +1232,10 @@ Responses: `200`, `422`
 | `ambiguity_margin` | number | no | `0.1` minimum 0.0 maximum 1.0 |  |
 | `adjacency_m` | number | no | `25.0` minimum 0.0 maximum 1000.0 |  |
 | `simplify_m` | number | no | `0.0` minimum 0.0 maximum 100.0 |  |
-| `method` | string | no | `"confidence"` |  |
+| `method` | string | no | `"distance"` |  |
+| `place` | string | no | `"building"` |  |
+| `distance_m` | object | null | no |  |  |
+| `min_geometry_score` | number | no | `0.3` minimum 0.0 maximum 1.0 |  |
 | `min_link_confidence` | number | no | `0.94` minimum 0.0 maximum 1.0 |  |
 | `search_m` | number | no | `60` minimum 0.0 maximum 1000.0 |  |
 | `auto_merge` | boolean | no | `false` |  |
@@ -1099,6 +1253,7 @@ Responses: `200`, `422`
 | `start` | string | yes |  |  |
 | `end` | string | null | no |  |  |
 | `kinds` | array of string | no | `[]` |  |
+| `place` | string | no | `"building"` |  |
 
 ### Confirm
 
@@ -1219,6 +1374,13 @@ Either a GeoJSON geometry/Feature/FeatureCollection (WGS84) or a bounding box [w
 | `analysis_type` | string | null | no |  |  |
 | `detectors` | array of string | no | `["index"]` |  |
 
+### InviteIn
+
+| Field | Type | Required | Default / limits | Notes |
+|---|---|---|---|---|
+| `role` | string | no | `"viewer"` |  |
+| `shared_access` | boolean | no | `true` |  |
+
 ### Job
 
 | Field | Type | Required | Default / limits | Notes |
@@ -1261,6 +1423,13 @@ Either a GeoJSON geometry/Feature/FeatureCollection (WGS84) or a bounding box [w
 |---|---|---|---|---|
 | `username` | string | yes | maxLength 60 |  |
 | `password` | string | yes | maxLength 200 |  |
+
+### Member
+
+| Field | Type | Required | Default / limits | Notes |
+|---|---|---|---|---|
+| `username` | string | yes | minLength 1 maxLength 60 |  |
+| `role` | string | no | `"viewer"` |  |
 
 ### MergeRequest
 
@@ -1338,11 +1507,33 @@ Either a GeoJSON geometry/Feature/FeatureCollection (WGS84) or a bounding box [w
 | `name` | string | yes | minLength 1 maxLength 120 |  |
 | `horizons` | array of integer | no | `[1, 3, 5]` |  |
 
+### ProjectIn
+
+| Field | Type | Required | Default / limits | Notes |
+|---|---|---|---|---|
+| `name` | string | yes | minLength 1 maxLength 80 |  |
+| `description` | string | no | `""` maxLength 500 |  |
+
+### ProjectPatch
+
+| Field | Type | Required | Default / limits | Notes |
+|---|---|---|---|---|
+| `name` | string | null | no |  |  |
+| `description` | string | null | no |  |  |
+
 ### ReadIn
 
 | Field | Type | Required | Default / limits | Notes |
 |---|---|---|---|---|
 | `ids` | array of integer | null | no |  |  |
+
+### Register
+
+| Field | Type | Required | Default / limits | Notes |
+|---|---|---|---|---|
+| `username` | string | yes | maxLength 60 |  |
+| `password` | string | yes | maxLength 200 |  |
+| `invite` | string | null | no |  |  |
 
 ### ReportIn
 
@@ -1451,6 +1642,7 @@ When a check sends an alert and what else it starts. Priority runs from 0 to 100
 |---|---|---|---|---|
 | `role` | string | null | no |  |  |
 | `disabled` | boolean | null | no |  |  |
+| `shared_access` | boolean | null | no |  |  |
 | `password` | string | null | no |  |  |
 | `email` | string | null | no |  |  |
 

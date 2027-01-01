@@ -16,6 +16,10 @@ Nothing is required for a first test on your own computer. For a server, set at 
 | `GEOPULSE_SMTP_*` | empty | Mail server for alerts |
 | `GEOPULSE_EMBEDDED_WORKER` | 1 | 0 when the worker runs as its own process |
 | `GEOPULSE_LLM_URL`, `GEOPULSE_EMBED_URL`, `GEOPULSE_LLM_KEY` | ports 8081 and 8082 on the same computer, empty | llama.cpp servers |
+| `GEOPULSE_REGISTRATION` | invite | `invite`: a new account needs a link from an administrator. `open`: anybody may register and gets a private project, without the shared data |
+| `GEOPULSE_RATE_LIMIT` | 1 | Scales all request limits. 2 allows twice as many, 0 switches them off |
+| `GEOPULSE_JOBS_PER_USER` | 4, analysts 20 | Unfinished jobs of one person. Administrators have no limit |
+| `GEOPULSE_TRUST_PROXY` | 0 | 1 when a reverse proxy stands in front, so that limits count the real address. Docker Compose sets it |
 | `GEOPULSE_AUTH` | on | `off` removes the sign-in. Only for tests on your own computer |
 | `GEOPULSE_CNN_THREADS` | 0 | Processor threads of the building network, 0 = automatic |
 | `TERRAMIND_DATA_DIR`, `TERRAMIND_DB_PATH` | `data`, `data/events.sqlite` | Storage |

@@ -1,4 +1,4 @@
-# Deployment (version 1.1.0)
+# Deployment (version 1.2.0)
 
 The containers were tested on a local machine. No public server with a real domain has been set up yet, so treat the public part of this guide as untested.
 
@@ -53,14 +53,25 @@ Database changes run by themselves at the start. Each has a number and runs in o
 
 ## 5. Backup and restore
 
-Backups are in `/data/backups`. To restore: stop the services, copy the chosen file over `/data/events.sqlite`, delete `events.sqlite-wal` and `events.sqlite-shm`, start again. Copy backups to another machine as well.
+Backups are in `/data/backups`. Each private project is copied into a folder of its own there. To restore: stop the services, copy the chosen file over `/data/events.sqlite`, delete `events.sqlite-wal` and `events.sqlite-shm`, start again. Copy backups to another machine as well.
 
 ## 6. Watching the server
 
-- `GET /api/health` answers when the API is up. The page **System** shows queue, worker, scheduler, disk, AI models and the last errors.
+- `GET /api/health` answers when the API is up. `GET /api/health/ready` also tests the database and the storage and is the one for load balancers and container checks. **Administration** lists unexpected errors. The page **System** shows queue, worker, scheduler, disk, AI models and the last errors.
 - Logs: `docker compose logs -f api worker`. One JSON line per event.
 
-## 7. Problems
+## 7. Copy to PostgreSQL with PostGIS
+
+```bash
+pip install "psycopg[binary]"
+export GEOPULSE_POSTGRES_URL=postgresql://user:password@host/dbname      # PostGIS must be installed on that server
+python scripts/migrate_to_postgis.py --from data/events.sqlite           # copy and compare every row
+python scripts/migrate_to_postgis.py --from data/events.sqlite --check-only
+```
+
+The source is only read, also while GeoPulse runs. Every table is compared by number of rows and checksum, and a database that differs is rolled back. Outlines become geometry columns with a spatial index, so QGIS can open them directly. GeoPulse itself still works on SQLite; the copy is for analysis, and the tested data step of a later move.
+
+## 8. Problems
 
 | Sign | Reason and fix |
 |---|---|

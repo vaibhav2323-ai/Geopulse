@@ -38,8 +38,12 @@ Links between users and sessions, monitors and their runs, and conversations and
 | `gp_suggestions` | Suggestions with their numbers |
 | `gp_threads`, `gp_messages` | Assistant conversations of each user |
 | `gp_users`, `gp_sessions`, `gp_audit` | Accounts, hashed session tokens, audit log |
+| `gp_projects`, `gp_project_members`, `gp_busy_projects` | Private projects, who may open them, and which have waiting work. Only in the main file |
+| `gp_invites`, `gp_errors` | Hashed invitation codes, unexpected errors |
 | `change_events` | Table of the first prototype, kept so that old files can be opened |
 
 ## Limits
 
-SQLite serves one server with many readers and one writer at a time. In a load test with 200,000 events, normal calls took milliseconds ([design assessment](DESIGN_ASSESSMENT.md)). For several servers the tables would have to move to a database such as PostgreSQL with PostGIS.
+SQLite serves one server with many readers and one writer at a time. In a load test with 200,000 events, normal calls took milliseconds ([design assessment](DESIGN_ASSESSMENT.md)). A private project has a file of its own, so projects do not wait for each other's writes.
+
+For several servers the tables have to move to PostgreSQL with PostGIS. `scripts/migrate_to_postgis.py` does the data step: one schema per project, geometry columns with GiST indexes, and a comparison of every row ([how to run it](../setup/DEPLOYMENT_GUIDE.md)). The queries of the application (`rtree`, `fts5`, `json_each`, `substr` on dates) would still have to be ported, about 30 places. We recommend that step only when one server is no longer enough: with one server it adds a service and memory without making pages faster.
