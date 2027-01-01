@@ -9,6 +9,9 @@ os.environ.setdefault("GEOPULSE_LLM_URL", "http://127.0.0.1:9")      # unit test
 os.environ.setdefault("GEOPULSE_EMBED_URL", "http://127.0.0.1:9")
 os.environ.setdefault("GEOPULSE_ONLINE_GEOCODER", "0")
 
+for k in ("GEOPULSE_ADMIN_USER", "GEOPULSE_ADMIN_PASSWORD", "GEOPULSE_DATABASE_URL"):        # a developer's own .env file must not reach the tests
+    os.environ[k] = ""
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))

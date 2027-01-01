@@ -163,11 +163,13 @@ def set_member(pid: str, username: str, role: str | None, by: str) -> list[dict]
 def overview() -> list[dict]:
     """For administrators: which projects exist and how big they are. It does not open their contents."""
     with event_store._connect_main() as c:
-        rows = [dict(r) for r in c.execute("SELECT p.project_id, p.name, u.username owner, p.created_at, p.archived_at, (SELECT COUNT(*) FROM gp_project_members m WHERE m.project_id=p.project_id) members "
+        rows = [dict(r) for r in c.execute("SELECT p.project_id, p.name, u.username owner, p.created_at, p.archived_at, p.deleted_at, (SELECT COUNT(*) FROM gp_project_members m WHERE m.project_id=p.project_id) members "
                                            "FROM gp_projects p JOIN gp_users u ON u.user_id=p.owner_id ORDER BY p.created_at DESC")]
+    from . import db, lifecycle
+
     for r in rows:
-        d = event_store.project_dir(r["project_id"])
-        r["size_mb"] = round(sum(f.stat().st_size for f in d.rglob("*") if f.is_file()) / 1e6, 1) if d.exists() else 0.0
+        places = {event_store.project_dir(r["project_id"]).resolve(), (lifecycle.base() / "projects" / r["project_id"]).resolve()}
+        r["size_mb"] = round((sum(map(lifecycle.size, places)) + db.size_bytes(r["project_id"])) / 1e6, 1)
     return rows
 
 

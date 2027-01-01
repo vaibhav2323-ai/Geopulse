@@ -121,7 +121,7 @@ def test_archived_project_is_closed_for_everybody_and_its_jobs_stop(secured):  #
     ann = client_for(secured, "ann")
     pid = own_project(ann)
     eid = put_event(pid)
-    assert ann.delete(f"/api/projects/{pid}").json() == {"archived": True}
+    assert ann.post(f"/api/projects/{pid}/archive").json() == {"archived": True}
     assert ann.get(f"/api/events/{eid}").status_code == 404 and pid not in projects.scopes() and pid not in projects.busy()
     assert secured.get("/api/admin/projects").json()[0]["archived_at"]
 

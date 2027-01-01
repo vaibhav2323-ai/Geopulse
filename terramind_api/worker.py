@@ -11,7 +11,7 @@ import signal
 import threading
 import time
 
-from terramind import automation, event_store, llm, monitoring, projects, rag
+from terramind import automation, event_store, lifecycle, llm, monitoring, projects, rag
 
 log = logging.getLogger("terramind.worker")
 STATE: dict = {"last_tick": None, "started_checks": 0}
@@ -19,6 +19,7 @@ STATE: dict = {"last_tick": None, "started_checks": 0}
 
 def scheduler_loop(stop: threading.Event, wake=None, every_s: float | None = None) -> None:
     every_s = every_s or float(os.environ.get("GEOPULSE_SCHEDULER_SECONDS", "30"))
+    tidied = time.time()        # not in the first hour: a server that starts with a wrong clock or the wrong folder should not begin by removing things
     while not stop.is_set():
         try:
             ids = []
@@ -32,6 +33,9 @@ def scheduler_loop(stop: threading.Event, wake=None, every_s: float | None = Non
             STATE.update(last_tick=now, started_checks=STATE["started_checks"] + len(ids))
             with event_store._connect_main() as c:
                 c.execute("INSERT INTO tm_meta(key, value) VALUES ('scheduler_heartbeat', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (now,))
+            if time.time() - tidied > 3600:
+                tidied = time.time()
+                lifecycle.tidy()
             if ids:
                 log.info("Started %s monitoring check(s): %s", len(ids), ", ".join(ids))
                 if wake:

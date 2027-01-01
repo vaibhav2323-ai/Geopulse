@@ -1,12 +1,18 @@
 """Routes for projects, their members, registration by invitation, and the administrator's view of both."""
 from __future__ import annotations
 
+import os
+from pathlib import Path
+import re
+import tempfile
 from typing import Any, Literal
 
 from fastapi import APIRouter, Query, Request, Response
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
+from starlette.background import BackgroundTask
 
-from terramind import accounts, projects
+from terramind import accounts, event_store, lifecycle, projects
 
 from . import auth
 from .errors import ApiError
@@ -85,13 +91,103 @@ def patch_project(pid: str, body: ProjectPatch, request: Request) -> dict[str, A
     return get_project(pid, request)
 
 
-@router.delete("/projects/{pid}", tags=["projects"])
+@router.get("/projects-closed", tags=["projects"])
+def closed_projects(request: Request) -> dict[str, Any]:
+    """Archived projects, and projects in the trash, that you own."""
+    return {"keep_days": lifecycle.KEEP_DAYS, "items": lifecycle.closed(auth.current(request))}
+
+
+@router.post("/projects/{pid}/archive", tags=["projects"])
 def archive_project(pid: str, request: Request) -> dict[str, Any]:
-    """Archives the project: nobody can open it any more and its checks stop. The files stay until an administrator removes them."""
+    """Closes the project: nobody can open it and its checks stop. Nothing is removed, and an owner can restore it at any time."""
     _mine(request, pid, owner=True)
     projects.archive(pid)
     accounts.audit(auth.current(request)["username"], "project_archived", pid)
     return {"archived": True}
+
+
+@router.delete("/projects/{pid}", tags=["projects"])
+def delete_project(pid: str, request: Request) -> dict[str, Any]:
+    """Moves the project to the trash. An owner can restore it until the day in the answer; after that the worker removes it with all its files."""
+    u = auth.current(request)
+    if not lifecycle.owned_closed(u, pid):
+        _mine(request, pid, owner=True)
+    day = lifecycle.delete(pid, u["username"])
+    accounts.audit(u["username"], "project_deleted", pid, removed_on=day)
+    return {"deleted": True, "gone_on": day}
+
+
+def _closed(request: Request, pid: str) -> dict:
+    p = lifecycle.owned_closed(auth.current(request), pid)
+    if p is None:
+        raise ApiError(404, "not_found", pid, message="This project is not archived or in the trash, or you do not own it.")
+    return p
+
+
+@router.post("/projects/{pid}/restore", tags=["projects"])
+def restore_project(pid: str, request: Request) -> dict[str, Any]:
+    """Brings an archived or deleted project back with everything in it."""
+    _closed(request, pid)
+    _try(lifecycle.restore, pid)
+    accounts.audit(auth.current(request)["username"], "project_restored", pid)
+    return projects.access(auth.current(request), pid)
+
+
+class Confirm(BaseModel):
+    name: str = Field(max_length=80)
+
+
+@router.post("/projects/{pid}/remove", tags=["projects"])
+def remove_project(pid: str, body: Confirm, request: Request) -> dict[str, Any]:
+    """Removes a project in the trash now. It cannot be brought back, so its exact name must be sent."""
+    p = _closed(request, pid)
+    if body.name.strip() != p["name"]:
+        raise ApiError(400, "invalid_input", "name", message="The name does not match. Nothing was removed.")
+    _try(lifecycle.remove, pid)
+    accounts.audit(auth.current(request)["username"], "project_removed", pid)
+    return {"removed": True}
+
+
+@router.get("/projects/{pid}/usage", tags=["projects"])
+def project_usage(pid: str, request: Request) -> dict[str, Any]:
+    """Space used, by kind of result and by person."""
+    _mine(request, pid)
+    return lifecycle.usage(pid)
+
+
+@router.post("/projects/{pid}/export", tags=["projects"])
+def export_project(pid: str, request: Request, files: bool = Query(True, description="Also the pictures, maps and reports of every analysis")) -> FileResponse:
+    """Everything the project stores as one ZIP file with open formats (JSON lines, GeoJSON, GeoTIFF, PNG, HTML)."""
+    p, u = _mine(request, pid), auth.current(request)["username"]
+    if p["role"] == "viewer":
+        raise ApiError(403, "forbidden", message="An owner or editor of the project can export it.")
+    fd, name = tempfile.mkstemp(suffix=".zip", dir=event_store.DB_PATH.parent, prefix=".export_")
+    os.close(fd)
+    try:
+        lifecycle.export(pid, Path(name), files=files)
+    except BaseException:
+        os.unlink(name)
+        raise
+    accounts.audit(u, "project_exported", pid, files=files)
+    title = re.sub(r"[^A-Za-z0-9]+", "-", p["name"]).strip("-") or "project"
+    return FileResponse(name, media_type="application/zip", filename=f"GeoPulse-{title}.zip", background=BackgroundTask(os.unlink, name))
+
+
+class Transfer(BaseModel):
+    to: str = Field(max_length=40)
+    move: bool = False
+
+
+@router.post("/projects/{pid}/areas/{roi_id}/transfer", tags=["projects"])
+def transfer_area(pid: str, roi_id: str, body: Transfer, request: Request) -> dict[str, Any]:
+    """Copies or moves an area with its analyses, changes, history, reports and files to another project. Editors may copy; moving needs an owner here."""
+    a, b = _mine(request, pid), _mine(request, body.to)
+    if not (a["can_edit"] and b["can_edit"]) or (body.move and a["role"] != "owner"):
+        raise ApiError(403, "forbidden", message="Copying needs the right to edit both projects. Moving also needs an owner of the project it leaves.")
+    u = auth.current(request)["username"]
+    out = _try(lifecycle.transfer, roi_id, pid, body.to, u, move=body.move)
+    accounts.audit(u, "area_moved" if body.move else "area_copied", roi_id, source=pid, to=body.to)
+    return out
 
 
 @router.put("/projects/{pid}/members", tags=["projects"])
@@ -153,6 +249,28 @@ def invite(body: InviteIn, request: Request) -> dict[str, Any]:
 def all_projects() -> list[dict]:
     """Names, owners and sizes. An administrator does not see what is inside a private project without being added to it."""
     return projects.overview()
+
+
+@router.get("/admin/storage", tags=["system"])
+def storage_check() -> dict[str, Any]:
+    """Files that belong to nothing and analyses whose files are missing. Only looks."""
+    return {"keep_days": lifecycle.KEEP_DAYS, "items": lifecycle.orphans()}
+
+
+@router.post("/admin/storage/clean", tags=["system"])
+def storage_clean(request: Request) -> dict[str, int]:
+    """Moves files that belong to nothing to the trash folder on the server, where they stay for the days named in /admin/storage."""
+    out = lifecycle.set_aside()
+    accounts.audit(auth.current(request)["username"], "storage_cleaned", None, **out)
+    return out
+
+
+@router.post("/admin/projects/{pid}/restore", tags=["projects"])
+def admin_restore(pid: str, request: Request) -> dict[str, bool]:
+    """For a project whose owner cannot do it. The administrator still does not see its contents."""
+    _try(lifecycle.restore, pid)
+    accounts.audit(auth.current(request)["username"], "project_restored", pid)
+    return {"restored": True}
 
 
 @router.get("/admin/errors", tags=["system"])

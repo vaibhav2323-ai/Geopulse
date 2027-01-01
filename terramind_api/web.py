@@ -113,7 +113,7 @@ def too_many(request, user: dict | None) -> float:
     if request.method == "POST" and path in _SIGN_IN:
         return SHARED.wait(("sign-in", client_address(request)), n(10), 60)
     if request.method not in ("GET", "HEAD", "OPTIONS"):
-        if path.startswith(_HEAVY):
+        if path.startswith(_HEAVY) or path.endswith(("/export", "/transfer")):
             return SHARED.wait(("heavy", who), n(40), 60)
         return SHARED.wait(("write", who), n(240), 60)
     return LIMITER.wait(("read", who), n(3000 if user else 120), 60)
