@@ -42,6 +42,10 @@ def reply(text: str, here: str | None = None) -> str | None:
         return f"I am the assistant of GeoPulse, a program that finds changes on the ground in satellite images. {CAN}"
     if full(rf"(?:{_HI} )?(?:{_HELP})"):
         return f"{CAN} Try “What changed {here or 'here'}?” or “Show new buildings {here or 'here'} since 2022”."
+    if re.search(r"bye|good ?night|see (you|ya|u)|cya", low) and full(rf"(?:(?:{_OK}|{_THANKS}|{_BYE})(?: and | )?)+"):
+        return "Goodbye! Your work in progress goes on without you."
+    if re.search(r"thank|thx", low) and full(rf"(?:(?:{_OK}|{_THANKS})(?: and | )?)+"):
+        return "You are welcome."
     if full(_OK):
         return f"All right. {offer}"
     return None
@@ -57,7 +61,7 @@ _ORDERS = {
 _PLAIN = set("""a an the this that it them these those here there area region place part parts places areas city town map view site change changes changed is are was were be of in on at for to from since until between and with me my i you we us
  can could would please show give make create write do run start tell want need get see now new all any some about what which where whats has have did happened happening different important interesting insight insights summary summarize summarise overview main key findings points
  report pdf predict prediction forecast growth urban future next last past year years monitor watch keep an eye alert alerts notify regularly every day week month daily weekly monthly check investigate status running done ready finished progress scan analyse analyze again whole entire rest most least
- picture pictures photo photos image images before after satellite compare building buildings construction houses house vegetation trees forest green crops water lake river flood radar selected chosen current anything around nearby it's what's recent recently latest""".split())
+ picture pictures photo photos image images before after satellite compare building buildings construction houses house vegetation trees forest green crops water lake river flood radar selected chosen current anything around nearby it's what's recent recently latest depth deep deeply detail closely thoroughly""".split())
 
 
 def steps(text: str, *, selected: bool, view: bool, today: date | None = None) -> list[dict] | None:

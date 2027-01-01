@@ -109,7 +109,11 @@ def test_stored_changes_are_shown_with_their_numbers(app):
 def test_an_area_nobody_analysed_starts_an_analysis_and_is_not_called_done(app):
     t = ask(app, "Show building changes since 2020", [{"tool": "show_changes", "where": "selected", "kinds": ["building"], "from": 2020, "to": 2026}])
     s = last(t)
-    assert s["status"] == "running" and t["busy"] and "has not been analysed" in s["text"] and len(jobs("investigation")) == 1
+    assert s["status"] == "ask" and not t["busy"] and "has not been analysed" in s["text"] and not jobs("investigation")      # since 1.6 a question about stored changes starts no work unasked
+    app.post(f"/api/assistant/threads/{t['thread_id']}/confirm", json={"message_id": t["messages"][-1]["id"], "step": 0, "yes": True})
+    t = read(app, t["thread_id"])
+    s = last(t)
+    assert s["status"] == "running" and t["busy"] and len(jobs("investigation")) == 1
     event_store.update_job(s["job_id"], status="failed", error={"message": "No images."})
     t = read(app, t["thread_id"])
     assert last(t)["status"] == "failed" and "No images." in last(t)["text"] and not t["busy"]
@@ -147,10 +151,10 @@ def test_plain_requests_do_not_wait_for_the_language_model(app, monkeypatch):
         raise AssertionError("the language model was asked")
     monkeypatch.setattr(assistant.planner, "plan", never)
     add(event_store, "A", box(10, 50), "2022-01-01", "2023-01-01")
-    for text, tool in (("Show building changes since 2020", "show_changes"), ("How many changes are in this area?", "answer"), ("Which changes have the highest confidence?", "answer")):
+    for text, tool in (("Show building changes since 2020", "show_changes"), ("How many changes are in this area?", "count"), ("Which changes have the highest confidence?", "answer")):
         r = app.post("/api/assistant/messages", json={"text": text, "area": {"geometry": AREA}, "area_name": "Testville"}).json()
         s = last(read(app, r["thread_id"]))
-        assert s["tool"] == tool and s["status"] in ("done", "running"), s
+        assert s["tool"] == tool and s["status"] in ("done", "ask"), s
     assert s["events"] and "sites in the selected area" in s["text"]
 
 

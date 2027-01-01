@@ -16,7 +16,8 @@ from typing import Any
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 
-from terramind import area_report, event_store, gazetteer, imagery, intelligence, llm, overview, planner, questions, rag, scan, smalltalk, tiling
+from terramind import accounts, analytics, area_report, dialog, event_engine, event_store, gazetteer, imagery, intelligence, llm, overview, planner, questions, rag, replies, scan, smalltalk, tiling
+from terramind import insights as _insights
 from terramind.geo import area_km2, bbox_to_polygon, roi_bounds
 
 from . import actions, auth, platform, schemas, storage
@@ -25,7 +26,8 @@ from .errors import ApiError
 log = logging.getLogger("terramind.assistant")
 router = APIRouter(prefix="/api")
 LABELS = {"overview": "What changed", "show_changes": "Search stored changes", "rank_places": "Rank places", "compare_years": "Compare two years", "show_pictures": "Satellite pictures", "similar_events": "Find similar changes",
-          "predict": "Prediction", "monitor": "Regular check", "investigate": "Investigation", "report": "Report", "analyse": "New analysis", "answer": "Answer from stored evidence", "status": "Work in progress"}
+          "predict": "Prediction", "monitor": "Regular check", "investigate": "Investigation", "report": "Report", "analyse": "New analysis", "answer": "Answer from stored evidence", "status": "Work in progress", "event": "One change", "method": "How it works", "count": "Counted", "cause": "Stored changes", "decide": "Your decision"}
+LABELS_START = {"analyse", "predict", "monitor", "investigate", "report", "decide"}        # these start work or change something, so they are written into the audit log
 KIND_WORDS = {"building": "building", "vegetation": "vegetation", "water": "water", "radar": "radar"}
 ASK_ABOVE_KM2, REFUSE_ABOVE_KM2 = 400.0, actions.MAX_SCAN_KM2
 MAX_OPEN = 3
@@ -138,13 +140,15 @@ class Work:
         return {"families": s.get("kinds") or None, "start": f"{s['from']}-01-01" if s.get("from") else None, "end": f"{s['to']}-12-31" if s.get("to") else None}
 
     def words(self, s: dict) -> str:
+        if s.get("what"):
+            return s["what"].removesuffix("s") if s["what"].endswith("changes") else s["what"] + " change"
         kinds = " and ".join(KIND_WORDS[k] for k in s.get("kinds") or [])
         return f"{kinds} change" if kinds else "change"
 
     # ---------- tools
 
     def run(self, s: dict) -> dict[str, Any]:
-        a = None if s["tool"] in ("answer", "status") else self.scope(s)
+        a = None if s["tool"] in ("answer", "status", "event", "method", "decide") else self.scope(s)
         if a and s["where"] in ("named", "point"):
             self.ctx["area"], self.ctx["event_id"] = {"name": a["name"], "geometry": a["geometry"]}, None
         if not s.get("kinds") and self.ctx.get("kinds") and re.search(r"\b(them|these|those|they|it)\b", self.text.lower()) and s["tool"] in ("compare_years", "rank_places", "show_changes", "report"):
@@ -162,17 +166,28 @@ class Work:
         if a and a.get("event_id"):
             a = self._area("the area of the selected change", a["geometry"])
         f = self.flt(s)
-        r = intelligence.find(geometry=a["geometry"] if a else None, sort=s.get("sort") or "priority", limit=12, **f)
+        if s.get("new"):
+            f = {k: v for k, v in f.items() if k not in ("start", "end")} | {"first_seen": (f["start"] or "1900-01-01", f["end"] or "2999-12-31")}
+        elif s.get("what") and (f["start"] or f["end"]):       # "in 2022" means seen on an image of that year, as in the counts
+            f = {k: v for k, v in f.items() if k not in ("start", "end")} | {"seen": (f["start"] or "1900-01-01", f["end"] or "2999-12-31")}
+        if s.get("categories"):
+            f |= {"families": None, "categories": s["categories"]}
+        if s.get("review"):
+            f["review"] = s["review"]
+        known_area = self._region(s, a)
+        r = intelligence.find(geometry=None, roi_ids=known_area["roi_ids"], sort=s.get("sort") or "priority", limit=12, **f) if known_area else intelligence.find(geometry=a["geometry"] if a else None, sort=s.get("sort") or "priority", limit=12, **f)
         self.ctx["events"] = [e["event_id"] for e in r["events"]]
         where = f"in {a['name']}" if a else "in all analysed areas"
         when = f" from {s['from']} to {s['to']}" if s.get("from") and s.get("to") and s["from"] != s["to"] else f" in {s['from']}" if s.get("from") else f" until {s['to']}" if s.get("to") else ""
-        out: dict[str, Any] = {"events": r["events"], "map": {"filters": {"families": s.get("kinds") or [], "from": s.get("from"), "to": s.get("to")}}}
+        fam = s.get("kinds") or sorted({intelligence.FAMILY[c] for c in s.get("categories") or []})
+        out: dict[str, Any] = {"events": r["events"], "map": {"filters": {"families": fam, "from": s.get("from"), "to": s.get("to")}}}
         cov = intelligence.coverage(a["geometry"]) if a else None
         known = not cov or (cov["share"] >= 0.5 and (not s.get("from") or any(y >= s["from"] for y in cov["years"])) and self._method_used(s, cov))
         if r["total"]:
             big = r["events"][0]
             order = {"largest": "The largest", "first": "The first", "newest": "The latest", "longest": "The longest"}.get(s.get("sort"), "The most important")
             out["text"] = f"I found {_count(r['total'], 'stored ' + self.words(s))} {where}{when}, {area_report._ha(r['area_ha'])} in total. {order} is {big['name'][0].lower() + big['name'][1:]} of {area_report._ha(big['area_ha'])}, first seen {_d(big['first'])}."
+            out["sources"] = [{"label": f"All {r['total']:,} as a list", "link": replies.register_link({"families": s.get("kinds"), "categories": s.get("categories"), "review": s.get("review"), "seen": (f"{s['from']}-01-01" if s.get("from") else None, f"{s['to']}-12-31" if s.get("to") else None)}, known_area["name"] if known_area else None)}] if known_area or not a else []
             if cov and cov["share"] < 0.95:
                 out["text"] += f" Only {max(1, round(cov['share'] * 100))} % of this area has been analysed so far."
             return out
@@ -184,7 +199,7 @@ class Work:
     @staticmethod
     def _method_used(s: dict, cov: dict) -> bool:
         need = {"building": {"cnn"}, "radar": {"sar"}, "vegetation": {"index"}, "water": {"index"}}
-        return all(need[k] & set(cov["detectors"]) for k in s.get("kinds") or [])
+        return all(need.get(k, set(cov["detectors"])) & set(cov["detectors"]) for k in [*(s.get("kinds") or []), *(intelligence.FAMILY[c] for c in s.get("categories") or [])])
 
     def _look(self, s, a, lead: str, yes: bool = False) -> dict[str, Any]:
         """Starts a satellite analysis, or asks first when it would run for long."""
@@ -196,9 +211,81 @@ class Work:
         if a["km2"] > ASK_ABOVE_KM2 and not yes:
             n = max(2, round(a["km2"] / tiling.SCAN_TILE_KM ** 2))
             return {"text": lead + f"The area has {a['km2']:,.0f} km², which means about {n} parts. They run in the background for about {max(2, round(a['km2'] * scan.seconds_per_km2(['index', 'cnn', 'sar']) / 60))} minutes, and changes appear as soon as a part is ready. Should I start?", "confirm": {**s, "tool": "analyse", "yes": True}, "status": "ask"}
+        if not yes and not re.search(r"\b(scan|re-?analy[sz]e|analy[sz]e|look for new|search for new)\b", self.text.lower()):       # a question about stored changes is no order to start work
+            return {"text": lead + f"I can scan {a['name']} now. This takes a few minutes for a town and longer for large areas. Should I start?", "confirm": {**s, "tool": "analyse", "yes": True}, "status": "ask"}
         # the first year needs an image from before it to be compared with
         j = actions.start_changes(actions.Changes(name=a["name"][:100], geometry=a["geometry"], start=date(max(2017, first - 1), 1, 1), end=date(s["to"], 12, 31) if s.get("to") and s["to"] < date.today().year else None, kinds=s.get("kinds") or []), self.request)
         return {"text": lead + f"I started a satellite analysis of {a['name']} from {max(2017, first - 1)} on. It takes a few minutes for a town and longer for large areas. The result will appear here.", "job_id": j["job_id"], "link": j["url"], "status": "running"}
+
+    def _region(self, s: dict, a: dict | None) -> dict | None:
+        """The analysed area that is meant, when it is exactly one of the stored ones. Its changes are then those of its own scans, as in the register."""
+        if not a or s.get("where") == "point" or s.get("km") or a.get("event_id") or a.get("view"):
+            return None
+        r = next((r for r in analytics.regions() if r["name"].lower() == a["name"].lower()), None)
+        if r is None or s.get("where") == "named":
+            return r
+        return r if all(abs(x - y) < 1e-4 for x, y in zip(r["bbox"], a["bbox"])) else None
+
+    def do_event(self, s, a) -> dict[str, Any]:
+        r = replies.about(s["event_id"], s["asked"])
+        if r is None:
+            raise Problem(f"There is no change with the number {s['event_id']} in this project.")
+        self.ctx["last_event"] = s["event_id"]
+        if s["asked"] != "near":
+            r["events"] = intelligence.find(event_ids=[s["event_id"]], limit=1, include_rejected=True)["events"]
+        elif r["events"]:
+            self.ctx["events"] = [e["event_id"] for e in r["events"]]
+        return r
+
+    def do_method(self, s, a) -> dict[str, Any]:
+        r = replies.explain(s["asked"])
+        if r is None:
+            raise Problem("I have no note about this.")
+        return r
+
+    def do_count(self, s, a) -> dict[str, Any]:
+        if s["where"] != "world" and not a:
+            a = self.must(a, "count in")
+        if a and a.get("event_id"):
+            a = self._area("the area of the selected change", a["geometry"])
+        region = self._region(s, a)
+        r = replies.count(s["form"], geometry=a["geometry"] if a else None, region=region, name=a["name"] if a else "all scanned areas", families=s.get("kinds"), categories=s.get("categories"), what=s["what"], start=s.get("start"), end=s.get("end"), new=s.get("new", False), review=s.get("review"))
+        if a and not r["total"] and not intelligence.coverage(a["geometry"])["runs"]:
+            return {"text": f"No analysis has covered {a['name']} yet, so there is nothing to count. This does not mean that nothing changed there.", "suggest": [f"Scan {a['name'].split(',')[0]}"] if self.can_edit else []}
+        if s["form"] == "count" and a and r["total"] and s.get("kinds") == ["building"] and not s.get("start") and not s.get("review"):       # many marks are one site, so the number alone misleads
+            told = overview.build(a["geometry"], a["name"], families=["building"])
+            if told["counts"]["real"]:
+                r["reading"] = [f"Many of them belong to the same building site or are weak. {told['headline']}"]
+        r["map"] = {"filters": {"families": s.get("kinds") or sorted({intelligence.FAMILY[c] for c in s.get("categories") or []}), "from": int(s["start"][:4]) if s.get("start") else None, "to": int(s["end"][:4]) if s.get("end") else None}}
+        return r
+
+    def do_cause(self, s, a) -> dict[str, Any]:
+        r = self.do_show_changes(s, a)
+        return {k: v for k, v in r.items() if k not in ("confirm", "status", "job_id", "link")} | {"text": "That cannot be seen from space. The stored data does not show who did it, why, or whether it was allowed." + (f" This is what it shows. {r['text']}" if r.get("events") else ""), "limits": replies.LIMIT,
+                "next": "Ask the local planning or forest office about owners and permits.", "events": r.get("events") or []}
+
+    def do_decide(self, s, a) -> dict[str, Any]:
+        """Writes the decision of the person, never one of the program. Always asked first, because everybody in the project sees it."""
+        self.need_edit()
+        if not event_store.get_change_event(s["event_id"], with_history=False):
+            raise Problem(f"There is no change with the number {s['event_id']} in this project.")
+        name = intelligence.find(event_ids=[s["event_id"]], limit=1, include_rejected=True)["events"]
+        what = {"decide_real": "mark it as real", "decide_not": "mark it as not real", "aside": "put it aside", "note": f"add this note: “{s.get('note', '')}”"}[s["asked"]]
+        if s["asked"] == "note" and not s.get("note"):
+            raise Problem("What should the note say? Write for example: Add a note: looks like a school building.")
+        if not s.get("yes"):
+            return {"text": f"Should I {what}? It is stored under your name ({self.user['username']}), and everybody in this project can see it.", "events": name, "confirm": {**s, "yes": True}, "status": "ask"}
+        if s["asked"] == "aside":
+            _insights.decide(s["event_id"], self.user["username"], dismissed=True, reason="")
+        else:
+            with event_store.lock("linking"):           # reading, changing and saving is one step, as in the routes of an event
+                ev = event_store.get_change_event(s["event_id"])
+                if s["asked"] == "note":
+                    event_engine.add_note(ev, s["note"], self.user["username"])
+                else:
+                    event_engine.review(ev, "confirmed" if s["asked"] == "decide_real" else "rejected", self.user["username"], "")
+                event_store.upsert_change_event(ev)
+        return {"text": {"decide_real": "It is marked as real now.", "decide_not": "It is marked as not real now and no longer counts.", "aside": "It is put aside. It stays stored.", "note": "The note is stored."}[s["asked"]], "events": name, "refresh": f"{s['event_id']}-{s['asked']}"}
 
     def do_overview(self, s, a) -> dict[str, Any]:
         """The same short answer as in the panel: what changed, why it matters, how sure it is, what to do next."""
@@ -288,6 +375,8 @@ class Work:
         self.need_edit()
         if a["km2"] > 5000:
             raise Problem(f"{a['name']} has {a['km2']:,.0f} km². One prediction can cover up to 5,000 km². Choose a smaller area.")
+        if not s.get("yes"):
+            return {"text": f"No forecast is stored for {a['name']} yet. I can calculate one from the yearly land-cover maps since 2017. It takes a few minutes and is a model result, not an observation. Should I start?", "confirm": {**s, "yes": True}, "status": "ask"}
         last = 2025      # last year of the yearly maps; horizons count from there
         years = sorted({1, max(1, min(10, want - last)), max(1, min(10, (want - last + 1) // 2))})
         j = platform.start_prediction(platform.PredictionIn(name=a["name"][:120], geometry=a["geometry"], horizons=years), self.request)
@@ -326,6 +415,9 @@ class Work:
         if not a.get("event_id"):
             if not intelligence.find(geometry=a["geometry"], limit=1, **self.flt(s))["total"]:
                 return self._look(s, a, f"There is no stored {self.words(s)} in {a['name']} to investigate yet. ")
+        if not s.get("yes"):
+            return {"text": f"I can investigate {a['name']}: I collect the evidence step by step and write a report. This takes about five minutes and uses the AI model. Should I start?", "confirm": {**s, "yes": True, "question": self.text[:480]}, "status": "ask"}
+        self.text = s.get("question") or self.text
         r = platform.start_agent(platform.AgentIn(question=self.text if len(self.text) >= 5 else "What happened here?", geometry=None if a.get("event_id") else a["geometry"], event_id=a.get("event_id")), self.request)
         return {"text": f"The investigation of {a['name']} has started. The agent collects evidence step by step and writes a report. This takes about five minutes.", "job_id": r["job_id"], "report_id": r["report_id"], "link": f"/agent/?id={r['report_id']}", "status": "running"}
 
@@ -486,6 +578,29 @@ def _without_model(text: str, ctx: dict) -> list[dict] | None:
     return [{"tool": "answer", "where": "selected" if here and not named else "world"}]
 
 
+def _route(text: str, ctx: dict) -> dialog.Route | None:
+    """Questions that the rules understand completely, with the remembered part of the conversation."""
+    a, v = ctx.get("area"), ctx.get("view")
+    here = a["name"] if a else None
+    if not here and _town(v):
+        near = gazetteer.reverse((v[1] + v[3]) / 2, (v[0] + v[2]) / 2, max_km=50)
+        here = f"the map around {near['name']}" if near else "the part on the map"
+    if ctx.get("event_id") and not event_store.get_change_event(ctx["event_id"], with_history=False):
+        ctx["event_id"] = None
+    r = dialog.route(text, ctx, here=here, event=bool(ctx.get("event_id")))
+    if r is None or r.say:
+        return r
+    if r.kind == "event":
+        if r.asked in ("decide_real", "decide_not", "aside", "note"):
+            note = re.sub(r"(?i)^(please )?(add|write|save|make) (a |this )?(note|comment)( to (this|it))?( that says| saying| that)?\s*[:,]?\s*", "", text).strip(" “”\"'") if r.asked == "note" else None
+            r.steps = [{"tool": "decide", "where": "world", "event_id": r.event_id, "asked": r.asked, "note": (note or "")[:500]}]
+        else:
+            r.steps = [{"tool": "event", "where": "world", "event_id": r.event_id, "asked": r.asked}]
+    elif r.kind == "method":
+        r.steps = [{"tool": "method", "where": "world", "asked": r.asked}]
+    return r
+
+
 def _reply(thread_id: str, mid: int, user: dict, ctx: dict, text: str, before: str | None, steps: list[dict] | None = None) -> None:
     doc: dict[str, Any] = {"steps": []}
 
@@ -496,10 +611,23 @@ def _reply(thread_id: str, mid: int, user: dict, ctx: dict, text: str, before: s
     try:
         w = Work(user, ctx, text)
         if steps is None:
-            said, steps = _at_once(text, ctx)
-            if said:
-                return end("done", said)
+            r = _route(text, ctx)
+            if not (r and r.kind in ("event", "follow_up", "outside")):       # "what is this" with an open change, and "and in Mysuru?", are no small talk
+                said, steps = _at_once(text, ctx)
+                if said and not (r and r.steps):
+                    return end("done", said)
+            r = None if steps else r
+            if r:
+                doc |= {"route": r.kind, "understood": r.understood, "suggest": r.suggest}
+                if r.frame:
+                    ctx["frame"] = r.frame
+                if r.say:
+                    return end("done", r.say)
+                steps = r.steps
             steps = steps or _without_model(text, ctx)
+            if steps is None and len(text.split()) > 2 and not dialog.domain(text) and not dialog._documents(text):
+                doc["route"] = "outside"
+                return end("done", f"I cannot answer this. It is not something GeoPulse holds data about. {dialog.CAN}")
         if steps is None:
             sel = w._selected()
             ev = intelligence.describe(ctx["event_id"]) if ctx.get("event_id") else None
@@ -524,7 +652,13 @@ def _reply(thread_id: str, mid: int, user: dict, ctx: dict, text: str, before: s
             w.partial = partial
             try:
                 r = w.run(s)
+                if s["tool"] in LABELS_START and r.get("status") != "ask":
+                    accounts.audit(user["username"], "assistant_" + s["tool"], json.dumps({"area": (ctx.get("area") or {}).get("name"), "event": s.get("event_id") or ctx.get("event_id"), "job": r.get("job_id")}))
                 d |= {"status": r.pop("status", "done"), **r}
+                if r.get("suggest") and not doc.get("suggest"):
+                    doc["suggest"] = r["suggest"]
+                if f := dialog.remember(s) if not doc.get("understood") and s["tool"] in ("show_changes", "overview") else None:
+                    ctx["frame"] = f
             except Problem as exc:
                 d |= {"status": "stopped", "text": str(exc)}
             except imagery.NoPicture as exc:
@@ -598,7 +732,7 @@ def confirm(thread_id: str, body: Confirm, request: Request) -> dict[str, Any]:
         if s.get("map", {}).get("area"):         # the area the question was about, even when the map moved since
             a = s["map"]["area"]
             ctx |= {"area": {"name": a["name"], "geometry": a["geometry"]}, "event_id": None}
-    _start(thread_id, mid, user, ctx, asked["text"] if asked else "", None, [{**go, "where": "selected"}])
+    _start(thread_id, mid, user, ctx, asked["text"] if asked else "", None, [go if go["tool"] == "decide" else {**go, "where": "selected"}])
     return {"thread_id": thread_id, "message_id": mid}
 
 
