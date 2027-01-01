@@ -11,6 +11,7 @@ import json
 import logging
 from pathlib import Path
 import re
+import time
 import threading
 
 import numpy as np
@@ -280,7 +281,12 @@ def _changed(c) -> int:
 
 
 def retrieve(q: str, k: int = 8, *, bbox=None, start=None, end=None, mode: str = "hybrid", understand_question: bool = True, kinds: list[str] | None = None) -> dict:
-    """mode: hybrid | keyword | vector. Method notes have no place or date, so place and time filters never remove them."""
+    """mode: hybrid | keyword | vector. Method notes have no place or date, so place and time filters never remove them.
+
+    Four rankings are joined: the words, the meaning, the distance to a named point, and the facts (kind of change, area and dates as the database knows them).
+    A record that shares only a small part of the question is left out, so that a question about something else finds nothing. Of records that say the same
+    only the first one stays. `diagnostics` tells what each ranking gave and what was left out."""
+    began = time.perf_counter()
     u = understand(q, bbox, start, end) if understand_question else {"place": None, "bbox": bbox, "near": None, "start": start, "end": end, "event_ids": []}
     ix = _load()
     ok = np.ones(len(ix.ids), bool)
@@ -293,6 +299,7 @@ def retrieve(q: str, k: int = 8, *, bbox=None, start=None, end=None, mode: str =
         ok &= ix.when[:, 0] <= _day(u["end"], 0)
     if kinds:
         ok &= np.isin(ix.kind, [_KIND[x] for x in kinds])
+    facts, fits = _facts(q, u) if understand_question and (not kinds or "event" in kinds) else ([], None)
     allowed = ix.ids[ok]
     words = [w for w in re.findall(r"[^\W_]{2,}", q.lower()) if w not in _STOP]
     kw: list[int] = []
@@ -304,7 +311,7 @@ def retrieve(q: str, k: int = 8, *, bbox=None, start=None, end=None, mode: str =
                 if len(kw) or not db.postgres():
                     break
             kw = kw[:60].tolist()
-        vec, vec_state = [], "not used"
+        vec, near_in_meaning, vec_state = [], {}, "not used"
         if mode != "keyword":
             try:
                 if not ix.has.any():
@@ -314,6 +321,7 @@ def retrieve(q: str, k: int = 8, *, bbox=None, start=None, end=None, mode: str =
                 sim = ix.vec[pick] @ (v / max(float(np.linalg.norm(v)), 1e-9)) if len(pick) < len(ix.ids) else ix.vec @ v
                 top = np.argpartition(-sim, 60)[:60] if len(sim) > 60 else np.arange(len(sim))
                 vec = ix.ids[pick[top[np.argsort(-sim[top], kind="stable")]]].tolist()
+                near_in_meaning = dict(zip(vec, np.sort(sim[top])[::-1].tolist()))
                 vec_state = "used"
             except llm.ModelOffline:
                 vec_state = "embedding model offline, keyword search only" if ix.has.any() else "no stored vectors yet, keyword search only"
@@ -326,7 +334,11 @@ def retrieve(q: str, k: int = 8, *, bbox=None, start=None, end=None, mode: str =
             dy = np.maximum(0, np.maximum(ix.box[pick, 1] - lat, lat - ix.box[pick, 3]))
             centre = np.hypot((ix.box[pick, 0] + ix.box[pick, 2]) / 2 - lon, (ix.box[pick, 1] + ix.box[pick, 3]) / 2 - lat)
             close = ix.ids[pick[np.argsort(np.hypot(dx, dy) + 0.5 * centre, kind="stable")[:60]]].tolist()
-        for ranking in (kw, vec, close):
+        named: list[int] = []
+        if facts:
+            inside, row = set(allowed.tolist()), {r["ref_id"]: r["rowid"] for r in c.execute("SELECT rowid, ref_id FROM gp_documents WHERE kind='event' AND ref_id IN (SELECT value FROM json_each(?))", (db.as_list(facts),))}
+            named = [row[i] for i in facts if row.get(i) in inside]
+        for ranking in (kw, vec, close, named):
             for r, d in enumerate(ranking):
                 score[d] = score.get(d, 0.0) + 1.0 / (60 + r)
         if u["event_ids"]:  # an event named in the question always comes first
@@ -334,16 +346,67 @@ def retrieve(q: str, k: int = 8, *, bbox=None, start=None, end=None, mode: str =
             for r in c.execute(f"SELECT rowid FROM gp_documents WHERE kind='event' AND ref_id IN ({','.join('?' * len(u['event_ids']))})", u["event_ids"]):
                 if r[0] in inside:
                     score[r[0]] = score.get(r[0], 0.0) + 1.0
-        top = sorted(score, key=lambda d: -score[d])[:k]
-        got = {r["rowid"]: dict(r) for r in c.execute(f"SELECT rowid, doc_id, kind, ref_id, title, text, source, url, date_start, date_end FROM gp_documents WHERE rowid IN ({','.join('?' * len(top))})", top)}
-    items = []
-    for d in top:
-        if d in got:   # a record deleted a moment ago is left out
-            got[d].pop("rowid")
-            items.append(got[d] | {"score": round(score[d], 5)})
-    return {"understood": u, "vector_search": vec_state, "searched_documents": int(ok.sum()), "items": items}
+        best = sorted(score, key=lambda d: -score[d])[:max(60, 4 * k)]
+        got = {r["rowid"]: dict(r) for r in c.execute(f"SELECT rowid, doc_id, kind, ref_id, title, text, source, url, date_start, date_end FROM gp_documents WHERE rowid IN ({','.join('?' * len(best))})", best)}
+    items, weak, same, shapes, sure = [], 0, 0, [], {*close, *named}
+    content = [w for w in words if w not in _ASKING]
+    for d in best:
+        if d not in got:   # a record deleted a moment ago is left out
+            continue
+        g = got[d]
+        if g["kind"] == "event" and fits is not None and g["ref_id"] not in fits and g["ref_id"] not in u["event_ids"]:
+            weak += 1       # the question names a kind of change, and this is another kind
+            continue
+        share = _share(content, f"{g['title']} {g['text']}")
+        if understand_question and d not in sure and g["ref_id"] not in u["event_ids"] and share < MIN_SHARE and near_in_meaning.get(d, 0.0) < MIN_MEANING:
+            weak += 1
+            continue
+        shape = _shape(g["text"]) if g["kind"] != "event" else None        # two changes of one kind have similar words and are still two changes
+        if shape and any(len(shape & o) > 0.85 * len(shape | o) for o in shapes):
+            same += 1
+            continue
+        if shape:
+            shapes.append(shape)
+        g.pop("rowid")
+        items.append(g | {"score": round(score[d], 5)})
+        if len(items) == k:
+            break
+    if items and not kinds and not u["bbox"] and not any(i["kind"] in ("method", "document") for i in items):       # one place is kept for the best note, which changes would otherwise crowd out
+        note = next((got[d] for d in best if d in got and got[d]["kind"] in ("method", "document") and _share(content, f"{got[d]['title']} {got[d]['text']}") >= 0.5), None)
+        if note:
+            items = items[:k - 1] + [{**{x: v for x, v in note.items() if x != "rowid"}, "score": 0.0}]
+    return {"understood": u, "vector_search": vec_state, "searched_documents": int(ok.sum()), "items": items,
+            "diagnostics": {"words": len(kw), "meaning": len(vec), "place": len(close), "facts": len(named), "left_out_weak": weak, "left_out_same": same, "ms": round((time.perf_counter() - began) * 1000, 1)}}
 
 
+MIN_SHARE, MIN_MEANING = 0.4, 0.45      # measured with tests/eval/retrieval.py
+
+
+def _share(words: list[str], text: str) -> float:
+    """Which part of the content words of the question stands in the record. The first letters count, so "clouds" finds "cloudy"."""
+    if not words:
+        return 1.0
+    low = text.lower()
+    return sum(bool(re.search(rf"\b{re.escape(w[:max(4, len(w) - 3)])}", low)) for w in words) / len(words)
+
+
+def _shape(text: str) -> set[str]:
+    return set(re.findall(r"[^\W\d_]{3,}", text.lower()))
+
+
+def _facts(q: str, u: dict) -> tuple[list[str], set[str] | None]:
+    """(changes that fit the named kind, place and dates, strongest first; all fitting changes when a kind is named). The database decides, not the words of a record."""
+    from . import dialog, intelligence
+
+    flt = next((flt for p, flt, _ in dialog._KINDS if re.search(rf"\b(?:{p})\b", q.lower())), None)
+    if flt is None or not (u["bbox"] or u["start"]) and re.match(r"\W*(how|why|what (is|are|does|do|happens)|which (index|satellite|method|detector)|is|are|does|do)\b", q.lower()) and not re.search(r"\b(changed|largest|biggest|latest)\b", q.lower()):        # a question about the method names kinds of change, too
+        return [], None
+    got = intelligence.find(bbox=u["bbox"], start=u["start"], end=u["end"], limit=1_000_000, **flt)["events"]
+    ids = [e["event_id"] for e in got]
+    return ids[:60], set(ids)
+
+
+_ASKING = set("about write give please explain describe tell name list find question answer happens happen happened work works used use using mean means meaning many much most more less best good there here place places area areas region regions appeared appear got get show shows see look would should could may might some any year years work".split())
 _STOP = set("a an and any are at be been by can change changed changes could did do does for from had has have how in is it its me my near new of on or show since tell that the there these this to was were what when where which who why will with".split())
 
 ANSWER_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["claims", "answered"], "properties": {   # the claims come first, so that the model decides after it has looked

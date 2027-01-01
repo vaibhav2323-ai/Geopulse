@@ -133,7 +133,7 @@ _KINDS = [(r"(water|lakes?|rivers?|ponds?|reservoirs?|streams?)( \w+){0,2} (disa
 _FILLER = set("""a an the and but so ok okay now then also what about how same only just me show give for in of to at on from with is are was were do does did be been has have had please can could you i we us my more there here them they those these one ones that this it its all any some
  too as well instead or no not yet still right sure tell list find which where when who seen found stored visible many much number count changes change events event places place detections detection year years month between and until since before after during within past last previous next recent recently
  large largest biggest big major latest newest most first earliest oldest new hectares hectare ha area areas region regions land ground total cover covers covered together per by each every kind kinds type types breakdown happened changed happening summary overview confirmed unconfirmed pending waiting review reviewed checked unchecked
- real map selected chosen current marked drawn view around near nearby part city town district look see display would like want know other than compared whole entire january february march april may june july august september october november december anything something lately nobody anyone somebody person checks detected amount sum just going put away started start starts began being nowadays let's lets hmm oh yes thanks thank""".split())
+ real map selected chosen current marked drawn view around near nearby part city town district look see display would like want know other than compared whole entire january february march april may june july august september october november december anything something lately nobody anyone somebody person checks detected amount sum just going put away started start starts began being nowadays mark confirm reject dismiss hide open explain describe tell add note write save skip let's lets hmm oh yes thanks thank""".split())
 
 
 def _region(low: str) -> dict | None:
@@ -296,6 +296,8 @@ def route(text: str, ctx: dict, *, here: str | None, event: bool, today: date | 
         return Route("event", event_id=picked, asked=a)
     if not event and not (here or frame) and re.search(r"\bhow (sure|certain|confident)\b.*\b(this|it|that)\b", low):
         return Route("clarify", say="Which change do you mean? Open one on the map or in the list of changes, or write its number, and ask again.")
+    if not event and picked and ctx.get("just") == "event" and a and not own_place and not p.get("kind") and not p.get("time") and len(low.split()) <= 7 and not _PLURAL.search(low):       # the last answer was about one change, and "What should I do next?" goes on with it
+        return Route("event", event_id=picked, asked=a)
     if re.search(r"\bhow (sure|certain|reliable|confident) (are you|is (this|that|it)|are (these|they))\b|\bcan i trust (this|these|it|them)\b", low) and not event and (here or frame):
         return Route("method", asked="confidence")
     if not event and not own_place and re.search(r"\b(this|that) (one|change|building|event)\b|\b(is|was) (this|it|that) (real|true|new|a )", low):

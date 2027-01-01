@@ -42,7 +42,7 @@ def about(event_id: str, asked: str) -> dict[str, Any] | None:
     shows = [{"type": e["type"], "text": e["text"]} for e in i["evidence"]]
     summary = f"Strength of the signal: {parts['detection']['word'].lower()}. Quality of the pictures: {parts['pictures']['word'].lower()}. Sureness of the meaning: {parts['meaning']['word'].lower()}."
     if asked == "sure":
-        out |= {"text": f"{i['status']}. {summary}", "shows": [{"type": "measured", "text": f"{p['name']}: {p['word'].lower()}. {p['text']}."} for p in i["reliability"]], "reading": others, "limits": "These levels count evidence. GeoPulse gives no percentage, because none was measured for a single change.", "suggest": ["What else could it be?", "When did this start?", "What should I do next?"]}
+        out |= {"text": f"{i['status']}. {summary}", "shows": [{"type": "model", "text": f"{p['name']}: {p['word'].lower()}. {p['text']}."} for p in i["reliability"]], "reading": others, "limits": "These levels count evidence. GeoPulse gives no percentage, because none was measured for a single change.", "suggest": ["What else could it be?", "When did this start?", "What should I do next?"]}
     elif asked == "real":
         c = i["confidence"]
         lead = {"strong": "There is good evidence that this is real, but only a look at the pictures or the place can prove it.", "fair": "Some evidence speaks for it, but it is not proven.", "weak": "The evidence is weak. It may not be what it looks like."}[parts["meaning"]["level"]]

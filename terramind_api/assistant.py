@@ -531,7 +531,12 @@ def _thread(c, thread_id: str, user: dict):
 
 def _save(mid: int, status: str, text: str, doc: dict) -> None:
     with event_store._connect() as c:
-        c.execute("UPDATE gp_messages SET status=?, text=?, doc_json=? WHERE id=?", (status, text, json.dumps(doc, default=str), mid))
+        if not c.execute("UPDATE gp_messages SET status=?, text=?, doc_json=? WHERE id=? AND status!='stopped'", (status, text, json.dumps(doc, default=str), mid)).rowcount:
+            raise Stopped
+
+
+class Stopped(Exception):
+    """The person pressed Stop. The model stops writing at the next part of its answer, and no further step begins."""
 
 
 def _town(view: list[float] | None) -> bool:
@@ -624,6 +629,7 @@ def _reply(thread_id: str, mid: int, user: dict, ctx: dict, text: str, before: s
                 if r.say:
                     return end("done", r.say)
                 steps = r.steps
+            ctx["just"] = r.kind if r else None
             steps = steps or _without_model(text, ctx)
             if steps is None and len(text.split()) > 2 and not dialog.domain(text) and not dialog._documents(text):
                 doc["route"] = "outside"
@@ -667,12 +673,16 @@ def _reply(thread_id: str, mid: int, user: dict, ctx: dict, text: str, before: s
                 d |= {"status": "stopped", "text": exc.detail["error"]["message"] if isinstance(exc.detail, dict) and "error" in exc.detail else str(exc.detail)}
             except llm.ModelOffline as exc:
                 d |= {"status": "stopped", "text": str(exc)}
+            except Stopped:
+                raise
             except Exception as exc:
                 log.exception("Assistant step %s failed", s["tool"])
                 d |= {"status": "failed", "text": f"This step failed: {type(exc).__name__}. Nothing was changed by it."}
         end("done", doc.get("lead") or "")
-    except llm.ModelOffline:
-        end("failed", "The AI is not answering right now, so I could not read your request. Choose a place on the map and ask “What changed here?”. That works without the AI.")
+    except Stopped:
+        pass
+    except llm.ModelOffline as exc:
+        end("failed", str(exc) if isinstance(exc, llm.ModelBusy) else "The AI is not answering right now, so I could not read your request. Choose a place on the map and ask “What changed here?”. That works without the AI.")
     except Exception as exc:
         log.exception("Assistant failed")
         end("failed", f"I could not work on this request ({type(exc).__name__}). Please try again.")
@@ -709,6 +719,22 @@ def say(body: Say, request: Request) -> dict[str, Any]:
         mid = c.execute("INSERT INTO gp_messages(thread_id, role, text, status, created_at) VALUES (?,?,?,?,?) RETURNING id", (tid, "assistant", "", "working", now)).fetchone()[0]
     _start(tid, mid, user, ctx, text, prev["text"] if prev else None)
     return {"thread_id": tid, "message_id": mid}
+
+
+@router.post("/assistant/threads/{thread_id}/stop", tags=["assistant"])
+def stop(thread_id: str, request: Request) -> dict[str, Any]:
+    """Stop reading the last request. What was found until now stays. Work that runs in the background is stopped on its own page."""
+    user = auth.current(request)
+    with event_store._connect() as c:
+        _thread(c, thread_id, user)
+        m = c.execute("SELECT id, doc_json FROM gp_messages WHERE thread_id=? AND status='working' ORDER BY id DESC LIMIT 1", (thread_id,)).fetchone()
+        if m:
+            doc = json.loads(m["doc_json"])
+            for d in doc.get("steps") or []:
+                if d["status"] in ("waiting", "working"):
+                    d["status"] = "stopped"
+            c.execute("UPDATE gp_messages SET status='stopped', text=?, doc_json=? WHERE id=? AND status='working'", ("Stopped.", json.dumps(doc, default=str), m["id"]))
+    return {"thread_id": thread_id, "stopped": bool(m)}
 
 
 @router.post("/assistant/threads/{thread_id}/confirm", status_code=202, tags=["assistant"])

@@ -7,7 +7,8 @@ import AreaAnswer from "@/components/explore/AreaAnswer";
 import type { AreaOverview } from "@/lib/explore";
 import JobProgress from "@/components/JobProgress";
 import Statistics, { Counted } from "@/components/Statistics";
-import { Button, ErrorPanel, Field, Loading, Note, PageHeader, Section, Status } from "@/components/ui";
+import Assistant from "@/components/explore/Assistant";
+import { Button, ErrorPanel, Field, Loading, Note, PageHeader, Section } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 import { useCanEdit } from "@/lib/auth";
 import { fmtDate, fmtDateTime } from "@/lib/format";
@@ -21,43 +22,34 @@ type Doc = { doc_id: string; title: string; text: string; source: string; url: s
 
 const IDEAS = ["What changed in Jammu since 2021?", "Where are new buildings in Jammu?", "How many changes are there per area?", "What were the largest construction changes during the last three years?"];
 
-/** Every question has its own address, so an answer stays when you leave the page, go back or reload. */
+/** Every conversation has its own address, so an answer stays when you leave the page, go back or reload. Answers of older versions open under their old address. */
 export default function Ask() {
-  const id = useSearchParams().get("id");
+  const params = useSearchParams(), id = params.get("id"), q = params.get("q");
   const router = useRouter();
-  const history = useApi<{ items: { report_id: string; question: string; status: string; created_at: string }[] }>("/api/ask/history");
-  const [q, setQ] = useState("");
-  const [busy, setBusy] = useState(false);
+  const talks = useApi<{ thread_id: string; title: string; updated_at: string }[]>("/api/assistant/threads");
+  const old = useApi<{ items: { report_id: string; question: string; status: string; created_at: string }[] }>("/api/ask/history");
   const [err, setErr] = useState<ApiError | null>(null);
-  const ask = async (text: string) => {
-    if (text.trim().length < 3 || busy) return;
-    setBusy(true); setErr(null);
-    try {
-      const r = await api<Asked>("/api/ask/start", { method: "POST", json: { question: text.trim() } });
-      router.push(`/ask/?id=${r.report_id}`);
-    } catch (x) { setErr(x as ApiError); } finally { setBusy(false); history.reload(); }
-  };
-  const old = history.data?.items.filter((x) => x.report_id !== id) || [];
+  const [n, setN] = useState(8);
+  const [made, setMade] = useState<string | null>(null);        // the conversation that began on this page keeps its component when its address appears
+  const [fresh, setFresh] = useState(0);
+  const report = !!id && !id.startsWith("CHAT-");
+  const all = [...(talks.data || []).map((x) => ({ id: x.thread_id, title: x.title, at: x.updated_at, url: `/api/assistant/threads/${x.thread_id}` })), ...(old.data?.items || []).map((x) => ({ id: x.report_id, title: x.question, at: x.created_at, url: `/api/ask/${x.report_id}` }))].sort((a, b) => (a.at < b.at ? 1 : -1));
+  const open = (tid: string | null) => { if (!tid) setMade(null); else if (tid !== id) { setMade(tid); router.replace(`/ask/?id=${tid}`); } talks.reload(); };
+  const remove = (x: (typeof all)[number]) => api(x.url, { method: "DELETE" }).then(() => { talks.reload(); old.reload(); if (x.id === id) router.push("/ask/"); }).catch(setErr);
   return (
     <div className="space-y-4">
-      <PageHeader title="Ask a question" description="Name a place, and the short answer comes at once: what changed there, which places matter, how sure it is and what to do next. The AI model on this server then adds what may explain it." />
-      <Section>
-        <form onSubmit={(e) => { e.preventDefault(); ask(q); }} className="space-y-3">
-          <Field label="Your question" help="Name a place and a period to narrow the search, for example: What changed in Navi Mumbai since 2023?">
-            <textarea className="input" rows={2} maxLength={500} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(q); } }} />
-          </Field>
-          <Button variant="primary" type="submit" disabled={busy || q.trim().length < 3}>{busy ? "Sending…" : "Ask"}</Button>
-          {!id && !busy && <p className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]"><span className="text-muted">For example</span>{IDEAS.map((x) => <button key={x} type="button" className="text-left text-accent" onClick={() => { setQ(x); ask(x); }}>{x}</button>)}</p>}
-        </form>
-        {err && <div className="mt-3"><ErrorPanel error={err} compact /></div>}
-      </Section>
-      {id && <AnswerView key={id} id={id} onEnd={history.reload} />}
-      {old.length > 0 && <Section title="Your earlier questions" description="Only you can see them.">
-        <ul className="divide-y divide-line text-[13.5px]">{old.map((x) => <li key={x.report_id} className="flex items-center justify-between gap-3 py-1.5">
-          <a className="min-w-0 truncate" href={`/ask/?id=${x.report_id}`}>{x.question}</a>
-          <span className="flex shrink-0 items-center gap-3">{x.status !== "succeeded" && <Status value={x.status} />}<span className="caption">{fmtDateTime(x.created_at)}</span><button className="caption hover:text-bad" aria-label={`Delete the question ${x.question}`} onClick={() => api(`/api/ask/${x.report_id}`, { method: "DELETE" }).then(history.reload).catch(setErr)}>Delete</button></span>
-        </li>)}</ul>
-      </Section>}
+      <PageHeader title="Ask a question" description="Numbers are counted in the database and come at once. The AI model on this server only adds explanations, and each of its sentences names its source." actions={id ? <Button onClick={() => { setMade(null); setFresh(fresh + 1); router.push("/ask/"); }}>New question</Button> : undefined} />
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
+        <div className="min-w-0">{report ? <AnswerView key={id} id={id!} onEnd={old.reload} /> : <Assistant key={id && id !== made ? id : `new-${fresh}`} wide open={id === made ? null : id} first={id ? null : q} ideas={IDEAS} onThread={open} area={null} eventId={params.get("event")} view={null} onWish={() => {}} onChanged={() => {}} onEvent={(e) => router.push(`/event/?id=${e}`)} />}</div>
+        <aside className="min-w-0 space-y-4">
+          <ErrorPanel error={err} compact />
+          {all.length > 0 && <div><h2 className="eyebrow mb-1">Your earlier questions</h2>
+            <ul className="divide-y divide-line border-y border-line text-[13px]">{all.slice(0, n).map((x) => <li key={x.id} className="flex items-baseline justify-between gap-2 py-1.5">
+              <a className={`min-w-0 truncate ${x.id === id ? "font-semibold" : ""}`} href={`/ask/?id=${x.id}`} title={fmtDateTime(x.at)}>{x.title}</a>
+              <button className="caption shrink-0 hover:text-bad" aria-label={`Delete the question ${x.title}`} onClick={() => remove(x)}>Delete</button></li>)}</ul>
+            <p className="caption mt-1">Only you can see them.{all.length > n && <> <button className="text-accent" onClick={() => setN(n + 20)}>Show more</button></>}</p></div>}
+        </aside>
+      </div>
       <Documents />
     </div>
   );

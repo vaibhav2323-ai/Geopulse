@@ -4,11 +4,14 @@ GEOPULSE_LLM_URL and GEOPULSE_EMBED_URL point to the two servers. When a server 
 no canned replacement text anywhere."""
 from __future__ import annotations
 
+import ipaddress
 import json
 import os
 import re
+import threading
 import time
 from typing import Any, Callable
+from urllib.parse import urlsplit
 
 import numpy as np
 import requests
@@ -20,6 +23,10 @@ class ModelOffline(RuntimeError):
     pass
 
 
+class ModelBusy(ModelOffline):
+    """Too many questions at once. The answer is the same as for a stopped model: everything that needs no AI still works."""
+
+
 def llm_url() -> str:
     return os.environ.get("GEOPULSE_LLM_URL", "http://127.0.0.1:8081").rstrip("/")
 
@@ -28,12 +35,55 @@ def embed_url() -> str:
     return os.environ.get("GEOPULSE_EMBED_URL", "http://127.0.0.1:8082").rstrip("/")
 
 
+def _check(url: str) -> None:
+    """Questions and evidence of a private project only go to a model on this computer or in its own network, unless the operator says otherwise."""
+    host = (urlsplit(url).hostname or "").lower()
+    try:
+        ip = ipaddress.ip_address(host)
+        near = ip.is_loopback or ip.is_private
+    except ValueError:
+        near = "." not in host or host.endswith((".local", ".internal", ".localhost"))         # "llm" is a service of the same compose network
+    if not near and os.environ.get("GEOPULSE_AI_ALLOW_REMOTE") != "1":
+        raise ModelOffline(f"The AI address {host} is outside of this network. Project data is not sent there unless GEOPULSE_AI_ALLOW_REMOTE=1 is set.")
+
+
+class _Queue:
+    """Few answers at a time, a short line behind them, and a clear "busy" for everybody else. Without this, five questions at once would all take five times as long."""
+
+    def __init__(self) -> None:
+        self.cond, self.running, self.waiting = threading.Condition(), 0, 0
+
+    def __enter__(self) -> None:
+        slots, line, patience = (int(os.environ.get(k, d)) for k, d in (("GEOPULSE_LLM_SLOTS", "1"), ("GEOPULSE_LLM_QUEUE", "4"), ("GEOPULSE_LLM_QUEUE_SECONDS", "180")))
+        with self.cond:
+            if self.running >= slots:
+                if self.waiting >= line:
+                    raise ModelBusy("The AI is busy with other questions. Try again in a few minutes. Everything that needs no AI still works.")
+                self.waiting += 1
+                try:
+                    if not self.cond.wait_for(lambda: self.running < slots, patience):
+                        raise ModelBusy("The AI was busy with other questions for too long. Try again in a few minutes.")
+                finally:
+                    self.waiting -= 1
+            self.running += 1
+
+    def __exit__(self, *_) -> None:
+        with self.cond:
+            self.running -= 1
+            self.cond.notify()
+
+
+QUEUE = _Queue()
 _session = requests.Session()
 _session.trust_env = False  # the models are local: never send evidence through a proxy
 
 
 def _post(url: str, body: dict, timeout: float) -> dict:
-    with vitals.timed("embedding" if url.startswith(embed_url()) else "language"):
+    _check(url)
+    if url.startswith(embed_url()):
+        with vitals.timed("embedding"):
+            return _send(url, body, timeout)
+    with QUEUE, vitals.timed("language"):
         return _send(url, body, timeout)
 
 
@@ -74,7 +124,12 @@ def chat_json(system: str, user: str, schema: dict, *, max_tokens: int = 700, te
         "temperature": temperature, "seed": 7, "max_tokens": max_tokens, "cache_prompt": True,
         "response_format": {"type": "json_schema", "json_schema": {"name": "answer", "schema": schema, "strict": True}}}
     url = f"{llm_url()}/v1/chat/completions"
-    r = _stream(url, body, timeout, on_part) if on_part else _post(url, body, timeout)
+    if on_part:
+        _check(url)
+        with QUEUE:
+            r = _stream(url, body, timeout, on_part)
+    else:
+        r = _post(url, body, timeout)
     c = r["choices"][0]
     info = {"model": os.path.basename(r.get("model") or ""), "seconds": round(time.time() - t, 1), "prompt_tokens": r["usage"]["prompt_tokens"],
             "completion_tokens": r["usage"]["completion_tokens"], "finish": c["finish_reason"]}
