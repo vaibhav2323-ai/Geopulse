@@ -12,6 +12,8 @@ say() { printf '\n== %s\n' "$*"; }
 stop_with() { printf '\n%s\n' "$*" >&2; exit 1; }
 dc() { docker compose --profile "${PROFILE:-public}" "$@"; }
 [ -f .env ] || stop_with "There is no .env in $HERE, so this is not the folder of a running GeoPulse."
+many() { n=$(dc ps -aq "$1" 2>/dev/null | wc -l); echo "$1=$((n > 0 ? n : 1))"; }
+SCALE="--scale $(many api) --scale $(many worker)"          # as many servers and workers as run now
 PG=; case "${COMPOSE_FILE:-}" in *postgres*) PG=1 ;; esac
 
 backup() {      # prints the name of the new backup
@@ -46,7 +48,8 @@ halt() {        # the website last, so that it is away for seconds only. Jobs th
 } >/dev/null 2>&1
 
 start() {       # the proxy and the backup read their files from this folder; without a new start they would keep the files of the version that was here before
-  dc up -d --no-build || return 1
+  # shellcheck disable=SC2086
+  dc up -d --no-build $SCALE || return 1
   if dc config --services | grep -qx web; then dc up -d --no-build --no-deps --force-recreate web; fi
 }
 
