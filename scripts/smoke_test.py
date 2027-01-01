@@ -44,6 +44,7 @@ def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("address"); p.add_argument("--user", default="admin"); p.add_argument("--version", help="the version that must answer")
     p.add_argument("--write", action="store_true"); p.add_argument("--insecure", action="store_true", help="accept the test certificate of a staging server")
+    p.add_argument("--no-sign-in", action="store_true", help="only what works without an account"); p.add_argument("--only-sign-in", action="store_true")
     a = p.parse_args()
     site, bad = Site(a.address, a.insecure), []
 
@@ -133,15 +134,22 @@ def main() -> int:
         assert d["status"] == "succeeded", f"the job ended as {d['status']}: {d.get('message')}"
         return "a worker took a job and finished it"
 
+    if a.only_sign_in:
+        check("Sign-in", sign_in)
+        return bool(bad)
     check("Server, database and storage", ready)
     check("Nothing is open without sign-in", closed)
-    check("Sign-in, and a wrong password is refused", sign_in)
+    if not a.no_sign_in:
+        check("Sign-in, and a wrong password is refused", sign_in)
     check("Every page with its files", pages)
     check("Protective headers", headers)
-    check("Lists", lists)
-    check("A stored change with its history", event)
-    check("Workers and health", parts)
-    if a.write:
+    if a.no_sign_in:
+        print("skipped Lists, a stored change, workers: no working password was given")
+    else:
+        check("Lists", lists)
+        check("A stored change with its history", event)
+        check("Workers and health", parts)
+    if a.write and not a.no_sign_in:
         check("A project from creation to removal", project)
         check("A background job", job)
     site("/api/auth/logout", {})

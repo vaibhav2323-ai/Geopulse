@@ -62,7 +62,9 @@ wait_ready() {
   return 1
 }
 
-smoke() { GEOPULSE_SMOKE_PASSWORD="${GEOPULSE_SMOKE_PASSWORD:-$(sed -n 's/^GEOPULSE_ADMIN_PASSWORD=//p' .env)}" python3 scripts/smoke_test.py "http://$(address)" --user "$(sed -n 's/^GEOPULSE_ADMIN_USER=//p' .env | grep . || echo admin)" ${SMOKE_ARGS:-}; }
+smoke() { GEOPULSE_SMOKE_PASSWORD="${GEOPULSE_SMOKE_PASSWORD:-$(sed -n 's/^GEOPULSE_ADMIN_PASSWORD=//p' .env)}" python3 scripts/smoke_test.py "http://$(address)" --user "$(sed -n 's/^GEOPULSE_ADMIN_USER=//p' .env | grep . || echo admin)" ${SMOKE_ARGS:-} "$@"; }
+
+smoke_old() { smoke --only-sign-in </dev/null; }     # the running version, asked by the test of the new folder
 
 go_back() {     # $1: 1 = also put the database back
   [ -d "$OLD" ] || stop_with "There is no earlier version beside this folder ($OLD)."
@@ -83,7 +85,11 @@ fi
 
 [ "$NEW" != "$HERE" ] || stop_with "The new version must be in another folder."
 [ -f "$NEW/docker-compose.yml" ] || stop_with "$NEW is not a GeoPulse folder."
-FREE=$(df --output=avail -BG / | tail -1 | tr -dc 0-9); [ "$FREE" -ge "${MIN_FREE_GB:-8}" ] || stop_with "Only $FREE GB of storage is free; the new images need about 8 GB."
+free_gb() { df --output=avail -BG / | tail -1 | tr -dc 0-9; }
+if [ "$(free_gb)" -lt "${MIN_FREE_GB:-8}" ]; then      # leftovers of earlier builds. No image with a name, no container and no data is touched
+  say "Little storage is free, so leftovers of earlier builds are removed"; { docker builder prune -af; docker image prune -f; } >/dev/null 2>&1 || true
+fi
+FREE=$(free_gb); [ "$FREE" -ge "${MIN_FREE_GB:-8}" ] || stop_with "Only $FREE GB of storage is free; the new images need about 8 GB."
 
 say "Building the new version. The running one goes on working."
 cp -p .env "$NEW/.env"; mkdir -p "$NEW/deploy/ca"; cp -p deploy/ca/* "$NEW/deploy/ca/" 2>/dev/null || true
@@ -93,13 +99,18 @@ say "Backup"
 B=$(backup | tr -d '\r') || true; [ -n "$B" ] || stop_with "The backup failed. Nothing was changed."
 echo "$B"
 
+# The password in .env is the one of the first start. Somebody may have changed it since, and that must not look like a fault of the new version
+SIGN_IN=; if ! (cd "$NEW" && smoke_old) >/dev/null 2>&1; then
+  SIGN_IN=--no-sign-in; echo "The password in .env does not open the running version, so the tests after the update leave out everything behind the sign-in."
+fi
+
 say "Switching"
 halt
 rm -rf "$OLD"
 cd /; mv -T "$HERE" "$OLD"; mv -T "$NEW" "$HERE"; cd "$HERE"
 echo "BACKUP=$B" > $NOTE
 start || { go_back 1; exit 1; }
-if wait_ready && sleep "${SETTLE_S:-5}" && smoke; then
+if wait_ready && sleep "${SETTLE_S:-5}" && smoke $SIGN_IN; then
   say "The new version runs. To go back: sudo bash $HERE/deploy/update.sh --back"
 else
   say "A test failed, so the earlier version comes back"
