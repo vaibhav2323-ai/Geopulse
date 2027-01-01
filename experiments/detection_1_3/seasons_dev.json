@@ -1,0 +1,77 @@
+{
+ "forest loss": {
+  "detections": 104,
+  "sites": 6,
+  "yearly": 12,
+  "lasting": 37,
+  "returned": 50,
+  "new": 0,
+  "unclear": 5,
+  "said season, new rule": 0.115,
+  "said season, old rule": 0.538,
+  "by site, new": {
+   "borneo": 0.41,
+   "congo": 0.29,
+   "latvia": 0.14,
+   "portugal": 0.0,
+   "rondonia": 0.0,
+   "sweden": 0.02
+  },
+  "by site, old": {
+   "borneo": 0.88,
+   "congo": 0.29,
+   "latvia": 0.64,
+   "portugal": 0.5,
+   "rondonia": 0.8,
+   "sweden": 0.42
+  }
+ },
+ "cropland": {
+  "detections": 814,
+  "sites": 6,
+  "yearly": 765,
+  "lasting": 1,
+  "returned": 42,
+  "new": 0,
+  "unclear": 6,
+  "said season, new rule": 0.94,
+  "said season, old rule": 0.826,
+  "by site, new": {
+   "argentina": 0.92,
+   "henan": 0.97,
+   "kansas": 0.99,
+   "maharashtra": 0.83,
+   "nile": 0.91,
+   "punjab": 0.95
+  },
+  "by site, old": {
+   "argentina": 0.81,
+   "henan": 0.85,
+   "kansas": 0.79,
+   "maharashtra": 0.84,
+   "nile": 0.8,
+   "punjab": 0.86
+  }
+ },
+ "seasonal water": {
+  "detections": 345,
+  "sites": 3,
+  "yearly": 291,
+  "lasting": 9,
+  "returned": 30,
+  "new": 2,
+  "unclear": 13,
+  "said season, new rule": 0.843,
+  "said season, old rule": 0.849,
+  "by site, new": {
+   "kerala": 0.81,
+   "niger": 0.62,
+   "tonlesap": 0.94
+  },
+  "by site, old": {
+   "kerala": 0.85,
+   "niger": 0.71,
+   "tonlesap": 0.89
+  }
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "forest loss": {
+  "detections": 132,
+  "sites": 4,
+  "yearly": 1,
+  "lasting": 115,
+  "returned": 6,
+  "new": 0,
+  "unclear": 10,
+  "said season, new rule": 0.008,
+  "said season, old rule": 0.523,
+  "by site, new": {
+   "chile": 0.0,
+   "georgia": 0.0,
+   "oregon": 0.0,
+   "sumatra": 0.25
+  },
+  "by site, old": {
+   "chile": 0.38,
+   "georgia": 0.6,
+   "oregon": 0.33,
+   "sumatra": 1.0
+  }
+ },
+ "cropland": {
+  "detections": 826,
+  "sites": 6,
+  "yearly": 791,
+  "lasting": 2,
+  "returned": 24,
+  "new": 0,
+  "unclear": 9,
+  "said season, new rule": 0.958,
+  "said season, old rule": 0.845,
+  "by site, new": {
+   "france": 0.92,
+   "iowa": 0.99,
+   "konya": 0.97,
+   "matogrosso": 1.0,
+   "ukraine": 0.9,
+   "wales": 0.98
+  },
+  "by site, old": {
+   "france": 0.83,
+   "iowa": 0.83,
+   "konya": 0.83,
+   "matogrosso": 0.91,
+   "ukraine": 0.86,
+   "wales": 0.84
+  }
+ },
+ "seasonal water": {
+  "detections": 184,
+  "sites": 2,
+  "yearly": 117,
+  "lasting": 20,
+  "returned": 31,
+  "new": 0,
+  "unclear": 16,
+  "said season, new rule": 0.636,
+  "said season, old rule": 0.853,
+  "by site, new": {
+   "brahmaputra": 0.63,
+   "xingu": 0.68
+  },
+  "by site, old": {
+   "brahmaputra": 0.86,
+   "xingu": 0.82
+  }
+ }
+}

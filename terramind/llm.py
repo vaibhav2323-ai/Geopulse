@@ -8,7 +8,7 @@ import json
 import os
 import re
 import time
-from typing import Any
+from typing import Any, Callable
 
 import numpy as np
 import requests
@@ -58,13 +58,16 @@ def status() -> dict[str, Any]:
     return out
 
 
-def chat_json(system: str, user: str, schema: dict, *, max_tokens: int = 700, temperature: float = 0.0, timeout: float = 600) -> tuple[dict, dict]:
-    """One answer constrained to a JSON schema (grammar-enforced by the server). Returns (object, run information)."""
+def chat_json(system: str, user: str, schema: dict, *, max_tokens: int = 700, temperature: float = 0.0, timeout: float = 600, on_part: Callable[[dict], None] | None = None) -> tuple[dict, dict]:
+    """One answer constrained to a JSON schema (grammar-enforced by the server). Returns (object, run information).
+    `on_part` gets the answer so far whenever another list entry is complete. When it raises, the model stops writing at once."""
     t = time.time()
-    r = _post(f"{llm_url()}/v1/chat/completions", {
+    body = {
         "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
         "temperature": temperature, "seed": 7, "max_tokens": max_tokens, "cache_prompt": True,
-        "response_format": {"type": "json_schema", "json_schema": {"name": "answer", "schema": schema, "strict": True}}}, timeout)
+        "response_format": {"type": "json_schema", "json_schema": {"name": "answer", "schema": schema, "strict": True}}}
+    url = f"{llm_url()}/v1/chat/completions"
+    r = _stream(url, body, timeout, on_part) if on_part else _post(url, body, timeout)
     c = r["choices"][0]
     info = {"model": os.path.basename(r.get("model") or ""), "seconds": round(time.time() - t, 1), "prompt_tokens": r["usage"]["prompt_tokens"],
             "completion_tokens": r["usage"]["completion_tokens"], "finish": c["finish_reason"]}
@@ -76,6 +79,36 @@ def chat_json(system: str, user: str, schema: dict, *, max_tokens: int = 700, te
         if part:
             return part, info
         raise RuntimeError(f"The local AI model stopped before its answer was complete ({c['finish_reason']}).") from exc
+
+
+def _stream(url: str, body: dict, timeout: float, on_part: Callable[[dict], None]) -> dict:
+    """The same answer as `_post`, read while it is written. Closing the connection tells the model server to stop."""
+    headers = {"Authorization": f"Bearer {os.environ['GEOPULSE_LLM_KEY']}"} if os.environ.get("GEOPULSE_LLM_KEY") else {}
+    text, out, seen = "", {"choices": [{"message": {"content": ""}, "finish_reason": None}], "usage": {"prompt_tokens": 0, "completion_tokens": 0}}, 0
+    try:
+        with _session.post(url, json=body | {"stream": True, "stream_options": {"include_usage": True}}, headers=headers, timeout=(5, timeout), stream=True) as r:
+            if r.status_code == 503:
+                raise ModelOffline("The local AI model is still loading. Try again in a minute.")
+            if not r.ok:
+                raise RuntimeError(f"The local AI model returned HTTP {r.status_code}: {r.text[:300]}")
+            for line in r.iter_lines():
+                if not line.startswith(b"data: ") or line == b"data: [DONE]":
+                    continue
+                d = json.loads(line[6:])
+                out["model"], out["usage"] = d.get("model") or out.get("model"), d.get("usage") or out["usage"]
+                for c in d.get("choices") or []:
+                    new = (c.get("delta") or {}).get("content") or ""
+                    text += new
+                    out["choices"][0]["finish_reason"] = c.get("finish_reason") or out["choices"][0]["finish_reason"]
+                    if "}" in new and (part := _complete_part(text)) and (n := len(next((v for v in part.values() if isinstance(v, list)), []))) > seen:
+                        seen = n
+                        on_part(part)
+    except requests.ConnectionError as exc:
+        raise ModelOffline("The local AI model is not running. Start it (see DEPLOYMENT_GUIDE.md, AI models) and try again.") from exc
+    except requests.Timeout as exc:
+        raise ModelOffline("The local AI model did not answer in time.") from exc
+    out["choices"][0]["message"]["content"] = text
+    return out
 
 
 def _complete_part(text: str) -> dict | None:

@@ -27,11 +27,13 @@ FITS = {BUILD: {BARE, GREEN_DOWN, ROUGH}, BARE: {BUILD, GREEN_DOWN, ROUGH, SMOOT
         WET_UP: {GREEN_DOWN, SMOOTH}, WET_DOWN: {GREEN_UP, BARE, ROUGH}, ROUGH: {BUILD, BARE, GREEN_DOWN, GREEN_UP, WET_DOWN}, SMOOTH: {GREEN_DOWN, BARE, WET_UP}}
 HEADLINE = {GREEN_DOWN: "Plants disappeared", GREEN_UP: "More plants", WET_UP: "More water", WET_DOWN: "Less water", BARE: "More bare or built-up ground", LESS_BARE: "Less bare or built-up ground",
             ROUGH: "Surface became rougher", SMOOTH: "Surface became smoother"}
-MEANS = {BUILD: "The building detector marks this as new. In a test, about 3 of 10 pixels it marked were buildings, so look at the pictures.",
+MEANS = {BUILD: "The building detector marks this as new. It misses most buildings under 150 m², and some marks are wrong, so look at the pictures.",
          GREEN_DOWN: "Green cover dropped between two images. Clearing, harvest or a dry year can all look like this.", GREEN_UP: "Green cover rose between two images. Planting, a crop or a wetter year can all look like this.",
          WET_UP: "More open water than in the earlier image.", WET_DOWN: "Less open water than in the earlier image.", BARE: "Soil, rock or built-up ground became more visible.", LESS_BARE: "Soil, rock or built-up ground became less visible.",
          ROUGH: "Radar sees a rougher surface, for example new structures, machines or higher plants. It cannot say which.", SMOOTH: "Radar sees a smoother surface, for example levelled ground or removed structures. It cannot say which."}
 METHOD = {"cnn": "building detector", "sar": "radar", "index": "colour change in optical images"}
+# How many of 10 marks touched a really new building, by the score of the network: 2,834 marks on the 15 test places (experiments/detection_1_3/reliability.json).
+SCORE_HITS = ((0.60, "about 6 of 10"), (0.45, "3 to 4 of 10"), (0.0, "only about 2 of 10"))
 LEVELS = ("low", "medium", "high")
 
 
@@ -81,7 +83,7 @@ def _agreeing(conn, leads: list[dict]) -> tuple[dict[str, list[dict]], dict[str,
     others = sorted({x for p in pairs for x in p} - set(ids))
     rows = {e["event_id"]: e for e in leads} | {r["event_id"]: intelligence.row_out(r) for r in _in(conn, "SELECT * FROM gp_event_index WHERE state!='resolved' AND review!='rejected' AND event_id IN ({})", others)}
     dets: dict[str, list[dict]] = {}
-    for r in _in(conn, "SELECT event_id, detector, category, before, after, area FROM gp_detections WHERE event_id IN ({})", list(rows)):
+    for r in _in(conn, "SELECT event_id, detector, category, before, after, area, delta FROM gp_detections WHERE event_id IN ({})", list(rows)):
         dets.setdefault(r["event_id"], []).append(dict(r))
     out: dict[str, list[dict]] = {i: [] for i in ids}
     for (a, b), overlap in pairs.items():
@@ -145,11 +147,21 @@ def confidence(lead: dict, story: dict[str, Any]) -> dict[str, Any]:
         why.append(f"Seen in {times} separate periods")
     else:
         but.append("Seen in one period only")
-    season = story["category"] in SEASONAL and all(_off_season(d) for d in core)
+    roofs = [d for d in core if d["detector"] == "cnn" and d.get("delta") is not None]
+    if roofs:
+        score = sum(d["delta"] * d["area"] for d in roofs) / (sum(d["area"] for d in roofs) or 1)
+        (why if score >= SCORE_HITS[0][0] else but).append(f"Building detector score {score:.2f}: in a test, {next(t for s, t in SCORE_HITS if max(score, 0) >= s)} marks with such a score were on a new building")
+    stays = lead.get("stays") if story["category"] in SEASONAL else None
+    season = stays == "yearly" or stays in (None, "unclear") and story["category"] in SEASONAL and all(_off_season(d) for d in core)
     if season:
         level = 0
         d = max(core, key=lambda x: x["area"])
-        but.insert(0, f"The images are from different times of the year ({date.fromisoformat(d['before'][:10]):%B} and {date.fromisoformat(d['after'][:10]):%B}), so this may be the normal season")
+        but.insert(0, "The same values were seen at this time of the year before, so this looks like the normal yearly cycle" if stays == "yearly" else f"The images are from different times of the year ({date.fromisoformat(d['before'][:10]):%B} and {date.fromisoformat(d['after'][:10]):%B}), so this may be the normal season")
+    elif stays == "lasting":
+        level = max(level, 1)
+        why.append("Still there in the newest images, compared with the same season in the years before")
+    elif stays == "returned":
+        but.append("The newest images are back near the values of the same season before")
     if lead["open_water"]:
         level, why = 0, []
         but.insert(0, "It lies on open water, where waves can look like change")
@@ -159,13 +171,13 @@ def confidence(lead: dict, story: dict[str, Any]) -> dict[str, Any]:
     elif lead["review"] == "needs_more_evidence":
         level = min(level, 1)
         but.insert(0, "A person looked at it and was not sure")
-    return {"level": LEVELS[level], "for": why, "against": but, "methods": methods, "times": times, "seasonal": season and lead["review"] != "confirmed"}
+    return {"level": LEVELS[level], "for": why, "against": but, "methods": methods, "times": times, "seasonal": season and lead["review"] != "confirmed", "stays": stays}
 
 
 def _headline(cat: str, conf: dict) -> str:
     if cat == BUILD:
         return "Likely new construction" if conf["level"] != "low" and "sar" in conf["methods"] else "Possible new construction"
-    return HEADLINE.get(cat, PLAIN.get(cat, cat)) + (", maybe the season" if conf["seasonal"] else "")
+    return HEADLINE.get(cat, PLAIN.get(cat, cat)) + ((", the normal yearly cycle" if conf.get("stays") == "yearly" else ", maybe the season") if conf["seasonal"] else ", and came back to the old state" if conf.get("stays") == "returned" else "")
 
 
 def _next(lead: dict, conf: dict, recent: bool) -> str:

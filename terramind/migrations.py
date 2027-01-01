@@ -243,7 +243,12 @@ CREATE TABLE gp_transfers (
     id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, username TEXT, direction TEXT NOT NULL, other_project TEXT NOT NULL, doc_json TEXT NOT NULL);
 """
 
-MIGRATIONS: list[tuple[int, str]] = [(3, V3), (4, V4), (5, V5), (6, V6), (7, V7), (8, V8)]
+# Version 9: whether a change stayed, came back or belongs to the yearly cycle, when the image series of the place is long enough (terramind.persistence).
+V9 = """
+ALTER TABLE gp_event_index ADD COLUMN stays TEXT;
+"""
+
+MIGRATIONS: list[tuple[int, str]] = [(3, V3), (4, V4), (5, V5), (6, V6), (7, V7), (8, V8), (9, V9)]
 LATEST = MIGRATIONS[-1][0]
 
 

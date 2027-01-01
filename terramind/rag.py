@@ -346,8 +346,9 @@ _answers: OrderedDict[tuple, dict] = OrderedDict()      # finished AI answers; a
 KEEP_ANSWERS = 200
 
 
-def ask(q: str, *, k: int = 8, bbox=None, start=None, end=None, mode: str = "hybrid") -> dict:
-    """Questions about numbers are counted by the database. Everything else is answered by the language model from the best records."""
+def ask(q: str, *, k: int = 8, bbox=None, start=None, end=None, mode: str = "hybrid", partial=None) -> dict:
+    """Questions about numbers are counted by the database. Everything else is answered by the language model from the best records.
+    `partial` gets the checked statements that are finished while the model still writes."""
     from . import questions
 
     got = questions.answer(q, bbox=bbox, start=start, end=end)
@@ -359,7 +360,7 @@ def ask(q: str, *, k: int = 8, bbox=None, start=None, end=None, mode: str = "hyb
         if key in _answers:
             _answers.move_to_end(key)
             return _answers[key] | {"cached": True}
-    out = _ask_model(q, k=k, bbox=bbox, start=start, end=end, mode=mode) | {"route": "evidence", "cached": False}
+    out = _ask_model(q, k=k, bbox=bbox, start=start, end=end, mode=mode, partial=partial) | {"route": "evidence", "cached": False}
     if out.get("model"):
         with _lock:
             _answers[key] = out
@@ -371,7 +372,7 @@ def ask(q: str, *, k: int = 8, bbox=None, start=None, end=None, mode: str = "hyb
 _MEANING = re.compile(r"\b(what (does|do|is|are)\b.*\b(mean|means|signal|index|score|confidence|ndvi|ndbi|mndwi|radar|sentinel\S*|landsat)\b|how (does|do) (the |a |an |geopulse\b)|difference between)", re.I)
 
 
-def _ask_model(q: str, *, k: int, bbox, start, end, mode: str) -> dict:
+def _ask_model(q: str, *, k: int, bbox, start, end, mode: str, partial=None) -> dict:
     r = retrieve(q, k, bbox=bbox, start=start, end=end, mode=mode)
     if _MEANING.search(q) and not (r["understood"]["bbox"] or r["understood"]["start"] or r["understood"]["event_ids"]):
         notes = retrieve(q, 4, mode=mode, kinds=["method", "document"])     # what a word means stands in the notes; eight events would only make the model read for a minute longer
@@ -382,7 +383,8 @@ def _ask_model(q: str, *, k: int, bbox, start, end, mode: str) -> dict:
     if not items:
         return base | {"answered": False, "message": "No stored event, analysis or document matches this place, time and question. Run an analysis of the area first.",
                        "evidence": [], "observations": [], "predictions": [], "interpretations": [], "rejected": []}
-    raw, info = llm.chat_json(SYSTEM, f"Evidence:\n{as_prompt(items)}\n\nQuestion: {q}", ANSWER_SCHEMA, max_tokens=650)
+    raw, info = llm.chat_json(SYSTEM, f"Evidence:\n{as_prompt(items)}\n\nQuestion: {q}", ANSWER_SCHEMA, max_tokens=650,
+                              on_part=partial and (lambda raw: partial({"evidence": [e.to_dict() for e in items]} | check_claims([dict(x) for x in raw["claims"]], items))))
     c = check_claims(raw["claims"], items)
     ok = bool(raw.get("answered", True) and (c["observations"] or c["predictions"] or c["interpretations"]))
     return base | {"answered": ok, "message": None if ok else "The AI found no answer in the stored evidence. The records that fit the question best are listed below.", "evidence": [e.to_dict() for e in items], **c, "model": info}

@@ -34,10 +34,31 @@ def number(items: list[Evidence]) -> list[Evidence]:
     return items
 
 
+_SPAN = r"between (\d{4}-\d\d-\d\d) and (\d{4}-\d\d-\d\d): "
+_SHORTER = (
+    (re.compile(r"\bChange event of type '[^'\n]+' at "), "At "),
+    (re.compile(r" event ((?:TM|EVT)-\w+) in ([^.\n]+)\. At ([^\n]*?), in the area '\2'"), r" event \1. At \3, area \2"),
+    (re.compile(_SPAN + r"the neural network gave a mean score of ([\d.]+) for new buildings \(threshold [\d.]+\), on "), r"\1 to \2: building score \3, "),
+    (re.compile(_SPAN + r"([^\n]*?) on average \(threshold [^)\n]*\), on "), r"\1 to \2: \3, "),
+)
+_REPEATED = re.compile(r"(?m)^[A-Z][^\n:]{3,60}? (?=\d{4}-\d\d-\d\d to )")
+
+
+def shorten(text: str) -> str:
+    """The same facts in fewer words. On a normal processor the model reads about 45 tokens in a second, so half the words is half the wait.
+    Numbers, dates and ids stay exactly as they are. The full text is what a person sees and what every statement is checked against."""
+    for pattern, short in _SHORTER:
+        text = pattern.sub(short, text)
+    first, *rest = text.split("\n")
+    if rest and rest[-1][-1:] not in (".", ")", ""):      # the text was cut inside its last line: half a detection only confuses
+        rest = rest[:-1]
+    return "\n".join([first, *(_REPEATED.sub("- ", r) for r in rest)])
+
+
 def as_prompt(items: list[Evidence], limit_chars: int = 9000) -> str:
     out, n = [], 0
     for e in items:
-        line = f"[{e.id}] ({e.kind}{', ' + e.date if e.date else ''}) {e.text}"
+        line = f"[{e.id}] ({e.kind}{', ' + e.date if e.date else ''}) {shorten(e.text)}"
         if n + len(line) > limit_chars:
             break
         out.append(line)

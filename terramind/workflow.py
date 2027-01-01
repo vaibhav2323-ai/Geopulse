@@ -15,7 +15,7 @@ import uuid
 import numpy as np
 
 from . import __version__
-from . import event_store
+from . import event_store, persistence
 from .detectors import DETECTORS, run_cnn, run_sar, update_series
 from .forecasting import forecast_event
 from .learned_change import stack_from_scene
@@ -334,6 +334,7 @@ def _linked(ctx: dict, detections: list[dict], layers: dict, radar: dict | None,
         if ev["lifecycle_state"] != "resolved":
             update_series(ev, layers, grid)
             ev["forecast"] = forecast_event(ev)
+            ev["persistence"] = persistence.of_event(ev)
     if ctx["persist"]:
         for ev in touched:
             event_store.upsert_change_event(ev)

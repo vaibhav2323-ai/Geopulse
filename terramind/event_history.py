@@ -7,12 +7,12 @@ from __future__ import annotations
 from datetime import date, timedelta
 from typing import Any, Callable
 
-from . import event_store
+from . import event_store, persistence
 from .detectors import update_series
 from .forecasting import forecast_event
 
-YEARS = 4
-MAX_IMAGES = 60
+YEARS = 5                   # the years before the change show what is normal for the season
+MAX_IMAGES = 72
 MAX_CELLS = 400
 
 
@@ -30,7 +30,10 @@ def extend_history(event_id: str, *, years: int = YEARS, max_cloud: float = 40.0
     today = today or date.today()
     profile = get_profile("sentinel-2-l2a-aws")
     index = ev.get("index") if ev.get("index") in INDEX_DEFINITIONS else "ndbi"   # radar and network events: the built-up signal
-    start = max(date(2017, 1, 1), today - timedelta(days=int(365.25 * years)))
+    start = today - timedelta(days=int(365.25 * years))
+    if ev.get("first_observed_at"):         # an old change: also the two years before it
+        start = min(start, date.fromisoformat(ev["first_observed_at"][:10]) - timedelta(days=int(365.25 * 2.5)))
+    start = max(date(2017, 1, 1), start)
     say(f"Looking for monthly images since {start}", 0.05)
     found = search_observations(catalog or open_catalog_for(profile), ev["geometry"], start, today, profile=profile, max_cloud=max_cloud, max_items=2000)
     obs = select_observations(found["observations"], "best_per_month", MAX_IMAGES)
@@ -47,5 +50,6 @@ def extend_history(event_id: str, *, years: int = YEARS, max_cloud: float = 40.0
         ev = event_store.get_change_event(event_id)      # another job may have changed it while the images were read
         update_series(ev, layers, grid, min_pixels=1)
         ev["forecast"] = forecast_event(ev, index=index)
+        ev["persistence"] = persistence.of_event(ev)
         event_store.upsert_change_event(ev)
     return ev["forecast"]

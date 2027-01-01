@@ -9,7 +9,7 @@ import { Button, Empty, ErrorPanel, Field, LinkButton, Loading, Note, PageHeader
 import { api, ApiError } from "@/lib/api";
 import { useCanEdit } from "@/lib/auth";
 import { fmtDateTime, humanize } from "@/lib/format";
-import { useApi } from "@/lib/hooks";
+import { useApi, usePoll } from "@/lib/hooks";
 
 type Step = { n: number; action: string; arguments: Record<string, string>; reason: string; planned_by: string; status: string; result: string; seconds?: number };
 type Doc = ClaimSet & { steps: Step[]; uncertainty: string; reasons: string[]; main_event?: string; enough?: boolean; plan?: { need: string; status: string }[]; suggestion?: { action: string; kinds: string[] }; not_available?: string[]; limits?: string[]; message?: string; error?: string };
@@ -59,7 +59,7 @@ function Start() {
 }
 
 function ReportView({ id }: { id: string }) {
-  const { data: r, error, reload } = useApi<Report>(`/api/agent/investigations/${id}`);
+  const { data: r, error, reload } = usePoll<Report>(`/api/agent/investigations/${id}`, (x) => x?.status === "running", 3000);
   if (error) return <ErrorPanel error={error} onRetry={reload} />;
   if (!r) return <Loading />;
   const d = r.doc;
@@ -67,6 +67,7 @@ function ReportView({ id }: { id: string }) {
     <div className="space-y-4">
       <PageHeader kicker="Investigation report" title={r.question} description={`Started ${fmtDateTime(r.created_at)} by ${r.created_by}`} actions={<><Button size="sm" onClick={() => window.print()}>Print</Button><LinkButton href="/agent/" size="sm">All reports</LinkButton></>} />
       {r.status === "running" && <Section title="The agent is working"><JobProgress id={r.job_id} onDone={reload} /></Section>}
+      {r.status === "running" && d.evidence && <Section title="Statements so far" description="Each one is already checked against the evidence. The report is not complete yet."><Claims data={d as ClaimSet} /></Section>}
       {r.status === "failed" && <JobProgress id={r.job_id} onDone={() => undefined} />}
       {r.status === "cancelled" && <Empty title="This investigation was cancelled" />}
       {r.status === "succeeded" && d.evidence && <>

@@ -54,6 +54,7 @@ class Work:
 
     def __init__(self, user: dict, ctx: dict[str, Any], text: str):
         self.user, self.ctx, self.text = user, ctx, text
+        self.partial = lambda got: None
         self.request = type("R", (), {"state": type("S", (), {"user": user})()})()     # the action routes read the user from here
 
     @property
@@ -306,7 +307,7 @@ class Work:
 
     def do_answer(self, s, a) -> dict[str, Any]:
         sel = self._selected() if s["where"] == "selected" else None
-        r = rag.ask(self.text, bbox=sel["bbox"] if sel else None)
+        r = rag.ask(self.text, bbox=sel["bbox"] if sel else None, partial=lambda c: self.partial({"text": "", "claims": c}))
         if st := r.get("statistics"):
             return {"text": st["text"], "table": st["table"], "note": st["coverage"], "counted": True}
         n = sum(len(r[k]) for k in ("observations", "predictions", "interpretations"))
@@ -419,6 +420,11 @@ def _reply(thread_id: str, mid: int, user: dict, ctx: dict, text: str, before: s
         for s, d in zip(steps, doc["steps"]):
             d["status"] = "working"
             _save(mid, "working", "", doc)
+
+            def partial(got: dict, d=d) -> None:
+                d |= got
+                _save(mid, "working", "", doc)
+            w.partial = partial
             try:
                 r = w.run(s)
                 d |= {"status": r.pop("status", "done"), **r}
