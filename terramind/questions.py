@@ -238,7 +238,8 @@ def _touch(a, b) -> bool:
 
 
 def _day(s: str) -> str:
-    return date.fromisoformat(s).strftime("%-d %B %Y")
+    d = date.fromisoformat(s)
+    return f"{d.day} {d:%B %Y}"        # "%-d" does not exist on Windows
 
 
 def _spot(e: dict) -> str:
