@@ -1,6 +1,19 @@
-# User guide (version 1.5.0)
+# User guide (version 1.6.0)
 
-**Overview** shows what is stored in the open project. The **Map** is the place to work: everything a new user needs can be done from there. **Changes** is the same data as a list that can be searched and downloaded. More detailed pages are under **More**.
+**Overview** says what changed and what to look at first. The **Map** is the place to work: everything a new user needs can be done from there. **Changes** is the same data as a list that can be searched and downloaded. **All tools** lists every page. The search at the top (Ctrl K) finds changes, areas, places and pages.
+
+## Look here first
+
+The overview lists the places that stand out. Each card says what happened, where, when, why it matters, how reliable it is and what to do next.
+
+| Button | Effect |
+|---|---|
+| It is real, Not real | Stores your decision with your name. Until then a change is only likely or possible |
+| Put aside | Takes it from the list without deciding |
+| Ask somebody | Gives it to another person, who sees it under **Given to me** |
+| Evidence and reasons | Opens the page of the change |
+
+Reliability has three lines: how clear the signal is, how good the pictures are, and how sure the meaning is. None of them is a probability.
 
 The name above the menu is the open project. Click it to switch, or to create a private project that only its members can see.
 
@@ -35,7 +48,7 @@ The level counts evidence. It is not a probability, and it has not been measured
 
 **See it sharp** under the pictures of a change opens high-resolution photographs of the same spot from Esri, before and after. They load only after your click, and Esri then sees your internet address and the place.
 
-**Real change** or **Not a change** under the pictures stores your decision. A rejected change leaves the list.
+**It is real** or **Not real** under the pictures stores your decision. A rejected change leaves the list.
 
 The bar under the map shows the changes of each year by kind, in the colours of the buttons above the map.
 
@@ -56,6 +69,12 @@ A greeting gets an answer at once, and so does a question such as "what changed 
 
 It understands English. For a place with a common name it says which one it took.
 
+The page **Ask** is the same conversation with more room. After "How many building changes are in Jammu?" you can go on with "and water?", "what about Mysuru" or "only 2023". Numbers are counted in the database, so they need no AI model. Questions about prices, safety, owners or permits are refused, because satellites do not show them.
+
+## On a slow computer
+
+**Settings > Speed mode > Lightweight** loads smaller map pictures, leaves out animations and asks the server less often. The results are the same. GeoPulse chooses it by itself on weak computers and slow lines. Without the AI model everything works except its written explanations. The model needs about 6 GB of memory for itself.
+
 ## Reading the results
 
 - **Priority, 0 to 100**, is an order for looking. It counts size, how often the change was seen, how many methods agree and how strong the signal is. It does not measure damage.
@@ -68,7 +87,7 @@ It understands English. For a place with a common name it says which one it took
 
 ## Projects
 
-**More > Projects** lists yours. The owner can:
+**Projects** in the menu lists yours. The owner can:
 
 | Button | Effect |
 |---|---|

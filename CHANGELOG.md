@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.6.0
+
+Not released. Details, measurements and open points: [engineering report](docs/reports/V1_6_REPORT.md).
+
+### Added
+- **New look** on every page, light and dark, for desktop, tablet and phone. A top bar with search over everything (Ctrl K), running work, messages and help.
+- **Look here first**: the overview says for each important place what happened, why it matters, how reliable it is and what to do next. A change can be marked as real, not real or not sure, put aside, or given to somebody.
+- **Compare** shows two dates of any place next to each other, without an analysis.
+- **Analyses** lists single analyses and large scans together, with the changes that each of them found.
+- **Ask** is one conversation that understands follow-ups ("and water?", "what about Jammu", "the second one"), names its sources and says at once what it cannot know.
+- **Investigate** keeps measured facts, readings of the AI, possible explanations and open guesses apart, and works without the AI model.
+- **Lightweight mode** for weak computers and slow lines. It is chosen automatically and changes no result.
+- Own sign-ins are listed and can be ended. Administrators can withdraw invitations, sign people out and filter the security log.
+
+### Changed
+- Pages without a movable map no longer load the map engine: a third of the requests and about a third less to two thirds less script.
+- A sign-in ends after 72 hours without use (`GEOPULSE_IDLE_HOURS`).
+- An AI address outside of the own network is refused unless `GEOPULSE_AI_ALLOW_REMOTE=1`.
+- Passwords are stored with a stronger setting. Old ones are renewed at the next sign-in.
+- The Docker image installs exact package versions with checksums, and its processes have no special rights.
+- The database goes to version 12 at the first start. Version 1.5 can still open it.
+
+### Fixed
+- A change that a new analysis saw again was missing from the list of that analysis.
+- Requests without a length were not limited, alert addresses could be redirected while sending, and the picture cache was not separated by project.
+
 ## 1.5.0
 
 ### Added

@@ -160,3 +160,16 @@ def test_one_answer_at_a_time_and_a_short_line(monkeypatch):
     [t.start() for t in ts]
     [t.join() for t in ts]
     assert most == 1 and sorted(got) == ["busy", "busy", "ok", "ok"] and llm.QUEUE.running == llm.QUEUE.waiting == 0
+
+
+def test_likely_and_possible_count_what_the_overview_counts(temp_db):
+    """Likely has more than one sign, possible has one. The same words have to give the same numbers on the overview and in an answer."""
+    from terramind import dialog
+
+    f = dialog.parts("How many likely new buildings are there since 2022?")
+    assert f["kind"]["grade"] == "likely" and f["kind"]["what"].startswith("likely") and not f["left"]
+    assert dialog.parts("Show possible new buildings")["kind"]["grade"] == "possible"
+    assert "grade" not in dialog.parts("How many new buildings are there?")["kind"]
+    assert "grade" not in (dialog.parts("How likely is this building?").get("kind") or {})
+    assert dialog.method("What does ha mean?") == "hectare" and dialog.method("Are you sometimes wrong?") == "accuracy"
+    assert dialog.outside("how big is that in football fields") is None and dialog.outside("who won the football match")[0] == "topic"

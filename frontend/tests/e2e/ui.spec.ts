@@ -95,7 +95,7 @@ test("prototype flow: guided investigation from saved area to results, events an
 test("change events register and event detail", async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto("/events/");
-  await expect(page.locator("table.data").getByText("Vegetation-loss signal").first()).toBeVisible();
+  await expect(page.locator("table.data").getByText("Vegetation loss").first()).toBeVisible();
   await shot(page, "13_events");
   await page.locator("table.data tbody tr").first().click();
   await page.waitForURL(/\/event\/\?id=TM-/);

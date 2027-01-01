@@ -57,11 +57,13 @@ def main() -> None:
     ap.add_argument("--out")
     ap.add_argument("--llm", action="store_true")
     ap.add_argument("--only", help="group or case")
-    ap.add_argument("--set", choices=["questions", "holdout"], default="questions")
+    ap.add_argument("--set", choices=["questions", "holdout", "holdout2"], default="questions")
     ap.add_argument("--wait", type=float, default=300)
     ap.add_argument("-v", action="store_true")
     a = ap.parse_args()
-    if a.set == "holdout":
+    if a.set == "holdout2":
+        from holdout2 import CASES
+    elif a.set == "holdout":
         from holdout import CASES
     data = Path(tempfile.mkdtemp(prefix="gp-eval-"))
     os.environ.update(TERRAMIND_DB_PATH=str(data / "e.sqlite"), TERRAMIND_DATA_DIR=str(data / "d"), GEOPULSE_AUTH="off", GEOPULSE_AREA_CHECK="0", GEOPULSE_ONLINE_GEOCODER="0", GEOPULSE_RATE_LIMIT="0", TERRAMIND_LOG_LEVEL="ERROR")

@@ -1,6 +1,6 @@
 # Database
 
-GeoPulse runs on SQLite or on PostgreSQL with PostGIS. Without a setting it uses one SQLite file (`TERRAMIND_DB_PATH`, default `data/events.sqlite`) in WAL mode and one more file per private project. With `GEOPULSE_DATABASE_URL` it uses PostgreSQL: the schema `geopulse` for the shared workspace and one schema per private project. Both pass the same tests. Rasters and exports are files in `data/runs/`; the database holds only their descriptions. The schema has version 10. Numbered migrations in `terramind/migrations.py` upgrade older files at the start, each in one transaction.
+GeoPulse runs on SQLite or on PostgreSQL with PostGIS. Without a setting it uses one SQLite file (`TERRAMIND_DB_PATH`, default `data/events.sqlite`) in WAL mode and one more file per private project. With `GEOPULSE_DATABASE_URL` it uses PostgreSQL: the schema `geopulse` for the shared workspace and one schema per private project. Both pass the same tests. Rasters and exports are files in `data/runs/`; the database holds only their descriptions. The schema has version 12. Numbered migrations in `terramind/migrations.py` upgrade older files at the start, each in one transaction.
 
 ```mermaid
 erDiagram
@@ -29,6 +29,7 @@ Links between users and sessions, monitors and their runs, and conversations and
 | `tm_jobs` | Job queue: state, progress, worker, attempts, error, urgency, earliest start, and a key that stops the same request from being queued twice |
 | `tm_meta` | Schema version and internal counters |
 | `gp_event_index` | One short row per event for the map, ranking and exact questions. `stays` says whether the change lasted, came back or belongs to the year. `level` holds how strong the evidence is |
+| `gp_event_flags` | Who put a change aside and who should look at it |
 | `gp_detections` | One row per detection, for yearly numbers |
 | `gp_relations` | Relations between events: near, followed by, same place, reversed |
 | `gp_run_events` | Which analysis touched which event |

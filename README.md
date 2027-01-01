@@ -16,7 +16,7 @@ GeoPulse is a research prototype. It is not ready for production use, and its re
 A user picks an area and a period. GeoPulse looks up Sentinel-2 and Sentinel-1 images in public archives, reads only the part it needs and compares the dates with up to three detectors: vegetation, water and built-up indices, a small neural network for new buildings, and radar change. The results appear on a map as events that can be opened, compared, reviewed, merged or split.
 
 ![The overview page](docs/screenshots/overview.jpg)
-*The overview of two analysed areas near Pune and Navi Mumbai. Every number is counted from the stored events.*
+*The overview of two analysed areas near Pune and Navi Mumbai. Every number is counted from the stored events, and the list says what to look at first.*
 
 ![The most important places on the map](docs/screenshots/event_on_map.jpg)
 *The ten most important places in view, each with its images from before and after. In both pictures the street map is missing because the test computer could not reach the OpenStreetMap server.*
@@ -61,6 +61,8 @@ More detail: [architecture](docs/architecture/ARCHITECTURE.md), [from image to e
 
 ## Try it
 
+GeoPulse runs on 2 processor cores and 4 GB of memory without the language model. The model alone needs about 6 GB more ([measurements](docs/reports/V1_6_REPORT.md)).
+
 With Docker (16 GB of memory and about 60 GB of disk for everything; 8 GB of memory without the language models):
 
 ```bash
@@ -92,7 +94,7 @@ python -m pytest
 cd frontend && npm run typecheck && npm run lint && npm test
 ```
 
-The same tests, the browser tests and a Docker build run on GitHub for every upload. The [platform report](docs/reports/PLATFORM_REPORT.md) lists what version 1.2 changed, with measurements before and after. The [verification report](docs/reports/VERIFICATION_REPORT.md) covers version 1.1.0: what was run, what was only partly tested and what was not.
+The same tests, the browser tests and a Docker build run on GitHub for every upload. The [report of version 1.6](docs/reports/V1_6_REPORT.md) says what was run, what was not, and what got slower. The [platform report](docs/reports/PLATFORM_REPORT.md) lists what version 1.2 changed, with measurements before and after. The [verification report](docs/reports/VERIFICATION_REPORT.md) covers version 1.1.0: what was run, what was only partly tested and what was not.
 
 ## Research results
 

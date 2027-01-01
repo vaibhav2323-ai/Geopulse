@@ -1,4 +1,4 @@
-"""New wordings for the assistant evaluation. They were written after the rules of `terramind.dialog` and before the first run, so that the first result (kept in docs/audit-v1.6.md) shows how the rules do on sentences they were not made for."""
+"""New wordings for the assistant evaluation. They were written after the rules of `terramind.dialog` and before the first run, so that the first result (kept in docs/reports/V1_6_REPORT.md) shows how the rules do on sentences they were not made for."""
 from questions import B, R, V, W, Case, Turn, _ev
 
 CASES = [

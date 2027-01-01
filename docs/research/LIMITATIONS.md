@@ -1,4 +1,4 @@
-# Limitations (version 1.5.0)
+# Limitations (version 1.6.0)
 
 ## What is tested and what is not
 
@@ -11,7 +11,7 @@
 | Do event forecasts hold? | Measured in the four study regions, on places with enough images. |
 | Does the growth prediction hold? | How much: measured on past years in 40 places on six continents. Where: in the four study regions only. Both against yearly maps made by a model, not against a survey. |
 | Can other land cover be predicted? | Crops and bare ground better than "nothing changes" in 48 places. Trees, water, wetland and grass not. Where trees will disappear could not be predicted better than with a simple rule, so there is no such map. |
-| Does the assistant understand requests? | Measured with two sets of sentences that were written by an AI model, not by real users. |
+| Does the assistant understand requests? | Without the AI model it answered 81 % of 26 sentences it had never seen ([1.6](../reports/V1_6_REPORT.md)). All test sentences were written by an AI model, not by real users. |
 | Are the AI texts right? | Numbers, dates and sources are checked by rule for every sentence. A small sample was also read, by an AI model and not by an independent person. |
 
 Working in a place does not mean that the result there was checked.
@@ -69,6 +69,6 @@ Working in a place does not mean that the result there was checked.
 - Everybody on the server who may see shared data sees the shared workspace.
 - Several web servers need PostgreSQL. They were tested on one computer with simulated machines, not on several real ones. On one machine PostgreSQL is slower than SQLite.
 - The security tests were written by the same developer as the code. Nobody independent has audited the application.
-- On a server with two processor cores, an AI answer takes minutes.
+- On two processor cores a short AI answer took one minute and the model needed 6.2 GB of memory. A computer with 4 GB can run everything except the AI model.
 - Large areas of many thousands of km² need hours or days on one server.
 - The first online place search and the background map come from OpenStreetMap servers, which allow light use only.

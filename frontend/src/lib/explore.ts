@@ -17,6 +17,13 @@ export type FoundEvent = {
   level?: Confidence["level"]; distance_m?: number; one_site?: number | null; likeness?: number; relations?: { kind: string; text: string; days: number; overlap: number }[];
 };
 export type YearCount = { year: number; events: number; by_category: Record<string, { events: number; area_ha: number }> };
+/** The kind of a change in plain words, the same as `PLAIN` on the server. The technical name stands on the page of the change. */
+const KIND: Record<string, string> = {
+  new_construction_signal: "New construction", vegetation_loss_signal: "Vegetation loss", vegetation_gain_signal: "Vegetation gain", water_decrease_signal: "Less water", water_increase_signal: "More water",
+  builtup_or_bare_increase_signal: "More built-up or bare ground", builtup_or_bare_decrease_signal: "Less built-up or bare ground",
+  radar_backscatter_increase_signal: "New structures or rougher ground (radar)", radar_backscatter_decrease_signal: "Structures gone or smoother ground (radar)",
+};
+export const kindOf = (category: string, label?: string | null) => KIND[category] || label?.replace(/ \(.*\)$/, "") || "Change";
 export const familyOf = (category: string): Family => (/construction|builtup/.test(category) ? "building" : /vegetation/.test(category) ? "vegetation" : /water/.test(category) ? "water" : /radar/.test(category) ? "radar" : "other");
 /** Changes of one year by kind, always in the same order. */
 export const yearKinds = (y?: YearCount) => FAMILIES.map((f) => ({ ...f, n: Object.entries(y?.by_category || {}).reduce((s, [c, v]) => s + (familyOf(c) === f.key ? v.events : 0), 0) })).filter((f) => f.n);

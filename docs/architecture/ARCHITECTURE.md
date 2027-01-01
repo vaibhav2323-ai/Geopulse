@@ -1,4 +1,4 @@
-# Architecture (version 1.4.0)
+# Architecture (version 1.6.0)
 
 GeoPulse finds change on the ground in satellite images anywhere in the world, keeps each change as an event with its evidence, and explains, forecasts and watches it. One database, one job queue and one web app serve all functions.
 
@@ -49,6 +49,8 @@ flowchart LR
 | Event intelligence | `intelligence.py` | search index of all events, priority, history of a place, relations, similar events, exact questions, coverage |
 | Map tiles | `maptiles.py`, `terramind_api/explore.py` | grouped points and outlines as vector tiles |
 | Pictures | `imagery.py` | real optical and radar pictures of an event, a view or two dates |
+| Insights | `insights.py` | what, where, why, how reliable and what next for each place, by rules on stored numbers |
+| Conversation rules | `dialog.py`, `replies.py` | understand counts, lists, follow-ups, terms and refusals without the language model |
 | Assistant | `planner.py`, `terramind_api/assistant.py` | sentence to steps, steps to real tools, conversations per user |
 | Investigation agent | `investigator.py` | collects what the question needs, lets the language model pick more checks from a fixed list, stops when the evidence is not enough, writes a report |
 | Area reports | `area_report.py` | web page, PDF and data file from stored records |
@@ -83,6 +85,8 @@ Table `gp_event_index` has one short row per event and is written in the same tr
 `coverage` tells which part of an area was analysed, on images of which years and **with which methods that really ran**. Without it, "nothing found" and "never looked" would be the same answer.
 
 ## The assistant
+
+First the rules of `dialog.py` read the sentence together with what was asked before. If every word is explained, the database answers and the model is not asked. Only other sentences go on:
 
 1. The local model fills a fixed form: up to three steps with tool, place, kinds, years and interval. It cannot write anything else.
 2. `planner.check` corrects the form with what stands in the sentence. Places, years and kinds that are not in the sentence are removed. Reports, new analyses and regular checks are only accepted when the words ask for them.

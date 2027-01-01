@@ -1,4 +1,4 @@
-# GeoPulse API reference (version 1.5.0)
+# GeoPulse API reference (version 1.6.0)
 
 Generated from the FastAPI OpenAPI schema (`python scripts/generate_reference_docs.py`). The live, interactive version is served by the backend at **`/api/docs`** (Swagger UI) and the raw schema at `/api/openapi.json`.
 
@@ -72,6 +72,23 @@ Providers Status
 | Parameter | In | Type | Required | Notes |
 |---|---|---|---|---|
 | `check` | query | boolean | no | Also probe each catalogue over the network (≈5 s timeout each). Default `False`. |
+
+Responses: `200`, `422`
+
+### `GET /api/activity`
+
+One small answer for the frame of the app, asked again every few seconds: work in progress, news, and checks that wait for a person.
+
+Responses: `200`
+
+### `GET /api/search`
+
+Looks in the open project for changes, areas, analyses and reports, and in the offline list for places.
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `q` | query | string | yes |  |
+| `limit` | query | integer | no | Default `5`. (minimum 1, maximum 20) |
 
 Responses: `200`, `422`
 
@@ -327,6 +344,19 @@ Layer
 
 Responses: `200`, `422`
 
+### `GET /api/analyses`
+
+Single analyses and scans of large areas in one list: what was looked at, how, how long it took and what came out. The parts of a scan are counted, not listed.
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `state` | query | string | null | no |  |
+| `q` | query | string | null | no |  |
+| `page` | query | integer | no | Default `1`. (minimum 1) |
+| `page_size` | query | integer | no | Default `20`. (minimum 1, maximum 100) |
+
+Responses: `200`, `422`
+
 ## Reports
 
 ### `GET /api/investigations/{inv_id}/exports/{name}`
@@ -383,6 +413,50 @@ v0.2 change register (table `change_events`), kept readable for backward compati
 
 Responses: `200`, `422`
 
+### `GET /api/insights`
+
+The places that deserve a look, most important first, each with its evidence, its reliability, other explanations and the reasons for its rank.
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `show` | query | string | no | Default `open`. |
+| `region` | query | string | null | no | Name of an analysed area. The tiles of a large area count as one. |
+| `family` | query | array of string | null | no |  |
+| `start` | query | string | null | no |  |
+| `end` | query | string | null | no |  |
+| `limit` | query | integer | no | Default `5`. (minimum 1, maximum 25) |
+| `offset` | query | integer | no | Default `0`. (minimum 0, maximum 5000) |
+
+Responses: `200`, `422`
+
+### `GET /api/events/{event_id}/insight`
+
+Insight
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `event_id` | path | string | yes |  |
+
+Responses: `200`, `422`
+
+### `GET /api/people`
+
+People
+
+Responses: `200`
+
+### `PUT /api/events/{event_id}/decision`
+
+Puts a change aside, takes that back, or asks a person to look at it. The review of the change itself is not touched.
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `event_id` | path | string | yes |  |
+
+Request body (application/json): `Decision`
+
+Responses: `200`, `422`
+
 ### `GET /api/events`
 
 List Events
@@ -398,6 +472,9 @@ List Events
 | `review_status` | query | string | null | no |  |
 | `run_id` | query | string | null | no |  |
 | `include_resolved` | query | boolean | no | Default `True`. |
+| `include_rejected` | query | boolean | no | Default `True`. |
+| `level` | query | string | null | no |  |
+| `show` | query | string | null | no |  |
 | `start` | query | string | null | no |  |
 | `end` | query | string | null | no |  |
 | `min_area` | query | number | null | no |  |
@@ -423,6 +500,9 @@ The same filters as the list. JSON includes the full history of every event.
 | `family` | query | string | null | no |  |
 | `review_status` | query | string | null | no |  |
 | `include_resolved` | query | boolean | no | Default `True`. |
+| `include_rejected` | query | boolean | no | Default `True`. |
+| `level` | query | string | null | no |  |
+| `show` | query | string | null | no |  |
 | `start` | query | string | null | no |  |
 | `end` | query | string | null | no |  |
 | `min_area` | query | number | null | no |  |
@@ -568,6 +648,139 @@ Responses: `200`
 Changes how events are ranked, for everybody. The priority of all events is calculated again.
 
 Request body (application/json): `Weights`
+
+Responses: `200`, `422`
+
+## Places
+
+### `GET /api/areas`
+
+Names of the scanned areas, for lists to choose from. The tiles of a large area count as one.
+
+Responses: `200`
+
+### `GET /api/places/search`
+
+Places
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `q` | query | string | yes |  |
+| `limit` | query | integer | no | Default `8`. (minimum 1, maximum 30) |
+
+Responses: `200`, `422`
+
+### `GET /api/places/reverse`
+
+Place Reverse
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `lat` | query | number | yes | (minimum -90, maximum 90) |
+| `lon` | query | number | yes | (minimum -180, maximum 180) |
+
+Responses: `200`, `422`
+
+### `GET /api/places/{place_id}`
+
+Place
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `place_id` | path | string | yes |  |
+
+Responses: `200`, `422`
+
+### `POST /api/large-areas/plan`
+
+How many tiles an area needs, before anything is started.
+
+Request body (application/json): `TilePlan`
+
+Responses: `200`, `422`
+
+### `POST /api/large-areas`
+
+Start Large
+
+Request body (application/json): `LargeArea`
+
+Responses: `202`, `422`
+
+### `GET /api/large-areas`
+
+List Large
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `limit` | query | integer | no | Default `50`. (minimum 1, maximum 200) |
+
+Responses: `200`, `422`
+
+### `GET /api/large-areas/{job_id}`
+
+Get Large
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `job_id` | path | string | yes |  |
+
+Responses: `200`, `422`
+
+## Map
+
+### `GET /api/map/outlines`
+
+Outlines of the most important changes in a view, to draw over a picture. `total` says how many there are.
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `bbox` | query | string | yes |  |
+| `start` | query | string | null | no |  |
+| `end` | query | string | null | no |  |
+| `limit` | query | integer | no | Default `200`. (minimum 1, maximum 400) |
+
+Responses: `200`, `422`
+
+### `GET /api/map/events/{z}/{x}/{y}`
+
+Mapbox Vector Tile. Layer `events` holds points (`n` events each), layer `outlines` the shapes from zoom 13 on.
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `z` | path | integer | yes |  |
+| `x` | path | integer | yes |  |
+| `y` | path | integer | yes |  |
+| `family` | query | array of string | null | no |  |
+| `start` | query | string | null | no |  |
+| `end` | query | string | null | no |  |
+| `min_priority` | query | number | null | no |  |
+| `min_detectors` | query | integer | null | no |  |
+| `repeated` | query | boolean | no | Default `False`. |
+| `sure` | query | boolean | no | Default `False`. |
+| `run_id` | query | string | null | no |  |
+
+Responses: `200`, `422`
+
+### `GET /api/map/picture`
+
+The clearest Sentinel-2 image of any view up to 60 km wide near a date. No analysis is needed.
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `bbox` | query | string | yes |  |
+| `date` | query | string | yes |  |
+
+Responses: `200`, `422`
+
+### `GET /api/map/picture.jpg`
+
+Picture File
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `bbox` | query | string | yes |  |
+| `date` | query | string | yes |  |
 
 Responses: `200`, `422`
 
@@ -814,6 +1027,12 @@ Sign Out Elsewhere
 
 Responses: `200`
 
+### `GET /api/admin/invites`
+
+All Invites
+
+Responses: `200`
+
 ### `POST /api/admin/invites`
 
 A code that creates one account. It is shown once and works for seven days.
@@ -821,6 +1040,16 @@ A code that creates one account. It is shown once and works for seven days.
 Request body (application/json): `InviteIn`
 
 Responses: `201`, `422`
+
+### `DELETE /api/admin/invites/{invite_id}`
+
+Makes an invitation that nobody has used worthless.
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `invite_id` | path | string | yes |  |
+
+Responses: `200`, `422`
 
 ### `GET /api/auth/state`
 
@@ -858,6 +1087,32 @@ Request body (application/json): `PasswordChange`
 
 Responses: `200`, `422`
 
+### `GET /api/auth/sessions`
+
+Where this account is signed in.
+
+Responses: `200`
+
+### `DELETE /api/auth/sessions/{session_id}`
+
+End My Session
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `session_id` | path | string | yes |  |
+
+Responses: `200`, `422`
+
+### `POST /api/admin/users/{user_id}/sign-out`
+
+Ends every sign-in of an account, for example after a lost laptop.
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `user_id` | path | string | yes |  |
+
+Responses: `200`, `422`
+
 ### `GET /api/admin/users`
 
 Users
@@ -892,76 +1147,8 @@ Audit
 |---|---|---|---|---|
 | `limit` | query | integer | no | Default `100`. (minimum 1, maximum 1000) |
 | `offset` | query | integer | no | Default `0`. (minimum 0) |
-
-Responses: `200`, `422`
-
-## Places
-
-### `GET /api/places/search`
-
-Places
-
-| Parameter | In | Type | Required | Notes |
-|---|---|---|---|---|
-| `q` | query | string | yes |  |
-| `limit` | query | integer | no | Default `8`. (minimum 1, maximum 30) |
-
-Responses: `200`, `422`
-
-### `GET /api/places/reverse`
-
-Place Reverse
-
-| Parameter | In | Type | Required | Notes |
-|---|---|---|---|---|
-| `lat` | query | number | yes | (minimum -90, maximum 90) |
-| `lon` | query | number | yes | (minimum -180, maximum 180) |
-
-Responses: `200`, `422`
-
-### `GET /api/places/{place_id}`
-
-Place
-
-| Parameter | In | Type | Required | Notes |
-|---|---|---|---|---|
-| `place_id` | path | string | yes |  |
-
-Responses: `200`, `422`
-
-### `POST /api/large-areas/plan`
-
-How many tiles an area needs, before anything is started.
-
-Request body (application/json): `TilePlan`
-
-Responses: `200`, `422`
-
-### `POST /api/large-areas`
-
-Start Large
-
-Request body (application/json): `LargeArea`
-
-Responses: `202`, `422`
-
-### `GET /api/large-areas`
-
-List Large
-
-| Parameter | In | Type | Required | Notes |
-|---|---|---|---|---|
-| `limit` | query | integer | no | Default `50`. (minimum 1, maximum 200) |
-
-Responses: `200`, `422`
-
-### `GET /api/large-areas/{job_id}`
-
-Get Large
-
-| Parameter | In | Type | Required | Notes |
-|---|---|---|---|---|
-| `job_id` | path | string | yes |  |
+| `group` | query | string | null | no |  |
+| `username` | query | string | null | no |  |
 
 Responses: `200`, `422`
 
@@ -1200,6 +1387,26 @@ Get Agent
 
 Responses: `200`, `422`
 
+### `DELETE /api/agent/investigations/{report_id}`
+
+Delete Agent
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `report_id` | path | string | yes |  |
+
+Responses: `200`, `422`
+
+### `POST /api/agent/investigations/{report_id}/again`
+
+The same question with the evidence of today. The old report stays.
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `report_id` | path | string | yes |  |
+
+Responses: `202`, `422`
+
 ### `POST /api/ask/start`
 
 Counted answers are complete at once. For all others the reply names the question, and its state is read with GET /api/ask/{id}.
@@ -1245,50 +1452,6 @@ Ask Cancel
 | Parameter | In | Type | Required | Notes |
 |---|---|---|---|---|
 | `ask_id` | path | string | yes |  |
-
-Responses: `200`, `422`
-
-## Map
-
-### `GET /api/map/events/{z}/{x}/{y}`
-
-Mapbox Vector Tile. Layer `events` holds points (`n` events each), layer `outlines` the shapes from zoom 13 on.
-
-| Parameter | In | Type | Required | Notes |
-|---|---|---|---|---|
-| `z` | path | integer | yes |  |
-| `x` | path | integer | yes |  |
-| `y` | path | integer | yes |  |
-| `family` | query | array of string | null | no |  |
-| `start` | query | string | null | no |  |
-| `end` | query | string | null | no |  |
-| `min_priority` | query | number | null | no |  |
-| `min_detectors` | query | integer | null | no |  |
-| `repeated` | query | boolean | no | Default `False`. |
-| `sure` | query | boolean | no | Default `False`. |
-| `run_id` | query | string | null | no |  |
-
-Responses: `200`, `422`
-
-### `GET /api/map/picture`
-
-The clearest Sentinel-2 image of any view up to 60 km wide near a date. No analysis is needed.
-
-| Parameter | In | Type | Required | Notes |
-|---|---|---|---|---|
-| `bbox` | query | string | yes |  |
-| `date` | query | string | yes |  |
-
-Responses: `200`, `422`
-
-### `GET /api/map/picture.jpg`
-
-Picture File
-
-| Parameter | In | Type | Required | Notes |
-|---|---|---|---|---|
-| `bbox` | query | string | yes |  |
-| `date` | query | string | yes |  |
 
 Responses: `200`, `422`
 
@@ -1349,6 +1512,16 @@ Send a request in plain language. The reply is filled in step by step; read it w
 Request body (application/json): `Say`
 
 Responses: `202`, `422`
+
+### `POST /api/assistant/threads/{thread_id}/stop`
+
+Stop reading the last request. What was found until now stays. Work that runs in the background is stopped on its own page.
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `thread_id` | path | string | yes |  |
+
+Responses: `200`, `422`
 
 ### `POST /api/assistant/threads/{thread_id}/confirm`
 
@@ -1443,6 +1616,14 @@ Responses: `200`, `422`
 | `kinds` | array of string | no | `[]` |  |
 | `place` | string | no | `"building"` |  |
 | `only_missing` | boolean | no | `false` |  |
+
+### Decision
+
+| Field | Type | Required | Default / limits | Notes |
+|---|---|---|---|---|
+| `dismissed` | boolean | null | no |  |  |
+| `reason` | string | no | `""` maxLength 500 |  |
+| `assign_to` | string | null | no |  | User name, or an empty text to take the task away |
 
 ### DocumentIn
 

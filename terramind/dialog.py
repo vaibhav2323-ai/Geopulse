@@ -53,7 +53,7 @@ _TOPICS = [(r"\b(prices?|costs?|rents?|money|rupees|dollars|worth|expensive|chea
            (r"\b(should|shall|can|would) (i|we|you)\b.{0,20}\b(buy|sell|move to|live in|settle)\b|\b(good|best|right) (place|area|time) to (buy|live|move|settle)\b", "whether you should buy or move. That decision needs papers, prices and a visit"),
            (r"\bair (quality|pollution)\b|\bair\b.{0,15}\b(clean|dirty|polluted)\b|\bnois[ey]\b", "air or noise"),
            (r"\b(crime|safe to live|neighbou?rhood safe|schools?|hospitals?|restaurants?|hotels?|jobs?)\b", "services or life in a place"), (r"\b(traffic|bus|train|flights?|route|directions)\b", "traffic or travel"),
-           (r"\b(cricket|football|match|movie|song|actor|president|prime minister|election|news|stock|bitcoin|recipe|joke|poem|capital of|world cup|who won|who invented|translate)\b", "general knowledge or news")]
+           (r"\b(cricket|football(?! (pitch|field|ground))|match|movie|song|actor|president|prime minister|election|news|stock|bitcoin|recipe|joke|poem|capital of|world cup|who won|who invented|translate)\b", "general knowledge or news")]
 CAN = "I can tell you what changed on the ground, where, when, how large it is and how strong the evidence is."
 
 
@@ -71,11 +71,11 @@ def outside(text: str) -> tuple[str, str] | None:
 
 # ------------------------------------------------------------------------------------------------------------ method
 
-_TERMS = [(r"\bndvi\b|vegetation index|plant index", "ndvi"), (r"\bndbi\b|built.?up index", "ndbi"), (r"\b(mndwi|ndwi)\b|water index", "mndwi"), (r"backscatter|\bradar\b|\bsar\b|sentinel-?1", "radar"),
-          (r"how (small|tiny|little)|smallest|minimum size|resolution|how (precise|detailed|sharp)|pixel size|\bpixels?\b", "limits"), (r"evidence score|confidence (score|level)|\bscore\b|probabilit", "confidence"), (r"neural|building (network|detector|model)|\bcnn\b|deep learning|how do you (find|detect) (new )?buildings", "cnn"),
+_TERMS = [(r"\b(ha|hectares?)\b", "hectare"), (r"\b(polygons?|outlines?|boundar(y|ies))\b", "outline"), (r"\bndvi\b|vegetation index|plant index", "ndvi"), (r"\bndbi\b|built.?up index", "ndbi"), (r"\b(mndwi|ndwi)\b|water index", "mndwi"), (r"backscatter|\bradar\b|\bsar\b|sentinel-?1", "radar"),
+          (r"how (small|tiny|little)|(notice|detect|spot|find|see) (a |an |my )(new )?(small |tiny )?(garden )?(shed|garage|hut|car|fence|wall|tree|person|pool)s?\b|smallest|minimum size|resolution|how (precise|detailed|sharp)|pixel size|\bpixels?\b", "limits"), (r"evidence score|confidence (score|level)|\bscore\b|probabilit", "confidence"), (r"neural|building (network|detector|model)|\bcnn\b|deep learning|how do you (find|detect) (new )?buildings", "cnn"),
           (r"onset|why .{0,20}range|start date|exact (date|day)", "onset"), (r"cloud|monsoon", "clouds"), (r"event forecast", "forecast"), (r"(growth|urban) (prediction|forecast)|how .{0,20}(predict|forecast)", "growth"), (r"(change )?events? (linked|joined)|linked|same change", "events"),
-          (r"sentinel-?2|which satellites?|what satellites?|satellites? (do|does|are)|where .{0,20}(images|data) come from|how often", "satellites"), (r"how (accurate|reliable|good) (is|are) (geopulse|the (results|detections|changes|system))|accuracy|false alarms?|how often .{0,10}wrong", "accuracy")]
-_ASKS_MEANING = re.compile(r"\b(what (does|do|is|are)|what's|whats|meaning|means?|explain|define|definition|how (does|do|is|are|can|small|accurate|reliable|good|often|precise|detailed)|is (the|a|an|this|your)|are (the|these|your)|why (is|are|does|do)|difference between|which satellites?|what satellites?|tell me about)\b", re.I)
+          (r"sentinel-?2|which satellites?|what satellites?|satellites? (do|does|are)|where .{0,20}(images|data) come from|how often", "satellites"), (r"how (accurate|reliable|good) (is|are) (geopulse|the (results|detections|changes|system))|accuracy|false alarms?|\b(you|it|geopulse|the results) (sometimes |ever |often )?(be )?wrong\b|make mistakes|how often .{0,10}wrong", "accuracy")]
+_ASKS_MEANING = re.compile(r"\b(what (does|do|is|are)|what's|whats|meaning|means?|explain|(would|could|can|do|are) you|define|definition|how (does|do|is|are|can|small|accurate|reliable|good|often|precise|detailed)|is (the|a|an|this|your)|are (the|these|your)|why (is|are|does|do)|difference between|which satellites?|what satellites?|tell me about)\b", re.I)
 
 
 def method(text: str) -> str | None:
@@ -125,9 +125,9 @@ _HERE = re.compile(r"\b(here|this (area|region|place|city|town|district|view|par
 _WORLD = re.compile(r"\b(everywhere|worldwide|overall|in total|altogether|all (the )?(analy[sz]ed |scanned |stored )?(areas|places|regions|cities)|whole project|(per|by|each|every|which|what) (area|city|region|town|district|place)s?)\b")
 _LEAD = re.compile(r"^(and|but|so|ok|okay|now|then|also|what about|how about|same|only|just|(show|give)( me)? (only|just)|for|in|instead|or|no)\b")
 _PRONOUN = re.compile(r"\b(them|they|those|these|ones?|same|of it|that|which one|there)\b")
-_FORM = [("by_area", r"\b(per|by|each|every) (area|city|region|town|district|place)\b"), ("ha", r"\bwhat area\b|\b(how many|how much|total|in) (hectares?|ha|land|area|ground|space|acres)\b|\bhectares?\b|\bhow (large|big) (is|are|was|were)\b|\btotal area\b"), ("by_year", r"\b(per|by|each|every) year\b|\byearly\b|\bover the years\b|\btrend\b|\b(shrink\w*|declin\w*|getting (smaller|less|more|larger|bigger)|losing)\b"),
+_FORM = [("by_area", r"^where (did|do|does|is|was|were|has|have) (the )?(most|least|fewest)( of)?\b|\b(per|by|each|every) (area|city|region|town|district|place)\b"), ("ha", r"\bwhat area\b|\b(how many|how much|total|in) (hectares?|ha|land|area|ground|space|acres)\b|\bhectares?\b|\bhow (large|big) (is|are|was|were)\b|\btotal area\b"), ("by_year", r"\b(per|by|each|every) year\b|\byearly\b|\bover the years\b|\btrend\b|\b(shrink\w*|declin\w*|getting (smaller|less|more|larger|bigger)|losing)\b"),
          ("by_kind", r"\b(per|by|each|which|what) (kinds?|types?|categor\w+)\b|\bbreakdown\b"), ("count", r"\bhow many\b|\bnumber of\b|\bcount\b"), ("largest", r"\b(largest|biggest|major)\b"), ("recent", r"\b(latest|newest|most recent(ly)?|recent(ly)?)\b"),
-         ("first", r"\b(first|earliest|oldest)\b"), ("overview", r"\bwhat('s| has| have| is)?( been)? (changed|new|happened|happening|going on|different)\b|\b(anything|something)( been| has| is)* (changed?|new|happen\w*|different)\b|\bsummar\w+\b|\boverview\b|\binsights?\b|\bwhat (is )?important\b"), ("list", r"\b(show|list|find|give|which|where|display|see|are there|is there|any|did|has|have)\b")]
+         ("first", r"\b(first|earliest|oldest)\b"), ("overview", r"\bwhat('s| has| have| is)?( been)? (changed|new|happened|happening|going on|different)\b|\b(anything|something)( been| has| is)* (changed?|new|happen\w*|different)\b|\bsummar\w+\b|\boverview\b|\b(quick |short |brief )?(update|report|briefing) (on|about|for)\b|\binsights?\b|\bwhat (is )?important\b"), ("list", r"\b(show|list|find|give|which|where|display|see|are there|is there|any|did|has|have)\b")]
 _KINDS = [(r"(water|lakes?|rivers?|ponds?|reservoirs?|streams?)( \w+){0,2} (disappear\w*|vanish\w*|lost|gone|dried( up)?|dry\w*|shr[iau]nk\w*|smaller)|(dried|drying|shrinking|vanished) (up )?(water|lakes?|rivers?|ponds?|reservoirs?)", {"categories": ["water_decrease_signal"]}, "less water"),
           (r"(green|vegetation|forest|plant|tree)( cover| land)?( \w+){0,1} (shr[iau]nk\w*|declin\w*)|losing (its |the )?(green\w*|vegetation|forests?|trees?|plants?)( cover)?", {"categories": ["vegetation_loss_signal"]}, "vegetation loss"), (r"flooded|new (water|lakes?|ponds?)", {"categories": ["water_increase_signal"]}, "more water"),
           (r"(plants?|greenery|trees?|forests?|vegetation|green\w*)( \w+){0,2} (disappear\w*|vanish\w*|lost|cleared|cut( down)?|gone|removed|die\w*|dead)|(cleared|cut( down)?|lost|felled|removed) (plants?|trees?|forests?|green\w*|vegetation|land)|(loss|clearing|clearance|cutting) of (plants?|trees?|forests?|green\w*|vegetation)|(tree|forest|plant|vegetation|green) (loss(es)?|clear\w+|cutting)|deforest\w*",
@@ -136,7 +136,7 @@ _KINDS = [(r"(water|lakes?|rivers?|ponds?|reservoirs?|streams?)( \w+){0,2} (disa
 _FILLER = set("""a an the and but so ok okay now then also what about how same only just me show give for in of to at on from with is are was were do does did be been has have had please can could you i we us my more there here them they those these one ones that this it its all any some
  too as well instead or no not yet still right sure tell list find which where when who seen found stored visible many much number count changes change events event places place detections detection year years month between and until since before after during within past last previous next recent recently
  large largest biggest big major latest newest most first earliest oldest new hectares hectare ha area areas region regions land ground total cover covers covered together per by each every kind kinds type types breakdown happened changed happening summary overview confirmed unconfirmed pending waiting review reviewed checked unchecked
- real map selected chosen current marked drawn view around near nearby part city town district look see display would like want know other than compared whole entire january february march april may june july august september october november december anything something lately nobody anyone somebody person checks detected amount sum just going put away started start starts began being nowadays mark confirm reject dismiss hide open explain describe tell add note write save skip let's lets hmm oh yes thanks thank""".split())
+ real map selected chosen current marked drawn view around near nearby part city town district look see display would like want know other than compared whole entire january february march april may june july august september october november december anything something lately nobody anyone somebody person checks detected amount sum just going put away started start starts began being nowadays mark confirm reject dismiss hide open explain describe tell add note write save skip let's lets hmm oh yes thanks thank quick short brief update briefing least fewest work works""".split())
 
 
 def _region(low: str) -> dict | None:
@@ -163,6 +163,10 @@ def parts(text: str, frame: dict | None = None, today: date | None = None) -> di
             same = [q for q, g, _ in _KINDS if (g.get("families") or [intelligence.FAMILY[c] for c in g["categories"]]) == (flt.get("families") or [intelligence.FAMILY[c] for c in flt["categories"]])]
             rest = re.sub("|".join(rf"\b(?:{q})\b" for q in same), " ", rest)          # "lake or river", "trees and plants": two words for one kind
             break
+    if (m := re.search(r"\b(likely|probable|possible|uncertain)\b(?= \w+)", low)) and out.get("kind") and not re.search(r"\bhow (likely|probable)\b|\bis it (likely|possible)\b", low):
+        word = "likely" if m[0] in ("likely", "probable") else "possible"          # as on the overview: likely has more than one sign, possible only one
+        out["kind"] = {**out["kind"], "what": f"{word} {out['kind']['what']}", "grade": word}
+        rest = re.sub(r"\b(likely|probable|possible|uncertain)\b", " ", rest)
     if re.search(r"\b(all|any|every) (kinds?|types?|changes)\b|\beverything\b", low) and not out.get("kind"):
         out["all_kinds"], rest = True, rest.replace("everything", " ")
     if re.search(r"\b(not checked|unchecked|unconfirmed|pending|wait\w* for (a )?(review|check)|nobody( has)? (yet )?(checked|reviewed|confirmed)|not (yet )?(reviewed|confirmed)|unreviewed|unverified)\b", low):
@@ -247,9 +251,9 @@ def steps_of(f: dict, today: date | None = None) -> list[dict]:
         return [{"tool": "overview", **base}]
     if f["form"] in ("overview", "list", "largest", "recent", "first"):
         s = {"tool": "show_changes", **base, "sort": {"largest": "largest", "recent": "newest", "first": "first"}.get(f["form"])}
-        s |= {"kinds": kind.get("families"), "categories": kind.get("categories"), "review": f.get("review"), "what": kind.get("what"), "new": t.get("new") or None}
+        s |= {"kinds": kind.get("families"), "categories": kind.get("categories"), "review": f.get("review"), "what": kind.get("what"), "grade": kind.get("grade"), "new": t.get("new") or None}
         return [{k: v for k, v in s.items() if v}]
-    return [{"tool": "count", **where, "form": f["form"], "start": t.get("start"), "end": t.get("end"), "new": bool(t.get("new")), "kinds": kind.get("families"), "categories": kind.get("categories"), "what": kind.get("what") or "changes", "review": f.get("review")}]
+    return [{"tool": "count", **where, "form": f["form"], "start": t.get("start"), "end": t.get("end"), "new": bool(t.get("new")), "kinds": kind.get("families"), "categories": kind.get("categories"), "what": kind.get("what") or "changes", "review": f.get("review"), **({"grade": kind["grade"]} if kind.get("grade") else {})}]
 
 
 def suggest(f: dict, here: str | None = None) -> list[str]:
@@ -333,7 +337,7 @@ _OTHER_TOOL = re.compile(r"\b(reports?|pdf|predict\w*|forecast\w*|future|next \d
 
 
 def _data(text: str, low: str, p: dict, frame: dict | None, here: str | None, today: date | None) -> Route | None:
-    form, about = p["form"], bool(p.get("kind") or _CHANGE.search(low))
+    form, about = p["form"], bool(p.get("kind") or _CHANGE.search(low) or (p["form"] == "overview" and p.get("place") and re.search(r"\b(update|report|briefing) (on|about|for)\b", low)))
     place = p.get("place")
     if _OTHER_TOOL.search(re.sub(r"\bmost recent(ly)?\b", "", low)):
         return None

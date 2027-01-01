@@ -97,16 +97,20 @@ def register_link(flt: dict[str, Any], region: str | None, level: str | None = N
     return "/events/" + (f"?{urlencode(q)}" if q else "")
 
 
-def count(form: str, *, geometry: dict | None, region: dict | None, name: str, families=None, categories=None, what: str = "changes", start=None, end=None, new: bool = False, review=None) -> dict[str, Any]:
+def count(form: str, *, geometry: dict | None, region: dict | None, name: str, families=None, categories=None, what: str = "changes", start=None, end=None, new: bool = False, review=None, grade=None) -> dict[str, Any]:
     """Numbers for a frame: how many, how many hectares, per year or per kind. The database counts, on the real outlines of the chosen area."""
-    flt: dict[str, Any] = {k: v for k, v in {"families": families, "categories": categories, "review": review}.items() if v}
+    flt: dict[str, Any] = {k: v for k, v in {"families": families, "categories": categories, "review": review, "sure": grade == "likely", "weak": grade == "possible"}.items() if v}
+    if grade:
+        from . import sites
+
+        sites.settle()
     when = ""
     if start or end:
         flt["first_seen" if new else "seen"] = (start or "1900-01-01", end or "2999-12-31")
         from .dialog import _when
 
         when = _when({"start": start, "end": end})
-    link = register_link(flt, region["name"] if region else None) if region or geometry is None else None
+    link = register_link(flt, region["name"] if region else None, {"likely": "sure", "possible": "low"}.get(grade)) if region or geometry is None else None
     if region:
         flt["roi_ids"] = region["roi_ids"]
     elif geometry:

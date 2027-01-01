@@ -1,4 +1,4 @@
-# Deployment (version 1.5.0)
+# Deployment (version 1.6.0)
 
 Version 1.2 runs on a public server with the steps of section 1. Versions 1.3 and 1.4 were installed, updated and taken back with these scripts on a test machine. They are not yet on the public server. How to try a version on a second server first, and with real people: [STAGING_AND_USER_TEST.md](STAGING_AND_USER_TEST.md).
 

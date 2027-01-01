@@ -7,7 +7,7 @@ import DetectorPanel, { DetectorResult } from "@/components/DetectorPanel";
 import { ImageCompare } from "@/components/ImageCompare";
 import { ChangeClassLegend, DIFFERENCE_STOPS, IndexLegend, PeriodLegend, RampLegend, UnavailableKey } from "@/components/Legends";
 import Map, { Basemap } from "@/components/Map";
-import { FAMILIES, familyOf } from "@/lib/explore";
+import { FAMILIES, familyOf, kindOf } from "@/lib/explore";
 import { Button, Empty, ErrorPanel, Explain, Facts, Info, LinkButton, Loading, Note, PageHeader, Section, Segmented, Status, Tabs } from "@/components/ui";
 import { api, apiUrl } from "@/lib/api";
 import { EXPORT_INFO } from "@/lib/exports";
@@ -494,7 +494,7 @@ export function EventTable({ events, onOpen }: { events: Results["events"]; onOp
             <tr key={e.event_id} className="clickable" tabIndex={0} onClick={() => onOpen(e.event_id)} onKeyDown={(k) => k.key === "Enter" && onOpen(e.event_id)}>
               <td className="font-mono text-[12.5px]"><Link href={`/event/?id=${e.event_id}`} onClick={(x) => x.stopPropagation()}>{e.event_id}</Link></td>
               <td>{e.roi_name}</td>
-              <td>{e.category_label?.replace(/ \(.*\)$/, "")}</td>
+              <td>{kindOf(e.change_category, e.category_label)}</td>
               <td>{fmtDate(e.first_observed_at)}</td>
               <td>{fmtDate(e.last_observed_at)}</td>
               <td className="num text-right">{fmt(e.affected_area_ha, 2)}</td>

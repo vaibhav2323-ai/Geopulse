@@ -174,6 +174,8 @@ class Work:
             f |= {"families": None, "categories": s["categories"]}
         if s.get("review"):
             f["review"] = s["review"]
+        if s.get("grade"):
+            f["sure" if s["grade"] == "likely" else "weak"] = True
         known_area = self._region(s, a)
         r = intelligence.find(geometry=None, roi_ids=known_area["roi_ids"], sort=s.get("sort") or "priority", limit=12, **f) if known_area else intelligence.find(geometry=a["geometry"] if a else None, sort=s.get("sort") or "priority", limit=12, **f)
         self.ctx["events"] = [e["event_id"] for e in r["events"]]
@@ -249,7 +251,7 @@ class Work:
         if a and a.get("event_id"):
             a = self._area("the area of the selected change", a["geometry"])
         region = self._region(s, a)
-        r = replies.count(s["form"], geometry=a["geometry"] if a else None, region=region, name=a["name"] if a else "all scanned areas", families=s.get("kinds"), categories=s.get("categories"), what=s["what"], start=s.get("start"), end=s.get("end"), new=s.get("new", False), review=s.get("review"))
+        r = replies.count(s["form"], geometry=a["geometry"] if a else None, region=region, name=a["name"] if a else "all scanned areas", families=s.get("kinds"), categories=s.get("categories"), what=s["what"], start=s.get("start"), end=s.get("end"), new=s.get("new", False), review=s.get("review"), grade=s.get("grade"))
         if a and not r["total"] and not intelligence.coverage(a["geometry"])["runs"]:
             return {"text": f"No analysis has covered {a['name']} yet, so there is nothing to count. This does not mean that nothing changed there.", "suggest": [f"Scan {a['name'].split(',')[0]}"] if self.can_edit else []}
         if s["form"] == "count" and a and r["total"] and s.get("kinds") == ["building"] and not s.get("start") and not s.get("review"):       # many marks are one site, so the number alone misleads
