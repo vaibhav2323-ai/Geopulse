@@ -72,7 +72,7 @@ def index_loop(stop: threading.Event, every_s: float = 10) -> None:
                     n += rag.embed_missing(limit=16) if not llm.writing() else 0
         except Exception:
             log.exception("The search index update failed once and goes on")
-        stop.wait(0.2 if n else 3 if mine else every_s)
+        stop.wait(0.2 if n else 30 if rag.offline else 3 if mine else every_s)
 
 
 def main() -> None:

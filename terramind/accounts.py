@@ -12,7 +12,7 @@ import re
 import secrets
 import uuid
 
-from . import event_store
+from . import db, event_store
 
 ROLES = ("viewer", "analyst", "admin")
 SESSION_DAYS = 14
@@ -80,12 +80,14 @@ def create_user(username: str, password: str, role: str = "viewer", email: str |
         raise AccountError(f"Unknown role '{role}'.")
     check_new_password(password, username)
     uid = "USR-" + uuid.uuid4().hex[:10].upper()
-    with event_store._connect_main() as c:
+    hashed = hash_password(password)
+    # one at a time over all servers: two that start together on an empty database would both create the first account
+    with db.lock("accounts", event_store.DB_PATH, None), event_store._connect_main() as c:
         if c.execute("SELECT 1 FROM gp_users WHERE username=?", (username,)).fetchone():
             raise AccountError("This user name is already taken.")
         n = c.execute(f"INSERT INTO gp_users(user_id, username, password_hash, role, email, created_at, shared_access) SELECT ?,?,?,?,?,?,? "
                       f"{'WHERE NOT EXISTS (SELECT 1 FROM gp_users)' if only_if_first else ''}",
-                      (uid, username, hash_password(password), role, email, _iso(_now()), int(shared_access))).rowcount
+                      (uid, username, hashed, role, email, _iso(_now()), int(shared_access))).rowcount
         if not n:
             raise AccountError("The first account already exists. Sign in instead.")
     return get_user(uid)

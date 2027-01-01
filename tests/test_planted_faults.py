@@ -1,4 +1,4 @@
-"""Behaviour that no test of version 1.2.0 protected. Found by planting 14 faults in the code: these passed unnoticed."""
+"""Behaviour that no test of version 1.2.0 protected. Most were found by planting 14 faults in the code that passed unnoticed."""
 import importlib.util
 import sqlite3
 from pathlib import Path
@@ -48,3 +48,26 @@ def test_the_forecast_range_holds_four_of_five_outcomes():
     errors = np.random.default_rng(2).normal(0, 0.1, 2000)
     width = half_width([(91, e, 0.0) for e in errors[:1000]], 91)
     assert np.mean(np.abs(errors[1000:]) <= width) == pytest.approx(0.80, abs=0.04)
+
+
+def test_servers_that_start_together_create_one_first_account(temp_db, monkeypatch, tmp_path):
+    """Found in the staging drill: on an empty PostgreSQL the slower server crashed."""
+    import threading
+
+    from terramind import accounts
+
+    monkeypatch.setenv("GEOPULSE_ADMIN_USER", "admin")
+    monkeypatch.setenv("GEOPULSE_ADMIN_PASSWORD", "a-long-first-pass-7")
+    gate, errors = threading.Barrier(6), []
+
+    def start():
+        gate.wait()
+        try:
+            accounts.bootstrap(tmp_path)
+        except Exception as exc:
+            errors.append(exc)
+
+    threads = [threading.Thread(target=start) for _ in range(6)]
+    [t.start() for t in threads]
+    [t.join() for t in threads]
+    assert not errors and [u["username"] for u in accounts.list_users()] == ["admin"]

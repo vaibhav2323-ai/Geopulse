@@ -96,8 +96,12 @@ def index_all() -> dict[str, int]:
     return n
 
 
+offline = False          # the embedding server did not answer the last time
+
+
 def embed_missing(limit: int = 100_000) -> int:
     """Embed documents that have no vector yet. Without the embedding server the keyword search still works."""
+    global offline
     done = 0
     while done < limit:
         with event_store._connect() as c:
@@ -108,8 +112,11 @@ def embed_missing(limit: int = 100_000) -> int:
             # The start of an event text says what, where, when and how large. The keyword index covers the rest, and thousands of events stay affordable without a graphics card.
             v = llm.embed([f"{r['title']}\n{r['text']}"[:420 if r["kind"] == "event" else 6000] for r in rows])
         except llm.ModelOffline:
-            log.info("Embedding model offline: %s documents stay keyword-only for now", len(rows))
+            if not offline:
+                log.info("The embedding model does not answer: new documents stay keyword-only until it does")
+            offline = True
             break
+        offline = False
         with event_store._connect() as c:
             rev = _changed(c)
             c.executemany("UPDATE gp_documents SET embedding=?, embed_model=?, rev=? WHERE doc_id=?", [(x.tobytes(), "embeddinggemma-300m", rev, r["doc_id"]) for x, r in zip(v, rows)])
