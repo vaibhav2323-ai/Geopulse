@@ -289,7 +289,6 @@ def build_report(rd: Path, m: dict) -> str:
 <p class=muted>The evidence score is a heuristic (0–1) built from the number of supporting detections, patch size and consistency. It is not a calibrated probability. Every event starts as a candidate awaiting an analyst's review. “season_mismatch” means the compared images are from different seasons.</p></section>""")
 
     # J — data quality
-    log = {r.get("item_id"): r for r in m.get("processing_log") or []}
     rows = "".join(f"<tr><td>{esc(sc['date'])}</td><td>{esc(sc.get('platform') or '')}</td><td class=mono>{esc(sc['item_id'])}</td>"
                    f"<td class=n>{_num(sc.get('cloud_cover_pct'))}</td><td class=n>{_num(sc.get('roi_clear_pct'))}</td></tr>" for sc in scenes)
     skipped = [r for r in m.get("processing_log") or [] if r.get("status") != "loaded"]

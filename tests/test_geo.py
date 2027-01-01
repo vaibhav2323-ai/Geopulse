@@ -84,7 +84,6 @@ def test_diagonal_pixel_detections_associate_without_topology_errors(tmp_path):
         for c in range(10, 40):
             if (r + c) % 2 == 0 or (r // 3 + c // 3) % 2 == 0:
                 signed[r, c] = -0.5
-    valid = np.ones_like(signed, dtype=bool)
     comp = {"index": "ndvi", "threshold": 0.2, "signed_delta": signed, "loss_mask": signed <= -0.2, "gain_mask": signed >= 0.2}
     mk = lambda i, d: Observation(provider="planetary-computer", collection="sentinel-2-l2a", item_id=i, acquired_at=d + "T05:30:00Z",
                                   platform="Sentinel-2B", sensor="msi", native_resolution_m=10.0)

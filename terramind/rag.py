@@ -368,8 +368,14 @@ def ask(q: str, *, k: int = 8, bbox=None, start=None, end=None, mode: str = "hyb
     return out
 
 
+_MEANING = re.compile(r"\b(what (does|do|is|are)\b.*\b(mean|means|signal|index|score|confidence|ndvi|ndbi|mndwi|radar|sentinel\S*|landsat)\b|how (does|do) (the |a |an |geopulse\b)|difference between)", re.I)
+
+
 def _ask_model(q: str, *, k: int, bbox, start, end, mode: str) -> dict:
     r = retrieve(q, k, bbox=bbox, start=start, end=end, mode=mode)
+    if _MEANING.search(q) and not (r["understood"]["bbox"] or r["understood"]["start"] or r["understood"]["event_ids"]):
+        notes = retrieve(q, 4, mode=mode, kinds=["method", "document"])     # what a word means stands in the notes; eight events would only make the model read for a minute longer
+        r = notes if notes["items"] else r
     items = number([Evidence(KINDS[d["kind"]], f"{d['title']}. {d['text']}"[:800 if d["kind"] == "event" else 1500], d["source"], d["date_end"],
                              {"doc_id": d["doc_id"], "kind": d["kind"], "ref_id": d["ref_id"], "url": d["url"]}) for d in r["items"]])
     base = {"question": q, "understood": r["understood"], "vector_search": r["vector_search"], "searched_documents": r["searched_documents"]}
