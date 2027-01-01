@@ -13,8 +13,8 @@ def box(lon, lat, size=0.002):
     return bbox_to_polygon(lon, lat, lon + size, lat + size)
 
 
-def det(i, g, before, after, cat="vegetation_loss_signal", index="ndvi", area=4.0):
-    return {"detection_id": i, "index": index, "direction": "decrease", "change_category": cat, "geometry": g, "area_ha": area, "n_pixels": 40, "mean_delta": -0.3, "evidence_score": 0.8,
+def det(i, g, before, after, cat="vegetation_loss_signal", index="ndvi", area=4.0, delta=None):
+    return {"detection_id": i, "index": index, "direction": "decrease", "change_category": cat, "geometry": g, "area_ha": area, "n_pixels": 40, "mean_delta": delta if delta is not None else 0.7 if index == "cnn" else -0.3, "evidence_score": 0.8,
             "before": {"item_id": f"{i}b", "date": before}, "after": {"item_id": f"{i}a", "date": after}}
 
 

@@ -152,6 +152,8 @@ def confidence(lead: dict, story: dict[str, Any]) -> dict[str, Any]:
     if roofs:
         score = sum(d["delta"] * d["area"] for d in roofs) / (sum(d["area"] for d in roofs) or 1)
         (why if score >= SCORE_HITS[0][0] else but).append(f"Building detector score {score:.2f}: in a test, {next(t for s, t in SCORE_HITS if max(score, 0) >= s)} marks with such a score were on a new building")
+        if max(d["delta"] for d in roofs) < SCORE_HITS[0][0]:        # most marks with such scores were wrong, and radar alone cannot tell a house from a fence or a field
+            level = min(level, 1)
     stays = lead.get("stays") if story["category"] in SEASONAL | {ROUGH, SMOOTH} else None
     season = stays == "yearly" or stays in (None, "unclear") and story["category"] in SEASONAL and all(_off_season(d) for d in core)
     if season:

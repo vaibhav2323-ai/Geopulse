@@ -70,16 +70,24 @@ async function taken(r: Release, lon: number, lat: number, z: number, signal?: A
   }
 }
 
-/** All sharp pictures of a spot, oldest first, each day once. When the closest view has none, a wider one is tried. */
-export async function sharpPictures(bbox: Bbox, signal?: AbortSignal): Promise<{ window: Window; pictures: Sharp[] }> {
+function inOrder(all: Sharp[]): Sharp[] {
+  const seen = new Set<string>();
+  return [...all].sort((a, b) => (a.taken || a.published).localeCompare(b.taken || b.published) || b.published.localeCompare(a.published)).filter((p) => { const k = p.taken || `published ${p.published}`; if (seen.has(k)) return false; seen.add(k); return true; });
+}
+
+/** All sharp pictures of a spot, oldest first, each day once. When the closest view has none, a wider one is tried. The archive tells each day slowly, so `onPart` gets the pictures whose day is known already. */
+export async function sharpPictures(bbox: Bbox, signal?: AbortSignal, onPart?: (g: { window: Window; pictures: Sharp[] }) => void): Promise<{ window: Window; pictures: Sharp[] }> {
   let w = windowOf(bbox);
   const lon = (bbox[0] + bbox[2]) / 2, lat = (bbox[1] + bbox[3]) / 2;
   for (; ; ) {
     const v = await versionsOf(w.z, w.x + 1, w.y + 1, signal);
     if (!v.length && w.z > 15) { const z = w.z - 1, [cx, cy] = tileOf(lon, lat, z); w = { z, x: cx - 1, y: cy - 1, n: 3, bbox: [lonOf(cx - 1, z), latOf(cy + 2, z), lonOf(cx + 2, z), latOf(cy - 1, z)] }; continue; }
-    const all = await Promise.all(v.map((r) => taken(r, lon, lat, w.z, signal)));
-    const seen = new Set<string>();
-    return { window: w, pictures: all.filter((p) => { const k = p.taken || `published ${p.published}`; if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => (a.taken || a.published).localeCompare(b.taken || b.published)) };
+    const known: Sharp[] = [], here = w;
+    const all = await Promise.all(v.map((r) => taken(r, lon, lat, here.z, signal).then((p) => {
+      if (p.taken) { known.push(p); if (known.length > 1 && known.length < v.length) onPart?.({ window: here, pictures: inOrder(known) }); }
+      return p;
+    })));
+    return { window: here, pictures: inOrder(all) };
   }
 }
 

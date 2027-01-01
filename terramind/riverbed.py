@@ -1,7 +1,7 @@
 """River beds and lake shores. Sand banks move and the water level changes every year, and both look like building work to the
 network and to radar. The yearly land-cover maps tell where water was seen before, without any new satellite image.
 
-A mark gets the flag `river_bed` when most of its ground was water, or bare ground beside water, in the years before the change.
+A mark gets the flag `river_bed` when a good part of its ground was water, or bare ground beside water, in the years before the change.
 Ground that the newest map calls built-up never gets it, so land won from water and houses on a dry bed stay what they are.
 More water and less water are left alone: there the water itself is the news."""
 from __future__ import annotations
@@ -17,8 +17,7 @@ from .raster_analysis import Grid
 FLAG = "river_bed"
 BARE, FLOODED = 8, 4
 NEAR_M = 300.0              # bare ground counts as a sand bank only this close to ground that was water
-OFTEN = 0.6                 # part of the years in which such ground was water or bare
-MOST = 0.5                  # part of a mark that has to lie in the bed
+MOST = 0.35                 # part of a mark that has to lie in the bed. In Jammu, marks in the river had 0.4 and more, all others below 0.05
 WATER_KINDS = ("water_increase_signal", "water_decrease_signal")
 
 
@@ -31,7 +30,7 @@ def bed(maps: dict[int, np.ndarray], until: int, cell_m: float) -> np.ndarray:
         return water
     r = max(1, round(NEAR_M / cell_m))
     near = binary_dilation(binary_dilation(water, np.ones((1, 2 * r + 1), bool)), np.ones((2 * r + 1, 1), bool))
-    sand = (np.isin(stack, (WATER, FLOODED, BARE)).mean(0) >= OFTEN) & near
+    sand = (stack == BARE).any(0) & near
     return (water | sand) & (maps[max(maps)] != BUILT)
 
 

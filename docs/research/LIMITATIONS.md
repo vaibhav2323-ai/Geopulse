@@ -26,7 +26,7 @@ Working in a place does not mean that the result there was checked.
 - "It lasted" on water needs a look at the pictures, and "went back" on forest only means that the place is green again, mostly with grass and shrubs.
 - Of each image pair and signal the largest patches become events: 40, or one for each km² of the area and eight for each km² for building marks, if that is more. Smaller patches beyond that are not stored. The change maps and area sums contain all pixels.
 - "All of it was scanned" means that the methods ran on every part. It does not mean that every change was found.
-- A change in a river bed or on a shore counts as weak evidence. The check uses yearly land-cover maps up to 2025, which have errors of their own. Real work in a river bed, for example a new bridge or a dam, is ranked too low, and a few sand banks are still listed as building work.
+- A change in a river bed or on a shore counts as weak evidence. The check uses yearly land-cover maps up to 2025, which have errors of their own, and its limits were set on the river of one town, Jammu. Real work in a river bed, for example a new bridge or a dam, is ranked too low, and a few sand banks are still listed as building work.
 - A whole-city scan stores the changes, not the pictures. Pictures are read again from the archive when somebody opens a change, which needs the internet.
 - The sharp pictures come from a service of Esri. Their dates are the dates of the source photographs, which can be years apart, and many places have only few versions. Nothing is measured in them.
 

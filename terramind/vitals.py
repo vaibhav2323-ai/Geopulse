@@ -167,7 +167,7 @@ SOURCES = {
     "processing": ("An analysis", "A calculation stopped. Run it again; if it stops again, look at its log."),
     "input": ("The settings", "The request asked for something that is not possible. Nothing is broken."),
 }
-_CODE = {"provider_unreachable": "service", "authentication": "service", "ai_offline": "ai", "insufficient_observations": "data", "insufficient_clear_imagery": "data", "no_observations": "data",
+_CODE = {"disk_full": "processing", "provider_unreachable": "service", "authentication": "service", "ai_offline": "ai", "insufficient_observations": "data", "insufficient_clear_imagery": "data", "no_observations": "data",
          "landcover_unavailable": "data", "source_mismatch": "data", "invalid_input": "input", "busy": "input", "unsupported_provider": "input", "not_found": "input"}
 
 

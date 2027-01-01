@@ -25,17 +25,20 @@ export default function SharpPictures({ bbox, geometry, began, last }: { bbox: B
 function Loaded({ bbox, geometry, began, last }: { bbox: Bbox; geometry?: Geometry; began?: string | null; last?: string | null }) {
   const [got, setGot] = useState<{ window: Window; pictures: Sharp[] } | null>(null);
   const [bad, setBad] = useState(false);
-  const [pick, setPick] = useState<[number, number]>([0, 0]);
+  const [own, setOwn] = useState<[number, number] | null>(null);      // the two that a person chose, by their id, because the list still grows
+  const [all, setAll] = useState(false);
   const key = bbox.join();
   useEffect(() => {
     const stop = new AbortController();
-    sharpPictures(key.split(",").map(Number) as Bbox, stop.signal).then((g) => { setGot(g); setPick(bestPair(g.pictures, began)); }).catch(() => { if (!stop.signal.aborted) setBad(true); });
+    sharpPictures(key.split(",").map(Number) as Bbox, stop.signal, (g) => { if (!stop.signal.aborted) setGot(g); }).then((g) => { setGot(g); setAll(true); }).catch(() => { if (!stop.signal.aborted) setBad(true); });
     return () => stop.abort();
-  }, [key, began]);
+  }, [key]);
   if (bad) return <Note tone="warn">The archive of sharp pictures did not answer. The links below show the same spot.</Note>;
   if (!got) return <Loading label="Looking for sharp pictures of this spot…" />;
   const p = got.pictures;
   if (!p.length) return <Note>There is no sharp picture of this spot in the archive.</Note>;
+  const at = own?.map((id) => p.findIndex((x) => x.id === id)) as [number, number] | undefined, pick = at && at[0] >= 0 && at[1] >= 0 ? at : bestPair(p, began);
+  const setPick = ([i, j]: [number, number]) => setOwn([p[i].id, p[j].id]);
   const a = p[pick[0]], b = p[pick[1]], newest = p[p.length - 1];
   return (
     <div>
@@ -44,8 +47,9 @@ function Loaded({ bbox, geometry, began, last }: { bbox: Bbox; geometry?: Geomet
         <Choose label="Earlier" items={p} from={0} to={pick[1]} value={pick[0]} onChange={(v) => setPick([v, pick[1]])} />
         <Choose label="Later" items={p} from={pick[0] + 1} to={p.length} value={pick[1]} onChange={(v) => setPick([pick[0], v])} />
       </div>}
-      {p.length === 1 && <p className="caption mt-1.5">Only one sharp picture exists here, taken {day(b)}.</p>}
-      {last && newest.taken && newest.taken < last && <p className="mt-1.5 text-[12.5px] text-warn">The newest sharp picture is older than the change as it was last seen ({fmtDate(last)}), so the change may be missing in it.</p>}
+      {!all && <p className="caption mt-1.5" role="status">Looking for more days…</p>}
+      {all && p.length === 1 && <p className="caption mt-1.5">Only one sharp picture exists here, taken {day(b)}.</p>}
+      {all && last && newest.taken && newest.taken < last && <p className="mt-1.5 text-[12.5px] text-warn">The newest sharp picture is older than the change as it was last seen ({fmtDate(last)}), so the change may be missing in it.</p>}
       <p className="caption mt-1.5">These pictures are only for looking. GeoPulse finds changes in Sentinel pictures. The edge of the change can be off by about 10 m. {WAYBACK_CREDIT}.</p>
     </div>
   );

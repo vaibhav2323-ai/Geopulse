@@ -27,7 +27,7 @@ Each place says what changed, where, how large it is, when it began, and how str
 
 | Evidence | Meaning |
 |---|---|
-| Strong | Radar and optical satellites show it on the same ground, and it was seen in at least two separate periods, or a person confirmed it. |
+| Strong | Radar and optical satellites show it on the same ground, and it was seen in at least two separate periods, or a person confirmed it. New building work also needs a good score of the building detector. |
 | Some | One of the two: both satellites, two methods, or two periods. |
 | Weak | One method and one period, or water, a river bed or a shore, or images from different times of the year, where the season can look like change. |
 
@@ -52,7 +52,7 @@ Open **Assistant** in the panel and write what you want, for example:
 - Investigate this change
 - Make a report
 
-"Here", "this" and "them" mean the chosen area, the open change, or the changes that were just shown. The assistant runs the real tools and shows the state of each one: working, running in the background, done, not done, or failed. It asks before it starts regular checks or a long analysis of a large area. If a place was never analysed, it says so instead of saying that nothing changed. You can close the page while work is running. Only you can see your conversations.
+A greeting gets an answer at once, and so does a question such as "what changed here?": the short answer about the place on the map. "Here", "this" and "them" mean the chosen area, the open change, or the changes that were just shown. The assistant runs the real tools and shows the state of each one: working, running in the background, done, not done, or failed. It asks before it starts regular checks or a long analysis of a large area. If a place was never analysed, it says so instead of saying that nothing changed. You can close the page while work is running. Only you can see your conversations.
 
 It understands English. For a place with a common name it says which one it took.
 

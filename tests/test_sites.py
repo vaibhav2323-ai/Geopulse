@@ -32,6 +32,13 @@ def test_confidence_needs_two_satellites_and_two_periods(temp_db):
     assert S.of_event(two["event_id"])["confidence"]["level"] == "high"
 
 
+def test_a_low_building_score_is_never_strong_evidence(temp_db):
+    for i, lon, delta in (("A", 10, 0.5), ("B", 11, 0.7)):
+        add(temp_db, i, box(lon, 50), *Y1, Y2, cat=BUILD, index="cnn", delta=delta)
+        add(temp_db, i + "R", box(lon, 50), *Y1, cat=ROUGH, index="sar")
+    assert [S.of_event(e["event_id"])["confidence"]["level"] for e in sorted(temp_db.list_change_events(), key=lambda e: e["bbox"][0]) if e["change_category"] == BUILD] == ["medium", "high"]
+
+
 def test_only_the_same_ground_and_period_confirm(temp_db):
     a = add(temp_db, "A", box(10, 50), *Y1, cat=BUILD, index="cnn")
     add(temp_db, "B", box(10, 50), "2024-01-01", "2025-01-01", cat=ROUGH, index="sar")          # later

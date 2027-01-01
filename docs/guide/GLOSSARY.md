@@ -1,4 +1,4 @@
-# GeoPulse glossary (version 1.4.0)
+# GeoPulse glossary (version 1.5.0)
 
 Generated from `frontend/src/lib/help.ts`: the same definitions appear in the interface tooltips (ⓘ) and on the Help page. Every entry describes what the code computes; *Source* names the function.
 
@@ -418,7 +418,7 @@ Each changed pixel belongs to exactly one group; the first matching rule wins (s
 ## Uncertainty flags
 <a id="uncertainty_flags"></a>
 
-Automatic warnings: season_mismatch (images > 60 days apart in the year), low_clear_fraction (< 70 % clear), cross_platform_pair, small_relative_to_pixel_size, single_pair_support, same_in_an_earlier_year (radar: the same month of an earlier year looked alike, so it is probably the season).
+Automatic warnings: season_mismatch (images > 60 days apart in the year), low_clear_fraction (< 70 % clear), cross_platform_pair, small_relative_to_pixel_size, single_pair_support, same_in_an_earlier_year (radar: the same month of an earlier year looked alike, so it is probably the season), river_bed (most of the ground was water or a sand bank in the years before).
 
 ## Δ (index difference)
 <a id="delta"></a>

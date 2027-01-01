@@ -1,4 +1,4 @@
-# GeoPulse API reference (version 1.4.0)
+# GeoPulse API reference (version 1.5.0)
 
 Generated from the FastAPI OpenAPI schema (`python scripts/generate_reference_docs.py`). The live, interactive version is served by the backend at **`/api/docs`** (Swagger UI) and the raw schema at `/api/openapi.json`.
 
@@ -29,6 +29,8 @@ Generated from the FastAPI OpenAPI schema (`python scripts/generate_reference_do
 | `authentication` | 400/502 | The data source refused access. |
 | `provider_unreachable` | 502 | The satellite data service could not be reached. |
 | `processing_failed` | 500 | The analysis stopped because of an unexpected processing error. |
+| `disk_full` | job error | The server has too little free disk space, so the work was stopped to protect what is stored. |
+| `database_away` | job error | The database did not answer. |
 | `unsupported_provider` | 400 | This data source is not supported for this action. |
 | `conflict` | 409 | This action is not allowed in the event's current state. |
 | `landcover_unavailable` | job error | The land-cover maps needed for this comparison are not available for this area or period. |
@@ -503,6 +505,14 @@ Responses: `200`, `422`
 Events within a distance, an outline or a box, in a period, by kind and rank, with totals and the count per year.
 
 Request body (application/json): `Find`
+
+Responses: `200`, `422`
+
+### `POST /api/events/overview`
+
+What matters in an area: what changed, why it matters, how sure this is and what to do next. Counted from stored changes, without the AI model.
+
+Request body (application/json): `Overview`
 
 Responses: `200`, `422`
 
@@ -1255,6 +1265,7 @@ Mapbox Vector Tile. Layer `events` holds points (`n` events each), layer `outlin
 | `min_priority` | query | number | null | no |  |
 | `min_detectors` | query | integer | null | no |  |
 | `repeated` | query | boolean | no | Default `False`. |
+| `sure` | query | boolean | no | Default `False`. |
 | `run_id` | query | string | null | no |  |
 
 Responses: `200`, `422`
@@ -1282,6 +1293,14 @@ Picture File
 Responses: `200`, `422`
 
 ## Actions
+
+### `POST /api/scan/status`
+
+How much of an area was scanned for a period, which part is missing, how long that takes, and whether a scan is at work.
+
+Request body (application/json): `ScanStatus`
+
+Responses: `200`, `422`
 
 ### `POST /api/actions/changes`
 
@@ -1379,6 +1398,7 @@ Responses: `200`, `422`
 | `geometry` | object | null | no |  |  |
 | `bbox` | array of number | null | no |  |  |
 | `event_id` | string | null | no |  |  |
+| `name` | string | null | no |  |  |
 | `max_steps` | integer | no | `8` minimum 2.0 maximum 12.0 |  |
 
 ### Ask
@@ -1422,6 +1442,7 @@ Responses: `200`, `422`
 | `end` | string | null | no |  |  |
 | `kinds` | array of string | no | `[]` |  |
 | `place` | string | no | `"building"` |  |
+| `only_missing` | boolean | no | `false` |  |
 
 ### DocumentIn
 
@@ -1460,6 +1481,7 @@ Responses: `200`, `422`
 | `min_priority` | number | null | no |  |  |
 | `min_detectors` | integer | null | no |  |  |
 | `repeated` | boolean | no | `false` |  |
+| `sure` | boolean | no | `false` |  |
 | `run_id` | string | null | no |  |  |
 | `sort` | string | no | `"priority"` |  |
 | `limit` | integer | no | `20` minimum 1.0 maximum 200.0 |  |
@@ -1479,6 +1501,7 @@ Responses: `200`, `422`
 | `min_priority` | number | null | no |  |  |
 | `min_detectors` | integer | null | no |  |  |
 | `repeated` | boolean | no | `false` |  |
+| `sure` | boolean | no | `false` |  |
 | `run_id` | string | null | no |  |  |
 | `sort` | string | no | `"priority"` |  |
 | `limit` | integer | no | `10` minimum 1.0 maximum 50.0 |  |
@@ -1578,6 +1601,8 @@ Either a GeoJSON geometry/Feature/FeatureCollection (WGS84) or a bounding box [w
 | `tile_km` | number | no | `20.0` minimum 5.0 maximum 45.0 |  |
 | `name` | string | yes | minLength 1 maxLength 100 |  |
 | `analysis` | object | yes |  |  |
+| `keep` | string | no | `"all"` |  |
+| `only_missing` | boolean | no | `false` |  |
 
 ### Login
 
@@ -1652,6 +1677,17 @@ Either a GeoJSON geometry/Feature/FeatureCollection (WGS84) or a bounding box [w
 | `bbox` | array of number | null | no |  |  |
 | `start` | string | yes |  |  |
 | `end` | string | yes |  |  |
+
+### Overview
+
+| Field | Type | Required | Default / limits | Notes |
+|---|---|---|---|---|
+| `geometry` | object | null | no |  |  |
+| `bbox` | array of number | null | no |  |  |
+| `name` | string | no | `"this area"` minLength 1 maxLength 100 |  |
+| `start` | string | null | no |  |  |
+| `end` | string | null | no |  |  |
+| `families` | array of string | null | no |  |  |
 
 ### PasswordChange
 
@@ -1749,6 +1785,16 @@ When a check sends an alert and what else it starts. Priority runs from 0 to 100
 | `area_name` | string | null | no |  |  |
 | `event_id` | string | null | no |  |  |
 | `view` | array of number | null | no |  |  |
+
+### ScanStatus
+
+| Field | Type | Required | Default / limits | Notes |
+|---|---|---|---|---|
+| `geometry` | object | null | no |  |  |
+| `bbox` | array of number | null | no |  |  |
+| `start` | string | yes |  |  |
+| `end` | string | null | no |  |  |
+| `kinds` | array of string | no | `[]` |  |
 
 ### SearchRequest
 
