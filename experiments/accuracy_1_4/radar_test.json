@@ -1,0 +1,2354 @@
+{
+ "windows": {
+  "same season": {
+   "fields": {
+    "places": 7,
+    "none": 12.83,
+    "1.3": 12.83,
+    "years 1, margin 0.0": 5.9,
+    "years 1, margin 1.5": 3.2,
+    "years 1, margin 3.0": 1.91,
+    "years 2, margin 0.0": 3.4,
+    "years 2, margin 1.5": 1.91,
+    "years 2, margin 3.0": 0.68,
+    "years 3, margin 0.0": 3.4,
+    "years 3, margin 1.5": 1.91,
+    "years 3, margin 3.0": 0.68
+   },
+   "built-up": {
+    "places": 6,
+    "none": 0.73,
+    "1.3": 0.73,
+    "years 1, margin 0.0": 0.69,
+    "years 1, margin 1.5": 0.59,
+    "years 1, margin 3.0": 0.37,
+    "years 2, margin 0.0": 0.55,
+    "years 2, margin 1.5": 0.41,
+    "years 2, margin 3.0": 0.22,
+    "years 3, margin 0.0": 0.55,
+    "years 3, margin 1.5": 0.41,
+    "years 3, margin 3.0": 0.22
+   }
+  },
+  "other season": {
+   "fields": {
+    "places": 7,
+    "none": 40.25,
+    "1.3": 4.56,
+    "years 1, margin 0.0": 18.49,
+    "years 1, margin 1.5": 4.56,
+    "years 1, margin 3.0": 0.23,
+    "years 2, margin 0.0": 11.21,
+    "years 2, margin 1.5": 0.66,
+    "years 2, margin 3.0": 0.14,
+    "years 3, margin 0.0": 10.73,
+    "years 3, margin 1.5": 0.54,
+    "years 3, margin 3.0": 0.14
+   },
+   "built-up": {
+    "places": 6,
+    "none": 2.59,
+    "1.3": 1.25,
+    "years 1, margin 0.0": 2.0,
+    "years 1, margin 1.5": 1.25,
+    "years 1, margin 3.0": 0.92,
+    "years 2, margin 0.0": 1.78,
+    "years 2, margin 1.5": 0.83,
+    "years 2, margin 3.0": 0.26,
+    "years 3, margin 0.0": 0.96,
+    "years 3, margin 1.5": 0.39,
+    "years 3, margin 3.0": 0.24
+   }
+  }
+ },
+ "places": [
+  {
+   "place": "nebraska_fields",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "none",
+   "cells": 79690,
+   "pct": 0.9160496925586648
+  },
+  {
+   "place": "nebraska_fields",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "1.3",
+   "cells": 79690,
+   "pct": 0.9160496925586648
+  },
+  {
+   "place": "nebraska_fields",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 1, margin 0.0",
+   "cells": 79690,
+   "pct": 0.9160496925586648
+  },
+  {
+   "place": "nebraska_fields",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 1, margin 1.5",
+   "cells": 79690,
+   "pct": 0.897226753670473
+  },
+  {
+   "place": "nebraska_fields",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 1, margin 3.0",
+   "cells": 79690,
+   "pct": 0.008784038147822812
+  },
+  {
+   "place": "nebraska_fields",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 2, margin 0.0",
+   "cells": 79690,
+   "pct": 0.9160496925586648
+  },
+  {
+   "place": "nebraska_fields",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 2, margin 1.5",
+   "cells": 79690,
+   "pct": 0.8884427155226502
+  },
+  {
+   "place": "nebraska_fields",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 2, margin 3.0",
+   "cells": 79690,
+   "pct": 0.0
+  },
+  {
+   "place": "nebraska_fields",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 3, margin 0.0",
+   "cells": 79690,
+   "pct": 0.9160496925586648
+  },
+  {
+   "place": "nebraska_fields",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 3, margin 1.5",
+   "cells": 79690,
+   "pct": 0.8884427155226502
+  },
+  {
+   "place": "nebraska_fields",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 3, margin 3.0",
+   "cells": 79690,
+   "pct": 0.0
+  },
+  {
+   "place": "nebraska_fields",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "none",
+   "cells": 79690,
+   "pct": 65.31559794202535
+  },
+  {
+   "place": "nebraska_fields",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "1.3",
+   "cells": 79690,
+   "pct": 0.12799598443970386
+  },
+  {
+   "place": "nebraska_fields",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 1, margin 0.0",
+   "cells": 79690,
+   "pct": 63.961601204668085
+  },
+  {
+   "place": "nebraska_fields",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 1, margin 1.5",
+   "cells": 79690,
+   "pct": 0.12799598443970386
+  },
+  {
+   "place": "nebraska_fields",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 1, margin 3.0",
+   "cells": 79690,
+   "pct": 0.0
+  },
+  {
+   "place": "nebraska_fields",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 2, margin 0.0",
+   "cells": 79690,
+   "pct": 63.78466557911908
+  },
+  {
+   "place": "nebraska_fields",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 2, margin 1.5",
+   "cells": 79690,
+   "pct": 0.12799598443970386
+  },
+  {
+   "place": "nebraska_fields",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 2, margin 3.0",
+   "cells": 79690,
+   "pct": 0.0
+  },
+  {
+   "place": "nebraska_fields",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 3, margin 0.0",
+   "cells": 79690,
+   "pct": 62.24369431547245
+  },
+  {
+   "place": "nebraska_fields",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 3, margin 1.5",
+   "cells": 79690,
+   "pct": 0.018822938888191743
+  },
+  {
+   "place": "nebraska_fields",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 3, margin 3.0",
+   "cells": 79690,
+   "pct": 0.0
+  },
+  {
+   "place": "haryana",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "none",
+   "cells": 89721,
+   "pct": 5.05678715128008
+  },
+  {
+   "place": "haryana",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "1.3",
+   "cells": 89721,
+   "pct": 5.05678715128008
+  },
+  {
+   "place": "haryana",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 1, margin 0.0",
+   "cells": 89721,
+   "pct": 4.613189777198203
+  },
+  {
+   "place": "haryana",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 1, margin 1.5",
+   "cells": 89721,
+   "pct": 2.989266726853245
+  },
+  {
+   "place": "haryana",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 1, margin 3.0",
+   "cells": 89721,
+   "pct": 0.9618706880217563
+  },
+  {
+   "place": "haryana",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 2, margin 0.0",
+   "cells": 89721,
+   "pct": 3.5354041974565598
+  },
+  {
+   "place": "haryana",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 2, margin 1.5",
+   "cells": 89721,
+   "pct": 1.1613780497319468
+  },
+  {
+   "place": "haryana",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 2, margin 3.0",
+   "cells": 89721,
+   "pct": 0.3889836270215446
+  },
+  {
+   "place": "haryana",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 3, margin 0.0",
+   "cells": 89721,
+   "pct": 3.5354041974565598
+  },
+  {
+   "place": "haryana",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 3, margin 1.5",
+   "cells": 89721,
+   "pct": 1.1613780497319468
+  },
+  {
+   "place": "haryana",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 3, margin 3.0",
+   "cells": 89721,
+   "pct": 0.3889836270215446
+  },
+  {
+   "place": "haryana",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "none",
+   "cells": 833,
+   "pct": 0.0
+  },
+  {
+   "place": "haryana",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "1.3",
+   "cells": 833,
+   "pct": 0.0
+  },
+  {
+   "place": "haryana",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 1, margin 0.0",
+   "cells": 833,
+   "pct": 0.0
+  },
+  {
+   "place": "haryana",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 1, margin 1.5",
+   "cells": 833,
+   "pct": 0.0
+  },
+  {
+   "place": "haryana",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 1, margin 3.0",
+   "cells": 833,
+   "pct": 0.0
+  },
+  {
+   "place": "haryana",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 2, margin 0.0",
+   "cells": 833,
+   "pct": 0.0
+  },
+  {
+   "place": "haryana",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 2, margin 1.5",
+   "cells": 833,
+   "pct": 0.0
+  },
+  {
+   "place": "haryana",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 2, margin 3.0",
+   "cells": 833,
+   "pct": 0.0
+  },
+  {
+   "place": "haryana",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 3, margin 0.0",
+   "cells": 833,
+   "pct": 0.0
+  },
+  {
+   "place": "haryana",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 3, margin 1.5",
+   "cells": 833,
+   "pct": 0.0
+  },
+  {
+   "place": "haryana",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 3, margin 3.0",
+   "cells": 833,
+   "pct": 0.0
+  },
+  {
+   "place": "haryana",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "none",
+   "cells": 89721,
+   "pct": 10.88596872527056
+  },
+  {
+   "place": "haryana",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "1.3",
+   "cells": 89721,
+   "pct": 5.072391079011602
+  },
+  {
+   "place": "haryana",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 1, margin 0.0",
+   "cells": 89721,
+   "pct": 9.555176603024933
+  },
+  {
+   "place": "haryana",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 1, margin 1.5",
+   "cells": 89721,
+   "pct": 5.072391079011602
+  },
+  {
+   "place": "haryana",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 1, margin 3.0",
+   "cells": 89721,
+   "pct": 0.8559868927007055
+  },
+  {
+   "place": "haryana",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 2, margin 0.0",
+   "cells": 89721,
+   "pct": 7.884441769485405
+  },
+  {
+   "place": "haryana",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 2, margin 1.5",
+   "cells": 89721,
+   "pct": 3.0204745823162913
+  },
+  {
+   "place": "haryana",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 2, margin 3.0",
+   "cells": 89721,
+   "pct": 0.3555466390254233
+  },
+  {
+   "place": "haryana",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 3, margin 0.0",
+   "cells": 89721,
+   "pct": 7.195639816765306
+  },
+  {
+   "place": "haryana",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 3, margin 1.5",
+   "cells": 89721,
+   "pct": 2.712854292751975
+  },
+  {
+   "place": "haryana",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 3, margin 3.0",
+   "cells": 89721,
+   "pct": 0.3555466390254233
+  },
+  {
+   "place": "haryana",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "none",
+   "cells": 833,
+   "pct": 7.202881152460984
+  },
+  {
+   "place": "haryana",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "1.3",
+   "cells": 833,
+   "pct": 4.081632653061225
+  },
+  {
+   "place": "haryana",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 1, margin 0.0",
+   "cells": 833,
+   "pct": 7.202881152460984
+  },
+  {
+   "place": "haryana",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 1, margin 1.5",
+   "cells": 833,
+   "pct": 4.081632653061225
+  },
+  {
+   "place": "haryana",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 1, margin 3.0",
+   "cells": 833,
+   "pct": 2.6410564225690276
+  },
+  {
+   "place": "haryana",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 2, margin 0.0",
+   "cells": 833,
+   "pct": 7.202881152460984
+  },
+  {
+   "place": "haryana",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 2, margin 1.5",
+   "cells": 833,
+   "pct": 2.6410564225690276
+  },
+  {
+   "place": "haryana",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 2, margin 3.0",
+   "cells": 833,
+   "pct": 0.0
+  },
+  {
+   "place": "haryana",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 3, margin 0.0",
+   "cells": 833,
+   "pct": 2.6410564225690276
+  },
+  {
+   "place": "haryana",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 3, margin 1.5",
+   "cells": 833,
+   "pct": 0.12004801920768307
+  },
+  {
+   "place": "haryana",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 3, margin 3.0",
+   "cells": 833,
+   "pct": 0.0
+  },
+  {
+   "place": "beauce",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "none",
+   "cells": 83498,
+   "pct": 32.890608158279235
+  },
+  {
+   "place": "beauce",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "1.3",
+   "cells": 83498,
+   "pct": 32.890608158279235
+  },
+  {
+   "place": "beauce",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 1, margin 0.0",
+   "cells": 83498,
+   "pct": 24.00895829840236
+  },
+  {
+   "place": "beauce",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 1, margin 1.5",
+   "cells": 83498,
+   "pct": 10.5822893961532
+  },
+  {
+   "place": "beauce",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 1, margin 3.0",
+   "cells": 83498,
+   "pct": 8.100792833361279
+  },
+  {
+   "place": "beauce",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 2, margin 0.0",
+   "cells": 83498,
+   "pct": 12.388320678339602
+  },
+  {
+   "place": "beauce",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 2, margin 1.5",
+   "cells": 83498,
+   "pct": 6.9498670626841355
+  },
+  {
+   "place": "beauce",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 2, margin 3.0",
+   "cells": 83498,
+   "pct": 3.899494598673022
+  },
+  {
+   "place": "beauce",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 3, margin 0.0",
+   "cells": 83498,
+   "pct": 12.388320678339602
+  },
+  {
+   "place": "beauce",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 3, margin 1.5",
+   "cells": 83498,
+   "pct": 6.9498670626841355
+  },
+  {
+   "place": "beauce",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 3, margin 3.0",
+   "cells": 83498,
+   "pct": 3.899494598673022
+  },
+  {
+   "place": "beauce",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "none",
+   "cells": 83498,
+   "pct": 24.261658961891303
+  },
+  {
+   "place": "beauce",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "1.3",
+   "cells": 83498,
+   "pct": 1.7904620469951376
+  },
+  {
+   "place": "beauce",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 1, margin 0.0",
+   "cells": 83498,
+   "pct": 9.488850032336103
+  },
+  {
+   "place": "beauce",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 1, margin 1.5",
+   "cells": 83498,
+   "pct": 1.7904620469951376
+  },
+  {
+   "place": "beauce",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 1, margin 3.0",
+   "cells": 83498,
+   "pct": 0.1880284557713957
+  },
+  {
+   "place": "beauce",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 2, margin 0.0",
+   "cells": 83498,
+   "pct": 4.636039186567343
+  },
+  {
+   "place": "beauce",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 2, margin 1.5",
+   "cells": 83498,
+   "pct": 0.616781240269228
+  },
+  {
+   "place": "beauce",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 2, margin 3.0",
+   "cells": 83498,
+   "pct": 0.11617044719634004
+  },
+  {
+   "place": "beauce",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 3, margin 0.0",
+   "cells": 83498,
+   "pct": 4.564181177992287
+  },
+  {
+   "place": "beauce",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 3, margin 1.5",
+   "cells": 83498,
+   "pct": 0.18563318881889387
+  },
+  {
+   "place": "beauce",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 3, margin 3.0",
+   "cells": 83498,
+   "pct": 0.10539174591008167
+  },
+  {
+   "place": "hebei",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "none",
+   "cells": 77208,
+   "pct": 5.4217179566884255
+  },
+  {
+   "place": "hebei",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "1.3",
+   "cells": 77208,
+   "pct": 5.4217179566884255
+  },
+  {
+   "place": "hebei",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 1, margin 0.0",
+   "cells": 77208,
+   "pct": 3.7781058957620974
+  },
+  {
+   "place": "hebei",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 1, margin 1.5",
+   "cells": 77208,
+   "pct": 2.405191171899285
+  },
+  {
+   "place": "hebei",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 1, margin 3.0",
+   "cells": 77208,
+   "pct": 0.9403170655890583
+  },
+  {
+   "place": "hebei",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 2, margin 0.0",
+   "cells": 77208,
+   "pct": 2.928453010050772
+  },
+  {
+   "place": "hebei",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 2, margin 1.5",
+   "cells": 77208,
+   "pct": 2.2147963941560462
+  },
+  {
+   "place": "hebei",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 2, margin 3.0",
+   "cells": 77208,
+   "pct": 0.4222360377162988
+  },
+  {
+   "place": "hebei",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 3, margin 0.0",
+   "cells": 77208,
+   "pct": 2.928453010050772
+  },
+  {
+   "place": "hebei",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 3, margin 1.5",
+   "cells": 77208,
+   "pct": 2.2147963941560462
+  },
+  {
+   "place": "hebei",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 3, margin 3.0",
+   "cells": 77208,
+   "pct": 0.4222360377162988
+  },
+  {
+   "place": "hebei",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "none",
+   "cells": 7709,
+   "pct": 1.6603969386431443
+  },
+  {
+   "place": "hebei",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "1.3",
+   "cells": 7709,
+   "pct": 1.6603969386431443
+  },
+  {
+   "place": "hebei",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 1, margin 0.0",
+   "cells": 7709,
+   "pct": 1.6603969386431443
+  },
+  {
+   "place": "hebei",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 1, margin 1.5",
+   "cells": 7709,
+   "pct": 1.5047347256453496
+  },
+  {
+   "place": "hebei",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 1, margin 3.0",
+   "cells": 7709,
+   "pct": 0.7004799584900766
+  },
+  {
+   "place": "hebei",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 2, margin 0.0",
+   "cells": 7709,
+   "pct": 1.6603969386431443
+  },
+  {
+   "place": "hebei",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 2, margin 1.5",
+   "cells": 7709,
+   "pct": 1.3101569593981062
+  },
+  {
+   "place": "hebei",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 2, margin 3.0",
+   "cells": 7709,
+   "pct": 0.6615644052406279
+  },
+  {
+   "place": "hebei",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 3, margin 0.0",
+   "cells": 7709,
+   "pct": 1.6603969386431443
+  },
+  {
+   "place": "hebei",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 3, margin 1.5",
+   "cells": 7709,
+   "pct": 1.3101569593981062
+  },
+  {
+   "place": "hebei",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 3, margin 3.0",
+   "cells": 7709,
+   "pct": 0.6615644052406279
+  },
+  {
+   "place": "hebei",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "none",
+   "cells": 77208,
+   "pct": 73.34732152108589
+  },
+  {
+   "place": "hebei",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "1.3",
+   "cells": 77208,
+   "pct": 0.5517562946844886
+  },
+  {
+   "place": "hebei",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 1, margin 0.0",
+   "cells": 77208,
+   "pct": 6.062843228680966
+  },
+  {
+   "place": "hebei",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 1, margin 1.5",
+   "cells": 77208,
+   "pct": 0.5517562946844886
+  },
+  {
+   "place": "hebei",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 1, margin 3.0",
+   "cells": 77208,
+   "pct": 0.5517562946844886
+  },
+  {
+   "place": "hebei",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 2, margin 0.0",
+   "cells": 77208,
+   "pct": 0.8159776188995959
+  },
+  {
+   "place": "hebei",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 2, margin 1.5",
+   "cells": 77208,
+   "pct": 0.5517562946844886
+  },
+  {
+   "place": "hebei",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 2, margin 3.0",
+   "cells": 77208,
+   "pct": 0.5232618381514869
+  },
+  {
+   "place": "hebei",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 3, margin 0.0",
+   "cells": 77208,
+   "pct": 0.5789555486478085
+  },
+  {
+   "place": "hebei",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 3, margin 1.5",
+   "cells": 77208,
+   "pct": 0.5232618381514869
+  },
+  {
+   "place": "hebei",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 3, margin 3.0",
+   "cells": 77208,
+   "pct": 0.5232618381514869
+  },
+  {
+   "place": "hebei",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "none",
+   "cells": 7709,
+   "pct": 4.825528602931638
+  },
+  {
+   "place": "hebei",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "1.3",
+   "cells": 7709,
+   "pct": 0.5837332987417305
+  },
+  {
+   "place": "hebei",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 1, margin 0.0",
+   "cells": 7709,
+   "pct": 1.4528473213127513
+  },
+  {
+   "place": "hebei",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 1, margin 1.5",
+   "cells": 7709,
+   "pct": 0.5837332987417305
+  },
+  {
+   "place": "hebei",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 1, margin 3.0",
+   "cells": 7709,
+   "pct": 0.4929303411596835
+  },
+  {
+   "place": "hebei",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 2, margin 0.0",
+   "cells": 7709,
+   "pct": 1.0896354909845636
+  },
+  {
+   "place": "hebei",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 2, margin 1.5",
+   "cells": 7709,
+   "pct": 0.4929303411596835
+  },
+  {
+   "place": "hebei",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 2, margin 3.0",
+   "cells": 7709,
+   "pct": 0.4929303411596835
+  },
+  {
+   "place": "hebei",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 3, margin 0.0",
+   "cells": 7709,
+   "pct": 0.8172266182384227
+  },
+  {
+   "place": "hebei",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 3, margin 1.5",
+   "cells": 7709,
+   "pct": 0.4929303411596835
+  },
+  {
+   "place": "hebei",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 3, margin 3.0",
+   "cells": 7709,
+   "pct": 0.4929303411596835
+  },
+  {
+   "place": "cordoba",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "none",
+   "cells": 89490,
+   "pct": 2.82936640965471
+  },
+  {
+   "place": "cordoba",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "1.3",
+   "cells": 89490,
+   "pct": 2.82936640965471
+  },
+  {
+   "place": "cordoba",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 1, margin 0.0",
+   "cells": 89490,
+   "pct": 2.589116102357805
+  },
+  {
+   "place": "cordoba",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 1, margin 1.5",
+   "cells": 89490,
+   "pct": 2.5801765560397807
+  },
+  {
+   "place": "cordoba",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 1, margin 3.0",
+   "cells": 89490,
+   "pct": 2.556710246954967
+  },
+  {
+   "place": "cordoba",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 2, margin 0.0",
+   "cells": 89490,
+   "pct": 2.3443960219018884
+  },
+  {
+   "place": "cordoba",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 2, margin 1.5",
+   "cells": 89490,
+   "pct": 1.711923119901665
+  },
+  {
+   "place": "cordoba",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 2, margin 3.0",
+   "cells": 89490,
+   "pct": 0.0
+  },
+  {
+   "place": "cordoba",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 3, margin 0.0",
+   "cells": 89490,
+   "pct": 2.3443960219018884
+  },
+  {
+   "place": "cordoba",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 3, margin 1.5",
+   "cells": 89490,
+   "pct": 1.711923119901665
+  },
+  {
+   "place": "cordoba",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 3, margin 3.0",
+   "cells": 89490,
+   "pct": 0.0
+  },
+  {
+   "place": "cordoba",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "none",
+   "cells": 89490,
+   "pct": 66.9538495921332
+  },
+  {
+   "place": "cordoba",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "1.3",
+   "cells": 89490,
+   "pct": 0.0
+  },
+  {
+   "place": "cordoba",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 1, margin 0.0",
+   "cells": 89490,
+   "pct": 0.06145938093641747
+  },
+  {
+   "place": "cordoba",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 1, margin 1.5",
+   "cells": 89490,
+   "pct": 0.0
+  },
+  {
+   "place": "cordoba",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 1, margin 3.0",
+   "cells": 89490,
+   "pct": 0.0
+  },
+  {
+   "place": "cordoba",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 2, margin 0.0",
+   "cells": 89490,
+   "pct": 0.06145938093641747
+  },
+  {
+   "place": "cordoba",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 2, margin 1.5",
+   "cells": 89490,
+   "pct": 0.0
+  },
+  {
+   "place": "cordoba",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 2, margin 3.0",
+   "cells": 89490,
+   "pct": 0.0
+  },
+  {
+   "place": "cordoba",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 3, margin 0.0",
+   "cells": 89490,
+   "pct": 0.0
+  },
+  {
+   "place": "cordoba",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 3, margin 1.5",
+   "cells": 89490,
+   "pct": 0.0
+  },
+  {
+   "place": "cordoba",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 3, margin 3.0",
+   "cells": 89490,
+   "pct": 0.0
+  },
+  {
+   "place": "kherson",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "none",
+   "cells": 70509,
+   "pct": 42.3605497170574
+  },
+  {
+   "place": "kherson",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "1.3",
+   "cells": 70509,
+   "pct": 42.3605497170574
+  },
+  {
+   "place": "kherson",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 1, margin 0.0",
+   "cells": 70509,
+   "pct": 5.11707725254932
+  },
+  {
+   "place": "kherson",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 1, margin 1.5",
+   "cells": 70509,
+   "pct": 2.674835836559872
+  },
+  {
+   "place": "kherson",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 1, margin 3.0",
+   "cells": 70509,
+   "pct": 0.8154987306584975
+  },
+  {
+   "place": "kherson",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 2, margin 0.0",
+   "cells": 70509,
+   "pct": 1.40691259271866
+  },
+  {
+   "place": "kherson",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 2, margin 1.5",
+   "cells": 70509,
+   "pct": 0.19997447134408372
+  },
+  {
+   "place": "kherson",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 2, margin 3.0",
+   "cells": 70509,
+   "pct": 0.01701910394417734
+  },
+  {
+   "place": "kherson",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 3, margin 0.0",
+   "cells": 70509,
+   "pct": 1.40691259271866
+  },
+  {
+   "place": "kherson",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 3, margin 1.5",
+   "cells": 70509,
+   "pct": 0.19997447134408372
+  },
+  {
+   "place": "kherson",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 3, margin 3.0",
+   "cells": 70509,
+   "pct": 0.01701910394417734
+  },
+  {
+   "place": "kherson",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "none",
+   "cells": 1125,
+   "pct": 0.26666666666666666
+  },
+  {
+   "place": "kherson",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "1.3",
+   "cells": 1125,
+   "pct": 0.26666666666666666
+  },
+  {
+   "place": "kherson",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 1, margin 0.0",
+   "cells": 1125,
+   "pct": 0.26666666666666666
+  },
+  {
+   "place": "kherson",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 1, margin 1.5",
+   "cells": 1125,
+   "pct": 0.0
+  },
+  {
+   "place": "kherson",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 1, margin 3.0",
+   "cells": 1125,
+   "pct": 0.0
+  },
+  {
+   "place": "kherson",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 2, margin 0.0",
+   "cells": 1125,
+   "pct": 0.0
+  },
+  {
+   "place": "kherson",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 2, margin 1.5",
+   "cells": 1125,
+   "pct": 0.0
+  },
+  {
+   "place": "kherson",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 2, margin 3.0",
+   "cells": 1125,
+   "pct": 0.0
+  },
+  {
+   "place": "kherson",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 3, margin 0.0",
+   "cells": 1125,
+   "pct": 0.0
+  },
+  {
+   "place": "kherson",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 3, margin 1.5",
+   "cells": 1125,
+   "pct": 0.0
+  },
+  {
+   "place": "kherson",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 3, margin 3.0",
+   "cells": 1125,
+   "pct": 0.0
+  },
+  {
+   "place": "kherson",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "none",
+   "cells": 70509,
+   "pct": 39.92398133571601
+  },
+  {
+   "place": "kherson",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "1.3",
+   "cells": 70509,
+   "pct": 24.26215093108681
+  },
+  {
+   "place": "kherson",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 1, margin 0.0",
+   "cells": 70509,
+   "pct": 39.29711100710548
+  },
+  {
+   "place": "kherson",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 1, margin 1.5",
+   "cells": 70509,
+   "pct": 24.26215093108681
+  },
+  {
+   "place": "kherson",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 1, margin 3.0",
+   "cells": 70509,
+   "pct": 0.021273879930221676
+  },
+  {
+   "place": "kherson",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 2, margin 0.0",
+   "cells": 70509,
+   "pct": 0.2992525776851182
+  },
+  {
+   "place": "kherson",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 2, margin 1.5",
+   "cells": 70509,
+   "pct": 0.28506999106497044
+  },
+  {
+   "place": "kherson",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 2, margin 3.0",
+   "cells": 70509,
+   "pct": 0.0
+  },
+  {
+   "place": "kherson",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 3, margin 0.0",
+   "cells": 70509,
+   "pct": 0.2992525776851182
+  },
+  {
+   "place": "kherson",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 3, margin 1.5",
+   "cells": 70509,
+   "pct": 0.28506999106497044
+  },
+  {
+   "place": "kherson",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 3, margin 3.0",
+   "cells": 70509,
+   "pct": 0.0
+  },
+  {
+   "place": "kherson",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "none",
+   "cells": 1125,
+   "pct": 0.17777777777777778
+  },
+  {
+   "place": "kherson",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "1.3",
+   "cells": 1125,
+   "pct": 0.0
+  },
+  {
+   "place": "kherson",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 1, margin 0.0",
+   "cells": 1125,
+   "pct": 0.17777777777777778
+  },
+  {
+   "place": "kherson",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 1, margin 1.5",
+   "cells": 1125,
+   "pct": 0.0
+  },
+  {
+   "place": "kherson",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 1, margin 3.0",
+   "cells": 1125,
+   "pct": 0.0
+  },
+  {
+   "place": "kherson",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 2, margin 0.0",
+   "cells": 1125,
+   "pct": 0.0
+  },
+  {
+   "place": "kherson",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 2, margin 1.5",
+   "cells": 1125,
+   "pct": 0.0
+  },
+  {
+   "place": "kherson",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 2, margin 3.0",
+   "cells": 1125,
+   "pct": 0.0
+  },
+  {
+   "place": "kherson",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 3, margin 0.0",
+   "cells": 1125,
+   "pct": 0.0
+  },
+  {
+   "place": "kherson",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 3, margin 1.5",
+   "cells": 1125,
+   "pct": 0.0
+  },
+  {
+   "place": "kherson",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 3, margin 3.0",
+   "cells": 1125,
+   "pct": 0.0
+  },
+  {
+   "place": "vidarbha",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "none",
+   "cells": 90479,
+   "pct": 0.30725361686137115
+  },
+  {
+   "place": "vidarbha",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "1.3",
+   "cells": 90479,
+   "pct": 0.30725361686137115
+  },
+  {
+   "place": "vidarbha",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 1, margin 0.0",
+   "cells": 90479,
+   "pct": 0.2928856419721703
+  },
+  {
+   "place": "vidarbha",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 1, margin 1.5",
+   "cells": 90479,
+   "pct": 0.25199217497982956
+  },
+  {
+   "place": "vidarbha",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 1, margin 3.0",
+   "cells": 90479,
+   "pct": 0.0
+  },
+  {
+   "place": "vidarbha",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 2, margin 0.0",
+   "cells": 90479,
+   "pct": 0.2928856419721703
+  },
+  {
+   "place": "vidarbha",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 2, margin 1.5",
+   "cells": 90479,
+   "pct": 0.25199217497982956
+  },
+  {
+   "place": "vidarbha",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 2, margin 3.0",
+   "cells": 90479,
+   "pct": 0.0
+  },
+  {
+   "place": "vidarbha",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 3, margin 0.0",
+   "cells": 90479,
+   "pct": 0.2928856419721703
+  },
+  {
+   "place": "vidarbha",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 3, margin 1.5",
+   "cells": 90479,
+   "pct": 0.25199217497982956
+  },
+  {
+   "place": "vidarbha",
+   "pair": "same season",
+   "ground": "fields",
+   "rule": "years 3, margin 3.0",
+   "cells": 90479,
+   "pct": 0.0
+  },
+  {
+   "place": "vidarbha",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "none",
+   "cells": 503,
+   "pct": 0.0
+  },
+  {
+   "place": "vidarbha",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "1.3",
+   "cells": 503,
+   "pct": 0.0
+  },
+  {
+   "place": "vidarbha",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 1, margin 0.0",
+   "cells": 503,
+   "pct": 0.0
+  },
+  {
+   "place": "vidarbha",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 1, margin 1.5",
+   "cells": 503,
+   "pct": 0.0
+  },
+  {
+   "place": "vidarbha",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 1, margin 3.0",
+   "cells": 503,
+   "pct": 0.0
+  },
+  {
+   "place": "vidarbha",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 2, margin 0.0",
+   "cells": 503,
+   "pct": 0.0
+  },
+  {
+   "place": "vidarbha",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 2, margin 1.5",
+   "cells": 503,
+   "pct": 0.0
+  },
+  {
+   "place": "vidarbha",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 2, margin 3.0",
+   "cells": 503,
+   "pct": 0.0
+  },
+  {
+   "place": "vidarbha",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 3, margin 0.0",
+   "cells": 503,
+   "pct": 0.0
+  },
+  {
+   "place": "vidarbha",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 3, margin 1.5",
+   "cells": 503,
+   "pct": 0.0
+  },
+  {
+   "place": "vidarbha",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 3, margin 3.0",
+   "cells": 503,
+   "pct": 0.0
+  },
+  {
+   "place": "vidarbha",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "none",
+   "cells": 90479,
+   "pct": 1.0687562859890138
+  },
+  {
+   "place": "vidarbha",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "1.3",
+   "cells": 90479,
+   "pct": 0.12820654516517646
+  },
+  {
+   "place": "vidarbha",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 1, margin 0.0",
+   "cells": 90479,
+   "pct": 1.0311785055095657
+  },
+  {
+   "place": "vidarbha",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 1, margin 1.5",
+   "cells": 90479,
+   "pct": 0.12820654516517646
+  },
+  {
+   "place": "vidarbha",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 1, margin 3.0",
+   "cells": 90479,
+   "pct": 0.0
+  },
+  {
+   "place": "vidarbha",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 2, margin 0.0",
+   "cells": 90479,
+   "pct": 0.9637595464140849
+  },
+  {
+   "place": "vidarbha",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 2, margin 1.5",
+   "cells": 90479,
+   "pct": 0.03315686512892494
+  },
+  {
+   "place": "vidarbha",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 2, margin 3.0",
+   "cells": 90479,
+   "pct": 0.0
+  },
+  {
+   "place": "vidarbha",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 3, margin 0.0",
+   "cells": 90479,
+   "pct": 0.24757125962930623
+  },
+  {
+   "place": "vidarbha",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 3, margin 1.5",
+   "cells": 90479,
+   "pct": 0.020999347914985797
+  },
+  {
+   "place": "vidarbha",
+   "pair": "other season",
+   "ground": "fields",
+   "rule": "years 3, margin 3.0",
+   "cells": 90479,
+   "pct": 0.0
+  },
+  {
+   "place": "vidarbha",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "none",
+   "cells": 503,
+   "pct": 0.0
+  },
+  {
+   "place": "vidarbha",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "1.3",
+   "cells": 503,
+   "pct": 0.0
+  },
+  {
+   "place": "vidarbha",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 1, margin 0.0",
+   "cells": 503,
+   "pct": 0.0
+  },
+  {
+   "place": "vidarbha",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 1, margin 1.5",
+   "cells": 503,
+   "pct": 0.0
+  },
+  {
+   "place": "vidarbha",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 1, margin 3.0",
+   "cells": 503,
+   "pct": 0.0
+  },
+  {
+   "place": "vidarbha",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 2, margin 0.0",
+   "cells": 503,
+   "pct": 0.0
+  },
+  {
+   "place": "vidarbha",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 2, margin 1.5",
+   "cells": 503,
+   "pct": 0.0
+  },
+  {
+   "place": "vidarbha",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 2, margin 3.0",
+   "cells": 503,
+   "pct": 0.0
+  },
+  {
+   "place": "vidarbha",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 3, margin 0.0",
+   "cells": 503,
+   "pct": 0.0
+  },
+  {
+   "place": "vidarbha",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 3, margin 1.5",
+   "cells": 503,
+   "pct": 0.0
+  },
+  {
+   "place": "vidarbha",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 3, margin 3.0",
+   "cells": 503,
+   "pct": 0.0
+  },
+  {
+   "place": "vienna",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "none",
+   "cells": 82254,
+   "pct": 0.9349089405986335
+  },
+  {
+   "place": "vienna",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "1.3",
+   "cells": 82254,
+   "pct": 0.9349089405986335
+  },
+  {
+   "place": "vienna",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 1, margin 0.0",
+   "cells": 82254,
+   "pct": 0.8473752036375132
+  },
+  {
+   "place": "vienna",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 1, margin 1.5",
+   "cells": 82254,
+   "pct": 0.7853721399567195
+  },
+  {
+   "place": "vienna",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 1, margin 3.0",
+   "cells": 82254,
+   "pct": 0.7367422860894303
+  },
+  {
+   "place": "vienna",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 2, margin 0.0",
+   "cells": 82254,
+   "pct": 0.6115204123811607
+  },
+  {
+   "place": "vienna",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 2, margin 1.5",
+   "cells": 82254,
+   "pct": 0.5252024217667226
+  },
+  {
+   "place": "vienna",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 2, margin 3.0",
+   "cells": 82254,
+   "pct": 0.319741289177426
+  },
+  {
+   "place": "vienna",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 3, margin 0.0",
+   "cells": 82254,
+   "pct": 0.6115204123811607
+  },
+  {
+   "place": "vienna",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 3, margin 1.5",
+   "cells": 82254,
+   "pct": 0.5252024217667226
+  },
+  {
+   "place": "vienna",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 3, margin 3.0",
+   "cells": 82254,
+   "pct": 0.319741289177426
+  },
+  {
+   "place": "vienna",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "none",
+   "cells": 82254,
+   "pct": 1.5038782308459164
+  },
+  {
+   "place": "vienna",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "1.3",
+   "cells": 82254,
+   "pct": 1.2291195564957327
+  },
+  {
+   "place": "vienna",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 1, margin 0.0",
+   "cells": 82254,
+   "pct": 1.3920295669511513
+  },
+  {
+   "place": "vienna",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 1, margin 1.5",
+   "cells": 82254,
+   "pct": 1.2291195564957327
+  },
+  {
+   "place": "vienna",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 1, margin 3.0",
+   "cells": 82254,
+   "pct": 1.071072531427043
+  },
+  {
+   "place": "vienna",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 2, margin 0.0",
+   "cells": 82254,
+   "pct": 1.0090694677462495
+  },
+  {
+   "place": "vienna",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 2, margin 1.5",
+   "cells": 82254,
+   "pct": 0.8060398278503174
+  },
+  {
+   "place": "vienna",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 2, margin 3.0",
+   "cells": 82254,
+   "pct": 0.48873003136625576
+  },
+  {
+   "place": "vienna",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 3, margin 0.0",
+   "cells": 82254,
+   "pct": 1.0090694677462495
+  },
+  {
+   "place": "vienna",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 3, margin 1.5",
+   "cells": 82254,
+   "pct": 0.8060398278503174
+  },
+  {
+   "place": "vienna",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 3, margin 3.0",
+   "cells": 82254,
+   "pct": 0.3695868893913974
+  },
+  {
+   "place": "nagoya",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "none",
+   "cells": 87582,
+   "pct": 1.4934575597725561
+  },
+  {
+   "place": "nagoya",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "1.3",
+   "cells": 87582,
+   "pct": 1.4934575597725561
+  },
+  {
+   "place": "nagoya",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 1, margin 0.0",
+   "cells": 87582,
+   "pct": 1.3758534858760934
+  },
+  {
+   "place": "nagoya",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 1, margin 1.5",
+   "cells": 87582,
+   "pct": 1.2217122239729625
+  },
+  {
+   "place": "nagoya",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 1, margin 3.0",
+   "cells": 87582,
+   "pct": 0.783265967892946
+  },
+  {
+   "place": "nagoya",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 2, margin 0.0",
+   "cells": 87582,
+   "pct": 1.0481605809412893
+  },
+  {
+   "place": "nagoya",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 2, margin 1.5",
+   "cells": 87582,
+   "pct": 0.6188486218629399
+  },
+  {
+   "place": "nagoya",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 2, margin 3.0",
+   "cells": 87582,
+   "pct": 0.34253613756251283
+  },
+  {
+   "place": "nagoya",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 3, margin 0.0",
+   "cells": 87582,
+   "pct": 1.0481605809412893
+  },
+  {
+   "place": "nagoya",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 3, margin 1.5",
+   "cells": 87582,
+   "pct": 0.6188486218629399
+  },
+  {
+   "place": "nagoya",
+   "pair": "same season",
+   "ground": "built-up",
+   "rule": "years 3, margin 3.0",
+   "cells": 87582,
+   "pct": 0.34253613756251283
+  },
+  {
+   "place": "nagoya",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "none",
+   "cells": 87582,
+   "pct": 1.8222922518325684
+  },
+  {
+   "place": "nagoya",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "1.3",
+   "cells": 87582,
+   "pct": 1.584800529789226
+  },
+  {
+   "place": "nagoya",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 1, margin 0.0",
+   "cells": 87582,
+   "pct": 1.7674864698225663
+  },
+  {
+   "place": "nagoya",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 1, margin 1.5",
+   "cells": 87582,
+   "pct": 1.584800529789226
+  },
+  {
+   "place": "nagoya",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 1, margin 3.0",
+   "cells": 87582,
+   "pct": 1.3427416592450503
+  },
+  {
+   "place": "nagoya",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 2, margin 0.0",
+   "cells": 87582,
+   "pct": 1.387271357128177
+  },
+  {
+   "place": "nagoya",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 2, margin 1.5",
+   "cells": 87582,
+   "pct": 1.0378844968144139
+  },
+  {
+   "place": "nagoya",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 2, margin 3.0",
+   "cells": 87582,
+   "pct": 0.5937293051083556
+  },
+  {
+   "place": "nagoya",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 3, margin 0.0",
+   "cells": 87582,
+   "pct": 1.2856523029846316
+  },
+  {
+   "place": "nagoya",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 3, margin 1.5",
+   "cells": 87582,
+   "pct": 0.9259893585439931
+  },
+  {
+   "place": "nagoya",
+   "pair": "other season",
+   "ground": "built-up",
+   "rule": "years 3, margin 3.0",
+   "cells": 87582,
+   "pct": 0.5720353497293965
+  }
+ ]
+}

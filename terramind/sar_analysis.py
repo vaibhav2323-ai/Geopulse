@@ -26,14 +26,15 @@ SEASON_FLAG = "same_in_an_earlier_year"
 
 
 def same_month_before(before: date, after: date) -> date | None:
-    """The day of `after` in the latest year that ends before the change, when the two dates are of different seasons. None when no such check is needed or possible."""
+    """The day of `after` in the latest year that ends before the change. None for two images of one season that are less than a year apart, which need no such check, and when there were no
+    radar images yet."""
     apart = abs(before.timetuple().tm_yday - after.timetuple().tm_yday)
-    if min(apart, 365 - apart) <= SEASON_DAYS:
+    if min(apart, 365 - apart) <= SEASON_DAYS and (after - before).days < 320:
         return None
     year = after.year
     while True:
         day = date(year, after.month, min(after.day, 28))
-        if day <= before:
+        if day <= last_reference(before, after):
             return day if day >= date(2015, 1, 1) else None         # Sentinel-1 covers the land regularly since then
         year -= 1
 
@@ -93,13 +94,18 @@ def detect(before: list[SarScene], after: list[SarScene], grid: Grid, roi_geomet
             "season_check": {"date": _ref(references[0])["date"], "dates": [_ref(r)["date"] for r in references], "seasonal_ha": round(seasonal * grid.pixel_area_m2 / 1e4, 2)} if references else None}
 
 
+def last_reference(before: date, after: date) -> date:
+    """An image that speaks for an earlier year is most of a year older than `after` and not nearly the same image as `before`."""
+    return min(before - timedelta(days=60), after - timedelta(days=320))
+
+
 def earlier_years(before: str, after: str, groups: list[dict]) -> list[list[SarScene]]:
     """The groups of a series that show the season of `after` in the years before the change, the latest first. They are read anyway, so this check costs nothing."""
     day = lambda d: date.fromisoformat(d)
     out = []
     for g in sorted(groups, key=lambda g: g["date"], reverse=True):
         apart = abs(day(g["date"]).timetuple().tm_yday - day(after).timetuple().tm_yday)
-        if day(g["date"]) < day(before) and min(apart, 365 - apart) <= SEASON_DAYS:
+        if day(g["date"]) <= last_reference(day(before), day(after)) and min(apart, 365 - apart) <= SEASON_DAYS:
             out.append(g["scenes"])
     return out
 

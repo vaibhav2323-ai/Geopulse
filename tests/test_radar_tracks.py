@@ -49,7 +49,8 @@ def test_same_track_uses_every_satellite_of_the_pass():
 def test_the_same_month_of_an_earlier_year():
     from terramind.sar_analysis import same_month_before as f
 
-    assert f(date(2021, 7, 15), date(2022, 7, 20)) is None                      # same season: nothing to check
+    assert f(date(2021, 7, 15), date(2021, 8, 20)) is None                      # same season: nothing to check
+    assert f(date(2021, 7, 15), date(2022, 7, 20)) == date(2020, 7, 20)         # a year apart: fields carry another crop every year
     assert f(date(2021, 12, 20), date(2022, 1, 10)) is None                     # also across the new year
     assert f(date(2021, 7, 15), date(2023, 1, 15)) == date(2021, 1, 15)
     assert f(date(2021, 7, 15), date(2021, 10, 31)) == date(2020, 10, 28)

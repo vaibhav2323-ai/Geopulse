@@ -55,3 +55,33 @@ Joining at 60 m would be wrong nearly as often as right. What was tried to tell 
 
 Two events that were seen on the same dates are not more often one site than two that were not. So a rule that lowers splitting here pays for it with wrong joins.
 **What 1.4 does instead:** the page of a building event lists neighbours up to 110 m away with the share above, and a person can join them with two clicks.
+
+## 4. Radar: farmland that did not change
+
+1.3 compared a change with one earlier year, and only when the two images were of different seasons. 1.4 compares it with up to two earlier years in every case. A patch gets the mark
+"already looked like this in an earlier year" when at least half of its cells stay within 1.5 dB of one of them. Marked patches are kept, rank lower and are explained.
+
+Choice on 14 windows and 17 SpaceNet 7 places seen before (`radar_dev.json`; 8 of the 25 places have no radar image of July 2016):
+
+| Unmarked share of | none | 1.3 | **1.4** | stricter: 3 dB |
+|---|---|---|---|---|
+| unchanged fields, images a year apart | 14.7 % | 14.7 % | **2.8 %** | 1.6 % |
+| unchanged fields, different seasons | 21.5 % | 6.7 % | **5.7 %** | 0.2 % |
+| cells of really new buildings (labels by people) | 15.6 % | 14.0 % | **13.0 %** | 10.9 % |
+| other ground around them | 5.8 % | 4.7 % | **3.9 %** | 2.7 % |
+
+The strict rule was not taken because it hides a quarter of the new buildings that 1.3 showed without a mark.
+
+**Test on new windows, opened once after the rule was frozen** (`radar_test.json`). Seven windows have unchanged fields, six unchanged built-up ground. Saskatchewan has no radar image for two of the dates and is missing.
+
+| Unmarked share of | 1.3 | **1.4** |
+|---|---|---|
+| unchanged fields, a year apart | 12.8 % | **1.9 %** |
+| unchanged fields, different seasons | 4.6 % | **0.7 %** |
+| unchanged built-up ground, a year apart | 0.73 % | 0.41 % |
+| unchanged built-up ground, different seasons | 1.25 % | 0.83 % |
+
+- It is better or equal in all seven field windows. Much of the gain comes from two (Kherson 42 to 0.2 %, Beauce 33 to 7 %).
+- "Unchanged" means cropland in a land-cover map, not a check by people. Kherson was a war zone in 2022, so a part of its change may be real.
+- The price: about 1 of 14 new-building cells that radar showed without a mark now carries one. Radar alone still finds only 15.6 % of these cells.
+- Both earlier years were present here. An analysis whose first image is from its first year has one of them, read as one extra image.
