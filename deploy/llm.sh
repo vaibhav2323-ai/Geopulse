@@ -8,4 +8,4 @@ if [ "$1" = embed ]; then
 fi
 python3 /usr/local/bin/get_models.py chat /models/chat.gguf
 # Without --cache-ram 0 the server keeps up to 8 GB of old prompts in memory.
-exec llama-server -m /models/chat.gguf --host 0.0.0.0 --port 8080 -c "${LLM_CONTEXT:-16384}" -np 2 --cache-ram 0 -t "${LLM_THREADS:-2}" --jinja
+exec llama-server -m /models/chat.gguf --host 0.0.0.0 --port 8080 -c "${LLM_CONTEXT:-16384}" -np 2 --cache-ram 0 -t "${LLM_THREADS:-$(nproc)}" --jinja

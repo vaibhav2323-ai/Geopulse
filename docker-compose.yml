@@ -32,7 +32,7 @@ services:
     image: geopulse-llm:1.1.0
     build: { context: ., dockerfile: deploy/Dockerfile.llm }
     command: ["chat"]
-    environment: { LLM_THREADS: "${LLM_THREADS:-2}", LLM_CONTEXT: "${LLM_CONTEXT:-16384}" }
+    environment: { LLM_THREADS: "${LLM_THREADS:-}", LLM_CONTEXT: "${LLM_CONTEXT:-16384}" }
     restart: unless-stopped
     volumes: [models:/models]
     healthcheck: { test: ["CMD", "curl", "-sf", "http://127.0.0.1:8080/health"], interval: 30s, timeout: 5s, start_period: 20m }

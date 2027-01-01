@@ -29,10 +29,9 @@ say "Settings"
 if [ ! -f .env ]; then
   D="${1:-}"
   if [ -z "$D" ]; then IP=$(curl -fsS4 https://checkip.amazonaws.com); D="${IP//./-}.sslip.io"; fi
-  CPUS=$(nproc)
   # umask keeps the password file readable for root only
   ( umask 077; sed -e "s|^GEOPULSE_ADMIN_PASSWORD=.*|GEOPULSE_ADMIN_PASSWORD=$(openssl rand -hex 10)|" -e "s|^GEOPULSE_DOMAIN=.*|GEOPULSE_DOMAIN=$D|" \
-    -e "s|^GEOPULSE_PUBLIC_URL=.*|GEOPULSE_PUBLIC_URL=https://$D|" -e "s|^LLM_THREADS=.*|LLM_THREADS=$CPUS|" -e "s|^TERRAMIND_JOB_WORKERS=.*|TERRAMIND_JOB_WORKERS=1|" .env.example > .env )
+    -e "s|^GEOPULSE_PUBLIC_URL=.*|GEOPULSE_PUBLIC_URL=https://$D|" -e "s|^TERRAMIND_JOB_WORKERS=.*|TERRAMIND_JOB_WORKERS=1|" .env.example > .env )
 fi
 D=$(sed -n 's/^GEOPULSE_DOMAIN=//p' .env)
 

@@ -414,7 +414,7 @@ def _ask_model(q: str, *, k: int, bbox, start, end, mode: str, partial=None) -> 
         # A question about a place: what is counted there says more than single records that happen to share a word with the question, and it is read in a third of the time.
         from . import intelligence
 
-        said, largest = intelligence.brief(u["bbox"], _families(q), u["start"], u["end"], losses=bool(re.search(r"\b(loss|lost|losing|disappear\w*|cleared|clearing|cut|fewer|vanish\w*)\b", q, re.I)))
+        said, largest = intelligence.brief(u["bbox"], _families(q), u["start"], u["end"], losses=bool(re.search(r"\b(loss|lost|losing|disappear\w*|cleared|clearing|cut|fewer|vanish\w*)\b", q, re.I)), place=u["place"])
         counted = [Evidence(OBSERVATION, x, "Counted in the GeoPulse database", None, {"kind": "counted"}) for x in said] + \
                   [Evidence(OBSERVATION, intelligence.sentence(e), f"Change {e['event_id']}", e["last"], {"kind": "event", "ref_id": e["event_id"], "event_id": e["event_id"]}) for e in largest]
     found = [d for d in r["items"] if d["kind"] not in ("event", "analysis")][:2] if counted else r["items"]

@@ -172,7 +172,7 @@ def test_a_place_is_described_by_counted_sentences(temp_db):
         temp_db.upsert_change_event(ev | ({"persistence": {"kind": stays, "text": "."}} if stays else {}))
     box = [LON - 0.01, LAT - 0.01, LON + 0.02, LAT + 0.01]
     said, largest = intelligence.brief(box, ["vegetation"], losses=True)
-    assert said[0] == "Counted in all stored changes of this place: Vegetation loss, 2 changes, 2.0 ha."
+    assert said[0] == "Counted in all stored changes in this place: Vegetation loss, 2 changes, 2.0 ha."
     assert said[1].startswith("First seen per year: 2021: 1 change with 1.0 ha together; 2022: 1 change")
     assert said[2] == "Compared with the same season in other years: 1 change: lasted; 1 change: part of the yearly cycle."
     assert said[3].startswith("On the same ground or touching: 1 of the changes “Vegetation loss” meet “New construction”") and "not a cause" in said[3]

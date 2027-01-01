@@ -241,7 +241,7 @@ def _n(n: int) -> str:
     return f"{n} change{'s' * (n != 1)}"
 
 
-def brief(bbox=None, families: list[str] | None = None, start: str | None = None, end: str | None = None, *, losses: bool = False, events: int = 4) -> tuple[list[str], list[dict]]:
+def brief(bbox=None, families: list[str] | None = None, start: str | None = None, end: str | None = None, *, losses: bool = False, events: int = 4, place: str | None = None) -> tuple[list[str], list[dict]]:
     """(sentences counted from the database, the largest changes). A model that explains a place reads these instead of a few records picked by their words."""
     from . import event_store
 
@@ -255,7 +255,7 @@ def brief(bbox=None, families: list[str] | None = None, start: str | None = None
         kinds = c.execute(f"SELECT i.category, COUNT(*) n, SUM(i.area) ha FROM gp_event_index i WHERE {sql} GROUP BY 1 ORDER BY ha DESC, 1", a).fetchall()
         if not kinds:
             return [], []
-        out.append("Counted in all stored changes of this place: " + "; ".join(f"{PLAIN.get(k['category'], k['category'])}, {_n(k['n'])}, {k['ha']:.1f} ha" for k in kinds[:6]) + ".")
+        out.append(f"Counted in all stored changes in {place or 'this place'}: " + "; ".join(f"{PLAIN.get(k['category'], k['category'])}, {_n(k['n'])}, {k['ha']:.1f} ha" for k in kinds[:6]) + ".")
         years = c.execute(f"SELECT substr(i.first, 1, 4) y, COUNT(*) n, SUM(i.area) ha FROM gp_event_index i WHERE {sql} GROUP BY 1 ORDER BY 1", a).fetchall()
         if len(years) > 1:
             out.append("First seen per year: " + "; ".join(f"{y['y']}: {_n(y['n'])} with {y['ha']:.1f} ha together" for y in years) + ". A year begins with the first image after the change.")
