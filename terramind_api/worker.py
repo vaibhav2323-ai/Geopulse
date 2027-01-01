@@ -14,11 +14,13 @@ import time
 from terramind import automation, event_store, lifecycle, llm, monitoring, projects, rag, vitals
 
 log = logging.getLogger("terramind.worker")
+WATCH_SECONDS = 120          # two checks in a row see a problem before somebody is told
 STATE: dict = {"last_tick": None, "started_checks": 0}
 
 
 def scheduler_loop(stop: threading.Event, wake=None, every_s: float | None = None) -> None:
     every_s = every_s or float(os.environ.get("GEOPULSE_SCHEDULER_SECONDS", "30"))
+    watched = time.time()
     tidied = time.time()        # not in the first hour: a server that starts with a wrong clock or the wrong folder should not begin by removing things
     while not stop.is_set():
         try:
@@ -33,6 +35,12 @@ def scheduler_loop(stop: threading.Event, wake=None, every_s: float | None = Non
             STATE.update(last_tick=now, started_checks=STATE["started_checks"] + len(ids))
             with event_store._connect_main() as c:
                 c.execute("INSERT INTO tm_meta(key, value) VALUES ('scheduler_heartbeat', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (now,))
+            if time.time() - watched > WATCH_SECONDS:
+                watched = time.time()
+                from .platform import watch
+
+                for text in watch():
+                    log.warning("Told the administrators: %s", text)
             if time.time() - tidied > 3600:
                 tidied = time.time()
                 lifecycle.tidy()

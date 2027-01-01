@@ -63,7 +63,8 @@ def run_sar(dates: list[str], grid: Grid, geometry: dict, *, catalog=None, thres
     try:
         days = [date.fromisoformat(d) for d in dates]
         pairs = [(days[0], days[-1])] if first_last else list(zip(days, days[1:]))
-        ser = sa.series(geometry, days, catalog=catalog, extra=sorted({x for b, a in pairs if (x := sa.same_month_before(b, a))}))
+        known = [{"date": d.isoformat(), "scenes": [d]} for d in days]         # an earlier year that is part of the series anyway is not read a second time
+        ser = sa.series(geometry, days, catalog=catalog, extra=sorted({x for b, a in pairs if (x := sa.same_month_before(b, a)) and not sa.earlier_years(b.isoformat(), a.isoformat(), known)}))
     except RuntimeError as exc:
         return {"status": "not_available", "reason": str(exc), "pairs": []}
     groups = ser["groups"]

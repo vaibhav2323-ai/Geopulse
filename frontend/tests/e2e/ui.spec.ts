@@ -122,6 +122,28 @@ test("a number question is answered by counting, without the language model", as
   await expect(page.getByText(/without a language model/)).toBeVisible({ timeout: 10_000 });
 });
 
+test("an answer has its own address, survives a reload and can be deleted", async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto("/ask/");
+  await page.getByLabel("Your question").fill("Which events have the highest confidence?");
+  await page.getByRole("button", { name: "Ask", exact: true }).click();
+  await page.waitForURL(/\/ask\/\?id=/);
+  await expect(page.getByText(/confidence/i).nth(1)).toBeVisible();
+  const address = page.url();
+  await page.goto("/events/");
+  await page.goto(address);
+  await expect(page.getByText(/without a language model/)).toBeVisible({ timeout: 10_000 });
+  await page.goto("/ask/");
+  await page.getByRole("link", { name: "Which events have the highest confidence?" }).first().click();
+  await expect(page.getByText(/without a language model/)).toBeVisible({ timeout: 10_000 });
+  await page.goto("/ask/");
+  await expect(page.getByRole("button", { name: /^Delete the question/ }).first()).toBeVisible();
+  const before = await page.getByRole("button", { name: /^Delete the question/ }).count();
+  await page.getByRole("button", { name: /^Delete the question/ }).first().click();
+  await expect(page.getByRole("button", { name: /^Delete the question/ })).toHaveCount(before - 1);
+  expect(errors).toEqual([]);
+});
+
 test("a private project starts empty and the shared one is unchanged", async ({ page }) => {
   await page.goto("/projects/");
   await page.getByRole("button", { name: "New project" }).click();
@@ -187,6 +209,7 @@ test("system health names what needs attention and lists the running processes",
   await expect(page.getByRole("cell", { name: /Server and worker/ })).toBeVisible();
   await page.getByRole("button", { name: "Check now" }).click();
   await expect(page.getByText(/Every file belongs to a record|Found/).first()).toBeVisible();
+  await expect(page.getByText("Sentinel-1 radar images (AWS)")).toBeVisible({ timeout: 15_000 });       // whether it answers depends on the network of this computer
   await shot(page, "19_system_health");
   expect(errors).toEqual([]);
 });

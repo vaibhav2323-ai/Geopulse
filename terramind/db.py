@@ -254,6 +254,16 @@ def pool():
     return _pool
 
 
+def connections() -> dict | None:
+    """How many connections of the PostgreSQL server are open, over all its programs, and how this process uses its pool. None with SQLite, which has no server."""
+    if not postgres():
+        return None
+    with pool().connection() as c:
+        used, most = c.execute("SELECT (SELECT COUNT(*) FROM pg_stat_activity WHERE backend_type='client backend'), current_setting('max_connections')::int").fetchone()[:2]
+    s = pool().get_stats()
+    return {"open": used, "most": most, "pool_open": s.get("pool_size", 0), "pool_most": s.get("pool_max", 0), "waiting": s.get("requests_waiting", 0)}
+
+
 def close_pool() -> None:
     global _pool
     if _pool is not None:

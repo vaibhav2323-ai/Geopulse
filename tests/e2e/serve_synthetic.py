@@ -26,7 +26,7 @@ def main() -> None:
     data = Path(a.data)
     data.mkdir(parents=True, exist_ok=True)
     # Sign-in is off: this server holds only test data and listens on this computer only.
-    os.environ.update(TERRAMIND_DB_PATH=str(data / "e2e.sqlite"), TERRAMIND_DATA_DIR=str(data / "data"), GEOPULSE_AUTH="off")
+    os.environ.update(TERRAMIND_DB_PATH=str(data / "e2e.sqlite"), TERRAMIND_DATA_DIR=str(data / "data"), GEOPULSE_AUTH="off", GEOPULSE_AREA_CHECK="0")
 
     import uvicorn
     from synthetic import local_loader, local_same_day, make_scene, roi_geometry

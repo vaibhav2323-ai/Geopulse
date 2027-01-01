@@ -98,3 +98,49 @@ def test_admin_page_and_crashes_are_counted(clean, monkeypatch):
         assert bad == 1                       # before 1.3 a crash was not counted at all
         h = c.get("/api/admin/health").json()
         assert h["failures"]["sources"][0]["count"] == 1 and {"problems", "machines", "load", "waiting", "status"} <= set(h)
+
+
+def test_a_problem_is_told_once_after_two_checks_and_when_it_is_over():
+    full = lambda gb: [{"level": "warn", "source": "application", "text": f"host has only {gb} GB of storage left."}]
+    new, over, keep = vitals.alerts(full(2.9), {})
+    assert new == [] and over == []                                 # it may be gone at the next look
+    new, over, keep = vitals.alerts(full(2.8), keep)
+    assert [p["text"] for p in new] == ["host has only 2.8 GB of storage left."]
+    new, over, keep = vitals.alerts(full(2.1), keep)                # the same problem with another number
+    assert new == over == []
+    new, over, keep = vitals.alerts([], keep)                       # not seen once
+    assert new == over == []
+    new, over, keep = vitals.alerts([], keep)
+    assert new == [] and over == ["host has only 2.8 GB of storage left."] and keep == {"told": {}, "seen": []}
+
+
+def test_administrators_are_told_and_only_one_worker_looks(clean, monkeypatch):
+    from terramind import monitoring
+    from terramind_api import platform
+
+    for i, (name, role) in enumerate((("boss", "admin"), ("anna", "viewer"))):
+        accounts.create_user(name, "Correct horse 9", role)
+    monkeypatch.setattr(vitals, "problems", lambda *a: [{"level": "bad", "source": "application", "text": "No worker is running."}])
+    clock = [1_800_000_000.0]
+    monkeypatch.setattr(platform.time, "time", lambda: clock[0])
+    assert platform.watch() == []
+    clock[0] += 120
+    assert platform.watch() == ["Urgent: No worker is running."] and platform.watch() == []
+    assert monitoring.notifications("boss")["unread"] == 1 and monitoring.notifications("anna")["unread"] == 0
+
+
+def test_outside_services_are_asked_without_telling_who_asks(monkeypatch):
+    import requests
+
+    def get(url, **k):
+        assert set(k) == {"timeout"}
+        if "copernicus" in url:
+            raise requests.ConnectionError
+        if "sentinel-s1" in url:
+            raise requests.Timeout
+        r = requests.Response()
+        r.status_code = 503 if "sentinel-cogs" in url else 200
+        return r
+    monkeypatch.setattr(requests, "get", get)
+    got = {s["name"].split(" (")[0].split()[0] + str(i): (s["ok"], s["text"]) for i, s in enumerate(vitals.services())}
+    assert list(got.values()) == [(True, None), (False, "answered with HTTP 503"), (False, "no answer within 8 seconds"), (False, "not reachable from this server")]

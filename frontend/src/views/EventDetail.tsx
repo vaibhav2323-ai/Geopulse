@@ -24,13 +24,14 @@ export default function EventDetail({ advanced = false }: { advanced?: boolean }
   const id = useSearchParams().get("id");
   const { data: ev, error, reload, setData } = useApi<ChangeEvent>(id ? `/api/events/${id}` : null);
   const meta = useApi<Meta>("/api/meta");
+  const pro = useApi<Profile>(id ? `/api/events/${id}/profile` : null).data;       // asked together with the change, because the title and the first lines come from it
   if (!id) return <Empty title="No event selected" action={<LinkButton href="/events/">Open the event register</LinkButton>} />;
   if (error) return <><PageHeader title={id} /><ErrorPanel error={error} onRetry={reload} /></>;
   if (!ev) return <Loading />;
-  return <Detail ev={ev} meta={meta.data} advanced={advanced} onUpdate={setData} reload={reload} />;
+  return <Detail ev={ev} pro={pro} meta={meta.data} advanced={advanced} onUpdate={setData} reload={reload} />;
 }
 
-function Detail({ ev, meta, advanced, onUpdate, reload }: { ev: ChangeEvent; meta: Meta | null; advanced: boolean; onUpdate: (e: ChangeEvent) => void; reload: () => void }) {
+function Detail({ ev, pro, meta, advanced, onUpdate, reload }: { ev: ChangeEvent; pro: Profile | null; meta: Meta | null; advanced: boolean; onUpdate: (e: ChangeEvent) => void; reload: () => void }) {
   const dates = useMemo(() => Array.from(new Set(ev.detection_records.map((d) => d.after.date))).sort(), [ev]);
   const detFc: GeoJSON.FeatureCollection = useMemo(() => ({
     type: "FeatureCollection",
@@ -40,7 +41,6 @@ function Detail({ ev, meta, advanced, onUpdate, reload }: { ev: ChangeEvent; met
   const evFc: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: ev.geometry ? [{ type: "Feature", properties: {}, geometry: ev.geometry as GeoJSON.Geometry }] : [] };
   const bbox = ev.bbox ? ([ev.bbox[0] - 0.003, ev.bbox[1] - 0.003, ev.bbox[2] + 0.003, ev.bbox[3] + 0.003] as Bbox) : null;
   const ow = ev.onset_window;
-  const pro = useApi<Profile>(`/api/events/${ev.event_id}/profile`).data;
   const site = pro?.site;
   return (
     <div>

@@ -194,7 +194,47 @@ def failures(days: int = 7) -> dict[str, Any]:
     return {"days": days, "sources": [{"key": k, "label": a, "advice": b, "count": counts[k]} for k, (a, b) in SOURCES.items()], "latest": rows[:50]}
 
 
-def problems(ms: list[dict], work: dict[str, list[dict]], waiting: dict[str, Any], ai: dict, scheduler_alive: bool, database_ok: bool) -> list[dict[str, str]]:
+# One small request to each outside service tells whether it can be reached from this server. No key is needed or sent.
+SERVICES = {
+    "Sentinel-2 search (Planetary Computer)": "https://planetarycomputer.microsoft.com/api/stac/v1",
+    "Sentinel-2 images (AWS)": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/?list-type=2&max-keys=1",
+    "Sentinel-1 radar images (AWS)": "https://sentinel-s1-l1c.s3.amazonaws.com/?list-type=2&max-keys=1",
+    "Copernicus Data Space search": "https://stac.dataspace.copernicus.eu/v1",
+}
+
+
+def services() -> list[dict[str, Any]]:
+    from concurrent.futures import ThreadPoolExecutor
+
+    import requests
+
+    def ask(x):
+        t = time.perf_counter()
+        try:
+            r = requests.get(x[1], timeout=8)
+            said = None if r.ok else f"answered with HTTP {r.status_code}"
+        except requests.RequestException as e:
+            said = "no answer within 8 seconds" if isinstance(e, requests.Timeout) else "not reachable from this server"
+        return {"name": x[0], "ok": said is None, "ms": round(1000 * (time.perf_counter() - t)), "text": said}
+    with ThreadPoolExecutor(len(SERVICES)) as pool:
+        return list(pool.map(ask, SERVICES.items()))
+
+
+def alerts(found: list[dict[str, str]], keep: dict[str, Any]) -> tuple[list[dict[str, str]], list[str], dict[str, Any]]:
+    """Which problems to tell the administrators now, which are over, and what to remember. A problem is told once, and only when two checks in a row saw it, so a restart raises no alarm.
+    Numbers in a sentence change all the time, so they don't make a new problem."""
+    import re
+
+    key = lambda p: re.sub(r"\d+(\.\d+)?", "#", p["text"])
+    now = {key(p): p for p in found}
+    told, seen = dict(keep.get("told", {})), set(keep.get("seen", []))
+    new = [p for k, p in now.items() if k not in told and k in seen]
+    over = [told.pop(k) for k in list(told) if k not in now and k not in seen]
+    told |= {key(p): p["text"] for p in new}
+    return new, over, {"told": told, "seen": sorted(now)}
+
+
+def problems(ms: list[dict], work: dict[str, list[dict]], waiting: dict[str, Any], ai: dict, scheduler_alive: bool, database_ok: bool, database: dict | None = None) -> list[dict[str, str]]:
     """What needs attention now, worst first, as sentences."""
     out = []
 
@@ -204,6 +244,8 @@ def problems(ms: list[dict], work: dict[str, list[dict]], waiting: dict[str, Any
     alive = [m for m in ms if m["alive"]]
     if not database_ok:
         add("bad", "application", "The check of the database found damage. Stop the server and restore the last backup.")
+    if database and (database["waiting"] or database["open"] > 0.85 * database["most"]):
+        add("warn", "application", f"PostgreSQL has {database['open']} of {database['most']} connections open, and {database['waiting']} request(s) of this server wait for one. Lower GEOPULSE_DATABASE_POOL or raise max_connections.")
     if not scheduler_alive:
         add("bad", "application", "The scheduler has not reported for three minutes, so monitoring checks do not start. Restart the worker.")
     if not any(m["role"] in ("worker", "both") for m in alive):

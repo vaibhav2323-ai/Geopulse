@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import json
 import math
 import os
 import shutil
@@ -667,23 +668,51 @@ def system_status():
     return {"version": __version__, "uptime_s": round(time.time() - STARTED), "database": {"ok": ok, "engine": "PostgreSQL" if db.postgres() else "SQLite", "schema_version": int(version), "events": events, "check_ms": db_ms},
             "disk": {"free_gb": round(d.free / 1e9, 1), "used_pct": round(100 * d.used / d.total, 1)}, "jobs": event_store.job_counts(),
             "job_times_7d": [{"kind": r["kind"], "finished": r["n"], "failed": r["failed"], "mean_seconds": round(r["s"] or 0, 1)} for r in perf],
-            "workers": [{"name": r["worker"], "heartbeat_at": r["h"], "running": r["n"]} for r in workers], "embedded_worker": RUNNER.embedded, "scheduler": _scheduler(),
+            "workers": [{"name": r["worker"] if auth.ROLE.get() == "admin" else f"worker {i}", "heartbeat_at": r["h"], "running": r["n"]} for i, r in enumerate(workers, 1)], "embedded_worker": RUNNER.embedded, "scheduler": _scheduler(),
             "ai_models": memo.remember("ai status", (), llm.status, seconds=10, depends=False), "cnn_weights": learned_change.installed(), "search_index": rag.stats(), "requests": METRICS.snapshot()}
 
 
-@router.get("/admin/health", tags=["system"])
-def admin_health(hours: int = Query(24, ge=1, le=720)) -> dict[str, Any]:
-    """For the administrator: what needs attention now, every server and worker, the work of the last hours, and failures by where they come from."""
-    s = system_status()
+def health(s: dict, hours: int = 24) -> dict[str, Any]:
     now, waiting = datetime.now(timezone.utc), {"count": 0, "oldest_minutes": 0.0}
     for pid in [None, *projects.busy()]:
         with projects.use(pid), event_store._connect() as c:
             n, old = c.execute("SELECT COUNT(*), MIN(created_at) FROM tm_jobs WHERE status='queued' AND (not_before IS NULL OR not_before <= ?)", (now.isoformat(timespec="seconds"),)).fetchone()
         if n:
             waiting = {"count": waiting["count"] + n, "oldest_minutes": round(max(waiting["oldest_minutes"], (now - datetime.fromisoformat(old)).total_seconds() / 60), 1)}
-    ms, work = vitals.machines(), vitals.load(hours)
-    return {"problems": vitals.problems(ms, work, waiting, s["ai_models"], s["scheduler"]["alive"], s["database"]["ok"]), "machines": ms, "kinds": vitals.KINDS, "load": work,
-            "waiting": waiting, "failures": vitals.failures(), "status": s}
+    ms, work, conn = vitals.machines(), vitals.load(hours), db.connections()
+    return {"problems": vitals.problems(ms, work, waiting, s["ai_models"], s["scheduler"]["alive"], s["database"]["ok"], conn), "machines": ms, "load": work, "waiting": waiting, "connections": conn}
+
+
+@router.get("/admin/health", tags=["system"])
+def admin_health(hours: int = Query(24, ge=1, le=720)) -> dict[str, Any]:
+    """For the administrator: what needs attention now, every server and worker, the work of the last hours, and failures by where they come from."""
+    s = system_status()
+    return health(s, hours) | {"kinds": vitals.KINDS, "failures": vitals.failures(), "status": s}
+
+
+@router.get("/admin/services", tags=["system"])
+def admin_services() -> dict[str, Any]:
+    """Whether the satellite archives answer this server. Asked at most once a minute."""
+    return memo.remember("outside services", (), lambda: {"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "items": vitals.services()}, seconds=60, depends=False)
+
+
+def watch() -> list[str]:
+    """Called by the scheduler: tells the administrators about a new problem, and when it is over. GEOPULSE_ALERT_EMAIL and GEOPULSE_ALERT_WEBHOOK also send it outside."""
+    every = 100        # seconds. Each worker has a scheduler, and only the first of them may look
+    with event_store._connect_main() as c:
+        if not c.execute("INSERT INTO tm_meta(key, value) VALUES ('alerts_at', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value WHERE CAST(tm_meta.value AS REAL) < ?", (f"{time.time():.0f}", time.time() - every)).rowcount:
+            return []
+        r = c.execute("SELECT value FROM tm_meta WHERE key='alerts'").fetchone()
+        admins = [x[0] for x in c.execute("SELECT username FROM gp_users WHERE role='admin' AND disabled=0")] or ["local"]
+    new, over, keep = vitals.alerts(health(system_status(), 1)["problems"], json.loads(r[0]) if r else {})
+    with event_store._connect_main() as c:
+        c.execute("INSERT INTO tm_meta(key, value) VALUES ('alerts', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (json.dumps(keep),))
+    said = [("Urgent: " if p["level"] == "bad" else "") + p["text"] for p in new] + ["Over: " + t for t in over]
+    outside = {k: v for k in ("email", "webhook") if (v := os.environ.get(f"GEOPULSE_ALERT_{k.upper()}"))}
+    for text in said:
+        for i, who in enumerate(admins):
+            monitoring.notify({"monitor_id": None, "created_by": who, "notify": outside if i == 0 else {}}, "system", "Server is well again" if text.startswith("Over: ") else "Server needs attention", text, "/system/")
+    return said
 
 
 class Metrics:

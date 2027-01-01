@@ -18,9 +18,10 @@ type Sys = {
 type Machine = { name: string; role: "server" | "worker" | "both"; host: string; version: string; alive: boolean; heartbeat_at: string; cores: number; cpu_pct: number | null; own_cpu_pct: number; total_mb: number | null; free_mb: number | null; own_mb: number | null; disk_free_gb: number; disk_used_pct: number; running: number };
 type Hour = { hour: string; n: number; errors: number; mean_ms: number; worst_p95_ms: number };
 type Health = {
-  problems: { level: "bad" | "warn"; source: string; text: string }[]; machines: Machine[]; kinds: Record<string, string>; load: Record<string, Hour[]>; waiting: { count: number; oldest_minutes: number };
+  problems: { level: "bad" | "warn"; source: string; text: string }[]; machines: Machine[]; kinds: Record<string, string>; load: Record<string, Hour[]>; waiting: { count: number; oldest_minutes: number }; connections: { open: number; most: number; pool_open: number; pool_most: number; waiting: number } | null;
   failures: { days: number; sources: { key: string; label: string; advice: string; count: number }[]; latest: { at: string; source: string; what: string; reference: string; message: string; private: boolean }[] };
 };
+type Services = { at: string; items: { name: string; ok: boolean; ms: number; text: string | null }[] };
 type StorageCheck = { keep_days: number; items: { what: string; path: string; bytes: number; movable: boolean }[] };
 
 const ROLE = { server: "Server", worker: "Worker", both: "Server and worker" };
@@ -28,6 +29,7 @@ const took = (ms: number) => (ms < 950 ? `${fmt(ms, 0)} ms` : `${fmt(ms / 1000, 
 
 /** For administrators: what needs attention, each process, the work of the last day, and where failures come from. */
 function ForAdmin({ h }: { h: Health }) {
+  const conn = h.connections;
   const [source, setSource] = useState("");
   const rows = Object.entries(h.kinds).map(([k, label]) => { const all = h.load[k] || [], n = all.reduce((t, x) => t + x.n, 0), last = all[all.length - 1]; return { k, label, n, errors: all.reduce((t, x) => t + x.errors, 0), mean: n ? all.reduce((t, x) => t + x.n * x.mean_ms, 0) / n : 0, last }; }).filter((r) => r.n > 0);
   const shown = h.failures.latest.filter((f) => !source || f.source === source);
@@ -43,14 +45,29 @@ function ForAdmin({ h }: { h: Health }) {
             <td className="num text-right">{m.cpu_pct === null ? "—" : `${fmt(m.cpu_pct, 0)} % of ${m.cores}`}</td><td className="num text-right">{m.free_mb === null ? "—" : `${fmt(m.free_mb / 1024, 1)} of ${fmt((m.total_mb || 0) / 1024, 1)} GB`}</td><td className="num text-right">{m.own_mb === null ? "—" : `${fmtInt(m.own_mb)} MB`}</td><td className="num text-right">{fmt(m.disk_free_gb, 0)} GB</td><td className="num text-right">{m.running}</td></tr>)}
         </tbody></table></div>
       </Section>
+      {conn && <Section title="Database connections"><Facts cols={1} rows={[
+        { label: "Open on the PostgreSQL server", value: `${conn.open} of ${conn.most}` }, { label: "This server", value: `${conn.pool_open} of ${conn.pool_most}`, hint: conn.waiting ? `${conn.waiting} request(s) wait for one` : "no request waits for one" }]} /></Section>}
       <Section title="Work in the last 24 hours" description="Counted by every process and kept for 30 days.">{rows.length === 0 ? <p className="caption">Nothing was counted yet. The first numbers come after a minute.</p> : <div className="overflow-x-auto"><table className="data"><thead><tr><th>Kind</th><th className="!text-right">Number</th><th className="!text-right">Failed</th><th className="!text-right">Mean time</th><th className="!text-right">Latest hour: number, failed, mean time</th></tr></thead><tbody>
         {rows.map((r) => <tr key={r.k}><td>{r.label}</td><td className="num text-right">{fmtInt(r.n)}</td><td className="num text-right">{fmtInt(r.errors)}</td><td className="num text-right">{took(r.mean)}</td><td className="num text-right">{fmtInt(r.last.n)}, {fmtInt(r.last.errors)}, {took(r.last.mean_ms)}</td></tr>)}</tbody></table></div>}</Section>
       <Section title={`Failures in the last ${h.failures.days} days, by where they come from`}>
         <ul className="mb-3 divide-y divide-line">{h.failures.sources.map((x) => <li key={x.key}><button className="flex w-full items-baseline justify-between gap-4 py-2 text-left text-[13.5px] disabled:cursor-default" disabled={!x.count} aria-pressed={source === x.key} onClick={() => setSource(source === x.key ? "" : x.key)}><span><span className={`font-medium ${source === x.key ? "text-accent-strong" : ""}`}>{x.label}</span><span className="caption block">{x.advice}</span></span><span className="num font-semibold">{x.count}</span></button></li>)}</ul>
         {shown.length > 0 && <div className="overflow-x-auto"><table className="data"><thead><tr><th>Time</th><th>What</th><th>Reason</th><th>Reference</th></tr></thead><tbody>{shown.slice(0, 20).map((f) => <tr key={f.reference + f.at}><td className="whitespace-nowrap">{fmtDateTime(f.at)}</td><td>{humanize(f.what)}{f.private && <span className="caption block">in a private project</span>}</td><td className="max-w-md">{f.message}</td><td className="font-mono text-[12px]">{f.reference}</td></tr>)}</tbody></table></div>}
       </Section>
+      <Outside />
       <Leftovers />
     </>
+  );
+}
+
+/** One small request to each satellite archive, sent from the server. */
+function Outside() {
+  const { data, error, loading, reload } = useApi<Services>("/api/admin/services");
+  return (
+    <Section title="Satellite archives" description="Whether this server reaches the sources of its images now." actions={<Button size="sm" disabled={loading} onClick={() => reload()}>{loading ? "Asking…" : "Ask again"}</Button>}>
+      <ErrorPanel error={error} compact />{!data && !error && <Loading label="Asking each archive…" />}
+      {data && <ul className="divide-y divide-line">{data.items.map((x) => <li key={x.name} className="flex flex-wrap items-baseline justify-between gap-x-4 py-1.5 text-[13.5px]"><span>{x.name}</span><span className="flex items-baseline gap-2"><Status value={x.ok ? "ready" : "failed"} label={x.ok ? "Answers" : "No answer"} /><span className="caption">{x.ok ? took(x.ms) : x.text}</span></span></li>)}</ul>}
+      {data && <p className="caption mt-2">Asked {fmtDateTime(data.at)}. New problems of the server also appear under the bell for every administrator.</p>}
+    </Section>
   );
 }
 
