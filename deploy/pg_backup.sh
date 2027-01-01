@@ -1,12 +1,13 @@
 #!/bin/bash
 # Writes one checked backup of the whole PostgreSQL database every EVERY_HOURS and keeps the last KEEP. EVERY_HOURS=0 writes one and ends.
+# Which servers run now (gp_workers, gp_limits) is left out: after a restore these rows would look like servers that stopped.
 # Restore: pg_restore --clean --if-exists --no-owner -d geopulse FILE
 set -u -o pipefail
 DIR=${BACKUP_DIR:-/data/backups}
 mkdir -p "$DIR"
 while true; do
   f="$DIR/geopulse_$(date -u +%Y%m%dT%H%M%SZ).dump"
-  if pg_dump --format=custom --file="$f.part" && [ "$(pg_restore --list "$f.part" | grep -c "TABLE DATA geopulse tm_events")" -gt 0 ]; then      # not grep -q: it closes the pipe early, which pipefail takes for a failure
+  if pg_dump --format=custom --exclude-table-data='*.gp_workers' --exclude-table-data='*.gp_limits' --file="$f.part" && [ "$(pg_restore --list "$f.part" | grep -c "TABLE DATA geopulse tm_events")" -gt 0 ]; then      # not grep -q: it closes the pipe early, which pipefail takes for a failure
     mv "$f.part" "$f"
     echo "Backup written: $f ($(du -h "$f" | cut -f1))"
     ls -1t "$DIR"/geopulse_*.dump | tail -n +$((${KEEP:-7} + 1)) | xargs -r rm --
