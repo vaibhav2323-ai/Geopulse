@@ -127,4 +127,4 @@ Passing tests do not prove that an application is ready for public use. A trial 
 
 Skipped: five tests that need real outside services, two that belong to the other database or to a separate setting, and one that needs the study data. The regression run also found a fault of this version: the map assistant answered "no changes are stored" for an area nobody had analysed, instead of starting an analysis. It was corrected before this table.
 
-GitHub runs the same checks; they have not run for this version yet, because it has not been uploaded.
+GitHub ran the same checks on the branch `release-1.3` (commit `c761322`): Python with PostgreSQL, web with browser tests, and Docker all passed.
