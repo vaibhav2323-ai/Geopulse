@@ -90,7 +90,7 @@ class SearchRequest(GeometryIn):
 class AssociationIn(BaseModel):
     min_iou: float = Field(default=0.10, ge=0, le=1)
     min_overlap_of_smaller: float = Field(default=0.50, ge=0, le=1)
-    max_gap_days: int = Field(default=400, ge=1, le=3650)
+    max_gap_days: int | None = Field(default=None, ge=1, le=3650)     # empty uses the limit of each kind of change (event_engine.GAP_LIMITS)
     ambiguity_margin: float = Field(default=0.10, ge=0, le=1)
     adjacency_m: float = Field(default=25.0, ge=0, le=1000)
     simplify_m: float = Field(default=0.0, ge=0, le=100)
@@ -100,7 +100,7 @@ class AssociationIn(BaseModel):
     min_geometry_score: float = Field(default=AssociationConfig.min_geometry_score, ge=0, le=1)
     min_link_confidence: float = Field(default=AssociationConfig.min_link_confidence, ge=0, le=1)
     search_m: float = Field(default=AssociationConfig.search_m, ge=0, le=1000)
-    auto_merge: bool = AssociationConfig.auto_merge
+    auto_merge: bool | None = None     # empty: on for construction sites, where it was measured to help
     merge_confidence: float = Field(default=AssociationConfig.merge_confidence, ge=0, le=1)
     max_extent_m: float = Field(default=AssociationConfig.max_extent_m, ge=50, le=20000)
     auto_demerge: bool = True

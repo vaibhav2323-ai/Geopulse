@@ -31,7 +31,7 @@ def test_building_limit_keeps_neighbours_apart_and_site_limit_joins_them():
 
 def test_limits_differ_by_category_and_can_be_overridden():
     cfg = AssociationConfig(place="site", distance_m={"water_increase_signal": 7})
-    assert distance_limit(cfg, "new_construction_signal", "new_construction_signal") == 80
+    assert distance_limit(cfg, "new_construction_signal", "new_construction_signal") == 45
     assert distance_limit(cfg, "water_increase_signal", "water_increase_signal") == 7
     assert distance_limit(cfg, "new_construction_signal", "vegetation_loss_signal") == 20       # two signals: the stricter limit
     with pytest.raises(EventError):
@@ -63,7 +63,7 @@ def test_overlap_wins_over_touching_and_the_larger_share_wins():
 
 
 def test_link_never_stretches_an_event_beyond_the_limit():
-    d = associate(det(1060, 0, day="2022-02-01"), [new_event(det(0, 0, w=1000), None, "t", {"run_id": "R"})], AssociationConfig(place="site", max_extent_m=900))
+    d = associate(det(1060, 0, day="2022-02-01"), [new_event(det(0, 0, w=1000), None, "t", {"run_id": "R"})], AssociationConfig(place="site", distance_m={"new_construction_signal": 80}, max_extent_m=900))
     assert d["action"] == "CREATE" and "larger than 900 m" in d["reason"]
 
 
@@ -113,3 +113,53 @@ def test_shape_similarity():
 def test_unknown_method_is_an_error():
     with pytest.raises(EventError):
         associate(det(0, 0), [], AssociationConfig(method="magic"))
+
+
+# ---------------------------------------------------------------- four situations the engine has to tell apart (version 1.3)
+
+def live(result):
+    return [e for e in result["events"].values() if e["lifecycle_state"] != "resolved"]
+
+
+def test_one_growing_construction_site_stays_one_event():
+    """Two halls begin 60 m apart, the site rests for two years, then the ground between them is built on."""
+    r = run([det(0, 0, day="2019-02-01", before="2018-09-01"), det(100, 0, day="2019-02-01", before="2018-09-01"), det(45, 0, w=50, day="2021-06-01", before="2021-01-01")], place="site")
+    assert len(live(r)) == 1 and r["merges"][0]["into"] == live(r)[0]["event_id"]
+    e = live(r)[0]
+    assert e["growth"]["pattern"] == "growing" and [s["date"] for s in e["growth"]["steps"]] == ["2019-02-01", "2021-06-01"]
+    assert e["growth"]["steps"][1]["new_ha"] > 0 and e["growth"]["steps"][1]["total_ha"] == pytest.approx(e["affected_area_ha"], rel=0.01)
+
+
+def test_two_neighbouring_sites_with_their_own_history_stay_two_events():
+    dets = [det(x, 0, day=f"{y}-02-01", before=f"{y - 1}-09-01") for y in (2019, 2020, 2021) for x in (0, 100)]     # 60 m of untouched ground between them
+    assert sorted(len(e["detection_records"]) for e in live(run(dets, place="site"))) == [3, 3]
+
+
+def test_expansion_of_one_building_is_an_update_not_a_new_event():
+    r = run([det(0, 0, day="2021-02-01"), det(38, 0, w=20, day="2022-02-01", before="2021-02-01")], place="building")
+    assert len(live(r)) == 1 and live(r)[0]["growth"]["pattern"] == "growing"
+
+
+def test_new_building_near_an_existing_event_is_separate_for_buildings_and_part_of_the_site_for_sites():
+    dets = [det(0, 0, day="2021-02-01"), det(65, 0, day="2022-02-01", before="2021-02-01")]       # 25 m apart
+    assert len(live(run(dets, place="building"))) == 2 and len(live(run(dets, place="site"))) == 1
+
+
+def test_judged_events_are_never_joined_by_the_program():
+    for status in ("confirmed", "rejected"):
+        a, b = (new_event(det(x, 0, day="2021-02-01"), None, "t", {"run_id": "R"}) for x in (0, 100))
+        b["review_status"] = status
+        r = process_detections([det(45, 0, w=50, day="2022-02-01", before="2021-02-01")], [a, b], roi_id=None, roi_name="t", provenance={"run_id": "R2"}, cfg=AssociationConfig(place="site"))
+        assert len(live(r)) == 2 and not r["merges"]
+
+
+def test_stored_event_keeps_its_number_when_places_grow_together():
+    """The patch lies nearer to the event made in the same run, but the older, stored one survives and is reported as updated."""
+    old = new_event(det(0, 0, day="2020-02-01"), None, "t", {"run_id": "R"})
+    r = process_detections([det(120, 0, day="2021-02-01", before="2020-02-01"), det(70, 0, w=45, day="2022-02-01", before="2021-02-01")], [old], roi_id=None, roi_name="t", provenance={"run_id": "R2"}, cfg=AssociationConfig(place="site"))
+    assert [e["event_id"] for e in live(r)] == [old["event_id"]] and r["created"] == [] and r["updated"] == [old["event_id"]]
+
+
+def test_plants_that_change_again_after_years_are_a_new_event_even_on_a_site():
+    dets = [det(0, 0, day=d, before=b, cat="vegetation_loss_signal", index="ndvi") for d, b in (("2019-02-01", "2018-02-01"), ("2021-06-01", "2021-01-01"))]
+    assert len(live(run(dets, place="site"))) == 2

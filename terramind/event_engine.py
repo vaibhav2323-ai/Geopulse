@@ -70,7 +70,7 @@ LINK_MODEL = _load_link_model()
 class AssociationConfig:
     min_iou: float = 0.10
     min_overlap_of_smaller: float = 0.50
-    max_gap_days: int = 400
+    max_gap_days: int | None = None      # None: the limit of the change family (GAP_LIMITS); a number overrides it for every family
     ambiguity_margin: float = 0.10
     adjacency_m: float = 25.0      # detections touching an event within this distance count as expansion
     simplify_m: float = 0.0
@@ -79,7 +79,7 @@ class AssociationConfig:
     method: str = "distance"
     min_link_confidence: float = LINK_MODEL["threshold"]
     search_m: float = LINK_MODEL["search_m"]
-    auto_merge: bool = LINK_MODEL.get("auto_merge", True)
+    auto_merge: bool | None = None       # None: only where it was measured to help, see `joins_events`
     merge_confidence: float = LINK_MODEL["merge_threshold"]
     max_extent_m: float = LINK_MODEL["max_extent_m"]   # a link that is not an overlap may not stretch an event beyond this
     auto_demerge: bool = True
@@ -90,8 +90,8 @@ class AssociationConfig:
 
 
 # Distance limits in metres per family of change and meaning of "one place". Only the construction limits were measured, on
-# labelled development areas (experiments/event_engine/RESULTS.md): 5 m keeps single buildings apart, 80 m joins the patches of one
-# construction site. There is no labelled history for the other families, so they keep a cautious limit of one or two pixels.
+# labelled development areas (experiments/event_engine/RESULTS_1_3.md): 5 m keeps single buildings apart, 45 m together with the joining of
+# events holds one construction site together. There is no labelled history for the other families, so they keep a cautious limit.
 CATEGORY_FAMILY = {
     "new_construction_signal": "construction", "builtup_or_bare_increase_signal": "construction", "builtup_or_bare_decrease_signal": "construction",
     "vegetation_loss_signal": "vegetation", "vegetation_gain_signal": "vegetation",
@@ -100,9 +100,35 @@ CATEGORY_FAMILY = {
 }
 DISTANCE_LIMITS = {
     "building": {"construction": 5.0, "vegetation": 10.0, "water": 10.0, "radar": 20.0},
-    "site": {"construction": 80.0, "vegetation": 20.0, "water": 20.0, "radar": 40.0},
+    "site": {"construction": 45.0, "vegetation": 20.0, "water": 20.0, "radar": 40.0},
 }
 MEASURED_FAMILIES = {"construction"}
+# Days an event may be quiet and still go on. Work on a site often stops for more than a year: with 400 days for everything, as in version
+# 1.2, a site that rested became a second event. 1,200 days is the longest pause the labelled data covers. For single buildings the longer
+# time split fewer but mixed slightly more, so they stay at 400. Plants and water return every year; their limit is not measured.
+GAP_LIMITS = {"building": {"construction": 400, "vegetation": 400, "water": 400, "radar": 400},
+              "site": {"construction": 1200, "vegetation": 400, "water": 400, "radar": 400}}
+
+
+def gap_limit(cfg: AssociationConfig, category_a: str, category_b: str | None = None) -> int:
+    """Longest quiet time in days. Two different signals use the stricter limit."""
+    if cfg.max_gap_days is not None:
+        return cfg.max_gap_days
+    if cfg.method in ("rules", "confidence"):       # these two reproduce older versions
+        return 400
+    return min(GAP_LIMITS[cfg.place][CATEGORY_FAMILY.get(c, "vegetation")] for c in (category_a, category_b or category_a))
+
+
+def joins_events(cfg: AssociationConfig, category: str) -> bool:
+    """Whether a patch that lies close to two events makes them one. A construction site starts as separate patches that grow together;
+    for single buildings the same step would melt neighbours into one event."""
+    if cfg.method == "rules":
+        return False
+    if cfg.auto_merge is not None:
+        return cfg.auto_merge
+    if cfg.method == "confidence":
+        return bool(LINK_MODEL.get("auto_merge", True))
+    return cfg.place == "site" and CATEGORY_FAMILY.get(category) in MEASURED_FAMILIES
 
 
 def distance_limit(cfg: AssociationConfig, category_a: str, category_b: str) -> float:
@@ -157,6 +183,21 @@ def _refresh_temporal(event: dict) -> None:
             o = d[role]
             seen.setdefault(o["item_id"], {**o})
     event["observations"] = sorted(seen.values(), key=lambda o: o["date"])
+
+
+def _refresh_growth(event: dict) -> None:
+    """How the event took up ground: ground seen for the first time per date, and a word for the pattern."""
+    by: dict[str, list] = {}
+    for d in event["detection_records"]:
+        by.setdefault(d["after"]["date"][:10], []).append(d["geometry"])
+    steps, seen = [], None
+    for day in sorted(by):
+        now = union_geometries(by[day] + ([seen] if seen else []))
+        total = area_ha(now)
+        steps.append({"date": day, "total_ha": round(total, 4), "new_ha": round(max(0.0, total - (steps[-1]["total_ha"] if steps else 0.0)), 4)})
+        seen = now
+    first, last = steps[0]["total_ha"], steps[-1]["total_ha"]
+    event["growth"] = {"steps": steps, "pattern": "single_date" if len(steps) == 1 else "growing" if last >= 1.25 * max(first, 1e-9) else "same_ground"}
 
 
 def _refresh_confidence(event: dict) -> None:
@@ -236,16 +277,17 @@ def score_candidates(detection: dict, events: list[dict], cfg: AssociationConfig
         distance = 0.0 if iou > 0 else geometry_distance_m(ev["geometry"], detection["geometry"])
         adjacent = (not overlap_ok) and distance <= cfg.adjacency_m
         spatial_ok = overlap_ok or adjacent
-        temporal_ok = gap <= cfg.max_gap_days
+        most = gap_limit(cfg, ev["change_category"], detection["change_category"])
+        temporal_ok = gap <= most
         spatial_term = max(iou, 0.8 * overlap) if overlap_ok else (0.3 if adjacent else 0.0)
-        score = (0.6 * spatial_term + 0.4 * max(0.0, 1 - gap / max(cfg.max_gap_days, 1))) if (spatial_ok and temporal_ok) else 0.0
+        score = (0.6 * spatial_term + 0.4 * max(0.0, 1 - gap / max(most, 1))) if (spatial_ok and temporal_ok) else 0.0
         rows.append({
             "event_id": ev["event_id"],
             "category_compatible": compatible,
             "iou": round(iou, 4),
             "overlap_of_smaller": round(overlap, 4),
             "centroid_distance_m": round(centroid_distance_m(ev["geometry"], detection["geometry"]), 1) if iou > 0 or overlap > 0 else None,
-            "gap_days": gap,
+            "gap_days": gap, "gap_limit_days": most,
             "edge_distance_m": round(distance, 1),
             "spatial_relation": "overlap" if overlap_ok else ("adjacent_expansion" if adjacent else "separate"),
             "spatial_ok": spatial_ok,
@@ -294,11 +336,12 @@ def _score_confidence(detection: dict, events: list[dict], cfg: AssociationConfi
         p = link_probability(link_features(ev, detection, iou, overlap, distance, gap))
         spatial_ok = iou > 0 or distance <= cfg.search_m
         stretched = iou == 0 and _extent_m([ev["geometry"], detection["geometry"]]) > cfg.max_extent_m
-        temporal_ok = gap <= cfg.max_gap_days
+        most = gap_limit(cfg, ev["change_category"], detection["change_category"])
+        temporal_ok = gap <= most
         ok = compatible and spatial_ok and temporal_ok and not stretched and p >= cfg.min_link_confidence
         rows.append({"event_id": ev["event_id"], "category_compatible": compatible, "iou": round(iou, 4), "overlap_of_smaller": round(overlap, 4),
                      "centroid_distance_m": round(centroid_distance_m(ev["geometry"], detection["geometry"]), 1) if iou > 0 else None,
-                     "gap_days": gap, "edge_distance_m": round(distance, 1),
+                     "gap_days": gap, "gap_limit_days": most, "edge_distance_m": round(distance, 1),
                      "spatial_relation": "overlap" if iou > 0 else ("adjacent_expansion" if spatial_ok else "separate"),
                      "spatial_ok": spatial_ok, "temporal_ok": temporal_ok, "extent_ok": not stretched,
                      "link_confidence": round(p, 4), "score": round(p, 4) if ok else 0.0})
@@ -328,7 +371,8 @@ def _score_place(detection: dict, events: list[dict], cfg: AssociationConfig) ->
             continue
         iou, overlap, distance = pair_metrics(ev["geometry"], geo)
         gap = _gap_days(ev["last_observed_at"], day)
-        temporal_ok = gap <= cfg.max_gap_days
+        most = gap_limit(cfg, ev["change_category"], cat)
+        temporal_ok = gap <= most
         spatial_ok = distance <= limit
         stretched = iou == 0 and spatial_ok and _extent_m([ev["geometry"], geo]) > cfg.max_extent_m
         ea = max(ev.get("affected_area_ha") or 0.0, 1e-3)
@@ -343,7 +387,7 @@ def _score_place(detection: dict, events: list[dict], cfg: AssociationConfig) ->
             score = 0.5 + 0.4 * max(iou, 0.8 * overlap) + 0.1 * area_sim if iou > 0 else 0.05 + 0.4 * closeness
         rows.append({"event_id": ev["event_id"], "category_compatible": compatible, "iou": round(iou, 4), "overlap_of_smaller": round(overlap, 4),
                      "centroid_distance_m": round(centroid_distance_m(ev["geometry"], geo), 1) if iou > 0 and compatible else None,
-                     "gap_days": gap, "edge_distance_m": round(distance, 1), "distance_limit_m": limit,
+                     "gap_days": gap, "gap_limit_days": most, "edge_distance_m": round(distance, 1), "distance_limit_m": limit,
                      "area_similarity": round(area_sim, 3), "shape_similarity": None if shape is None else round(shape, 3),
                      "spatial_relation": "overlap" if iou > 0 else ("adjacent_expansion" if spatial_ok else "separate"),
                      "spatial_ok": spatial_ok, "temporal_ok": temporal_ok, "extent_ok": not stretched,
@@ -366,7 +410,7 @@ def _why_linked(best: dict, cfg: AssociationConfig) -> str:
         where = f"its outline is {best['edge_distance_m']:g} m away"
     if best.get("distance_limit_m") is not None:
         where += f" (limit {best['distance_limit_m']:g} m)"
-    when = f"temporal continuity is established ({_gap_words(best['gap_days'])} since the event was last observed, limit {cfg.max_gap_days})"
+    when = f"temporal continuity is established ({_gap_words(best['gap_days'])} since the event was last observed, limit {best['gap_limit_days']})"
     extra = f", the shapes agree by {round(100 * best['shape_similarity'])}%" if best.get("shape_similarity") is not None else ""
     learned = f", the learned link confidence is {best['link_confidence']:.2f}" if best.get("link_confidence") is not None else ""
     return f"Detection linked to {best['event_id']} because {where}{extra}{learned}, and {when}."
@@ -383,12 +427,12 @@ def _why_new(rows: list[dict], cfg: AssociationConfig) -> str:
         if r.get("extent_ok") is False:
             return f"New event: joining {r['event_id']} would make one event larger than {cfg.max_extent_m:g} m across."
         if not r["temporal_ok"]:
-            return f"New event: {r['event_id']} is at this place but was last observed {r['gap_days']} days earlier (limit {cfg.max_gap_days})."
+            return f"New event: {r['event_id']} is at this place but was last observed {r['gap_days']} days earlier (limit {r['gap_limit_days']})."
         return f"New event: {r['event_id']} is close by, but the outlines do not agree well enough to be the same change."
     return f"New event: {near[0]['event_id']} is at this place but shows a different kind of change."
 
 
-DECISION_EVIDENCE = ("iou", "overlap_of_smaller", "edge_distance_m", "distance_limit_m", "gap_days", "area_similarity", "shape_similarity",
+DECISION_EVIDENCE = ("iou", "overlap_of_smaller", "edge_distance_m", "distance_limit_m", "gap_days", "gap_limit_days", "area_similarity", "shape_similarity",
                      "link_confidence", "spatial_relation", "score")
 
 
@@ -403,7 +447,7 @@ def associate(detection: dict, events: list[dict], cfg: AssociationConfig | None
     by_id = {e["event_id"]: e for e in events}
     # Only a reversed direction of the same index is an opposite signal; other detectors simply measure something else.
     opposite = [r for r in rows if not r["category_compatible"] and by_id[r["event_id"]].get("index") == detection["index"] and r["spatial_ok"] and r["temporal_ok"]]
-    decision: dict[str, Any] = {"detection_id": detection["detection_id"], "candidates": rows[:5],
+    decision: dict[str, Any] = {"detection_id": detection["detection_id"], "candidates": rows[:12],
                                 "opposite_signal_overlaps": [r["event_id"] for r in opposite]}
     if not matches:
         decision.update(action="CREATE", event_id=None, ambiguous=False, method=cfg.method, reason=_why_new(rows, cfg))
@@ -496,6 +540,25 @@ def _reach_m(cfg: AssociationConfig) -> float:
     return cfg.search_m if cfg.method == "confidence" else cfg.adjacency_m * 2
 
 
+def _may_join(main: dict, other: dict | None, row: dict, cfg: AssociationConfig) -> bool:
+    """Events an analyst has judged are never joined by the program, and neither are different kinds of change."""
+    if other is None or other["event_id"] == main["event_id"] or other["lifecycle_state"] == "resolved" or row["score"] <= 0:
+        return False
+    if other["change_category"] != main["change_category"] or {main["review_status"], other["review_status"]} & {"confirmed", "rejected"}:
+        return False
+    if cfg.method == "confidence" and (row["iou"] <= 0 or row["link_confidence"] < cfg.merge_confidence):
+        return False
+    if cfg.place == "building" and row["iou"] <= 0:
+        return False
+    return _extent_m([main["geometry"], other["geometry"]]) <= cfg.max_extent_m
+
+
+def _survivor(a: dict, b: dict, created: list[str]) -> tuple[dict, dict]:
+    """The event that keeps its number: one that was stored before this run, then the one seen first, then the one with more records."""
+    key = lambda e: (e["event_id"] in created, e["first_observed_at"] or "9999", -len(e["detection_records"]))  # noqa: E731
+    return (b, a) if key(b) < key(a) else (a, b)
+
+
 def process_detections(
     detections: list[dict],
     existing_events: list[dict],
@@ -529,21 +592,24 @@ def process_detections(
             attach_detection(events[decision["event_id"]], det, decision, cfg)
             if decision["event_id"] not in created:
                 updated.add(decision["event_id"])
-            if cfg.method != "rules" and cfg.auto_merge:
-                # The new patch joins two events that were separate so far (typical for a site that fills up).
-                for r in decision["candidates"][1:]:
-                    other = events.get(r["event_id"])
-                    main = events[decision["event_id"]]
-                    if (other is None or other["event_id"] == main["event_id"] or r["score"] <= 0 or r.get("link_confidence", 1.0) < cfg.merge_confidence or r["iou"] <= 0
-                            or other["change_category"] != main["change_category"] or other["review_status"] in ("confirmed", "rejected")):
-                        continue  # events an analyst has judged are never merged automatically
-                    merge_events(main, other, actor="system", note=f"detection {det['detection_id']} overlaps both")
+            if joins_events(cfg, det["change_category"]):
+                # The new patch joins events that were separate so far (typical for a site that fills up).
+                for r in decision["candidates"]:
+                    other, main = events.get(r["event_id"]), events[decision["event_id"]]
+                    if not _may_join(main, other, r, cfg):
+                        continue
+                    main, other = _survivor(main, other, created)
+                    merge_events(main, other, actor="system", note=f"detection {det['detection_id']} lies at both places" if r["iou"] > 0 else
+                                 f"detection {det['detection_id']} is {r['edge_distance_m']:g} m away (limit {r.get('distance_limit_m', cfg.search_m):g} m), so the two places grew together")
+                    decision["event_id"] = main["event_id"]
                     merges.append({"into": main["event_id"], "merged": other["event_id"], "detection_id": det["detection_id"]})
                     if other["event_id"] in created:
                         created.remove(other["event_id"])
                         absorbed.append(other["event_id"])
                     else:
                         updated.add(other["event_id"])
+                    if main["event_id"] not in created:
+                        updated.add(main["event_id"])
         nearby.add(events[decision["event_id"]])
         for other_id in decision.get("opposite_signal_overlaps", []):
             other = events.get(other_id)
@@ -563,6 +629,8 @@ def process_detections(
                 events[child["event_id"]] = child
                 created.append(child["event_id"])
                 demerges.append({"from": eid, "new": child["event_id"]})
+    for eid in {*created, *updated}:
+        _refresh_growth(events[eid])
     for eid in absorbed:  # created and merged within this run: keep only the merged event
         events.pop(eid, None)
     # v0.7.0: "updated" only lists events that existed before this run (including ones that merely received an
@@ -610,6 +678,7 @@ def merge_events(primary: dict, secondary: dict, actor: str = "analyst", note: s
     _refresh_geometry(primary)
     _refresh_temporal(primary)
     _refresh_confidence(primary)
+    _refresh_growth(primary)
     primary["updated_at"] = _now()
     primary["history"].append(_history("MERGE", actor, merged_event_id=secondary["event_id"], note=note))
     secondary["lifecycle_state"] = "resolved"
@@ -632,6 +701,8 @@ def split_event(event: dict, detection_ids: list[str], actor: str = "analyst", n
     child = new_event(move[0], event["roi_id"], event["roi_name"], {**event["provenance"], "split_from": event["event_id"]})
     for det in move[1:]:
         attach_detection(child, det)
+    _refresh_growth(event)
+    _refresh_growth(child)
     child["related"].append({"event_id": event["event_id"], "relation": "split_from"})
     event["related"].append({"event_id": child["event_id"], "relation": "split_into"})
     event["updated_at"] = _now()
