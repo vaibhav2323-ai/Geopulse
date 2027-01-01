@@ -260,6 +260,10 @@ def bootstrap(data_dir: Path) -> str | None:
         return None
     user, pw = os.environ.get("GEOPULSE_ADMIN_USER"), os.environ.get("GEOPULSE_ADMIN_PASSWORD")
     if user and pw:
-        create_user(user, pw, "admin", only_if_first=True)
+        try:
+            create_user(user, pw, "admin", only_if_first=True)
+        except AccountError:
+            if not count_users():       # a real problem, such as a weak password. Otherwise another server, started at the same moment, was first.
+                raise
         return None
     return setup_code(data_dir)

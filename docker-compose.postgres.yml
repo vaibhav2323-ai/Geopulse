@@ -1,0 +1,35 @@
+# GeoPulse on PostgreSQL with PostGIS, with as many web servers and workers as you need. One machine with one server does not need this: SQLite is
+# as fast there and simpler.
+#   1. Set POSTGRES_PASSWORD in .env
+#   2. Coming from SQLite: see "Move to PostgreSQL" in docs/setup/DEPLOYMENT_GUIDE.md
+#   3. docker compose -f docker-compose.yml -f docker-compose.postgres.yml --profile public up -d --scale api=2 --scale worker=2
+# Servers on several machines need the same database address and the same /data folder (for example over NFS), because pictures and reports are files.
+x-url: &url
+  GEOPULSE_DATABASE_URL: "postgresql://geopulse:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/geopulse"
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment: { POSTGRES_USER: geopulse, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}", POSTGRES_DB: geopulse }
+    command: ["postgres", "-c", "max_connections=200", "-c", "shared_buffers=512MB", "-c", "effective_cache_size=2GB", "-c", "random_page_cost=1.1"]
+    shm_size: 256m
+    volumes: [postgres:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "geopulse", "-d", "geopulse"], interval: 5s, timeout: 3s, retries: 20 }
+    logging: { driver: json-file, options: { max-size: 20m, max-file: "5" } }
+  api:
+    environment: { <<: *url, GEOPULSE_EMBEDDED_WORKER: "0" }
+    ports: !override ["127.0.0.1:8000-8009:8000"]
+    depends_on: { db: { condition: service_healthy } }
+  worker:
+    environment: { <<: *url, GEOPULSE_EMBEDDED_WORKER: "0" }
+    depends_on: { db: { condition: service_healthy } }
+  backup:
+    image: postgis/postgis:16-3.4
+    entrypoint: ["bash", "/pg_backup.sh"]
+    command: !override []
+    environment: { PGHOST: db, PGUSER: geopulse, PGDATABASE: geopulse, PGPASSWORD: "${POSTGRES_PASSWORD}", KEEP: "7", EVERY_HOURS: "24" }
+    volumes: !override ["data:/data", "./deploy/pg_backup.sh:/pg_backup.sh:ro"]
+    depends_on: !override { db: { condition: service_healthy }, api: { condition: service_healthy } }
+
+volumes: { postgres: {} }

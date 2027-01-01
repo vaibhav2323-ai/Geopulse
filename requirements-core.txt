@@ -23,3 +23,5 @@ requests>=2.31,<3
 folium>=0.18,<2
 branca>=0.8,<1
 weasyprint>=68,<71          # area reports as PDF
+psycopg[binary]>=3.2,<4     # only used with GEOPULSE_DATABASE_URL=postgresql://...
+psycopg-pool>=3.2,<4
