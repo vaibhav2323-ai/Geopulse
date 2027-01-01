@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Empty, ErrorPanel, Loading, Note, PageHeader, Section } from "@/components/ui";
 import { fmt, fmtDate, fmtSigned } from "@/lib/format";
 import { useApi } from "@/lib/hooks";

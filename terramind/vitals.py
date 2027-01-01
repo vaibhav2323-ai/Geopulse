@@ -262,7 +262,7 @@ def problems(ms: list[dict], work: dict[str, list[dict]], waiting: dict[str, Any
         if m["free_mb"] and m["total_mb"] and m["free_mb"] < 0.07 * m["total_mb"]:
             add("warn", "application", f"{m['host']} has only {m['free_mb']:.0f} MB of memory left.")
     if not ai.get("language", {}).get("ready"):
-        add("warn", "ai", "The language model does not answer. Explanations, questions and investigations wait for it.")
+        add("warn", "ai", "The language model does not answer. Ask and Investigate use counted answers until it is back, and written explanations wait.")
     if not ai.get("embedding", {}).get("ready"):
         add("warn", "ai", "The search model does not answer. Search works with words only.")
     for kind, source in (("request", "application"), ("image search", "service"), ("image read", "service"), ("radar read", "service"), ("language", "ai")):

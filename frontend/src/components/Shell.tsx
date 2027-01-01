@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { usePathname, useRouter } from "next/navigation";
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { AuthGate, useAuth } from "@/lib/auth";
@@ -11,13 +11,6 @@ import { openProject, ProjectList } from "@/lib/projects";
 import Topbar, { useActivity } from "./Topbar";
 
 export { ADVANCED_NAV };
-
-/** Pages are fetched when the mouse or the keyboard reaches their link. Fetching all of them with every page cost a weak computer 40 requests. */
-function Go({ href, ...rest }: React.ComponentProps<typeof Link> & { href: string }) {
-  const router = useRouter();
-  const ahead = () => router.prefetch(href);
-  return <Link href={href} prefetch={false} onPointerEnter={ahead} onFocus={ahead} {...rest} />;
-}
 
 /** Which project is open, and the others one can switch to. */
 function ProjectSwitch({ small, data, bar }: { small?: boolean; data: ProjectList | null; /** in the bar on top, on a phone */ bar?: boolean }) {
@@ -72,21 +65,21 @@ function Frame({ children }: { children: ReactNode }) {
   const wait: Record<string, [number, string] | undefined> = { "/monitoring/": activity?.unread ? [activity.unread, "unread alerts"] : undefined, "/investigations/": activity?.running.length ? [activity.running.length, "running"] : undefined, "/events/": activity?.assigned_to_me ? [activity.assigned_to_me, "wait for your check"] : undefined };
 
   const entry = (i: Page) => { const on = inMenu(i, pathname), n = wait[i.href]; return (
-    <Go key={i.href} href={i.href} title={i.label} aria-current={on ? "page" : undefined} className={`relative flex items-center gap-2.5 rounded-[5px] py-[6px] no-underline ${small ? "justify-center px-1" : "justify-center px-1 min-[1100px]:justify-start min-[1100px]:px-2.5"} ${on ? "bg-rail-2 font-semibold text-white" : "text-rail-text hover:bg-rail-2/60 hover:text-white"}`}>
+    <Link key={i.href} href={i.href} title={i.label} aria-current={on ? "page" : undefined} className={`relative flex items-center gap-2.5 rounded-[5px] py-[6px] no-underline ${small ? "justify-center px-1" : "justify-center px-1 min-[1100px]:justify-start min-[1100px]:px-2.5"} ${on ? "bg-rail-2 font-semibold text-white" : "text-rail-text hover:bg-rail-2/60 hover:text-white"}`}>
       {on && <span aria-hidden className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-[#5cbad2]" />}
       <svg className="shrink-0" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round" aria-hidden>{i.icon}</svg>
       <span className={`nav-label flex-1 truncate text-[13.5px] ${small ? "sr-only" : "max-[1099px]:sr-only"}`}>{i.label}</span>
       {n && <span className={`num rounded-full bg-[#5cbad2] px-1.5 text-[10.5px] font-semibold leading-4 text-[#06212a] ${small ? "absolute right-0 top-0" : "max-[1099px]:absolute max-[1099px]:right-0 max-[1099px]:top-0"}`} aria-label={`${n[0]} ${n[1]}`}>{n[0]}</span>}
-    </Go>); };
+    </Link>); };
 
   return (
     <div className="flex min-h-dvh">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[70] focus:bg-paper focus:p-2">Skip to content</a>
       <aside className={`sticky top-0 z-50 hidden h-dvh w-[60px] shrink-0 flex-col bg-rail md:flex ${small ? "" : "min-[1100px]:w-[220px]"}`}>
-        <Go href="/overview/" aria-label="GeoPulse, open the overview" className={`flex h-12 shrink-0 items-center justify-center gap-2.5 no-underline ${small ? "" : "min-[1100px]:justify-start min-[1100px]:px-4"}`}>
+        <Link href="/overview/" aria-label="GeoPulse, open the overview" className={`flex h-12 shrink-0 items-center justify-center gap-2.5 no-underline ${small ? "" : "min-[1100px]:justify-start min-[1100px]:px-4"}`}>
           <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden fill="none" stroke="#5cbad2" strokeWidth="1.7"><rect x="2" y="2" width="20" height="20" rx="4" /><path d="M2 15 8 10l5 3 9-7" /><circle cx="13" cy="13" r="1.8" fill="#5cbad2" stroke="none" /></svg>
           <span className={`text-[15.5px] font-semibold text-white ${words}`}>GeoPulse</span>
-        </Go>
+        </Link>
         {small ? <ProjectSwitch small data={projects} /> : <><div className="min-[1100px]:hidden"><ProjectSwitch small data={projects} /></div><div className="max-[1099px]:hidden"><ProjectSwitch data={projects} /></div></>}
         <nav className="main-nav min-h-0 flex-1 overflow-y-auto px-2 pb-3" aria-label="Main">
           {items.map((g) => <div key={g.group} className="nav-group pt-2.5"><div className={`nav-group-name px-2.5 pb-1 text-[11.5px] text-rail-text/70 ${small ? "hidden" : "max-[1099px]:hidden"}`}>{g.group}</div><div className="space-y-px">{g.items.map(entry)}</div></div>)}
@@ -103,12 +96,12 @@ function Frame({ children }: { children: ReactNode }) {
         </div>
       </div>
       <nav aria-label="Main, short" className="fixed inset-x-0 bottom-0 z-40 flex h-[52px] border-t border-line bg-paper md:hidden">
-        {NAV.flatMap((g) => g.items).filter((i) => i.phone).map((i) => { const on = i.href === "/more/" ? phoneMore : inMenu(i, pathname); return <Go key={i.href} href={i.href} aria-current={on ? "page" : undefined} className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] no-underline ${on ? "font-semibold text-accent-strong" : "text-ink-2"}`}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round" aria-hidden>{i.icon}</svg>{i.label}</Go>; })}
+        {NAV.flatMap((g) => g.items).filter((i) => i.phone).map((i) => { const on = i.href === "/more/" ? phoneMore : inMenu(i, pathname); return <Link key={i.href} href={i.href} aria-current={on ? "page" : undefined} className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] no-underline ${on ? "font-semibold text-accent-strong" : "text-ink-2"}`}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round" aria-hidden>{i.icon}</svg>{i.label}</Link>; })}
       </nav>
     </div>
   );
 }
 
 function SideLink({ item, active }: { item: NavItem; active: boolean }) {
-  return <Go href={item.href} aria-current={active ? "page" : undefined} className={`block rounded-[4px] px-2.5 py-[5px] text-[13.5px] no-underline ${active ? "bg-accent-wash font-semibold text-accent-strong" : "text-ink-2 hover:bg-wash hover:text-ink"}`}>{item.label}</Go>;
+  return <Link href={item.href} aria-current={active ? "page" : undefined} className={`block rounded-[4px] px-2.5 py-[5px] text-[13.5px] no-underline ${active ? "bg-accent-wash font-semibold text-accent-strong" : "text-ink-2 hover:bg-wash hover:text-ink"}`}>{item.label}</Link>;
 }

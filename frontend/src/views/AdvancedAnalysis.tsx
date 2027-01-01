@@ -1,7 +1,7 @@
 "use client";
 // Advanced Workspace analysis views. All numbers come from backend endpoints that call the existing Python functions
 // (compare_two, change_timeline, inspect_point); the browser only chooses parameters and displays results.
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useMemo, useState } from "react";
 import { DeltaHistogram, INDEX_COLORS, ObservationStrip, TimeSeriesChart } from "@/components/Charts";
 import { ImageCompare } from "@/components/ImageCompare";

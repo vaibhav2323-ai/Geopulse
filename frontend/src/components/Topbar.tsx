@@ -1,6 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { api, apiBase } from "@/lib/api";
 import { useAuth } from "@/lib/auth";

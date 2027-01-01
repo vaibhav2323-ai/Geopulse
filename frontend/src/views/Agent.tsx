@@ -1,7 +1,7 @@
 "use client";
 import StaticMap, { boxOf } from "@/components/StaticMap";
 import { Kind } from "@/components/Insight";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ReactNode, useEffect, useState } from "react";
 import AreaChooser, { Area } from "@/components/AreaChooser";

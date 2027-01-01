@@ -1,6 +1,6 @@
 "use client";
 // A map that only shows: picture tiles and an SVG over them, without the map engine (270 KB less to load). Used wherever nobody needs to move the map.
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { familyColor } from "@/lib/explore";
 import { useSpeed } from "@/lib/prefs";

@@ -1,7 +1,7 @@
 "use client";
 // Advanced Workspace: catalogue, context, Copernicus, saved areas, exports, image tool and diagnostics.
 // Each view is a thin client over one backend endpoint group; nothing here computes results in the browser.
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useState } from "react";
 import { ObservationStrip } from "@/components/Charts";
 import { InvestigationPicker, WithResults } from "@/components/InvestigationPicker";

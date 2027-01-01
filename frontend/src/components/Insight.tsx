@@ -1,6 +1,6 @@
 "use client";
 // One change told for a decision, and what a person can do with it. Used by the overview, the register, the map and the page of a change.
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, ErrorPanel, LinkButton, Loading } from "@/components/ui";

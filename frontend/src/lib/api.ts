@@ -52,8 +52,8 @@ export async function api<T>(path: string, init?: RequestInit & { json?: unknown
   } catch (e) {
     throw new ApiError(0, {
       code: "backend_unreachable",
-      message: "The GeoPulse backend could not be reached.",
-      hint: "Start the backend (uvicorn terramind_api.main:app --port 8000) or check the backend address in Settings.",
+      message: "The GeoPulse server could not be reached.",
+      hint: "Check your connection. If others have the same problem, tell the person who runs the server. The address of the server is under Settings.",
       detail: String(e),
     });
   }
@@ -72,17 +72,17 @@ export async function api<T>(path: string, init?: RequestInit & { json?: unknown
   if (!res.ok) {
     const body = (data as { error?: ApiErrorBody })?.error;
     if (res.status === 401 && body?.code === "sign_in_required") window.dispatchEvent(new Event("geopulse:signed-out"));
-    throw new ApiError(res.status, body || { code: "http_" + res.status, message: `The backend answered with HTTP ${res.status}.`, detail: text.slice(0, 500) });
+    throw new ApiError(res.status, body || { code: "http_" + res.status, message: `The server answered with HTTP ${res.status}.`, detail: text.slice(0, 500) });
   }
   return data as T;
 }
 
 /** Saves a file the server makes on request. */
 export async function apiDownload(path: string, init: RequestInit, name: string): Promise<void> {
-  const res = await fetch(apiUrl(path), { ...init, credentials: apiBase() ? "omit" : "same-origin" }).catch((e) => { throw new ApiError(0, { code: "backend_unreachable", message: "The GeoPulse backend could not be reached.", detail: String(e) }); });
+  const res = await fetch(apiUrl(path), { ...init, credentials: apiBase() ? "omit" : "same-origin" }).catch((e) => { throw new ApiError(0, { code: "backend_unreachable", message: "The GeoPulse server could not be reached.", detail: String(e) }); });
   if (!res.ok) {
     const body = (await res.json().catch(() => null))?.error as ApiErrorBody | undefined;
-    throw new ApiError(res.status, body || { code: "http_" + res.status, message: `The backend answered with HTTP ${res.status}.` });
+    throw new ApiError(res.status, body || { code: "http_" + res.status, message: `The server answered with HTTP ${res.status}.` });
   }
   const url = URL.createObjectURL(await res.blob());
   const a = Object.assign(document.createElement("a"), { href: url, download: name });

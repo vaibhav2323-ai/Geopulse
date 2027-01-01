@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useState } from "react";
 import AreaChooser, { Area } from "@/components/AreaChooser";
 import JobProgress, { isActive } from "@/components/JobProgress";
@@ -35,6 +35,8 @@ export default function Reports() {
         {areas.data?.length === 0 && !adding && <Empty title="No area report yet" action={canEdit ? <Button variant="primary" onClick={() => setAdding(true)}>Make the first report</Button> : undefined}>Choose an area. GeoPulse writes the report from the stored changes and real satellite pictures.</Empty>}
         {areas.data?.map((r) => <AreaCard key={r.report_id} r={r} reload={areas.reload} />)}
 
+        {/* The rest waits for the first lists, so that nothing jumps while somebody reads. */}
+        {(areas.data || areas.error) && (agent.data || agent.error) && (data || error) && <>
         {!!inquiries.length && <Section title="Investigations" description="Evidence that was collected about one place or one change, with its sources.">
           <ul className="divide-y divide-line text-[13.5px]">{inquiries.slice(0, 8).map((r) => <li key={r.report_id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2"><Link href={`/agent/?id=${r.report_id}`}>{r.title}</Link><span className="caption">{fmtDate(r.created_at)}</span></li>)}</ul>
           {inquiries.length > 8 && <p className="mt-2 text-[13px]"><Link href="/agent/">All investigations</Link></p>}
@@ -57,6 +59,7 @@ export default function Reports() {
         <details className="panel p-4"><summary className="text-[14px] font-semibold">What each file contains</summary>
           <div className="mt-3 overflow-x-auto"><table className="data"><thead><tr><th>File</th><th>Format</th><th>Contains</th></tr></thead>
             <tbody>{Object.entries(EXPORT_INFO).map(([f, i]) => <tr key={f}><td className="font-medium">{i.label}<div className="caption font-mono">{f}</div></td><td className="whitespace-nowrap">{i.format}</td><td className="text-ink-2">{i.contains}</td></tr>)}</tbody></table></div></details>
+        </>}
       </div>
     </div>
   );

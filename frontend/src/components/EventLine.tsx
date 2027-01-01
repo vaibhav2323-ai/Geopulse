@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { familyColor, FoundEvent } from "@/lib/explore";
 import { fmt, fmtDate } from "@/lib/format";
 

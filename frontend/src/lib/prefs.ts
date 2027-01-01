@@ -12,11 +12,11 @@ const read = (k: string) => (typeof window === "undefined" ? null : window.local
 const listen = (f: () => void) => { window.addEventListener(EVENT, f); window.addEventListener("storage", f); return () => { window.removeEventListener(EVENT, f); window.removeEventListener("storage", f); }; };
 const write = (k: string, v: string | null) => { if (v === null) window.localStorage.removeItem(k); else window.localStorage.setItem(k, v); apply(); window.dispatchEvent(new Event(EVENT)); };
 
-/** Two cores or 4 GB of memory and less: the browser says so, and the light mode is chosen unless the person picked another one. */
+/** Two cores, 4 GB of memory and less, or a slow line: the browser says so, and the light mode is chosen unless the person picked another one. */
 export function weakComputer(): boolean {
   if (typeof navigator === "undefined") return false;
-  const n = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-  return (n.hardwareConcurrency || 8) <= 2 || (n.deviceMemory || 8) <= 4 || !!n.connection?.saveData;
+  const n = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean; effectiveType?: string } };
+  return (n.hardwareConcurrency || 8) <= 2 || (n.deviceMemory || 8) <= 4 || !!n.connection?.saveData || /2g|3g/.test(n.connection?.effectiveType || "");
 }
 export const getTheme = (): Theme => (read(THEME) as Theme | null) || "system";
 export const getSpeed = (): Speed => (read(SPEED) as Speed | null) || (weakComputer() ? "light" : "balanced");

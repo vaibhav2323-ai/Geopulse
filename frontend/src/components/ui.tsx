@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { cloneElement, createContext, isValidElement, ReactNode, useContext, useId, useState } from "react";
 import { ApiError } from "@/lib/api";
 import { HELP } from "@/lib/help";

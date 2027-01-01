@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { fmt, fmtDate } from "@/lib/format";
 
 type P = { x: string; value: number };
@@ -9,7 +9,14 @@ type F = P & { low: number; high: number };
 export default function ForecastChart({ history, forecast, unit, name, digits = 2, height = 230 }: { history: P[]; forecast: F[]; unit: string; name: string; digits?: number; height?: number }) {
   const [hover, setHover] = useState<number | null>(null);
   const [table, setTable] = useState(false);
-  const W = 760, m = { l: 58, r: 20, t: 14, b: 28 };
+  const [W, setW] = useState(760), box = useRef<HTMLDivElement>(null);
+  useEffect(() => {      // the letters keep their size on a phone
+    if (!box.current) return;
+    const o = new ResizeObserver(([e]) => setW(Math.max(300, Math.min(1000, Math.round(e.contentRect.width)))));
+    o.observe(box.current);
+    return () => o.disconnect();
+  }, []);
+  const m = { l: 58, r: 20, t: 14, b: 28 };
   const rows = useMemo(() => [...history.map((h) => ({ ...h, low: null as number | null, high: null as number | null, f: false })), ...forecast.map((h) => ({ ...h, f: true }))], [history, forecast]);
   if (history.length < 2) return <p className="caption">Not enough values to draw a chart.</p>;
   const time = (x: string) => (x.length === 4 ? Date.UTC(+x, 0, 1) : Date.parse(x));
@@ -23,10 +30,10 @@ export default function ForecastChart({ history, forecast, unit, name, digits = 
   const rough = (hi - lo || 1) / 4, p10 = 10 ** Math.floor(Math.log10(rough)), step = [1, 2, 5, 10].map((k) => k * p10).find((v) => v >= rough)!;
   const ticks = Array.from({ length: 12 }, (_, i) => (Math.ceil(lo / step) + i) * step).filter((v) => v <= hi + pad / 2);
   const band = [{ x: last.x, low: last.value, high: last.value }, ...forecast];
-  const xt = rows.length <= 14 && rows[0].x.length === 4 ? rows.map((r) => r.x) : [rows[0].x, last.x, rows[rows.length - 1].x];
+  const xt = rows.length <= W / 50 && rows[0].x.length === 4 ? rows.map((r) => r.x) : [rows[0].x, last.x, rows[rows.length - 1].x];
   const h = hover !== null ? rows[hover] : null;
   return (
-    <div>
+    <div ref={box}>
       <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
         <div className="flex flex-wrap gap-4 text-ink-2">
           <span className="inline-flex items-center gap-1.5"><svg width="20" height="8" aria-hidden><line x1="0" x2="20" y1="4" y2="4" stroke="var(--color-accent)" strokeWidth="2" /></svg>Observed</span>

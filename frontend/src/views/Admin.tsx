@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useState } from "react";
 import { Button, ErrorPanel, Field, LinkButton, Loading, Note, PageHeader, Section, Segmented, Tabs } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";

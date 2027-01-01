@@ -32,7 +32,7 @@ export default function EventDetail({ advanced = false }: { advanced?: boolean }
   useCrumb(told.data?.event_id === id ? told.data?.headline : id);
   if (!id) return <Empty title="No change selected" action={<LinkButton href="/events/">Open the register</LinkButton>} />;
   if (error) return <><PageHeader title={id} /><ErrorPanel error={error} onRetry={reload} /></>;
-  if (!ev || ev.event_id !== id) return <Loading label="Opening the change…" />;
+  if (!ev || ev.event_id !== id || (!told.data && !told.error)) return <Loading label="Opening the change…" />;
   return <Detail key={id} ev={ev} told={told.data?.event_id === id ? told.data : null} onTold={() => { told.reload(); reload(); }} pro={pro?.event_id === id ? pro : null} pics={pics} meta={meta.data} advanced={advanced} onUpdate={setData} reload={() => { reload(); told.reload(); }} />;
 }
 

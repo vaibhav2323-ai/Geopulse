@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useMemo, useState } from "react";
 import { DIFFERENCE_STOPS, INTENSITY_STOPS, RampLegend } from "@/components/Legends";
 import { PageHeader, Section } from "@/components/ui";

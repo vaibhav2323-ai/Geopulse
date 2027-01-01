@@ -84,7 +84,7 @@ test("prototype flow: guided investigation from saved area to results, events an
   await shot(page, "07_results_overview");
 
   const tabs = page.getByLabel("Result sections");
-  for (const [label, name] of [["Map", "08_results_map"], ["Before", "09_results_before_after"], ["Timeline", "10_results_timeline"], ["Events", "11_results_events"], ["Report", "12_results_report"]] as const) {
+  for (const [label, name] of [["Map", "08_results_map"], ["Before", "09_results_before_after"], ["Timeline", "10_results_timeline"], ["Changes", "11_results_events"], ["Report", "12_results_report"]] as const) {
     await tabs.getByRole("tab", { name: new RegExp(label, "i") }).first().click();
     await page.waitForTimeout(1200);
     await shot(page, name);

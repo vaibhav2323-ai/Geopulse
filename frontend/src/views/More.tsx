@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { ADVANCED_NAV, MORE, NAV } from "@/lib/nav";
 import { PageHeader } from "@/components/ui";
 import { useAuth } from "@/lib/auth";

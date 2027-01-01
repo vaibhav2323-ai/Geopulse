@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useMemo, useState } from "react";
 import Columns from "@/components/Columns";
 import { LookFirst } from "@/components/Insight";
@@ -59,7 +59,7 @@ export default function Overview() {
       <ErrorPanel error={error} onRetry={reload} compact />
       {!!run.data?.running.length && <Link href="/investigations/" className="mb-4 flex flex-wrap items-baseline gap-x-2 rounded-[6px] bg-accent-wash px-4 py-2.5 text-[13.5px] text-ink no-underline"><strong className="font-semibold">Work in progress.</strong> {run.data.running[0].what}{run.data.running[0].name ? ` ${run.data.running[0].name}` : ""}: {run.data.running[0].tiles ? partsText(run.data.running[0].tiles) : run.data.running[0].message || "waiting"}{run.data.running.length > 1 ? `, and ${run.data.running.length - 1} more` : ""}.</Link>}
 
-      <dl className="panel mb-4 grid grid-cols-2 overflow-hidden sm:grid-cols-4 xl:grid-cols-8">
+      <dl className="panel mb-4 grid grid-cols-2 overflow-hidden sm:grid-cols-4 min-[1440px]:grid-cols-8">
         <Figure label="All changes" value={t.events} note={`${fmtInt(t.area_ha)} ha added up`} info={data.note} href={register()} />
         <Figure label="Likely new building" value={t.likely_construction} note="more than one sign" href={only("new_construction_signal", { level: "sure" })} />
         <Figure label="Possible new building" value={t.possible_construction} note="one sign, look first" href={only("new_construction_signal", { level: "low" })} />

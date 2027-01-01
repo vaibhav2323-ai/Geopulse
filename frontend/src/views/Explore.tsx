@@ -1,4 +1,5 @@
 "use client";
+import { useSpeed } from "@/lib/prefs";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -69,17 +70,19 @@ export default function Explore() {
   // counts per year ignore the chosen years, so that the bar always shows what else is there
   const askYears = where ? JSON.stringify({ ...where, ...filterBody({ ...filters, from: null, to: null }), limit: 1 }) : "";
   const [years, setYears] = useState<Found["years"]>([]);
+  const calm = useSpeed() === "light" ? 600 : 220;      // how long the map must rest before the lists are asked for
   useEffect(() => {
     if (!ask) return;
     let alive = true;
+    const stop = new AbortController(), signal = stop.signal;      // a list that nobody waits for any more is not finished
     const t = setTimeout(() => {
       setBusy(true);
-      Promise.all([api<Found>("/api/events/find", { method: "POST", body: ask, headers: { "Content-Type": "application/json" } }), ask === askYears ? null : api<Found>("/api/events/find", { method: "POST", body: askYears, headers: { "Content-Type": "application/json" } })])
+      Promise.all([api<Found>("/api/events/find", { method: "POST", body: ask, signal, headers: { "Content-Type": "application/json" } }), ask === askYears ? null : api<Found>("/api/events/find", { method: "POST", body: askYears, signal, headers: { "Content-Type": "application/json" } })])
         .then(([f, y]) => { if (alive) { setFound(f); setYears((y || f).years); setError(null); } })
         .catch((e: ApiError) => alive && setError(e)).finally(() => alive && setBusy(false));
-    }, 220);
-    return () => { alive = false; clearTimeout(t); };
-  }, [ask, askYears, version]);
+    }, calm);
+    return () => { alive = false; clearTimeout(t); stop.abort(); };
+  }, [ask, askYears, version, calm]);
 
   // the numbered places. While one is open the list stays as it was, so that going back leads to the same list.
   const [mode, setMode] = useState<"top" | "all">("top");
@@ -93,13 +96,14 @@ export default function Explore() {
   useEffect(() => {
     if (!askSites || reading) return;
     let alive = true;
+    const stop = new AbortController();
     const t = setTimeout(() => {
       setSitesBusy(true);
-      api<SitesFound>("/api/events/sites", { method: "POST", body: askSites, headers: { "Content-Type": "application/json" } }).then((f) => { if (alive) setSites(f); })
+      api<SitesFound>("/api/events/sites", { method: "POST", body: askSites, signal: stop.signal, headers: { "Content-Type": "application/json" } }).then((f) => { if (alive) setSites(f); })
         .catch((e: ApiError) => { if (!alive) return; if (e.code === "saved_copy") setMode("all"); else setError(e); }).finally(() => alive && setSitesBusy(false));
-    }, 220);
-    return () => { alive = false; clearTimeout(t); };
-  }, [askSites, reading, version]);
+    }, calm);
+    return () => { alive = false; clearTimeout(t); stop.abort(); };
+  }, [askSites, reading, version, calm]);
 
   const onView = useCallback((v: View) => { setView(v); window.localStorage.setItem(VIEW, JSON.stringify({ lon: v.lon, lat: v.lat, zoom: v.zoom })); }, []);
   const select = useCallback((id: string | null) => {
