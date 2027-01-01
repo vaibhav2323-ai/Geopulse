@@ -398,23 +398,44 @@ def ask(q: str, *, k: int = 8, bbox=None, start=None, end=None, mode: str = "hyb
 _MEANING = re.compile(r"\b(what (does|do|is|are)\b.*\b(mean|means|signal|index|score|confidence|ndvi|ndbi|mndwi|radar|sentinel\S*|landsat)\b|how (does|do) (the |a |an |geopulse\b)|difference between)", re.I)
 
 
+def _families(q: str) -> list[str] | None:
+    """The kinds of change that a question names."""
+    low = q.lower()
+    return [f for f, words in (("building", r"buil[dt]|construct|urban|hous"), ("vegetation", r"vegetation|forest|tree|crop|green|plant"), ("water", r"water|lake|river|reservoir|flood"), ("radar", r"radar")) if re.search(words, low)] or None
+
+
 def _ask_model(q: str, *, k: int, bbox, start, end, mode: str, partial=None) -> dict:
     r = retrieve(q, k, bbox=bbox, start=start, end=end, mode=mode)
     if _MEANING.search(q) and not (r["understood"]["bbox"] or r["understood"]["start"] or r["understood"]["event_ids"]):
         notes = retrieve(q, 4, mode=mode, kinds=["method", "document"])     # what a word means stands in the notes; eight events would only make the model read for a minute longer
         r = notes if notes["items"] else r
-    items = number([Evidence(KINDS[d["kind"]], f"{d['title']}. {d['text']}"[:800 if d["kind"] == "event" else 1500], d["source"], d["date_end"],
-                             {"doc_id": d["doc_id"], "kind": d["kind"], "ref_id": d["ref_id"], "url": d["url"]}) for d in r["items"]])
+    u, counted = r["understood"], []
+    if u["bbox"] and not u["event_ids"]:
+        # A question about a place: what is counted there says more than single records that happen to share a word with the question, and it is read in a third of the time.
+        from . import intelligence
+
+        said, largest = intelligence.brief(u["bbox"], _families(q), u["start"], u["end"], losses=bool(re.search(r"\b(loss|lost|losing|disappear\w*|cleared|clearing|cut|fewer|vanish\w*)\b", q, re.I)))
+        counted = [Evidence(OBSERVATION, x, "Counted in the GeoPulse database", None, {"kind": "counted"}) for x in said] + \
+                  [Evidence(OBSERVATION, intelligence.sentence(e), f"Change {e['event_id']}", e["last"], {"kind": "event", "ref_id": e["event_id"], "event_id": e["event_id"]}) for e in largest]
+    found = [d for d in r["items"] if d["kind"] != "event"][:3] if counted else r["items"]
+    items = number(counted + [Evidence(KINDS[d["kind"]], f"{d['title']}. {d['text']}"[:800 if d["kind"] == "event" else 700 if counted else 1500], d["source"], d["date_end"],
+                                       {"doc_id": d["doc_id"], "kind": d["kind"], "ref_id": d["ref_id"], "url": d["url"]}) for d in found])
     base = {"question": q, "understood": r["understood"], "vector_search": r["vector_search"], "searched_documents": r["searched_documents"]}
     if not items:
         return base | {"answered": False, "message": "No stored event, analysis or document matches this place, time and question. Run an analysis of the area first.",
                        "evidence": [], "observations": [], "predictions": [], "interpretations": [], "rejected": []}
-    if partial:         # the records can be read while the model reads them, too
-        partial({"evidence": [e.to_dict() for e in items], "observations": [], "predictions": [], "interpretations": [], "rejected": []})
-    raw, info = llm.chat_json(SYSTEM, f"Evidence:\n{as_prompt(items)}\n\nQuestion: {q}", ANSWER_SCHEMA, max_tokens=650,
-                              on_part=partial and (lambda raw: partial({"evidence": [e.to_dict() for e in items]} | check_claims([dict(x) for x in raw["claims"]], items))))
-    c = check_claims(raw["claims"], items)
-    ok = bool(raw.get("answered", True) and (c["observations"] or c["predictions"] or c["interpretations"]))
+    known = [{"text": e.text, "evidence": [e.id], "counted": True} for e in items if e.ref.get("kind") == "counted"]
+
+    def checked(raw: dict) -> dict:
+        c = check_claims([dict(x) for x in raw["claims"]], items)
+        return c | {"observations": known + c["observations"]}
+    if partial:         # what is counted, and the records, can be read while the model reads them, too
+        partial({"evidence": [e.to_dict() for e in items]} | checked({"claims": []}))
+    task = "\nThe counted evidence is already shown to the reader, so do not repeat it. Write one to three claims that answer the question: what the evidence points to, and what may explain it." if known else ""
+    raw, info = llm.chat_json(SYSTEM, f"Evidence:\n{as_prompt(items)}\n\nQuestion: {q}{task}", ANSWER_SCHEMA, max_tokens=400 if known else 650,
+                              on_part=partial and (lambda raw: partial({"evidence": [e.to_dict() for e in items]} | checked(raw))))
+    c = checked(raw)
+    ok = bool(known or raw.get("answered", True) and (c["observations"] or c["predictions"] or c["interpretations"]))
     return base | {"answered": ok, "message": None if ok else "The AI found no answer in the stored evidence. The records that fit the question best are listed below.", "evidence": [e.to_dict() for e in items], **c, "model": info}
 
 
