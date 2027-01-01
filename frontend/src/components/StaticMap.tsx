@@ -40,7 +40,19 @@ export default function StaticMap({ bbox, dots = [], shapes = [], base = "map", 
     for (let i = Math.floor(left / t); i * t < left + w; i++) for (let j = Math.max(0, Math.floor(top / t)); j < n && j * t < top + h; j++) tiles.push({ key: `${z}/${i}/${j}`, url: src.url(z, ((i % n) + n) % n, j), x: i * t - left, y: j * t - top, s: t });
     return { w, h, tiles, px: (lon: number, lat: number): [number, number] => [X(lon) * scale - left, Y(lat) * scale - top] };
   }, [size, bbox, pad, maxZoom, src, speed]);
-  const most = Math.max(...dots.map((d) => d.n || 1), 1);
+  // Counts that would lie on top of each other become one, so that every number can be read.
+  const shown = useMemo(() => {
+    if (!view || !dots.some((d) => d.n)) return dots;
+    const out: (Dot & { n: number; of: Record<string, number> })[] = [];
+    for (const d of [...dots].sort((a, b) => (b.n || 1) - (a.n || 1))) {
+      const [x, y] = view.px(d.lon, d.lat), n = d.n || 1, near = out.find((o) => { const [u, v] = view.px(o.lon, o.lat); return Math.hypot(u - x, v - y) < 30; });
+      if (!near) { out.push({ ...d, n, of: { [d.family]: n } }); continue; }
+      near.lon = (near.lon * near.n + d.lon * n) / (near.n + n); near.lat = (near.lat * near.n + d.lat * n) / (near.n + n); near.n += n; near.of[d.family] = (near.of[d.family] || 0) + n;
+      near.family = Object.entries(near.of).sort((a, b) => b[1] - a[1])[0][0]; near.label = `${near.n.toLocaleString("en-GB")} changes, mostly ${near.family}`;
+    }
+    return out;
+  }, [dots, view]);
+  const most = Math.max(...shown.map((d) => d.n || 1), 1);
   return (
     <div ref={box} role="group" aria-label={label} className={`relative overflow-hidden bg-line/60 ${className}`}>
       {view && <>
@@ -49,14 +61,14 @@ export default function StaticMap({ bbox, dots = [], shapes = [], base = "map", 
         <svg aria-hidden width={view.w} height={view.h} className="absolute inset-0" strokeLinejoin="round">
           {shapes.map((s, i) => { const d = rings(s.geometry).map((r) => `M${r.map(([x, y]) => view.px(x, y).map((v) => v.toFixed(1)).join(" ")).join("L")}Z`).join(""), c = s.color || "var(--color-accent)"; return <g key={i}><path d={d} fill="none" stroke="#fff" strokeWidth="4" opacity=".75" /><path d={d} fill={s.fill ? c : "none"} fillOpacity=".2" stroke={c} strokeWidth="2" strokeDasharray={s.dashed ? "5 4" : undefined} /></g>; })}
         </svg>
-        {dots.map((d, i) => {
+        {shown.map((d, i) => {
           const [x, y] = view.px(d.lon, d.lat), c = familyColor(d.family), r = d.rank ? 12 : d.n && d.n > 1 ? 9 + 13 * Math.sqrt(d.n / most) : 6;
           if (x < -r || y < -r || x > view.w + r || y > view.h + r) return null;
           const look = { left: x - r, top: y - r, width: 2 * r, height: 2 * r, background: d.weak ? "#fff" : c, color: d.weak ? "#13202b" : "#fff", boxShadow: d.weak ? `inset 0 0 0 2.5px ${c}, 0 0 0 1px rgb(255 255 255/.8)` : "0 0 0 1.5px rgb(255 255 255/.9)", opacity: d.rank ? 1 : 0.86 };
           const cls = "num absolute flex items-center justify-center rounded-full text-[11.5px] font-semibold no-underline hover:z-10 hover:text-white", text = d.rank || (d.n && d.n > 9 ? d.n.toLocaleString("en-GB") : "");
           return d.href ? <Link key={i} href={d.href} prefetch={false} aria-label={d.label} title={d.label} className={cls} style={look}>{text}</Link> : <span key={i} title={d.label} className={cls} style={look}>{text}</span>;
         })}
-        {lost > view.tiles.length / 2 && <span role="status" className="absolute left-2 top-2 rounded-[4px] bg-paper/95 px-2 py-0.5 text-[12px] text-ink-2">The background map cannot be reached</span>}
+        {lost > view.tiles.length / 2 && <span role="status" className="absolute bottom-5 left-2 rounded-[4px] bg-paper/95 px-2 py-0.5 text-[12px] text-ink-2">The background map cannot be reached</span>}
         <a href={src.href} target="_blank" rel="noreferrer" className="absolute bottom-0 right-0 bg-paper/80 px-1.5 text-[10px] text-ink-2 no-underline">{src.by}</a>
       </>}
     </div>

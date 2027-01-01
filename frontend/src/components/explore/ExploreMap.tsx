@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { apiUrl } from "@/lib/api";
 import { FAMILIES, LEVEL, MapPictures, Site } from "@/lib/explore";
 import { fmt } from "@/lib/format";
+import { getSpeed } from "@/lib/prefs";
 import type { Bbox, Geometry } from "@/lib/types";
 
 if (typeof window !== "undefined") maplibregl.setWorkerUrl(new URL("/maplibre/maplibre-gl-worker.mjs", window.location.origin).href);
@@ -77,7 +78,8 @@ export default function ExploreMap(p: Props) {
   useEffect(() => {
     if (!box.current) return;
     const s = now.current.start;
-    const m = new maplibregl.Map({ container: box.current, style: style(), center: [s.lon, s.lat], zoom: s.zoom, minZoom: 1, maxZoom: 18, attributionControl: false, dragRotate: false, renderWorldCopies: true });
+    const m = new maplibregl.Map({ container: box.current, style: style(), center: [s.lon, s.lat], zoom: s.zoom, minZoom: 1, maxZoom: 18, attributionControl: false, dragRotate: false, renderWorldCopies: true,
+      ...(getSpeed() === "light" ? { pixelRatio: 1, fadeDuration: 0, maxTileCacheSize: 40, canvasContextAttributes: { antialias: false } } : getSpeed() === "high" ? { canvasContextAttributes: { antialias: true } } : {}) });
     m.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-left");
     m.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
     m.touchZoomRotate.disableRotation();

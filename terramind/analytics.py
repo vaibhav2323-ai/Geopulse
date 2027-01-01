@@ -75,6 +75,9 @@ def totals(**flt) -> dict[str, Any]:
 
 def overview(*, region: str | None = None, families: tuple[str, ...] = (), start: str | None = None, end: str | None = None) -> dict[str, Any]:
     """Everything the dashboard shows, in one answer. The choices narrow the changes; checks, analyses, predictions and reports are always those of the whole project."""
+    from . import sites
+
+    sites.settle()          # the counts of likely and possible changes need every change judged
     areas = regions()
     flt: dict[str, Any] = {"families": list(families) or None, "start": start, "end": end}
     if region:

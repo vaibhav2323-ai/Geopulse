@@ -8,7 +8,7 @@ import { partsText, Running } from "@/components/Topbar";
 import { ErrorPanel, Info, LinkButton, Loading, PageHeader, Section, Status } from "@/components/ui";
 import { useCanEdit } from "@/lib/auth";
 import { FAMILIES, Family, familyColor, FoundEvent, YearCount } from "@/lib/explore";
-import { fmt, fmtDate, fmtDateTime, fmtInt, humanize } from "@/lib/format";
+import { fmtDate, fmtDateTime, fmtInt, humanize } from "@/lib/format";
 import { useApi, usePoll } from "@/lib/hooks";
 import type { Bbox } from "@/lib/types";
 

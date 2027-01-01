@@ -15,7 +15,9 @@ import { Button, ErrorPanel, Loading, Segmented } from "@/components/ui";
 import { api, ApiError, apiUrl } from "@/lib/api";
 import { takeOver, FAMILIES, Family, filterBody, filterCount, filterQuery, Filters, familyColor, Found, MapPictures, NO_FILTER, PickedArea, PictureFrame, PictureImage, Site, SitesFound, span } from "@/lib/explore";
 import { fmt, fmtDate, fmtInt } from "@/lib/format";
+import { useCrumb } from "@/lib/crumb";
 import { useApi } from "@/lib/hooks";
+import { useActivity, Work } from "@/components/Topbar";
 import type { Bbox, Geometry, GeometryInfo, Layer } from "@/lib/types";
 
 type PredResult = { layer_base_url: string; result: { roi: { bbox: Bbox; geometry: Geometry }; layers: { built_now: Layer }; horizons: { year: number; built_ha: number; low_ha: number; high_ha: number; tested_horizon: boolean; layers: { likelihood: Layer } }[]; history: { year: number }[] } | null };
@@ -138,6 +140,23 @@ export default function Explore() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const pickRef = useRef(pickArea);
+  useEffect(() => { pickRef.current = pickArea; });
+  useEffect(() => {        // the search in the top bar chose an area while the map is open
+    const f = (e: Event) => { const d = (e as CustomEvent<{ name: string; geometry: Geometry }>).detail; takeOver(); void pickRef.current(d.name, { geometry: d.geometry }); };
+    window.addEventListener("geopulse:area", f);
+    return () => window.removeEventListener("geopulse:area", f);
+  }, []);
+  const wanted = params.get("event");
+  const [asked, setAsked] = useState(wanted);
+  if (wanted !== asked) { setAsked(wanted); if (wanted && wanted !== event?.id) setEvent({ id: wanted, geometry: null }); }
+  useCrumb(area?.name);
+  const activity = useActivity();
+  const scan = activity.data?.running.find((j) => j.kind === "large_area" || j.kind === "investigation");
+  const whole = useRef<HTMLDivElement>(null);
+  const [full, setFull] = useState(false);
+  useEffect(() => { const f = () => setFull(!!document.fullscreenElement); document.addEventListener("fullscreenchange", f); return () => document.removeEventListener("fullscreenchange", f); }, []);
+
   const onPlace = (p: Place) => pickArea(p.label.split(",")[0].slice(0, 100), p.geometry ? { geometry: p.geometry } : { bbox: p.bbox }, p.kind === "country");
   const onDrawn = async (geometry: Geometry) => {
     setDraw("none");
@@ -173,7 +192,7 @@ export default function Explore() {
   const predictions = pred?.layers || [];
 
   return (
-    <div className="relative h-[calc(100dvh-100px)] w-full overflow-hidden md:h-[calc(100dvh-48px)]">
+    <div ref={whole} className={`relative w-full overflow-hidden bg-paper ${full ? "h-dvh" : "h-[calc(100dvh-100px)] md:h-[calc(100dvh-48px)]"}`}>
       <ExploreMap query={query} version={version} basemap={basemap} draw={draw} onDrawn={onDrawn} onEvent={openEvent} onView={onView} onEmpty={() => setTool("none")} start={start} fit={fit} area={area?.geometry || null} selected={event}
         pictures={pictures} swipe={swipe} predictions={predictions} boxes={boxes} missing={area ? missing : null} panel={open} hideEvents={hideEvents} sites={mode === "top" ? sites?.sites || NO_SITES : null} hovered={hovered} />
 
@@ -192,6 +211,7 @@ export default function Explore() {
         {tool === "filters" && <FilterBox filters={filters} onChange={setFilters} />}
         {tool === "dates" && <DateBox view={view} area={area} onReady={(p) => { setPictures({ ...p, from: "dates" }); setSwipe("swipe"); }} clear={() => setPictures(null)} on={pictures?.from === "dates"} />}
         {tool === "layers" && <LayerBox basemap={basemap} setBasemap={setBasemap} hideEvents={hideEvents} setHideEvents={setHideEvents} pred={pred} setPred={(p) => { setPred(p); if (p) setPictures(null); }} zoomTo={zoomTo} />}
+        {scan && <div role="status" className="pointer-events-auto w-full rounded-[6px] border border-line-strong bg-paper px-3 py-2 text-[12.5px] md:w-[430px]"><Work job={scan} /></div>}
         {wait && <div className="pointer-events-none w-fit rounded-[4px] bg-shade px-2.5 py-1 text-[12.5px] text-white" role="status">{wait}</div>}
         {error && <div className="pointer-events-auto rounded-[4px] bg-paper"><ErrorPanel error={error} compact /></div>}
       </div>
@@ -200,6 +220,7 @@ export default function Explore() {
       <div className={`absolute left-3 z-20 flex ${open ? "max-md:hidden" : ""} bottom-[104px] flex-col overflow-hidden rounded-[6px] border border-line-strong bg-paper md:bottom-[116px]`} role="group" aria-label="Choose an area on the map">
         <Draw label="Draw a rectangle" on={draw === "rectangle"} set={() => setDraw(draw === "rectangle" ? "none" : "rectangle")}><rect x="4" y="6" width="16" height="12" /></Draw>
         <Draw label="Draw any shape" on={draw === "polygon"} set={() => setDraw(draw === "polygon" ? "none" : "polygon")}><path d="M5 9 L12 4 L20 10 L16 19 L7 18 Z" /></Draw>
+        {typeof document !== "undefined" && document.fullscreenEnabled && <Draw label={full ? "Leave full screen" : "Full screen"} on={full} set={() => { if (full) void document.exitFullscreen(); else void whole.current?.requestFullscreen(); }}><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></Draw>}
       </div>
 
       {/* pictures on the map */}

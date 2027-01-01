@@ -30,8 +30,8 @@ export const NAV: { group: string; items: Page[] }[] = [
 ];
 /** Pages that are reached from others. `up` is the page they belong to. */
 export const MORE: (Page & { up: string })[] = [
-  { href: "/event/", label: "Change", hint: "", up: "/events/" },
-  { href: "/investigation/", label: "Result", hint: "", up: "/investigations/" },
+  { href: "/event/", label: "", hint: "", up: "/events/" },
+  { href: "/investigation/", label: "", hint: "", up: "/investigations/" },
   { href: "/new/", label: "New analysis", hint: "Choose images, method and limits yourself", up: "/investigations/" },
   { href: "/large-areas/", label: "Large areas", hint: "Split a district or state into parts and scan them all", up: "/investigations/" },
   { href: "/regions/", label: "Compare regions", hint: "Two or more scanned areas side by side", up: "/investigations/" },
@@ -57,5 +57,5 @@ export function trail(path: string): NavItem[] {
     const a = ADVANCED_NAV.flatMap((g) => g.items).find((i) => i.href === path || (i.href !== "/advanced/" && path.startsWith(i.href)));
     return [{ href: "/advanced/", label: "Advanced tools" }, ...(a && a.href !== "/advanced/" ? [a] : [])];
   }
-  return [...(main ? [main] : []), ...(sub && sub.href !== main?.href ? [sub] : [])];
+  return [...(main ? [main] : []), ...(sub?.label && sub.href !== main?.href ? [sub] : [])];
 }

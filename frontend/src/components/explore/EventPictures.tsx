@@ -13,7 +13,7 @@ import type { Bbox, ChangeEvent, Geometry } from "@/lib/types";
 type Answer = { data: EventImages | null; error: ApiError | null; loading: boolean };
 
 /** Earlier and later satellite picture of one change. `onMapPictures` also offers them to the map beside it. `first`: the list of images, when the page has already asked for it. */
-export function Pictures({ id, onMapPictures, shown = false, first }: { id: string; onMapPictures?: (p: MapPictures | null) => void; shown?: boolean; first?: Answer }) {
+export function Pictures({ id, onMapPictures, shown = false, first, choose = false }: { choose?: boolean; id: string; onMapPictures?: (p: MapPictures | null) => void; shown?: boolean; first?: Answer }) {
   const [want, setWant] = useState<"" | "optical" | "radar">("");
   const own = useApi<EventImages>(want || !first ? `/api/events/${id}/images${want ? `?sensor=${want}` : ""}` : null);
   const { data, error, loading } = want || !first ? own : first;
@@ -30,15 +30,15 @@ export function Pictures({ id, onMapPictures, shown = false, first }: { id: stri
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
   return (
-    <div>
+    <div className={choose ? "mx-auto max-w-[max(340px,calc(100dvh-300px))]" : ""}>
       <div className="mb-2 flex items-center justify-between gap-2">
         <Segmented label="Kind of picture" value={want || data?.sensor || "optical"} onChange={(v) => setWant(v)} options={[{ key: "optical", label: "Optical" }, { key: "radar", label: "Radar" }]} />
         {both && onMapPictures && <Button size="sm" variant="ghost" onClick={() => onMapPictures(shown ? null : { frame: data.frame, before: { url: url(a), date: a }, after: { url: url(b), date: b }, label })}>{shown ? "Remove from map" : "Show on the map"}</Button>}
       </div>
       <ErrorPanel error={error} compact />
-      {loading && <Loading label={want ? "Looking for clear images near these dates…" : "Loading the dates…"} />}
+      {loading && <div className={`flex aspect-square items-center justify-center rounded-[4px] bg-wash ${choose ? "mt-[42px]" : ""}`}><Loading label={want ? "Looking for clear images near these dates…" : "Loading the dates…"} /></div>}
       {!loading && both && <>
-        <PictureCompare before={{ url: url(a), date: a }} after={{ url: url(b), date: b }} label={label}>{outline && <Outline geometry={data.geometry} bbox={data.frame.bbox} />}</PictureCompare>
+        <PictureCompare before={{ url: url(a), date: a }} after={{ url: url(b), date: b }} label={label} choose={choose}>{outline && <Outline geometry={data.geometry} bbox={data.frame.bbox} />}</PictureCompare>
         <div className="mt-2 grid grid-cols-2 gap-2">
           <DateSelect label="Earlier" dates={dates.filter((d) => d < b)} value={a} onChange={(v) => setPick({ a: v, b })} />
           <DateSelect label="Later" dates={dates.filter((d) => d > a)} value={b} onChange={(v) => setPick({ a, b: v })} />

@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 import json
+import re
 from typing import Any, Literal
 
 from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel, Field
+from shapely.geometry import mapping, shape
 
 from terramind import __version__, accounts, analytics, event_store, gazetteer, insights, intelligence, memo, monitoring, projects
 
@@ -65,13 +67,36 @@ def search(q: str = Query(min_length=1, max_length=100), limit: int = Query(5, g
         reps = c.execute("SELECT report_id, kind, title, created_at FROM gp_reports WHERE kind!='ask' AND title LIKE ? ESCAPE '\\' ORDER BY created_at DESC LIMIT ?", (like, limit)).fetchall()
     areas = [r for r in memo.remember("search areas", (), analytics.regions) if low in r["name"].lower()][:limit]
     jobs = [j for j in jobs if low in _name(j).lower() or low in j["job_id"].lower()][:limit]
-    places = gazetteer.search(q, limit, online=False)["items"] if len(q) > 1 else []
+    places = gazetteer.search(q, limit, online=False)["items"] if len(q) > 1 and not re.match(r"[A-Za-z]{2,4}-\w", q) else []      # the number of a change is no place
     groups = [{"key": "areas", "name": "Scanned areas", "items": [{"title": r["name"], "sub": f"{r['events']:,} changes", "link": "/", "area": {"name": r["name"], "bbox": r["bbox"]}} for r in areas]},
               {"key": "changes", "name": "Changes", "total": n, "items": [{"title": e["name"], "sub": " · ".join(x for x in (e.get("place") or e.get("area_name"), f"{e['area_ha']:.2f} ha", e["last"]) if x), "link": f"/event/?id={e['event_id']}", "id": e["event_id"]} for e in ev]},
               {"key": "analyses", "name": "Analyses", "items": [{"title": _name(j) or j["job_id"], "sub": f"{KIND.get(j['kind'])}, {j['created_at'][:10]}", "link": _LINK[j["kind"]].format(j["job_id"])} for j in jobs]},
               {"key": "reports", "name": "Reports", "items": [{"title": r["title"], "sub": r["created_at"][:10], "link": "/reports/" if r["kind"] != "agent" else f"/agent/?id={r['report_id']}"} for r in reps]},
               {"key": "places", "name": "Places on the map", "items": [{"title": p["name"], "sub": p["label"], "link": "/", "place": {"id": p.get("id"), "name": p["name"], "label": p["label"], "bbox": p["bbox"], "lon": p["lon"], "lat": p["lat"]}} for p in places]}]
     return {"query": q, "groups": [g for g in groups if g["items"]]}
+
+
+@router.get("/areas", tags=["places"])
+def areas() -> dict[str, Any]:
+    """Names of the scanned areas, for lists to choose from. The tiles of a large area count as one."""
+    return {"items": [{k: r[k] for k in ("name", "events", "bbox")} for r in memo.remember("search areas", (), analytics.regions)]}
+
+
+@router.get("/map/outlines", tags=["map"])
+def outlines(bbox: str = Query(max_length=80), start: str | None = Query(None, pattern=register._DATE), end: str | None = Query(None, pattern=register._DATE), limit: int = Query(200, ge=1, le=400)) -> dict[str, Any]:
+    """Outlines of the most important changes in a view, to draw over a picture. `total` says how many there are."""
+    try:
+        w, s, e, n = (float(v) for v in bbox.split(","))
+    except ValueError:
+        raise ApiError(422, "invalid_input", "bbox must be west,south,east,north")
+    if not (-180 <= w < e <= 180 and -90 <= s < n <= 90):
+        raise ApiError(422, "invalid_input", "bbox is outside the map")
+    sql, a = intelligence.where_sql(bbox=(w, s, e, n), start=start, end=end)
+    with event_store._connect() as c:
+        total = c.execute(f"SELECT COUNT(*) FROM gp_event_index i WHERE {sql}", a).fetchone()[0]
+        rows = c.execute(f"SELECT i.event_id, i.family, i.category, i.area, i.level, i.first, i.last, t.geometry_geojson g FROM gp_event_index i JOIN tm_events t ON t.rowid=i.id WHERE {sql} ORDER BY i.priority DESC, i.id LIMIT ?", (*a, limit)).fetchall()
+    return {"total": total, "items": [{"event_id": r["event_id"], "family": r["family"], "name": intelligence.PLAIN.get(r["category"], r["category"]), "area_ha": r["area"], "level": None if r["level"] is None else intelligence.LEVELS[r["level"]], "first": r["first"], "last": r["last"],
+                                       "geometry": mapping(shape(json.loads(r["g"])).simplify(0.00011))} for r in rows]}
 
 
 Show = Literal["open", "assigned", "dismissed", "all"]

@@ -9,7 +9,7 @@ from typing import Any, Iterator, Literal
 from fastapi import APIRouter, Query, Request, Response
 from fastapi.responses import StreamingResponse
 
-from terramind import analytics, db, event_store, memo, projects
+from terramind import analytics, db, event_store, memo, projects, sites
 from terramind.intelligence import FAMILY, LEVELS, PLAIN
 
 from . import auth
@@ -43,6 +43,7 @@ def _where(*, q=None, region=None, roi_id=None, state=None, category=None, revie
     if not include_rejected:
         w.append("t.review_status!='rejected'")
     if level:
+        sites.settle()      # changes that are new or were edited are judged now, so that none is missing
         w.append("t.event_id IN (SELECT event_id FROM gp_event_index WHERE " + {"low": "level=0", "medium": "level=1", "high": "level=2", "sure": "level>=1"}[level] + ")")
     if show == "dismissed":
         w.append("t.event_id IN (SELECT event_id FROM gp_event_flags WHERE dismissed_at IS NOT NULL)")
