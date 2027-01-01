@@ -245,7 +245,7 @@ export default function ExploreMap(p: Props) {
     const box = m.getContainer(), small = box.clientWidth < 760, panel = now.current.panel;
     // on a wide screen the panel covers the right side of the map, on a phone it stands below it
     const padding = small ? { top: 100, left: 16, right: 16, bottom: panel ? 16 : 90 } : { top: 90, left: 60, right: 60 + (panel ? 408 : 0), bottom: 100 };
-    m.fitBounds([[f.bbox[0], f.bbox[1]], [f.bbox[2], f.bbox[3]]], { padding, maxZoom: 15.5, duration: 700 });
+    m.fitBounds([[f.bbox[0], f.bbox[1]], [f.bbox[2], f.bbox[3]]], { padding, maxZoom: 15.5, duration: f.key === 1 && m.getZoom() < 3 ? 0 : 700 });      // straight to the place on the first visit: a flight across the world loads every level on the way
   }, [fitKey, ready]);
 
   useEffect(() => {

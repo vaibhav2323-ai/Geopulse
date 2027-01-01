@@ -1,4 +1,5 @@
 "use client";
+import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Assistant, { MapWish } from "@/components/explore/Assistant";
@@ -6,7 +7,7 @@ import Suggestions from "@/components/Suggestions";
 import AreaPanel from "@/components/explore/AreaPanel";
 import EventPanel from "@/components/explore/EventPanel";
 import Sites from "@/components/explore/Sites";
-import ExploreMap, { DrawMode, Fit, Prediction, Swipe, View } from "@/components/explore/ExploreMap";
+import type { DrawMode, Fit, Prediction, Swipe, View } from "@/components/explore/ExploreMap";
 import YearBar from "@/components/explore/YearBar";
 import type { BgJob } from "@/components/JobProgress";
 import PlaceSearch, { Place } from "@/components/PlaceSearch";
@@ -19,6 +20,11 @@ import type { Bbox, Geometry, GeometryInfo, Layer } from "@/lib/types";
 
 type PredResult = { layer_base_url: string; result: { roi: { bbox: Bbox; geometry: Geometry }; layers: { built_now: Layer }; horizons: { year: number; built_ha: number; low_ha: number; high_ha: number; tested_horizon: boolean; layers: { likelihood: Layer } }[]; history: { year: number }[] } | null };
 type Tool = "none" | "filters" | "dates" | "layers";
+// The map library is half of all the code of the website. Loaded by itself, the other pages no longer fetch it along with their link to this page.
+const loadMap = () => import("@/components/explore/ExploreMap");
+if (typeof window !== "undefined") void loadMap().catch(() => undefined);
+const ExploreMap = dynamic(loadMap, { ssr: false, loading: () => <div className="absolute inset-0 flex items-center justify-center text-[13px] text-muted">Loading the map…</div> });
+
 const VIEW = "geopulse.view";
 const PANEL = 408;
 

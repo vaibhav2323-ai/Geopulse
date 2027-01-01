@@ -1,4 +1,4 @@
-// Loading speed of the pages in a real browser on a limited connection.  node page_load.cjs NAME=URL NAME=URL ... [--runs 3] [--mbps 1.6] [--rtt 150] [--cpu 4]
+// Loading speed of the pages in a real browser on a limited connection.  node page_load.cjs NAME=URL NAME=URL ... [--runs 3] [--mbps 1.6] [--rtt 150] [--cpu 4] [--pages map,changes]
 // Every run opens the page with an empty cache; the versions take turns. Prints medians as JSON. The map background of OpenFreeMap is blocked for all versions.
 const { chromium } = require("playwright");
 const arg = (n, d) => { const i = process.argv.indexOf("--" + n); return i > 0 ? Number(process.argv[i + 1]) : d; };
@@ -10,8 +10,9 @@ const median = (a) => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
   const ev = (await (await fetch(sites[0][1] + "/api/events?limit=1")).json());
   const id = (ev.events || ev.items || [])[0]?.event_id;
   const pages = { overview: "/overview/", changes: "/events/", change: `/event/?id=${id}`, map: "/", analyses: "/investigations/", projects: "/projects/" };
+  const only = process.argv.includes("--pages") ? process.argv[process.argv.indexOf("--pages") + 1].split(",") : Object.keys(pages);
   const out = {};
-  for (let r = 0; r < runs; r++) for (const [page, path] of Object.entries(pages)) for (const [name, url] of r % 2 ? sites.slice().reverse() : sites) {
+  for (let r = 0; r < runs; r++) for (const [page, path] of Object.entries(pages).filter(([k]) => only.includes(k))) for (const [name, url] of r % 2 ? sites.slice().reverse() : sites) {
     const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } }), p = await ctx.newPage();
     await p.route((u) => u.origin !== url, (x) => x.abort());
     const c = await ctx.newCDPSession(p);

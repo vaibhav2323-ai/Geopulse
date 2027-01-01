@@ -10,6 +10,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
+      {/* every page waits for this answer, so the browser asks for it together with the code instead of after it */}
+      <head>{!process.env.NEXT_PUBLIC_TERRAMIND_API_URL && <link rel="preload" href="/api/auth/state" as="fetch" crossOrigin="anonymous" />}</head>
       <body>
         <Shell>{children}</Shell>
       </body>
