@@ -6,7 +6,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from terramind.event_engine import AssociationConfig
+from terramind.event_engine import CATEGORY_FAMILY, AssociationConfig
 from terramind.sensors import INDEX_DEFINITIONS, PROFILES
 
 
@@ -94,13 +94,26 @@ class AssociationIn(BaseModel):
     ambiguity_margin: float = Field(default=0.10, ge=0, le=1)
     adjacency_m: float = Field(default=25.0, ge=0, le=1000)
     simplify_m: float = Field(default=0.0, ge=0, le=100)
-    method: Literal["confidence", "rules"] = "confidence"
+    method: Literal["distance", "geometry", "confidence", "rules"] = "distance"
+    place: Literal["building", "site"] = "building"
+    distance_m: dict[str, float] | None = None     # distance limit per change category; empty uses the profile of `place`
+    min_geometry_score: float = Field(default=AssociationConfig.min_geometry_score, ge=0, le=1)
     min_link_confidence: float = Field(default=AssociationConfig.min_link_confidence, ge=0, le=1)
     search_m: float = Field(default=AssociationConfig.search_m, ge=0, le=1000)
     auto_merge: bool = AssociationConfig.auto_merge
     merge_confidence: float = Field(default=AssociationConfig.merge_confidence, ge=0, le=1)
     max_extent_m: float = Field(default=AssociationConfig.max_extent_m, ge=50, le=20000)
     auto_demerge: bool = True
+
+    @field_validator("distance_m")
+    @classmethod
+    def _limits(cls, v):
+        for k, d in (v or {}).items():
+            if k not in CATEGORY_FAMILY:
+                raise ValueError(f"Unknown change category '{k}'.")
+            if not 0 <= d <= 1000:
+                raise ValueError("Distance limits must be between 0 and 1000 m.")
+        return v
 
 
 class InvestigationCreate(GeometryIn):

@@ -239,6 +239,19 @@ def pair_metrics(a: dict, b: dict) -> tuple[float, float, float]:
     return inter / (pa.area + pb.area - inter), inter / smaller if smaller > 0 else 0.0, 0.0
 
 
+def shape_similarity(a: dict, b: dict) -> float:
+    """Overlap (IoU) of two outlines after moving one onto the centre of the other: 1 is the same shape and size."""
+    from shapely.affinity import translate
+
+    pa, pb = _pair(a, b)
+    if pa.is_empty or pb.is_empty:
+        return 0.0
+    pb = translate(pb, pa.centroid.x - pb.centroid.x, pa.centroid.y - pb.centroid.y)
+    inter = float(_safe(lambda x, y: x.intersection(y).area, pa, pb))
+    union = pa.area + pb.area - inter
+    return inter / union if union > 0 else 0.0
+
+
 def centroid_distance_m(a: dict, b: dict) -> float:
     ga, gb = make_valid_geom(shape(a)), make_valid_geom(shape(b))
     env = ga.envelope.union(gb.envelope).envelope

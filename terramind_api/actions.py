@@ -36,6 +36,7 @@ class Changes(schemas.GeometryIn):
     start: date
     end: date | None = None
     kinds: list[Kind] = Field(default=[], max_length=4)
+    place: Literal["building", "site"] = "building"      # what one event stands for; see event_engine.DISTANCE_LIMITS
 
 
 def start_changes(body: Changes, request: Request) -> dict[str, Any]:
@@ -45,7 +46,7 @@ def start_changes(body: Changes, request: Request) -> dict[str, Any]:
         raise ApiError(400, "invalid_input", "period", message="Choose a period of at least two months, starting in 2017 or later.")
     g = platform._geometry(body)
     km2 = area_km2(g)
-    settings = analysis_settings(list(body.kinds), (end - start).days / 365.25) | {"start": start.isoformat(), "end": end.isoformat()}
+    settings = analysis_settings(list(body.kinds), (end - start).days / 365.25) | {"start": start.isoformat(), "end": end.isoformat(), "association": {"place": body.place}}
     if tiling.width_km(g) > tiling.FULL_DETAIL_KM or km2 > get_settings().max_roi_km2:       # 10 m detail is kept by splitting into tiles
         j = platform.start_large(platform.LargeArea(name=body.name, geometry=g, tile_km=tiling.FULL_DETAIL_KM, analysis=settings), request)
         return {"job_id": j["job_id"], "kind": "large_area", "area_km2": round(km2, 1), "settings": settings, "url": f"/large-areas/?id={j['job_id']}"}
