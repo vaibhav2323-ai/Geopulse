@@ -22,13 +22,55 @@ TEXT = {"yearly": "The same values were seen at this time of the year before, so
         "unclear": "There are too few images of the same season before or after the change to say whether it stays."}
 
 
+# Water has two states, and how long a flood plain is wet differs much from year to year. So water is judged by how often the place was under water and not by the
+# size of a difference. Chosen on 22 development places, tested on 20 others: experiments/accuracy_1_4/RESULTS.md.
+WET = 0.0                   # MNDWI above this is open water
+WET_SHIFT = 0.5             # change of the share of wet images, season by season, that makes it lasting
+BOTH_STATES = 0.05          # a place that was both wet and dry in at least this share of the earlier images has a normal cycle
+
+
 def _gap(a: np.ndarray, b: float) -> np.ndarray:
     d = np.abs(a - b)
     return np.minimum(d, YEAR - d)
 
 
-def judge(dates: list[str], values: list[float], before: str, after: str) -> dict[str, Any]:
+def judge(dates: list[str], values: list[float], before: str, after: str, index: str | None = None) -> dict[str, Any]:
     """`before` and `after` are the two dates whose difference was detected."""
+    out = _judge(dates, values, before, after)
+    if index == "mndwi":
+        return _judge_water(dates, values, before, after, out)
+    if index == "ndvi" and out["kind"] == "returned" and (out.get("difference_seen") or 0) < 0:
+        out["text"] += " Green again does not mean that the same plants are back: cut forest turns green with grass and shrubs within a year or two."
+    return out
+
+
+def _judge_water(dates: list[str], values: list[float], before: str, after: str, usual: dict[str, Any]) -> dict[str, Any]:
+    pts = sorted((date.fromisoformat(d[:10]), float(v) > WET) for d, v in zip(dates, values) if v is not None and np.isfinite(v))
+    t = np.array([d.toordinal() for d, _ in pts], float)
+    doy = np.array([d.timetuple().tm_yday for d, _ in pts], float)
+    wet = np.array([w for _, w in pts], float)
+    t0, t1 = (date.fromisoformat(x[:10]).toordinal() for x in (before, after))
+    old = t <= t0
+    if old.sum() < 6:
+        return usual
+    shift = [wet[i] - wet[same].mean() for i in np.flatnonzero(t > max(t1 + 62, t[-1] - YEAR)) if (same := old & (_gap(doy, doy[i]) <= SEASON_DAYS)).sum() >= MIN_BEFORE]
+    if len(shift) < MIN_AFTER:
+        return usual
+    was, now = float(wet[old].mean()), float(np.mean(shift))
+    # The lasting shift must go the way that the pair of images showed.
+    raw = np.array([float(v) for d, v in sorted((d[:10], v) for d, v in zip(dates, values) if v is not None and np.isfinite(v))])
+    near_old, near_new = raw[old & (t0 - t <= 31)], raw[(t >= t1) & (t - t1 <= 31)]
+    lasting = abs(now) >= WET_SHIFT and len(near_old) > 0 and len(near_new) > 0 and now * (np.median(near_new) - np.median(near_old)) > 0
+    out = usual | {"wet_before": round(was, 2), "wet_shift": round(now, 2)}
+    share = f"Before the change the place was under water on {100 * was:.0f} % of the images"
+    if lasting:
+        return out | {"kind": "lasting", "text": f"{share}. In the last year it was {'wet' if now > 0 else 'dry'} far more often than in the same seasons before, so the change lasted."}
+    if BOTH_STATES <= was <= 1 - BOTH_STATES or usual["kind"] in ("yearly", "lasting") and abs(now) < WET_SHIFT / 2:
+        return out | {"kind": "yearly", "text": f"{share}, so wet and dry times take turns here. The last year was not clearly different from the same seasons before."}
+    return out | ({"kind": "returned", "text": TEXT["returned"]} if usual["kind"] == "lasting" else {})
+
+
+def _judge(dates: list[str], values: list[float], before: str, after: str) -> dict[str, Any]:
     pts = sorted((date.fromisoformat(d[:10]), float(v)) for d, v in zip(dates, values) if v is not None and np.isfinite(v))
     t = np.array([d.toordinal() for d, _ in pts], float)
     doy = np.array([d.timetuple().tm_yday for d, _ in pts], float)
@@ -77,5 +119,5 @@ def of_event(event: dict) -> dict[str, Any] | None:
     if index is None:
         return None
     rows = series[index]
-    got = judge([r["date"] for r in rows], [r["mean"] for r in rows], d["before"]["date"], d["after"]["date"])
+    got = judge([r["date"] for r in rows], [r["mean"] for r in rows], d["before"]["date"], d["after"]["date"], index=index)
     return got | {"index": index, "before": d["before"]["date"], "after": d["after"]["date"]}
