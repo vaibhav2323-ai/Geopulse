@@ -8,13 +8,18 @@ from pathlib import Path
 def backup(db: Path, folder: Path, keep: int) -> Path:
     folder.mkdir(parents=True, exist_ok=True)
     out = folder / f"events_{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}.sqlite"
-    src, dst = sqlite3.connect(db), sqlite3.connect(out)
+    part = out.with_suffix(".part")          # gets its final name only after the check, so that a damaged copy is never taken for a good one
     try:
-        src.backup(dst)
-        if dst.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
-            raise RuntimeError("the backup failed its integrity check")
+        src, dst = sqlite3.connect(db), sqlite3.connect(part)
+        try:
+            src.backup(dst)
+            if dst.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+                raise RuntimeError("the backup failed its integrity check")
+        finally:
+            src.close(); dst.close()
+        part.replace(out)
     finally:
-        src.close(); dst.close()
+        part.unlink(missing_ok=True)
     for old in sorted(folder.glob("events_*.sqlite"))[:-keep]:
         old.unlink()
     return out

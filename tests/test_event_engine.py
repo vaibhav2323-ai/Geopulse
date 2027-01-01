@@ -126,6 +126,8 @@ def test_merge_and_split():
     parent, child = split_event(copy.deepcopy(p), ["D2"])
     assert [d["detection_id"] for d in child["detection_records"]] == ["D2"]
     assert [d["detection_id"] for d in parent["detection_records"]] == ["D1"]
+    last = parent["history"][-1]
+    assert (last["action"], last["details"]["new_event_id"], last["details"]["detection_ids"]) == ("SPLIT", child["event_id"], ["D2"])
     with pytest.raises(EventError):
         split_event(parent, ["D1"])
     other_cat = new_event(det("D9", A, "2023-01-01", "2023-06-01", category="water_increase_signal"), None, "T", PROV)

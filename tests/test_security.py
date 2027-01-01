@@ -166,6 +166,17 @@ def test_report_pages_cannot_run_scripts_and_site_pages_only_their_own(secured, 
     assert scripts.count("sha256-") == 1 and "unsafe" not in scripts
 
 
+def test_an_old_sign_in_stops_working(secured):  # noqa: F811
+    from terramind import event_store
+
+    _setup(secured)
+    ann = client_for(secured, "ann")
+    assert ann.get("/api/events").status_code == 200
+    with event_store._connect_main() as c:
+        c.execute("UPDATE gp_sessions SET expires_at='2020-01-01T00:00:00Z'")
+    assert ann.get("/api/events").status_code == 401
+
+
 def test_sessions_end_and_passwords_are_kept_as_slow_hashes(secured):  # noqa: F811
     from terramind import event_store
 
