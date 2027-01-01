@@ -111,6 +111,8 @@ Version 1.2 took over the main result: GeoPulse now links by distance, and the u
 
 Version 1.3 lets a site rest for longer and joins parts that grow together. On 20 areas that no study had used before, the accuracy rose from 0.703 to 0.777, split sites fell from 51 to 40 %, and events that mix places fell from 10.7 to 7.9 %. [Details](experiments/event_engine/RESULTS_1_3.md). [Details](experiments/event_engine/RESULTS.md).
 
+What version 1.4 changed, with all measurements and what did not get better: [results of version 1.4](docs/research/RELEASE_1_4_RESULTS.md).
+
 Other measurements:
 
 - **New buildings.** Pixel F1 of 0.297 for the network in the application on 15 areas, against 0.033 for index rules. The networks of the study reached 0.368 on 60 areas. These are different tests and not an improvement from one to the other.
