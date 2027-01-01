@@ -429,3 +429,13 @@ def test_agent_collects_what_the_question_needs_and_stops_when_nothing_fits(temp
     calls.clear()
     r = I.Investigation("Did a flood cover this area?", roi_geometry(), landcover=lc).run()
     assert r["enough"] is False and not r["observations"] and not calls and r["suggestion"] == {"action": "analyse", "kinds": ["water"]} and "not been analysed" in r["message"]
+
+
+def test_report_of_an_interrupted_job_does_not_stay_running(temp_db):
+    temp_db.create_job("AGNT-1", "agent", {})
+    with temp_db._connect() as c:
+        c.execute("INSERT INTO gp_reports(report_id, kind, title, status, question, job_id, created_at, updated_at) VALUES ('REP-1', 'agent', 't', 'running', 'q', 'AGNT-1', '2026', '2026')")
+    temp_db.update_job("AGNT-1", status="interrupted")
+    temp_db.recover_stale_jobs()
+    with temp_db._connect() as c:
+        assert c.execute("SELECT status FROM gp_reports").fetchone()[0] == "failed"

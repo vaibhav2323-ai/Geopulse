@@ -467,6 +467,7 @@ def recover_stale_jobs(stale_seconds: int = 180, max_attempts: int = 2) -> tuple
                             f"WHERE {where} AND attempts >= ?", (_now(), _now(), limit, max_attempts)).rowcount
         again = conn.execute(f"UPDATE tm_jobs SET status='queued', worker=NULL, updated_at=?, message='The worker stopped; the job was queued again' "
                              f"WHERE {where}", (_now(), limit)).rowcount
+        conn.execute("UPDATE gp_reports SET status='failed', updated_at=? WHERE status='running' AND job_id IN (SELECT job_id FROM tm_jobs WHERE status='interrupted')", (_now(),))
     return again, lost
 
 
