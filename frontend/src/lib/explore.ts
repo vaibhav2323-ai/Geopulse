@@ -14,7 +14,7 @@ export const familyColor = (f: string) => FAMILIES.find((x) => x.key === f)?.col
 export type FoundEvent = {
   event_id: string; category: string; label: string; name: string; place: string | null; family: Family; lon: number; lat: number; first: string; last: string; area_ha: number; dates: number;
   span_days: number; detectors: number; episodes: number; priority: number; review: string; state: string; open_water: boolean;
-  distance_m?: number; likeness?: number; relations?: { kind: string; text: string; days: number; overlap: number }[];
+  distance_m?: number; one_site?: number | null; likeness?: number; relations?: { kind: string; text: string; days: number; overlap: number }[];
 };
 export type YearCount = { year: number; events: number; by_category: Record<string, { events: number; area_ha: number }> };
 export const familyOf = (category: string): Family => (/construction|builtup/.test(category) ? "building" : /vegetation/.test(category) ? "vegetation" : /water/.test(category) ? "water" : /radar/.test(category) ? "radar" : "other");

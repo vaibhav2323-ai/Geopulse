@@ -207,10 +207,16 @@ RELATION_TEXT = {"near": "nearby", "followed_by_out": "came after this one, touc
                  "reversed_in": "earlier the opposite signal on the same ground"}
 
 
+# How often two building events at this distance were parts of one site, by the outlines that people drew (IARPA SMART, 65 areas, 5,505 pairs; experiments/accuracy_1_4/RESULTS.md).
+# No rule told the two cases apart well enough to join such events by itself, so a person decides.
+ONE_SITE = ((60, 6), (80, 4), (110, 3))
+
+
 def relations(event_id: str) -> list[dict]:
     from . import event_store
 
     with event_store._connect() as c:
+        mine = c.execute("SELECT category FROM gp_event_index WHERE event_id=?", (event_id,)).fetchone()
         rows = c.execute("SELECT r.*, i.* FROM gp_relations r JOIN gp_event_index i ON i.event_id = CASE WHEN r.a=? THEN r.b ELSE r.a END WHERE r.a=? OR r.b=?", (event_id,) * 3).fetchall()
     out: dict[str, dict] = {}
     order = ["followed_by", "reversed", "same_place", "near"]
@@ -220,6 +226,8 @@ def relations(event_id: str) -> list[dict]:
         o = out.setdefault(r["event_id"], row_out(r) | {"distance_m": round(r["distance_m"]), "relations": []})
         if r["kind"] != "near" or not o["relations"]:
             o["relations"].append({"kind": r["kind"], "text": text, "days": r["days"], "overlap": round(r["overlap"], 2)})
+        if mine and mine["category"] == r["category"] == "new_construction_signal":
+            o["one_site"] = next((n for m, n in ONE_SITE if r["distance_m"] < m), None)
     with event_store._connect() as c:
         return places_of(c, list(out.values()))
 

@@ -101,3 +101,16 @@ def test_images_from_different_seasons_are_weak_evidence(temp_db):
     c = S.of_event(a["event_id"])
     assert c["confidence"]["level"] == "low" and "season" in c["headline"] and "November and January" in c["confidence"]["against"][0]
     assert S.top()["sites"][0]["lon"] > 11.9
+
+
+def test_neighbours_that_may_be_one_building_site_are_offered_with_the_measured_share(temp_db):
+    from terramind import event_engine, intelligence
+    from test_linking_methods import det
+
+    ids = []
+    for x, cat in ((0, "new_construction_signal"), (90, "new_construction_signal"), (230, "new_construction_signal"), (-90, "vegetation_loss_signal")):       # 40 m wide each: 50 m, 190 m and 50 m away
+        ev = event_engine.new_event(det(x, 0, cat=cat), "R1", "Here", {"run_id": "RUN-1"})
+        temp_db.upsert_change_event(ev)
+        ids.append(ev["event_id"])
+    got = {r["event_id"]: r.get("one_site") for r in intelligence.relations(ids[0])}
+    assert got == {ids[1]: 6, ids[2]: None, ids[3]: None}

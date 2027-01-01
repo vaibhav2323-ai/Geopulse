@@ -89,6 +89,7 @@ function Detail({ ev, pro, meta, advanced, onUpdate, reload }: { ev: ChangeEvent
       <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-3">
         <Course ev={ev} />
         <Around title="Connected changes" items={pro?.related} empty="No other change was found within 500 m." note={(x) => x.distance_m ? `${Math.round(x.distance_m)} m away` : "touching"} advanced={advanced} />
+        <OneSite ev={ev} items={pro?.related} reload={reload} />
         <div className="space-y-4">
           <Around title="Similar changes elsewhere" items={pro?.similar} empty="No similar change is stored yet." advanced={advanced} />
           <Section title="Investigations and reports">{pro?.reports.length ? <ul className="space-y-1 text-[13.5px]">{pro.reports.map((r) => <li key={r.report_id}><a href={`/agent/?id=${r.report_id}`}>{r.title}</a></li>)}</ul> : <p className="caption">This change has not been investigated yet.</p>}</Section>
@@ -158,6 +159,26 @@ function Detail({ ev, pro, meta, advanced, onUpdate, reload }: { ev: ChangeEvent
 
 function Around({ title, items, empty, note, advanced }: { title: string; items?: FoundEvent[]; empty: string; note?: (x: FoundEvent) => string; advanced: boolean }) {
   return <Section title={title}>{!items ? <Loading /> : !items.length ? <p className="caption">{empty}</p> : <ul className="-my-1">{items.slice(0, 5).map((x) => <EventLine key={x.event_id} e={x} note={note?.(x)} href={`${advanced ? "/advanced" : ""}/event/?id=${x.event_id}`} />)}</ul>}</Section>;
+}
+
+/** Building events near this one that a person may join with it. The share comes from labels that people drew, so the page can say how often such a pair is one site. */
+function OneSite({ ev, items, reload }: { ev: ChangeEvent; items?: FoundEvent[]; reload: () => void }) {
+  const canEdit = useCanEdit();
+  const [ask, setAsk] = useState("");
+  const [err, setErr] = useState<ApiError | null>(null);
+  const near = (items || []).filter((x) => x.one_site).slice(0, 4);
+  if (!near.length || ev.lifecycle_state === "resolved") return null;
+  const join = (id: string) => { setErr(null); api(`/api/events/${ev.event_id}/merge`, { method: "POST", json: { other_event_id: id, actor: "analyst", note: "Joined as one building site" } }).then(() => { setAsk(""); reload(); }).catch(setErr); };
+  return (
+    <Section title="Maybe one building site" description="Building events this close together were parts of one site in some of the cases that people checked. GeoPulse cannot tell which, so look at the pictures first.">
+      <ul className="divide-y divide-line">{near.map((x) => <li key={x.event_id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2 text-[13.5px]">
+        <span><a href={`/event/?id=${x.event_id}`}>{x.name}</a><span className="caption block">{x.distance_m ? `${Math.round(x.distance_m)} m away` : "touching"}, {fmtDate(x.first)} to {fmtDate(x.last)}. One site in {x.one_site} of 10 such cases.</span></span>
+        {canEdit && (ask === x.event_id ? <span className="flex gap-2"><Button size="sm" variant="primary" onClick={() => join(x.event_id)}>Yes, join them</Button><Button size="sm" onClick={() => setAsk("")}>No</Button></span>
+          : <Button size="sm" onClick={() => setAsk(x.event_id)} aria-label={`Join with ${x.name}`}>Join</Button>)}
+      </li>)}</ul>
+      <ErrorPanel error={err} compact />
+    </Section>
+  );
 }
 
 export function Explanation({ ev, reload }: { ev: ChangeEvent; reload: () => void }) {
