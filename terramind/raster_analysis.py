@@ -330,8 +330,9 @@ UPLOAD_FORMATS = ("PNG", "JPEG", "WEBP", "TIFF", "BMP")
 
 def open_upload(f):
     """An uploaded picture. Its size is read from the header before anything is unpacked: a file of a few kilobytes can hold a picture that needs gigabytes of memory."""
-    from PIL import Image
+    from PIL import Image, ImageFile
 
+    ImageFile.LOAD_TRUNCATED_IMAGES = False         # the library for PDF reports switches this on for the whole program; half a picture would then be compared as if the rest had changed
     try:
         im = Image.open(f, formats=UPLOAD_FORMATS)
         if im.width * im.height > MAX_UPLOAD_PIXELS:

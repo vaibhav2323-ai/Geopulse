@@ -227,8 +227,9 @@ def png(width, height, shown=None):
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 0, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(b"\0" * (width + 1) * height)) + chunk(b"IEND", b"")
 
 
-def test_uploaded_pictures_that_would_fill_the_memory_or_are_none_are_refused(secured):  # noqa: F811
+def test_uploaded_pictures_that_would_fill_the_memory_or_are_none_are_refused(secured, monkeypatch):  # noqa: F811
     _setup(secured)
+    monkeypatch.setattr("PIL.ImageFile.LOAD_TRUNCATED_IMAGES", True)        # as after the first PDF report
     send = lambda a, b: secured.post("/api/tools/compare-images", files={"before": ("a.png", a), "after": ("b.png", b)})
     ok = png(20, 20)
     assert send(ok, ok).status_code == 200
