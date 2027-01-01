@@ -2,6 +2,9 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import Claims, { ClaimSet } from "@/components/Claims";
+import Explanation from "@/components/Explanation";
+import AreaAnswer from "@/components/explore/AreaAnswer";
+import type { AreaOverview } from "@/lib/explore";
 import JobProgress from "@/components/JobProgress";
 import Statistics, { Counted } from "@/components/Statistics";
 import { Button, ErrorPanel, Field, Loading, Note, PageHeader, Section, Status } from "@/components/ui";
@@ -12,11 +15,11 @@ import { useApi, usePoll } from "@/lib/hooks";
 import type { Bbox } from "@/lib/types";
 import PlaceSearch from "@/components/PlaceSearch";
 
-type Answer = ClaimSet & { route?: "database" | "evidence"; statistics?: Counted; cached?: boolean; partial?: boolean; error?: string; question: string; answered: boolean; message: string | null; vector_search?: string; searched_documents?: number; understood?: { place: string | null; bbox: Bbox | null; start: string | null; end: string | null }; model?: { model: string; seconds: number } };
+type Answer = ClaimSet & { overview?: AreaOverview; route?: "database" | "evidence"; statistics?: Counted; cached?: boolean; partial?: boolean; error?: string; question: string; answered: boolean; message: string | null; vector_search?: string; searched_documents?: number; understood?: { place: string | null; bbox: Bbox | null; start: string | null; end: string | null }; model?: { model: string; seconds: number } };
 type Asked = { report_id: string; question: string; status: string; job_id: string; created_at: string; doc: Partial<Answer>; job: { message: string | null } | null };
 type Doc = { doc_id: string; title: string; text: string; source: string; url: string | null; date_start: string | null; date_end: string | null; added_by: string | null };
 
-const IDEAS = ["How many changes are there per area?", "What were the largest construction changes during the last three years?", "Which events have the highest confidence?", "Which locations experienced persistent vegetation loss?"];
+const IDEAS = ["What changed in Jammu since 2021?", "Where are new buildings in Jammu?", "How many changes are there per area?", "What were the largest construction changes during the last three years?"];
 
 /** Every question has its own address, so an answer stays when you leave the page, go back or reload. */
 export default function Ask() {
@@ -37,7 +40,7 @@ export default function Ask() {
   const old = history.data?.items.filter((x) => x.report_id !== id) || [];
   return (
     <div className="space-y-4">
-      <PageHeader title="Ask a question" description="Questions about numbers, rankings, periods and comparisons are counted in the database and answered at once. Other questions are answered by the AI model on this server from stored records only, with the source of every sentence." />
+      <PageHeader title="Ask a question" description="Name a place, and the short answer comes at once: what changed there, which places matter, how sure it is and what to do next. The AI model on this server then adds what may explain it." />
       <Section>
         <form onSubmit={(e) => { e.preventDefault(); ask(q); }} className="space-y-3">
           <Field label="Your question" help="Name a place and a period to narrow the search, for example: What changed in Navi Mumbai since 2023?">
@@ -65,6 +68,17 @@ function AnswerView({ id, onEnd }: { id: string; onEnd: () => void }) {
   if (error) return <ErrorPanel error={error} onRetry={reload} />;
   if (!r) return <Loading />;
   const a = r.doc, u = a.understood, written = (["observations", "predictions", "interpretations"] as const).some((k) => a[k]?.length);
+  if (a.overview) return (
+    <Section title={r.question}>
+      <AreaAnswer o={a.overview} wide />
+      {r.status === "running" && <div className="mt-4"><p className="mb-2 text-[13.5px]">The answer above is complete. The AI model now adds what may explain it.</p><JobProgress id={r.job_id} onDone={() => { reload(); onEnd(); }} /></div>}
+      {r.status === "failed" && <div className="mt-4"><Note tone="warn">The AI explanation is missing: {a.error || "the model did not answer"}. The answer above does not depend on it.</Note></div>}
+      {a.message && <div className="mt-4"><Note>{a.message}</Note></div>}
+      {!a.statistics && <div className="mt-4"><Explanation data={a} /></div>}
+      {(a.statistics || !!a.evidence?.length) && <details className="mt-4"><summary className="text-[13.5px] text-accent">Technical details</summary><div className="mt-3">{a.statistics ? <Statistics s={a.statistics} /> : <Claims data={a as ClaimSet} />}
+        {a.model && <p className="caption mt-3">The explanation was written by {a.model.model} on this server in {a.model.seconds} s, then checked against the evidence.</p>}</div></details>}
+    </Section>
+  );
   if (a.statistics) return <Section title={r.question}><Statistics s={a.statistics} /></Section>;
   return (
     <Section title={r.question} description={a.searched_documents ? `Searched ${a.searched_documents} stored records${u?.place ? ` for ${u.place}` : ""}${u?.start || u?.end ? `, ${u.start ? `from ${fmtDate(u.start)}` : ""} ${u.end ? `until ${fmtDate(u.end)}` : ""}` : ""}.${a.vector_search && a.vector_search !== "used" ? ` Note: ${a.vector_search}.` : ""}` : undefined}>

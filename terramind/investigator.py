@@ -13,7 +13,7 @@ import json
 import re
 from typing import Any, Callable
 
-from . import event_store, intelligence, llm, rag
+from . import event_store, intelligence, llm, overview, rag
 from .evidence import event_items, label, landcover_item, landcover_years, related_events
 from .geo import area_km2, bbox_to_polygon, roi_bounds
 from .grounding import CONTEXT, OBSERVATION, PREDICTION, Evidence, as_prompt, check_claims, number, uncertainty_level
@@ -51,6 +51,7 @@ USES = {"compare_dates": ("event_id", "date_a", "date_b"), "search_records": ("q
 SYSTEM = rag.SYSTEM
 REPORT_TASK = ("Write the part of the investigation report that needs judgement. The facts that were counted are already in it, do not repeat them. "
                "First what the evidence says beyond them about the question (part finding), then how events are connected in place and time (connection), then possible causes in the light of land cover and season (explanation), then one conclusion. "
+               "The reader plans a town or wants to buy a plot: use everyday words and say what it means on the ground, not what an index or the radar echo did. "
                "Each statement is one or two short sentences with the events, dates or sizes that it rests on. Leave out a part for which there is no evidence.")
 READ_CHARS = 4800
 PARTS = {"finding": "observation", "connection": "observation", "explanation": "interpretation", "prediction": "prediction", "conclusion": "interpretation"}
@@ -65,7 +66,8 @@ STAGE_OF = {"list_events": 1, "area_timeline": 1, "event_history": 2, "compare_d
 class Investigation:
     def __init__(self, question: str, geometry: dict | None, event_id: str | None = None, *, radar: Callable | None = None, landcover: Callable = landcover_years,
                  prediction: Callable[[dict], dict | None] = lambda geometry: None, say: Callable[[str, float], None] = lambda m, f: None,
-                 partial: Callable[[dict], None] | None = None):
+                 partial: Callable[[dict], None] | None = None, name: str | None = None):
+        self.name, self.told, self.card = name or "this area", None, None      # the plain answer about the area, or about the one change
         self.partial = partial
         self.question, self.geometry, self.event_id = question, geometry, event_id
         self.items: list[Evidence] = []
@@ -122,6 +124,10 @@ class Investigation:
             if not evs:
                 return [Evidence(OBSERVATION, "No change event is stored for this area.", "GeoPulse event database", None, {})]
             top = self._rank(evs)
+            if self.geometry is not None and not re.search(r"\b(largest|biggest)\b", self.question.lower()):        # the places that matter come first, not the largest fields
+                first = [p["event_id"] for p in self._overview()["look_first"]]
+                known = {e["event_id"]: e for e in top}
+                top = [e for e in (known.get(i) or event_store.get_change_event(i, with_history=False) for i in first) if e] + [e for e in top if e["event_id"] not in first][:max(0, 6 - len(first))]
             self.focus = [e["event_id"] for e in top]
             for e in top:
                 self.events[e["event_id"]] = e
@@ -130,7 +136,7 @@ class Investigation:
             return [Evidence(OBSERVATION, f"{found['total'] or len(evs)} change events are stored for this area: " + "; ".join(f"{r['events']} of type '{label(r['category'])}' with {r['area_ha']:.2f} ha in total" for r in rows) + ".",
                              "GeoPulse event database", None, {"count": found["total"]})] + [
                 Evidence(OBSERVATION, f"Event {e['event_id']}: {label(e['change_category'])}, {e.get('affected_area_ha') or 0:.2f} ha, at {place(e)}, first seen {e['first_observed_at']}, last supported {e['last_observed_at']}, "
-                         f"seen on {_dates(e)} date{"" if _dates(e) == 1 else "s"} by {_detectors(e)} detector{"" if _detectors(e) == 1 else "s"}.", f"GeoPulse event {e['event_id']}", e["last_observed_at"], {"event_id": e["event_id"]}) for e in top]
+                         f"seen on {_dates(e)} date{"" if _dates(e) == 1 else "s"} by {_detectors(e)} detector{"" if _detectors(e) == 1 else "s"}.", f"GeoPulse event {e['event_id']}", e["last_observed_at"], {"event_id": e["event_id"]}) for e in top] + self._places()
         if act == "area_timeline":
             years = intelligence.timeline(geometry=self.area, families=self.kinds or None)
             if not years:
@@ -280,8 +286,35 @@ class Investigation:
         step["seconds"] = round((datetime.now(timezone.utc) - t).total_seconds(), 1)
         self.steps.append(step)
 
+    def _overview(self) -> dict[str, Any]:
+        """What changed, why it matters, how sure it is and what to do next: counted by rules, so it can be read from the first step on."""
+        if self.told is None:
+            self.told = overview.build(self.area, self.name, families=self.kinds or None)
+        return self.told
+
+    def _places(self) -> list[Evidence]:
+        """The places of the plain answer, for the model to read: with names, sizes and reasons instead of codes."""
+        if not self.told or not self.told["look_first"]:
+            return []
+        said, look = overview.as_sentences(self.told), self.told["look_first"]
+        return [Evidence(OBSERVATION, t, f"Place {p['rank']}, {p['where'] or 'in this area'}", p["last"], {"event_id": p["event_id"]}) for p, t in zip(look, said[1:])] + \
+            [Evidence(OBSERVATION, t, "Counted in the GeoPulse database", None, {}) for t in said[1 + len(look):]]
+
+    def _plain(self, c: dict[str, list[dict]]) -> dict[str, list[dict]]:
+        """What the model wrote, without codes and positions. The counted statements keep them, because they stand under the technical details."""
+        names = {p["event_id"]: overview.name_of(p) for p in ([self.card] if self.card else []) + (self.told["look_first"] if self.told else [])}
+        for eid in set(self.events) - set(names):
+            if (p := overview.of_event(eid)):
+                names[eid] = overview.name_of(p)
+        return {k: [x if x.get("counted") else x | {"text": overview.plain(x["text"], names)} for x in rows] for k, rows in c.items()}
+
     # ---------------------------------------------------------------- loop and report
     def run(self, max_steps: int = MAX_STEPS) -> dict[str, Any]:
+        if self.geometry is not None:
+            self._overview()
+        elif self.event_id:
+            self.card = overview.of_event(self.event_id)
+        self._tell()
         first = {"action": "event_history", "event_id": self.event_id} if self.event_id else {"action": "list_events"}
         self.run_action(first | {"reason": "Start with what is already known."}, "fixed first step")
         calls: list[dict] = []
@@ -334,7 +367,7 @@ class Investigation:
                 r["section"] = next((p for t, p in part_of if t.startswith(r["text"].lower().rstrip("."))), None)
         for part, x in known.items():
             c[part][:0] = x
-        return c
+        return self._plain(c)
 
     def _show(self, raw: dict) -> None:
         """Finished statements can be read while the model still writes. They pass the same check as the final report, and `say` ends the work when it was cancelled."""
@@ -374,7 +407,7 @@ class Investigation:
         return None
 
     def _base(self, calls: list[dict]) -> dict[str, Any]:
-        return {"question": self.question, "plan": self.plan, "stages": [{"name": n, "status": "done" if i < self.stage else "working" if i == self.stage else "waiting"} for i, n in enumerate(STAGES)], "steps": self.steps, "evidence": [e.to_dict() for e in self.items], "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "model_calls": calls,
+        return ({"overview": self.told} if self.told else {}) | ({"place": self.card} if self.card else {}) | {"question": self.question, "plan": self.plan, "stages": [{"name": n, "status": "done" if i < self.stage else "working" if i == self.stage else "waiting"} for i, n in enumerate(STAGES)], "steps": self.steps, "evidence": [e.to_dict() for e in self.items], "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "model_calls": calls,
                 "events_examined": sorted({s["arguments"]["event_id"] for s in self.steps if s["arguments"].get("event_id") and s["status"] == "ok"})}
 
     def _empty(self, calls: list[dict], why: dict) -> dict[str, Any]:

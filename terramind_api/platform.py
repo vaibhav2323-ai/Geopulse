@@ -510,6 +510,7 @@ class AgentIn(BaseModel):
     geometry: dict | None = None
     bbox: list[float] | None = Field(default=None, min_length=4, max_length=4)
     event_id: str | None = None
+    name: str | None = Field(default=None, max_length=100)      # what the area is called in the report
     max_steps: int = Field(default=8, ge=2, le=12)
 
 
@@ -525,7 +526,7 @@ def start_agent(body: AgentIn, request: Request):
     g = _geometry(schemas.GeometryIn(geometry=body.geometry, bbox=body.bbox)) if body.geometry or body.bbox else None
     u, jid = auth.current(request), "AGNT-" + uuid.uuid4().hex[:10].upper()
     rid = handlers.new_report("agent", body.question[:120], body.question, jid, u["username"], body.event_id)
-    _submit("agent", "AGNT", {"question": body.question, "geometry": g, "event_id": body.event_id, "max_steps": body.max_steps, "report_id": rid}, u, jid)
+    _submit("agent", "AGNT", {"question": body.question, "geometry": g, "event_id": body.event_id, "name": body.name, "max_steps": body.max_steps, "report_id": rid}, u, jid)
     return {"report_id": rid} | job_out(_job(jid))
 
 
@@ -573,12 +574,19 @@ def ask_start(body: Ask, request: Request):
     counted = questions.answer(body.question, bbox=body.bbox, start=body.start, end=body.end)
     rid = handlers.new_report("ask", body.question[:120], body.question, jid, u["username"])
     if counted is not None:
-        handlers.save_report(rid, status="succeeded", doc=rag.counted_answer(body.question, counted))
+        handlers.save_report(rid, status="succeeded", doc=rag.counted_answer(body.question, counted, bbox=body.bbox, start=body.start, end=body.end))
     else:
+        told = rag.area_overview(body.question, rag.understand(body.question, body.bbox, body.start, body.end))      # can be read while the AI model works
+        told = {"question": body.question, "overview": told} if told and told["look_first"] else None
+        if told:
+            handlers.save_report(rid, doc=told | {"partial": True})
         try:
             _need_llm()
             _submit("ask", "ASK", {"report_id": rid, "roi_name": "Question", **body.model_dump()}, u, jid)       # the name is what others see in the list of jobs
         except ApiError as exc:
+            if told:
+                handlers.save_report(rid, status="succeeded", doc=told | {"answered": True, "message": "The AI model is not running on this server, so there is no further explanation."})
+                return _report(_question(rid, request))
             handlers.save_report(rid, status="failed", doc={"error": exc.detail["error"]["message"] if isinstance(exc.detail, dict) else str(exc.detail)})
             raise
     return _report(_question(rid, request))

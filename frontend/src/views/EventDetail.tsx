@@ -1,7 +1,7 @@
 "use client";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import Claims, { Uncertainty } from "@/components/Claims";
+import Claims from "@/components/Claims";
 import ForecastChart from "@/components/ForecastChart";
 import JobProgress from "@/components/JobProgress";
 import { ConfidenceMark } from "@/components/explore/Sites";
@@ -198,7 +198,7 @@ export function Explanation({ ev, reload }: { ev: ChangeEvent; reload: () => voi
       {job && <JobProgress id={job} onDone={(j) => { if (j.status === "succeeded") { setJob(null); reload(); } }} />}
       <ErrorPanel error={err} compact />
       {!x && !job && <p className="caption">Not written yet. The explanation covers what changed, where, how it developed and which evidence supports it.</p>}
-      {x && <div className="space-y-3">{x.uncertainty && <Uncertainty level={x.uncertainty} reasons={x.reasons || []} />}<Claims data={x} />{x.model && <p className="caption">{x.model.model}{x.generated_at ? `, ${fmtDateTime(x.generated_at)}` : ""}</p>}</div>}
+      {x && <div className="space-y-3"><Claims data={x} />{x.model && <p className="caption">{x.model.model}{x.generated_at ? `, ${fmtDateTime(x.generated_at)}` : ""}</p>}</div>}
     </Section>
   );
 }

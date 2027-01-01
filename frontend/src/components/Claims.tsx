@@ -8,7 +8,7 @@ export type EvidenceItem = { id: string; kind: string; text: string; source: str
 export type ClaimSet = { observations: Claim[]; interpretations: Claim[]; predictions: Claim[]; rejected: Claim[]; evidence: EvidenceItem[] };
 
 const GROUPS: { key: "observations" | "predictions" | "interpretations"; title: string; info: string; bar: string }[] = [
-  { key: "observations", title: "Confirmed by the evidence", info: "Each sentence only uses numbers, dates and facts that are in the evidence it names.", bar: "border-ok" },
+  { key: "observations", title: "What the records show", info: "Each sentence only uses numbers, dates and facts that are in the records it names. This says what was measured. It does not say that somebody checked the place.", bar: "border-ok" },
   { key: "predictions", title: "Predictions", info: "Model results about the future. They are not observations.", bar: "border-accent" },
   { key: "interpretations", title: "Possible explanations, not confirmed", info: "Satellites show that something changed, not why. Treat these as ideas to check.", bar: "border-warn" },
 ];
@@ -66,14 +66,5 @@ export default function Claims({ data }: { data: ClaimSet }) {
         </details>
       )}
     </div>
-  );
-}
-
-export function Uncertainty({ level, reasons }: { level: string; reasons: string[] }) {
-  const tone = level === "low" ? "text-ok" : level === "medium" ? "text-warn" : "text-bad";
-  return (
-    <p className="text-[13.5px]">
-      Uncertainty: <strong className={tone}>{level}</strong> <span className="caption">({reasons.join("; ")})</span>
-    </p>
   );
 }

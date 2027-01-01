@@ -341,7 +341,7 @@ def stored_prediction(geometry: dict) -> dict | None:
 def agent(runner, job_id: str, req: dict, progress) -> dict:
     from terramind.investigator import Investigation
 
-    doc = Investigation(req["question"], req.get("geometry"), req.get("event_id"), prediction=stored_prediction, say=progress,
+    doc = Investigation(req["question"], req.get("geometry"), req.get("event_id"), name=req.get("name"), prediction=stored_prediction, say=progress,
                         partial=lambda d: save_report(req["report_id"], doc=d)).run(req.get("max_steps", 8))
     save_report(req["report_id"], status="succeeded", doc=doc)
     return {"message": "Investigation report ready"}

@@ -69,7 +69,7 @@ export const filterCount = (f: Filters) => (f.minPriority > 0 ? 1 : 0) + (f.minD
 
 export type PictureImage = { sensor: "optical" | "radar"; date: string; items: string[]; platform?: string | null; cloud_pct?: number | null; days_from_request?: number };
 export type PictureFrame = { bbox: Bbox; side_km: number; coordinates: [number, number][] };
-export type EventImages = { event_id: string; sensor: "optical" | "radar"; frame: PictureFrame; geometry?: Geometry; images: PictureImage[]; note: string | null };
+export type EventImages = { event_id: string; sensor: "optical" | "radar"; frame: PictureFrame; geometry?: Geometry; images: PictureImage[]; note: string | null; /** High-resolution pictures of the spot may be offered. */ sharp?: boolean };
 /** Two pictures of the same frame laid on the map. */
 export type MapPictures = { frame: PictureFrame; before: { url: string; date: string }; after: { url: string; date: string }; label: string };
 

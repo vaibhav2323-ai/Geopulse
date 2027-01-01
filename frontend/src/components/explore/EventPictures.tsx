@@ -2,12 +2,13 @@
 import { useEffect, useMemo, useState } from "react";
 import Outline from "./Outline";
 import PictureCompare from "./PictureCompare";
+import SharpPictures from "./SharpPictures";
 import { Button, ErrorPanel, Info, Loading, Section, Segmented } from "@/components/ui";
 import { type ApiError, apiUrl } from "@/lib/api";
 import { EventImages, MapPictures } from "@/lib/explore";
 import { fmt, fmtDate } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
-import type { ChangeEvent } from "@/lib/types";
+import type { Bbox, ChangeEvent, Geometry } from "@/lib/types";
 
 type Answer = { data: EventImages | null; error: ApiError | null; loading: boolean };
 
@@ -43,13 +44,19 @@ export function Pictures({ id, onMapPictures, shown = false, first }: { id: stri
           <DateSelect label="Later" dates={dates.filter((d) => d > a)} value={b} onChange={(v) => setPick({ a, b: v })} />
         </div>
         <label className="mt-2 flex items-center gap-2 text-[12.5px]"><input type="checkbox" checked={outline} onChange={(e) => setOutline(e.target.checked)} />Show the edge of the change</label>
-        <p className="caption mt-1.5">{data.frame.side_km} km wide, {data.sensor === "radar" ? "Sentinel-1 radar. Bright means a rough or built surface." : "Sentinel-2 true colour, 10 m per pixel."}</p>
+        <p className="caption mt-1.5">{data.frame.side_km} km wide, {data.sensor === "radar" ? "Sentinel-1 radar. Bright means a rough or built surface." : "Sentinel-2 true colour, 10 m per pixel, so small things look blurred."}</p>
       </>}
+      {!loading && data?.sharp && data.geometry && <SharpPictures bbox={edges(data.geometry)} geometry={data.geometry} began={dates[0]} last={dates[dates.length - 1]} />}
       {!loading && data?.note && <p className="caption mt-1.5">{data.note}</p>}
       {!loading && data && !both && !data.note && <p className="caption">Only one image date is stored for this sensor.</p>}
     </div>
   );
 }
+
+const edges = (g: Geometry): Bbox => {
+  const p = ((g.type === "Polygon" ? [g.coordinates] : g.coordinates) as number[][][][]).flat(2), x = p.map((c) => c[0]), y = p.map((c) => c[1]);
+  return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)];
+};
 
 function DateSelect({ label, dates, value, onChange }: { label: string; dates: string[]; value: string; onChange: (v: string) => void }) {
   return <label className="text-[12px] text-ink-2">{label}<select className="input mt-0.5 !py-1 !text-[13px]" value={value} onChange={(e) => onChange(e.target.value)}>{dates.map((d) => <option key={d} value={d}>{fmtDate(d)}</option>)}</select></label>;

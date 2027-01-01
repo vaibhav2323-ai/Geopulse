@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 from typing import Any, Literal
 
 from fastapi import APIRouter, Query, Request, Response
@@ -16,6 +17,7 @@ from .platform import _geometry
 
 router = APIRouter(prefix="/api")
 Family = Literal["building", "vegetation", "water", "radar", "other"]
+SHARP = os.environ.get("GEOPULSE_SHARP_PICTURES", "1") != "0"     # offers Esri World Imagery Wayback, which the browser loads after a click
 _DATE = r"^\d{4}-\d{2}-\d{2}$"
 
 
@@ -133,7 +135,7 @@ def _jpeg(path) -> FileResponse:
 @router.get("/events/{event_id}/images", tags=["events"])
 def event_images(event_id: str, sensor: Sensor | None = None) -> dict[str, Any]:
     """The dates an event can be looked at, with the picture frame. `sensor` switches between optical and radar."""
-    return _picture(lambda: imagery.for_event(event_id, sensor))
+    return _picture(lambda: imagery.for_event(event_id, sensor)) | {"sharp": SHARP}
 
 
 @router.get("/events/{event_id}/image", tags=["events"], response_class=Response)

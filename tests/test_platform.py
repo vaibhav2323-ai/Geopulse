@@ -365,7 +365,8 @@ def test_agent_fills_the_gaps_of_the_evidence_and_stays_inside_its_area(temp_db,
     assert ev["event_id"] in said[0] and r["observations"][0]["counted"] and "'lasting'" in said[1] and said[1] in asked[0], "what is certain is stated first and the model is told"
     assert len(r["rejected"]) == 1 and "999" in r["rejected"][0]["text"] and r["interpretations"][0]["section"] == "explanation"
     assert r["uncertainty"] == "high" and {s["status"] for s in r["stages"]} == {"done"}
-    assert seen[0]["partial"] and seen[0]["observations"] and seen[0]["stages"][-1]["status"] == "waiting", "facts can be read before the model has written anything"
+    assert seen[0]["partial"] and seen[0]["overview"]["counts"]["changes"], "the plain answer stands before the first step"
+    assert seen[1]["partial"] and seen[1]["observations"] and seen[0]["stages"][-1]["status"] == "waiting", "facts can be read before the model has written anything"
 
 
 def test_agent_starts_with_events_that_fit_the_question():

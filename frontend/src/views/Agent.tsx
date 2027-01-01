@@ -3,7 +3,11 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import AreaChooser, { Area } from "@/components/AreaChooser";
-import Claims, { ClaimSet, Uncertainty } from "@/components/Claims";
+import Claims, { ClaimSet } from "@/components/Claims";
+import Explanation from "@/components/Explanation";
+import AreaAnswer, { Sureness } from "@/components/explore/AreaAnswer";
+import { Thumbs } from "@/components/explore/Sites";
+import type { AreaOverview, LookAt } from "@/lib/explore";
 import JobProgress, { isActive } from "@/components/JobProgress";
 import { Button, Empty, ErrorPanel, Field, LinkButton, Loading, Note, PageHeader, Section, Status } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
@@ -12,7 +16,7 @@ import { fmtDateTime, humanize } from "@/lib/format";
 import { useApi, usePoll } from "@/lib/hooks";
 
 type Step = { n: number; action: string; arguments: Record<string, string>; reason: string; planned_by: string; status: string; result: string; seconds?: number };
-type Doc = ClaimSet & { steps: Step[]; uncertainty: string; reasons: string[]; main_event?: string; enough?: boolean; plan?: { need: string; status: string }[]; suggestion?: { action: string; kinds: string[] }; stages?: { name: string; status: "done" | "working" | "waiting" }[]; not_available?: string[]; limits?: string[]; message?: string; error?: string };
+type Doc = ClaimSet & { overview?: AreaOverview; place?: LookAt; steps: Step[]; uncertainty: string; reasons: string[]; main_event?: string; enough?: boolean; plan?: { need: string; status: string }[]; suggestion?: { action: string; kinds: string[] }; stages?: { name: string; status: "done" | "working" | "waiting" }[]; not_available?: string[]; limits?: string[]; message?: string; error?: string };
 type Report = { report_id: string; title: string; question: string; status: string; job_id: string; created_by: string; created_at: string; doc: Partial<Doc> };
 
 export default function Agent() {
@@ -32,13 +36,13 @@ function Start() {
   const start = async () => {
     setBusy(true); setErr(null);
     try {
-      const r = await api<{ report_id: string }>("/api/agent/investigations", { method: "POST", json: { question: q, event_id: eventId || null, geometry: eventId ? null : area?.geometry } });
+      const r = await api<{ report_id: string }>("/api/agent/investigations", { method: "POST", json: { question: q, event_id: eventId || null, geometry: eventId ? null : area?.geometry, name: eventId ? null : area?.name || null } });
       router.push(`/agent/?id=${r.report_id}`);
     } catch (e) { setErr(e as ApiError); setBusy(false); }
   };
   return (
     <div className="space-y-4">
-      <PageHeader title="Investigation agent" description="The agent collects evidence step by step: event history, nearby events, land-cover maps and radar. What can be counted is shown at once. Then the AI model adds connections and possible explanations, with sources." />
+      <PageHeader title="Investigate" description="The short answer comes at once: the places that matter, why, how sure it is and what to do next. Then the history of the main places, land-cover maps and radar are checked, and the AI model adds how the changes may be connected." />
       {canEdit && <Section title={eventId ? `Investigate event ${eventId}` : "New investigation"}>
         <div className="space-y-4">
           <Field label="Question"><textarea className="input" rows={2} value={q} maxLength={500} onChange={(e) => setQ(e.target.value)} /></Field>
@@ -58,6 +62,26 @@ function Start() {
   );
 }
 
+/** Only what the model added. Without any statement of its own there is nothing to show. */
+function Explained({ d }: { d: Partial<Doc> }) {
+  const any = [...(d.observations || []), ...(d.interpretations || []), ...(d.predictions || [])].some((c) => !c.counted);
+  return any ? <Section><Explanation data={d} title="How it may be connected, and what may explain it" /></Section> : null;
+}
+
+/** The four answers about a single change. */
+function OnePlace({ p }: { p: LookAt }) {
+  return (
+    <div className="space-y-2 text-[14px]">
+      <h3 className="text-[19px] font-semibold leading-snug">{p.where || "This place"}: {p.headline[0].toLowerCase() + p.headline.slice(1)}</h3>
+      <p>{p.what}</p>
+      <div className="max-w-xl"><Thumbs id={p.event_id} /></div>
+      <p><strong className="font-semibold">Why it matters:</strong> {p.why}</p>
+      <p className="flex flex-wrap items-center gap-x-2"><Sureness c={p.confidence} /><span className="text-[13px] text-ink-2">{[...p.confidence.for, ...p.confidence.against].join(". ")}.</span></p>
+      <p><strong className="font-semibold">Next:</strong> {p.next} <a href={`/?event=${p.event_id}`}>Open it on the map</a></p>
+    </div>
+  );
+}
+
 function ReportView({ id }: { id: string }) {
   const { data: r, error, reload } = usePoll<Report>(`/api/agent/investigations/${id}`, (x) => x?.status === "running", 1500);
   if (error) return <ErrorPanel error={error} onRetry={reload} />;
@@ -69,24 +93,24 @@ function ReportView({ id }: { id: string }) {
       {r.status === "running" && <Section title="The agent is working"><JobProgress id={r.job_id} onDone={reload} />
         {d.stages && <ol className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-[13px]" aria-label="Stages">{d.stages.map((s) => <li key={s.name} aria-current={s.status === "working" ? "step" : undefined} className={s.status === "waiting" ? "text-muted" : ""}><span aria-hidden className={s.status === "done" ? "text-ok" : "text-accent"}>{s.status === "done" ? "✓ " : s.status === "working" ? "… " : "○ "}</span>{s.name}<span className="sr-only">, {s.status}</span></li>)}</ol>}
       </Section>}
-      {r.status === "running" && d.evidence && <Section title="Statements so far" description="Each one is already checked against the evidence. The report is not complete yet."><Claims data={d as ClaimSet} /></Section>}
+      {d.overview && <Section title="Short answer"><AreaAnswer o={d.overview} wide /></Section>}
+      {d.place && <Section title="Short answer"><OnePlace p={d.place} /></Section>}
       {r.status === "failed" && <JobProgress id={r.job_id} onDone={() => undefined} />}
       {r.status === "cancelled" && <Empty title="This investigation was cancelled" />}
-      {r.status === "succeeded" && d.evidence && <>
-        {!!d.plan?.length && <Section title="What the question needed"><ul className="space-y-1 text-[13.5px]">{d.plan.map((p) => <li key={p.need} className="flex gap-2"><span aria-hidden className={p.status === "covered" ? "text-ok" : "text-warn"}>{p.status === "covered" ? "✓" : "!"}</span>{p.need[0].toUpperCase() + p.need.slice(1)}<span className="text-muted">{p.status === "open" ? "not reached" : p.status}</span></li>)}</ul></Section>}
-        <Section title="Findings" actions={d.main_event ? <LinkButton size="sm" href={`/event/?id=${d.main_event}`}>Open the main event</LinkButton> : undefined}>
-          {d.message && <div className="mb-3"><Note tone="warn">{d.message}{d.suggestion?.action === "analyse" && <> Choose the area on the <Link href="/">map</Link> and press “Scan the whole area”{d.suggestion.kinds.length ? ` with ${d.suggestion.kinds.join(" and ")} chosen under Options` : ""}. Then ask again.</>}</Note></div>}
-          {d.enough !== false && <><div className="mb-3"><Uncertainty level={d.uncertainty || "high"} reasons={d.reasons || []} /></div>
-          <Claims data={d as ClaimSet} /></>}
-          {!!d.not_available?.length && <div className="mt-3"><Note tone="warn">Not available for this report: {d.not_available.join("; ")}.</Note></div>}
-          {d.limits?.map((l) => <p key={l} className="caption mt-2">{l}</p>)}
-        </Section>
-        <Section title="What the agent did" description="Every step, in order. The agent can only use these built-in actions.">
-          <table className="data"><thead><tr><th>#</th><th>Action</th><th>Why</th><th>Chosen by</th><th>Result</th><th className="text-right">Seconds</th></tr></thead><tbody>
-            {d.steps?.map((s) => <tr key={s.n}><td className="num">{s.n}</td><td>{humanize(s.action)}<div className="caption font-mono">{Object.values(s.arguments).join(" ")}</div></td><td>{s.reason}</td><td>{s.planned_by}</td><td><Status value={s.status === "ok" ? "ok" : s.status === "failed" ? "failed" : "pending"} label={s.result} /></td><td className="num text-right">{s.seconds ?? "—"}</td></tr>)}
-          </tbody></table>
-        </Section>
-      </>}
+      {d.message && <Note tone="warn">{d.message}{d.suggestion?.action === "analyse" && <> Choose the area on the <Link href="/">map</Link> and press “Scan the whole area”{d.suggestion.kinds.length ? ` with ${d.suggestion.kinds.join(" and ")} chosen under Options` : ""}. Then ask again.</>}</Note>}
+      {d.evidence && d.enough !== false && <Explained d={d} />}
+      {d.evidence && <Section>
+        <details><summary className="text-[14px] font-semibold text-accent">Technical details</summary><div className="mt-4 space-y-5">
+          <Claims data={d as ClaimSet} />
+          {r.status === "succeeded" && !!d.reasons?.length && d.enough !== false && <p className="text-[13.5px]">What the evidence of the main change rests on: {d.reasons.join("; ")}. {d.main_event && <a href={`/event/?id=${d.main_event}`}>Open the main change</a>}</p>}
+          {!!d.not_available?.length && <Note tone="warn">Not available for this report: {d.not_available.join("; ")}.</Note>}
+          {d.limits?.map((l) => <p key={l} className="caption">{l}</p>)}
+          {!!d.steps?.length && <div><h3 className="mb-1.5 text-[13.5px] font-semibold">What was done, step by step</h3>
+            <table className="data"><thead><tr><th>#</th><th>Action</th><th>Why</th><th>Chosen by</th><th>Result</th><th className="text-right">Seconds</th></tr></thead><tbody>
+              {d.steps.map((s) => <tr key={s.n}><td className="num">{s.n}</td><td>{humanize(s.action)}<div className="caption font-mono">{Object.values(s.arguments).join(" ")}</div></td><td>{s.reason}</td><td>{s.planned_by}</td><td><Status value={s.status === "ok" ? "ok" : s.status === "failed" ? "failed" : "pending"} label={s.result} /></td><td className="num text-right">{s.seconds ?? "—"}</td></tr>)}
+            </tbody></table></div>}
+        </div></details>
+      </Section>}
       {r.status !== "succeeded" && !isActive(r.status) && r.status !== "cancelled" && <LinkButton href="/agent/">Start again</LinkButton>}
     </div>
   );

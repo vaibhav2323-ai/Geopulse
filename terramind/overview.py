@@ -7,6 +7,7 @@ from collections import Counter
 from datetime import date
 import json
 import math
+import re
 from typing import Any
 
 
@@ -79,7 +80,7 @@ def when_text(s: dict) -> str:
 
 def _look(s: dict, n: int) -> dict[str, Any]:
     low = s["confidence"]["level"] == "low"
-    return {**{k: s[k] for k in ("event_id", "headline", "category", "family", "confidence", "lon", "lat", "area_ha", "review", "began_after", "first", "last", "events")}, "rank": n, "where": s.get("where") or s.get("place"),
+    return {**{k: s[k] for k in ("event_id", "headline", "category", "family", "confidence", "lon", "lat", "area_ha", "review", "began_after", "first", "last")}, "events": s.get("events", 1), "rank": n, "where": s.get("where") or s.get("place"),
             "what": f"{s['headline']}, {size_text(s['area_ha'])}. This happened {when_text(s)}.", "why": WHY.get(s["category"], "") if not (s["category"] == GREEN_DOWN and s["confidence"].get("stays") == "lasting") else "The plants have not come back in the years after. Cleared ground is often the first step before building.", "sure": SURE_TEXT[s["confidence"]["level"]],
             "next": CHECK_FIRST if low else DO.get(s["category"], "Compare the pictures, then mark it as a real change or not.")}
 
@@ -261,6 +262,28 @@ def _build(geometry: dict, name: str, start: str | None, end: str | None, famili
             "counts": {"changes": found["total"], "places": len(places), "real": len(real), "sure": sure, "possible": len(real) - sure, "passing": len(passing), "partial": found["total"] > len(found["events"])},
             "kinds": [{"category": c, "family": intelligence.FAMILY.get(c, "other"), "name": NAMES.get(c, (c, c))[0], "places": n} for c, n in kinds.most_common()],
             "sure": {"level": overall, "text": (f"{levels['high']:,} strong, {levels['medium']:,} with some evidence, {levels['low']:,} weak." if real else "There is nothing to judge.")}, "checked": checked, "limits": LIMITS, "next": todo}
+
+
+def of_event(event_id: str) -> dict[str, Any] | None:
+    """The same card for one change."""
+    s = sites.of_event(event_id)
+    return _look(s, 1) if s else None
+
+
+_CODE = re.compile(r"\b(?:EVT|TM|DET|RUN|INV)-[0-9A-Z]+\b")
+_POSITION = re.compile(r"\s*[,(]?\s*(?:\b(?:at|near|located at|position)\s+)?\d{1,3}(?:\.\d+)?\s*°\s*[NS]?\s*,?\s*(?:and\s+)?\d{1,3}(?:\.\d+)?\s*°\s*[EW]?\)?")
+
+
+def plain(text: str, names: dict[str, str]) -> str:
+    """A sentence of the language model without codes and positions. A place is called by its name; `names` holds one for each code."""
+    text = re.sub(rf"\s*\((?:[Ee]vents? )?{_CODE.pattern}(?:(?:, | and ){_CODE.pattern})*\)", "", text)
+    text = re.sub(rf"(?:\b(?:[Tt]he )?(?:[Cc]hange )?[Ee]vent\s+)?{_CODE.pattern}", lambda m: names.get(_CODE.search(m[0])[0], "this place"), text)
+    text = re.sub(r"\s+([,.;])", r"\1", _POSITION.sub("", text)).strip()
+    return text[:1].upper() + text[1:]
+
+
+def name_of(p: dict[str, Any]) -> str:
+    return f"the place {p['where']}" if re.match(r"[\d.]+ km ", p["where"] or "") else f"the place in {p['where']}" if p["where"] else "this place"
 
 
 def as_sentences(o: dict) -> list[str]:
