@@ -46,4 +46,8 @@ Idea: a place where the same month already differs between earlier years needs a
 Places: the 14 windows and 25 SpaceNet 7 places of 1.3 for the choice, 12 new windows (8 of them fields) for the test.
 Kept: share of new-building cells that stay unmarked as doubtful (25 SpaceNet 7 places). Wanted: fewer stable cells left without a doubt mark. Patches are only ranked and explained, never deleted.
 
+**Frozen after the development places, before the new windows were opened:** two earlier years of the same month, a patch is marked when at least half of its cells stay within 1.5 dB of
+one of them (`years 2, margin 1.5`). Of the rules tried it leaves the least unchanged farmland unmarked among those that lose at most a tenth of the new-building cells that 1.3 left unmarked.
+The app takes the earlier years from the images that an analysis reads anyway.
+
 ## Decisions made later are listed at the end of RESULTS.md, with the reason.
