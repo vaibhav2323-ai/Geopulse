@@ -40,6 +40,9 @@ _SHORTER = (
     (re.compile(r" event ((?:TM|EVT)-\w+) in ([^.\n]+)\. At ([^\n]*?), in the area '\2'"), r" event \1. At \3, area \2"),
     (re.compile(_SPAN + r"the neural network gave a mean score of ([\d.]+) for new buildings \(threshold [\d.]+\), on "), r"\1 to \2: building score \3, "),
     (re.compile(_SPAN + r"([^\n]*?) on average \(threshold [^)\n]*\), on "), r"\1 to \2: \3, "),
+    (re.compile(r"\bNew-construction signal \(neural network\)"), "New construction"), (re.compile(r"\b(Vegetation)-(loss|gain) signal \(NDVI \w+\)"), r"\1 \2"),
+    (re.compile(r"\bRadar backscatter (increase|decrease) \(Sentinel-1\)"), r"Radar \1"), (re.compile(r"\bgreenness \(vegetation index NDVI\)"), "greenness"),
+    (re.compile(r"\blast supported (?:on )?"), "last "),
 )
 _REPEATED = re.compile(r"(?m)^[A-Z][^\n:]{3,60}? (?=\d{4}-\d\d-\d\d to )")
 

@@ -52,7 +52,7 @@ SYSTEM = rag.SYSTEM
 REPORT_TASK = ("Write the part of the investigation report that needs judgement. The facts that were counted are already in it, do not repeat them. "
                "First what the evidence says beyond them about the question (part finding), then how events are connected in place and time (connection), then possible causes in the light of land cover and season (explanation), then one conclusion. "
                "Each statement is one or two short sentences with the events, dates or sizes that it rests on. Leave out a part for which there is no evidence.")
-READ_CHARS = 6000
+READ_CHARS = 4800
 PARTS = {"finding": "observation", "connection": "observation", "explanation": "interpretation", "prediction": "prediction", "conclusion": "interpretation"}
 REPORT_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["claims"], "properties": {"claims": {"type": "array", "minItems": 2, "maxItems": 4, "items": {
     "type": "object", "additionalProperties": False, "required": ["part", "text", "evidence"], "properties": {
@@ -387,8 +387,8 @@ class Investigation:
         base = self._base(calls)
         self.stage = len(STAGES) - 1
         self.say("Explaining the collected evidence", 0.85)
-        said = "".join(f"\n- {x['text']}" for part in self._counted().values() for x in part)
-        raw, info = llm.chat_json(SYSTEM, f"{self._read()}\n\n{REPORT_TASK}\nAlready in the report:{said}", REPORT_SCHEMA, max_tokens=700, on_part=self._show if self.partial else None)
+        said = ", ".join(dict.fromkeys(i for part in self._counted().values() for x in part for i in x["evidence"]))
+        raw, info = llm.chat_json(SYSTEM, f"{self._read()}\n\n{REPORT_TASK}\nAlready in the report: the facts of {said}.", REPORT_SCHEMA, max_tokens=700, on_part=self._show if self.partial else None)
         calls.append(info)
         self.stage = len(STAGES)
         base |= {"stages": self._base(calls)["stages"]}

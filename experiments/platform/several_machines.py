@@ -48,7 +48,7 @@ def clean():
 
 
 def app(name, *cmd):
-    env = {"GEOPULSE_DATABASE_URL": f"postgresql://geopulse:{PW}@gpsim-data:5432/geopulse", "GEOPULSE_EMBEDDED_WORKER": "0", "GEOPULSE_TRUST_PROXY": "1", "TERRAMIND_DATA_DIR": "/data", "GEOPULSE_ADMIN_PASSWORD": PW,
+    env = {"GEOPULSE_DATABASE_URL": f"postgresql://geopulse:{PW}@gpsim-data:5432/geopulse", "GEOPULSE_EMBEDDED_WORKER": "0", "GEOPULSE_TRUST_PROXY": "1", "TERRAMIND_DATA_DIR": "/data", "GEOPULSE_ADMIN_USER": "admin", "GEOPULSE_ADMIN_PASSWORD": PW,
            "GEOPULSE_LLM_URL": "http://127.0.0.1:9", "GEOPULSE_EMBED_URL": "http://127.0.0.1:9", "GEOPULSE_RATE_LIMIT": "0"}
     sh("docker", "create", "--name", P + name, "--hostname", name, "--network", f"{P}net-{name}", "-v", f"{P}files:/data", *[x for k, v in env.items() for x in ("-e", f"{k}={v}")], IMAGE, *cmd)
     sh("docker", "start", P + name)
@@ -67,7 +67,7 @@ class User:
             with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(r, timeout=timeout) as a:
                 if c := a.headers.get("Set-Cookie"):
                     self.cookie = c.split(";")[0]
-                return a.status, json.loads(a.read() or b"null")
+                return a.status, json.loads(a.read() or b"null") if "json" in a.headers.get("Content-Type", "") else len(a.read())
         except urllib.error.HTTPError as e:
             return e.code, e.read()[:200].decode(errors="replace")
         except Exception as e:
@@ -167,7 +167,8 @@ def main():
                 if all(v in ("succeeded", "failed", "cancelled") for v in states.values()):
                     break
                 time.sleep(1)
-            return {"seconds": round(time.time() - t, 1), "states": {v: list(states.values()).count(v) for v in set(states.values())}}
+            again = int(sh("docker", "exec", P + "data", "psql", "-U", "geopulse", "-d", "geopulse", "-Atc", f"SELECT COUNT(*) FROM geopulse.tm_jobs WHERE attempts > 1 AND job_id = ANY('{{{','.join(ids)}}}')"))
+            return {"seconds": round(time.time() - t, 1), "states": {v: list(states.values()).count(v) for v in set(states.values())}, "taken_over": again}
 
         sh("docker", "network", "disconnect", f"{P}net-b", P + "b")
         step("cable of web server b to the database cut", **during("one server without database", part))
@@ -179,11 +180,13 @@ def main():
         time.sleep(6)
         step("web server a started again", **during("both servers", part))
 
-        ids = start_jobs(12)
+        ids = start_jobs(40)
+        time.sleep(1.5)
         sh("docker", "network", "disconnect", f"{P}net-c", P + "c")
         step("worker c cut off while jobs wait or run", jobs=len(ids), **finish(ids))
         sh("docker", "network", "connect", f"{P}net-c", P + "c")
-        ids = start_jobs(12)
+        ids = start_jobs(40)
+        time.sleep(1.5)
         sh("docker", "kill", P + "d")
         step("worker d killed, c back on the network", jobs=len(ids), **finish(ids))
         sh("docker", "start", P + "d")
