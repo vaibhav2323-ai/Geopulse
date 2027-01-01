@@ -1,7 +1,7 @@
 # Every check runs on free GitHub runners. No secret is needed: the tests use synthetic images and never call a satellite archive.
 name: Checks
 on:
-  push: { branches: [main] }
+  push:
   pull_request:
   workflow_dispatch:
 permissions: { contents: read }
