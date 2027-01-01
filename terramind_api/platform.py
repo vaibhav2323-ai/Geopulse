@@ -520,8 +520,7 @@ def start_agent(body: AgentIn, request: Request):
         raise ApiError(400, "invalid_input", "scope", message="Choose an area or an event to investigate.")
     if body.event_id and not event_store.get_change_event(body.event_id, with_history=False):
         raise ApiError(404, "not_found", body.event_id)
-    _need_llm()
-    import uuid
+    import uuid             # without the AI model the report holds everything that is counted, and says that the explanations are missing
 
     g = _geometry(schemas.GeometryIn(geometry=body.geometry, bbox=body.bbox)) if body.geometry or body.bbox else None
     u, jid = auth.current(request), "AGNT-" + uuid.uuid4().hex[:10].upper()
@@ -553,6 +552,41 @@ def get_agent(report_id: str):
     if not r:
         raise ApiError(404, "not_found", report_id)
     return _report(r)
+
+
+def _own_report(report_id: str, request: Request):
+    """The report, when this person started it or manages the project."""
+    with event_store._connect() as c:
+        r = c.execute("SELECT * FROM gp_reports WHERE report_id=? AND kind='agent'", (report_id,)).fetchone()
+    if not r:
+        raise ApiError(404, "not_found", report_id)
+    u = auth.current(request)
+    if r["created_by"] != u["username"] and auth.ROLE.get() != "admin":
+        raise ApiError(403, "forbidden", message="Only the person who started this investigation or an owner of the project can do this.")
+    return r
+
+
+@router.post("/agent/investigations/{report_id}/again", status_code=202, tags=["ai"])
+def again(report_id: str, request: Request):
+    """The same question with the evidence of today. The old report stays."""
+    with event_store._connect() as c:
+        r = c.execute("SELECT job_id FROM gp_reports WHERE report_id=? AND kind='agent'", (report_id,)).fetchone()
+    j = event_store.get_job(r["job_id"]) if r and r["job_id"] else None
+    if not j:
+        raise ApiError(404, "not_found", report_id)
+    q = j["params"]
+    return start_agent(AgentIn(question=q["question"], geometry=q.get("geometry"), event_id=q.get("event_id"), name=q.get("name"), max_steps=q.get("max_steps", 8)), request)
+
+
+@router.delete("/agent/investigations/{report_id}", tags=["ai"])
+def delete_agent(report_id: str, request: Request):
+    r = _own_report(report_id, request)
+    if r["status"] == "running":
+        raise ApiError(409, "busy", message="Cancel the investigation first.")
+    with event_store._connect() as c:
+        c.execute("DELETE FROM gp_reports WHERE report_id=?", (report_id,))
+    accounts.audit(auth.current(request)["username"], "investigation_deleted", report_id)
+    return {"deleted": report_id}
 
 
 # ---------------------------------------------------------------- questions that take a minute: answered in the background, kept for the person who asked

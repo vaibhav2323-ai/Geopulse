@@ -301,12 +301,12 @@ class Investigation:
             [Evidence(OBSERVATION, t, "Counted in the GeoPulse database", None, {}) for t in said[1 + len(look):]]
 
     def _plain(self, c: dict[str, list[dict]]) -> dict[str, list[dict]]:
-        """What the model wrote, without codes and positions. The counted statements keep them, because they stand under the technical details."""
+        """The statements without codes and positions. The sources keep them."""
         names = {p["event_id"]: overview.name_of(p) for p in ([self.card] if self.card else []) + (self.told["look_first"] if self.told else [])}
         for eid in set(self.events) - set(names):
             if (p := overview.of_event(eid)):
                 names[eid] = overview.name_of(p)
-        return {k: [x if x.get("counted") else x | {"text": overview.plain(x["text"], names)} for x in rows] for k, rows in c.items()}
+        return {k: [x | {"text": overview.plain(x["text"], names)} for x in rows] for k, rows in c.items()}
 
     # ---------------------------------------------------------------- loop and report
     def run(self, max_steps: int = MAX_STEPS) -> dict[str, Any]:
@@ -333,7 +333,17 @@ class Investigation:
     def _tell(self) -> None:
         """What is already certain can be read while the work goes on."""
         if self.partial:
-            self.partial(self._base([]) | {"observations": [], "interpretations": [], "predictions": [], "rejected": []} | self._counted() | {"partial": True})
+            self.partial(self._base([]) | {"observations": [], "interpretations": [], "predictions": [], "rejected": []} | self._plain(self._counted()) | {"partial": True})
+
+    def _guesses(self, main: str) -> list[dict]:
+        """Other explanations for the main changes, which nobody has checked. Listed only when something in the stored data speaks for them."""
+        from . import insights
+
+        out: list[dict] = []
+        for eid in dict.fromkeys([main, *self.focus[:2]]):
+            if (i := insights.of_event(eid)) and i["review"] == "pending":       # a person who looked at the pictures has settled it
+                out += _guess_rows(i)
+        return out[:6]
 
     def _asked(self) -> set[str]:
         return {i for st in self.steps if st["planned_by"] == "needed by the question" and (st["action"] != "area_timeline" or ABOUT_YEARS.search(self.question)) for i in st.get("evidence", [])}
@@ -421,8 +431,12 @@ class Investigation:
         self.stage = len(STAGES) - 1
         self.say("Explaining the collected evidence", 0.85)
         said = ", ".join(dict.fromkeys(i for part in self._counted().values() for x in part for i in x["evidence"]))
-        raw, info = llm.chat_json(SYSTEM, f"{self._read()}\n\n{REPORT_TASK}\nAlready in the report: the facts of {said}.", REPORT_SCHEMA, max_tokens=700, on_part=self._show if self.partial else None)
-        calls.append(info)
+        offline = None
+        try:
+            raw, info = llm.chat_json(SYSTEM, f"{self._read()}\n\n{REPORT_TASK}\nAlready in the report: the facts of {said}.", REPORT_SCHEMA, max_tokens=700, on_part=self._show if self.partial else None)
+            calls.append(info)
+        except llm.ModelOffline as exc:         # everything that was counted and checked stands without the model
+            raw, offline = {"claims": []}, str(exc)
         self.stage = len(STAGES)
         base |= {"stages": self._base(calls)["stages"]}
         c = self._checked(raw)
@@ -439,8 +453,12 @@ class Investigation:
             level["uncertainty"] = "high" if level["uncertainty"] != "low" else "medium"
             level["reasons"].append("radar did not show a clear change at the same place")
         gaps = [f"{s['action'].replace('_', ' ')}: {s['result']}" for s in self.steps if s["status"] == "failed"]
-        return base | c | level | {"enough": True, "main_event": ev["event_id"], "not_available": gaps,
+        return base | c | level | {"enough": True, "main_event": ev["event_id"], "not_available": gaps, "without_ai": offline, "open_guesses": self._guesses(ev["event_id"]),
                                    "limits": ["Satellite evidence shows that something changed, not why. Possible explanations are not confirmed.", "No visit on the ground was made."]}
+
+
+def _guess_rows(i: dict) -> list[dict]:
+    return [{"event_id": i["event_id"], "place": f"{i['headline']}, {i['where']}" if i.get("where") else i["headline"], "text": o["text"], "because": o["because"], "test": i["action"]["text"]} for o in i["could_also_be"]]
 
 
 def _dates(ev: dict) -> int:

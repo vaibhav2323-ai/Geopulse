@@ -362,7 +362,9 @@ def test_agent_fills_the_gaps_of_the_evidence_and_stays_inside_its_area(temp_db,
     assert [(s["action"], s["status"]) for s in r["steps"]] == [("list_events", "ok"), ("event_history", "ok"), ("landcover_history", "ok"), ("related_events", "ok")] and all(s["reason"] for s in r["steps"])
     assert len(asked) == 1, "the language model writes once and chooses nothing"
     said = [x["text"] for x in r["observations"]]
-    assert ev["event_id"] in said[0] and r["observations"][0]["counted"] and "'lasting'" in said[1] and said[1] in asked[0], "what is certain is stated first and the model is told"
+    source = {e["id"]: e for e in r["evidence"]}
+    first, second = (source[r["observations"][i]["evidence"][0]]["text"] for i in (0, 1))
+    assert ev["event_id"] in first and ev["event_id"] not in said[0] and "ha" in said[0] and r["observations"][0]["counted"] and "'lasting'" in said[1] and second in asked[0], "what is certain is stated first and the model is told"
     assert len(r["rejected"]) == 1 and "999" in r["rejected"][0]["text"] and r["interpretations"][0]["section"] == "explanation"
     assert r["uncertainty"] == "high" and {s["status"] for s in r["stages"]} == {"done"}
     assert seen[0]["partial"] and seen[0]["overview"]["counts"]["changes"], "the plain answer stands before the first step"
