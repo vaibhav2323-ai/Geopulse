@@ -31,6 +31,28 @@ def test_kinds(f, before, after, kind):
     assert got["text"]
 
 
+def flood(months, level=0.4):
+    return lambda d: level if d.month in months else -0.4
+
+
+@pytest.mark.parametrize("f,before,after,kind", [
+    (flood((8, 9, 10)), "2022-05-10", "2022-09-10", "yearly"),                                                    # wet after every monsoon
+    (lambda d: -0.4 if d < date(2022, 3, 1) else 0.4, "2022-02-20", "2022-03-20", "lasting"),                      # a new lake
+    (lambda d: flood((8, 9, 10))(d) if d < date(2022, 3, 1) else 0.4, "2022-02-20", "2022-03-20", "lasting"),      # a flood plain that is under water all year now
+    (lambda d: 0.4 if d < date(2022, 3, 1) else -0.4, "2022-02-20", "2022-03-20", "lasting"),                      # a lake that dried up
+    (lambda d: 0.4 if date(2022, 3, 1) <= d < date(2022, 9, 1) else -0.4, "2022-02-20", "2022-03-20", "returned"),   # one flood
+    (lambda d: 0.5 + 0.2 * math.sin(2 * math.pi * d.timetuple().tm_yday / 365), "2022-04-01", "2022-10-01", "yearly"),  # always water, only its colour changes
+])
+def test_water_is_judged_by_how_often_it_is_there(f, before, after, kind):
+    got = judge(*series(f), before, after, index="mndwi")
+    assert got["kind"] == kind, got
+
+
+def test_cut_forest_that_turned_green_is_explained():
+    got = judge(*series(lambda d: 0.3 if date(2021, 3, 1) <= d < date(2022, 3, 1) else 0.8), "2021-02-20", "2021-03-20", index="ndvi")
+    assert got["kind"] == "returned" and "same plants" in got["text"]
+
+
 def test_the_judgement_reaches_the_card_of_the_site(temp_db):
     from terramind import sites
     from terramind.event_engine import new_event

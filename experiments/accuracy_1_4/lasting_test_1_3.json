@@ -1,0 +1,218 @@
+{
+ "seasonal water": {
+  "detections": 255,
+  "places": 6,
+  "right": 0.627,
+  "yearly": 128,
+  "lasting": 114,
+  "returned": 10,
+  "new": 0,
+  "unclear": 3,
+  "by place": {
+   "baihetan": [
+    0.23,
+    120
+   ],
+   "dongting": [
+    1.0,
+    2
+   ],
+   "hadejia": [
+    0.86,
+    44
+   ],
+   "shasta": [
+    0.0,
+    1
+   ],
+   "sudd": [
+    1.0,
+    5
+   ],
+   "volta": [
+    0.66,
+    83
+   ]
+  }
+ },
+ "permanent water": {
+  "detections": 776,
+  "places": 9,
+  "right": 0.991,
+  "yearly": 537,
+  "lasting": 10,
+  "returned": 213,
+  "new": 0,
+  "unclear": 16,
+  "by place": {
+   "baihetan": [
+    1.0,
+    21
+   ],
+   "great_salt": [
+    1.0,
+    120
+   ],
+   "hadejia": [
+    1.0,
+    8
+   ],
+   "kafue": [
+    1.0,
+    27
+   ],
+   "ladoga": [
+    0.99,
+    120
+   ],
+   "mar_chiquita": [
+    0.97,
+    120
+   ],
+   "shasta": [
+    0.97,
+    120
+   ],
+   "victoria_gulf": [
+    0.98,
+    120
+   ],
+   "volta": [
+    1.0,
+    120
+   ]
+  }
+ },
+ "land and water changed": {
+  "detections": 143,
+  "places": 4,
+  "right": 0.628,
+  "yearly": 8,
+  "lasting": 128,
+  "returned": 2,
+  "new": 0,
+  "unclear": 5,
+  "by place": {
+   "baihetan": [
+    0.98,
+    120
+   ],
+   "dongting": [
+    1.0,
+    1
+   ],
+   "sudd": [
+    0.0,
+    5
+   ],
+   "volta": [
+    0.53,
+    17
+   ]
+  }
+ },
+ "forest loss": {
+  "detections": 300,
+  "places": 5,
+  "right": 0.407,
+  "yearly": 27,
+  "lasting": 209,
+  "returned": 53,
+  "new": 0,
+  "unclear": 11,
+  "by place": {
+   "alabama": [
+    0.0,
+    2
+   ],
+   "finland": [
+    0.0,
+    2
+   ],
+   "harz": [
+    0.69,
+    120
+   ],
+   "laos": [
+    0.46,
+    70
+   ],
+   "washington": [
+    0.89,
+    106
+   ]
+  }
+ },
+ "cropland": {
+  "detections": 720,
+  "places": 6,
+  "right": 0.926,
+  "yearly": 667,
+  "lasting": 2,
+  "returned": 42,
+  "new": 0,
+  "unclear": 9,
+  "by place": {
+   "ethiopia": [
+    0.93,
+    120
+   ],
+   "gujarat": [
+    0.96,
+    120
+   ],
+   "illinois": [
+    0.97,
+    120
+   ],
+   "poland": [
+    0.83,
+    120
+   ],
+   "rio_grande": [
+    0.88,
+    120
+   ],
+   "shandong": [
+    0.99,
+    120
+   ]
+  }
+ },
+ "dry grassland": {
+  "detections": 720,
+  "places": 6,
+  "right": 0.992,
+  "yearly": 655,
+  "lasting": 6,
+  "returned": 59,
+  "new": 0,
+  "unclear": 0,
+  "by place": {
+   "kenya": [
+    0.95,
+    120
+   ],
+   "mongolia": [
+    1.0,
+    120
+   ],
+   "nebraska": [
+    1.0,
+    120
+   ],
+   "patagonia": [
+    1.0,
+    120
+   ],
+   "queensland": [
+    1.0,
+    120
+   ],
+   "sahel": [
+    1.0,
+    120
+   ]
+  }
+ }
+}
