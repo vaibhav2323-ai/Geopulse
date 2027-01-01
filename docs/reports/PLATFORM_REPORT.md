@@ -121,6 +121,7 @@ Analyses depend on the network and ran once each. Word questions depend on the p
 | 36 pages at 1440, 820 and 390 pixels | no page errors, no unlabelled controls. Four pages were too wide, fixed and checked again |
 | GitHub checks on the uploaded branch: Python with PostGIS, web with browser tests, Docker | all three pass |
 | Docker: build, start, HTTPS with a local certificate, sign-in, job, restart, backup | passes |
+| AI investigation, forecast and monitoring check started together, server stopped hard in between | all finish after the restart, the investigation after about 3.5 minutes of work. An investigation that is interrupted twice is marked as interrupted |
 | PostGIS copy: 27 tables in 2.6 s | all counts and checksums equal, a planted change is detected |
 
 ## Not tested
