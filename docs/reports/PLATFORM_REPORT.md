@@ -12,7 +12,7 @@ Found by using every page (33 addresses, 241 controls clicked) and calling 100 A
 | 2 | Number questions were not answered (0 of 5) | High | `terramind/rag.py` | The language model saw a few text passages, not the table | Counts, sums and rankings are computed by the database |
 | 3 | Every user saw all data | High | `terramind_api/auth.py`, storage | There was one common data store | Private projects, each with its own database file, checked on the server |
 | 4 | The name in the review history could be forged | High | `terramind_api/actions.py` | The name was taken from the request | The signed-in account is used |
-| 5 | No limit on requests or sign-in attempts | High | `terramind_api/main.py` | Missing | Limits per address and account, answer 429 |
+| 5 | No limit on requests, and wrong sign-ins were only limited per account | Medium | `terramind_api/main.py` | Only an account lock existed | Limits per address as well, answer 429 |
 | 6 | Map layers of private data could be kept by shared caches | Medium | `terramind_api/explore.py` | Public cache header | Private cache header |
 | 7 | An unknown API address returned a web page, a wrong method a misleading text | Medium | `terramind_api/main.py` | The web page fallback caught everything | JSON errors with the right code |
 | 8 | Priority weights accepted an empty body | Medium | `terramind_api/schemas.py` | No validation | Validated |
@@ -48,17 +48,17 @@ Found by using every page (33 addresses, 241 controls clicked) and calling 100 A
 
 ## 3. Linking detections to events
 
-Accuracy is the share of linking decisions that are right. "Split" means one real object became several events, "mixed" means one event holds several objects.
+Accuracy is the association accuracy used in tracking research, averaged over the areas; 1 is perfect. "Split" means one real object became several events, "mixed" means one event holds several objects.
 
 | Data | Method | Accuracy | Split | Mixed |
 |---|---|---|---|---|
 | Buildings, 60 development areas | rules | 0.812 | 27.6 % | 19.9 % |
-| | learned, as before | 0.925 | 23.1 % | 8.5 % |
+| | link score of version 1.1 | 0.925 | 23.1 % | 8.5 % |
 | | **distance 5 m, new default** | 0.931 | 21.4 % | 7.4 % |
 | | outline comparison | 0.935 | 32.6 % | 5.0 % |
-| Sites, 25 development areas | as before | 0.551 | 80.3 % | 0.4 % |
+| Sites, 25 development areas | link score of version 1.1 | 0.551 | 80.3 % | 0.4 % |
 | | **"a whole building site" chosen** | 0.697 | 46.5 % | 11.2 % |
-| Sites, 20 held-out areas, run once after the settings were fixed | as before | 0.529 | 89.0 % | 0.1 % |
+| Sites, 20 held-out areas, run once after the settings were fixed | link score of version 1.1 | 0.529 | 89.0 % | 0.1 % |
 | | **"a whole building site" chosen** | 0.670 | 58.6 % | 11.3 % |
 
 For sites the better method has to be chosen when an analysis starts ("a whole building site"). The default treats each building as its own object. The gain on sites has a price: about one event in nine now joins more than one site. The held-out areas had been used in an earlier study, so they are not completely unseen. Details: [RESULTS.md](../../experiments/event_engine/RESULTS.md).
@@ -135,7 +135,6 @@ Analyses depend on the network and ran once each. Word questions depend on the p
 - The application still runs on SQLite. About 30 places with queries would have to be ported before it could run on PostGIS. The copy is ready for other tools.
 - Request limits are counted per process, not across several servers.
 - Analyses cannot be moved between projects, and files of archived projects stay on the disk.
-- The pictures in `docs/screenshots` show version 1.1.0.
 - This work is not proof of readiness for public production use. That needs a trial on the real server and an independent security test.
 
 ## 7. Checklist

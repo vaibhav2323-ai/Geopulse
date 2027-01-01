@@ -1,4 +1,4 @@
-# Architecture (version 1.1.0)
+# Architecture (version 1.2.0)
 
 GeoPulse finds change on the ground in satellite images anywhere in the world, keeps each change as an event with its evidence, and explains, forecasts and watches it. One database, one job queue and one web app serve all functions.
 
@@ -55,19 +55,21 @@ flowchart LR
 | Land-cover outlook | `landcover_forecast.py` | crops, bare ground, trees, water and grass in the coming years |
 | Automation | `automation.py` | suggestions and the text of alerts |
 | Monitoring | `monitoring.py`, `terramind_api/worker.py` | scheduled checks, alert rules, automatic investigation and report, alerts in the app, by email or webhook |
+| Private projects | `projects.py`, `terramind_api/projects_api.py` | members and roles; one database and result folder per project |
+| Counted answers | `questions.py`, `analytics.py` | numbers, sums and rankings straight from the database |
 | Large areas | `tiling.py` | splits up to several countries into tiles, one job per tile |
 | Accounts | `accounts.py`, `terramind_api/auth.py` | scrypt passwords, sessions, roles, login limits, audit log |
 | Schema changes | `migrations.py` | numbered, one transaction each, backup before the first |
 
 ## Jobs
 
-Every long task is a row in `tm_jobs`. A worker claims a row with one database update, so two workers can never run the same job. A running job renews its claim; if a worker dies, the claim runs out and the job is tried again. Jobs can be cancelled, show progress, and keep their error text. More workers can be started on the same data folder. The scheduler is part of the worker and starts monitoring checks that are due; a check that was missed while the server was off runs once after the restart.
+Every long task is a row in `tm_jobs`. AI investigations and explanations have a slot of their own, so they do not hold up analyses. A worker claims a row with one database update, so two workers can never run the same job. A running job renews its claim; if a worker dies, the claim runs out and the job is tried again. Jobs can be cancelled, show progress, and keep their error text. More workers can be started on the same data folder. The scheduler is part of the worker and starts monitoring checks that are due; a check that was missed while the server was off runs once after the restart.
 
 ## How a change becomes an event
 
 1. Each detector returns patches: outline, two dates, signal, strength, area, the two source images.
-2. For each patch the engine looks up events within 60 m through the R-tree and calculates a link confidence from overlap, distance, time gap, size ratio and signal.
-3. Confidence of 0.94 or more attaches the patch to the event. Lower values create a new event. A second event that also fits is kept as a possible merge and shown to the user, who decides.
+2. For each patch the engine looks up nearby events through the R-tree. The distance limit depends on the kind of change and on the choice of one building (5 m) or a whole building site (80 m).
+3. The nearest event within the limits for distance and time gets the patch; ties are decided by the shared part and the size. Without one, a new event is created. The reason is stored in words. Other methods, also the score of version 1.1, can be chosen. A second event that also fits is kept as a possible merge and shown to the user, who decides.
 4. An event whose patches have moved apart can be split. Merging and splitting keep all evidence and are written to the history. A wrong merge is corrected with a split, a wrong split with a merge.
 
 ## Event intelligence

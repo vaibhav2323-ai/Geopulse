@@ -22,8 +22,8 @@ A Change Event is the record of one place that changed. Detections are its input
 flowchart TD
   D["New detection"] --> DUP{"Same image pair, signal<br/>and outline as before?"}
   DUP -- yes --> X["Not counted again"]
-  DUP -- no --> C["Look for events nearby<br/>overlap or up to 60 m, matching signal,<br/>gap of at most 400 days"]
-  C --> P{"Link confidence<br/>at least 0.94?"}
+  DUP -- no --> C["Look for events nearby<br/>within the distance limit for this<br/>kind of change, matching signal,<br/>gap of at most 400 days"]
+  C --> P{"Any event within<br/>the limits?"}
   P -- no --> N["CREATE a new event"]
   P -- yes --> U["UPDATE the best event"]
   U --> M{"Another event fits<br/>almost as well?"}

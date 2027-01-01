@@ -1,9 +1,11 @@
-# Security (version 1.1.0)
+# Security (version 1.2.0)
 
 | Topic | What is in place |
 |---|---|
 | Sign-in | Every page and API path needs a session, except health and sign-in. Passwords are stored with scrypt and a random salt. Sessions are random tokens, stored only as a hash, sent in an HttpOnly, SameSite cookie. |
 | Roles | Viewer: read. Analyst: run analyses, edit events and monitors. Admin: users, audit log, system page. |
+| Private projects | Owner, editor or viewer per project, checked on the server for every request. Each project has its own database file. |
+| Request limits | Per address; too many requests are answered with 429. |
 | First account | From `GEOPULSE_ADMIN_USER` and `GEOPULSE_ADMIN_PASSWORD`, or in the browser with a one-time code from the server log. |
 | Password guessing | Repeated wrong sign-ins for one name or address are blocked for a while. |
 | Other sites | Requests that change data must come from the same site. Cross-origin access is off unless `TERRAMIND_CORS_ORIGINS` is set. |
@@ -26,5 +28,6 @@
 
 ## Known gaps
 - There is no second factor and no single sign-on.
-- All signed-in users see the same areas and events. There are no separate teams.
+- The shared workspace is visible to everyone who may see shared data. Use a private project for anything else.
+- An administrator can read the files of the server, also those of private projects.
 - The system has not been tested by an outside security company.

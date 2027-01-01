@@ -76,7 +76,7 @@ The numbers, tables and figures are in [LINKING_STUDY.md](LINKING_STUDY.md) and 
 
 ## Future work
 
-1. Replace the link score of the application with a tuned distance or the learned link, and show the definition of a place as a setting.
+1. Done in version 1.2: the application links by a tuned distance, and the definition of a place is a setting. Construction sites are still split too often.
 2. Give a link model the definition of a place as an input.
 3. Label a few hundred events of other kinds in the study regions, to measure vegetation, water and radar events for the first time.
 4. A stronger building detector and seasonal baselines for vegetation.

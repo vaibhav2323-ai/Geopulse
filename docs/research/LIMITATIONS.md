@@ -1,4 +1,4 @@
-# Limitations (version 1.1.0)
+# Limitations (version 1.2.0)
 
 ## What is tested and what is not
 
@@ -7,7 +7,7 @@
 | Does it run anywhere in the world? | Tested in 20 places on all continents, and images checked at 120 random points on land. |
 | Is the new-building network exact? | Measured on 15 areas with outlines drawn by people. Outside these areas, and in the four study regions, its accuracy is **not known**. |
 | Are vegetation, water and radar changes correct? | **Not measured.** No labels drawn by people were available for them. |
-| Are changes linked to the right event? | Measured for buildings only. |
+| Are changes linked to the right event? | Measured for buildings and construction sites. Not for vegetation, water and radar. |
 | Do event forecasts hold? | Measured in the four study regions, on places with enough images. |
 | Does the growth prediction hold? | How much: measured on past years in 40 places on six continents. Where: in the four study regions only. Both against yearly maps made by a model, not against a survey. |
 | Can other land cover be predicted? | Crops and bare ground better than "nothing changes" in 48 places. Trees, water, wetland and grass not. Where trees will disappear could not be predicted better than with a simple rule, so there is no such map. |
@@ -60,7 +60,7 @@ Working in a place does not mean that the result there was checked.
 
 ## System
 - PDF reports contain Latin, Greek and Cyrillic letters only. Place names in Hindi, Arabic or Chinese letters can appear as empty boxes in the PDF; the web page shows them correctly.
-- One server and one database file. There are no separate teams, and all users see the same data.
+- One server, with one SQLite file for the shared workspace and one per private project. Everybody on the server who may see shared data sees the shared workspace. Request limits count per process.
 - On a server with two processor cores, an AI answer takes minutes.
 - Large areas of many thousands of km² need hours or days on one server.
 - The first online place search and the background map come from OpenStreetMap servers, which allow light use only.

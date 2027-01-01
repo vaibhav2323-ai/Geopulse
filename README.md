@@ -15,8 +15,15 @@ GeoPulse is a research prototype. It is not ready for production use, and its re
 
 A user picks an area and a period. GeoPulse looks up Sentinel-2 and Sentinel-1 images in public archives, reads only the part it needs and compares the dates with up to three detectors: vegetation, water and built-up indices, a small neural network for new buildings, and radar change. The results appear on a map as events that can be opened, compared, reviewed, merged or split.
 
-![A new-construction event on the map](docs/screenshots/event_on_map.jpg)
-*One event with its images from before and after. The street map in the background is missing because the test computer could not reach the OpenStreetMap server.*
+![The overview page](docs/screenshots/overview.jpg)
+*The overview of two analysed areas near Pune and Navi Mumbai. Every number is counted from the stored events.*
+
+![The most important places on the map](docs/screenshots/event_on_map.jpg)
+*The ten most important places in view, each with its images from before and after. In both pictures the street map is missing because the test computer could not reach the OpenStreetMap server.*
+
+All changes stand in one list that can be searched, filtered and downloaded as a table or map data. Each has a page with its pictures, its history and the reason why every detection belongs to it. Questions about numbers, such as "how many changes per area", are counted by the database.
+
+Several people can work on one server. A private project has its own database and its own owners, editors and viewers.
 
 On top of the events there are forecasts, scheduled monitoring with alerts, reports, and a search with written answers. The written parts use a small language model that runs on the same computer.
 
@@ -26,13 +33,15 @@ The table shows how far each part has been tested. "Measured" means compared wit
 |---|---|---|
 | New buildings (neural network) | measured | 15 areas with labels made by people; finds about 3 of 10 labelled pixels |
 | Vegetation, water and radar change | runs | accuracy unknown for vegetation and water; radar did not help to find buildings |
-| Linking detections into events | measured | weaker than a tuned distance rule, see below |
+| Linking detections into events | measured | uses the tuned distance since version 1.2; sites are still split too often, see below |
 | Event forecast | measured | past dates in four regions |
 | Growth of built-up land | measured | past years; good in some regions, worse than "no change" in one of four |
 | Search | measured | 91 constructed questions |
 | Written answers, explanations, agent, assistant | experimental | small samples, not judged by independent people |
 | Monitoring and alerts | partly tested | single scheduled checks; no long run, no real mail server |
-| Use on a public server, use by real users | not tested | |
+| Private projects, roles, invitations | tested | automatic tests and a trial with real data |
+| Docker with HTTPS and backup | tested on one local machine | no public address |
+| Version 1.2 on a public server, use by real users | not tested | |
 
 ## How it is built
 
@@ -46,7 +55,7 @@ flowchart LR
   W --> AI
 ```
 
-The server is written in Python with FastAPI, Rasterio, NumPy, scikit-learn and ONNX Runtime; PyTorch is used only for training. The web app uses Next.js, React, TypeScript and MapLibre. Data is kept in one SQLite database.
+The server is written in Python with FastAPI, Rasterio, NumPy, scikit-learn and ONNX Runtime; PyTorch is used only for training. The web app uses Next.js, React, TypeScript and MapLibre. Data is kept in SQLite: one database for the shared workspace and one for each private project. It can be copied to PostGIS for other tools.
 
 More detail: [architecture](docs/architecture/ARCHITECTURE.md), [from image to event](docs/architecture/DATA_WORKFLOW.md), [the Change Event](docs/architecture/CHANGE_EVENT.md), [database](docs/architecture/DATABASE.md), [modules](docs/architecture/MODULES.md), [API](docs/api/API_REFERENCE.md).
 
@@ -83,7 +92,7 @@ python -m pytest
 cd frontend && npm run typecheck && npm run lint && npm test
 ```
 
-The [verification report](docs/reports/VERIFICATION_REPORT.md) says what was run on this version, what was only partly tested and what was not.
+The same tests, the browser tests and a Docker build run on GitHub for every upload. The [platform report](docs/reports/PLATFORM_REPORT.md) lists what version 1.2 changed, with measurements before and after. The [verification report](docs/reports/VERIFICATION_REPORT.md) covers version 1.1.0: what was run, what was only partly tested and what was not.
 
 ## Research results
 
@@ -94,11 +103,11 @@ The linking study compares a learned link probability with a simple rule, "join 
 | Tuned distance | 0.923 | **0.760** |
 | Learned link | **0.935** | 0.740 |
 | Difference, 95 % interval | 0.002 to 0.022 | −0.041 to 0.001 |
-| Link score used in the application | 0.910 | 0.529 |
+| Link score of GeoPulse 1.1 | 0.910 | 0.529 |
 
 For buildings the learned link is slightly better. For construction sites it has no advantage, and its probabilities are too high. The best limit was 0 to 5 m for buildings but 80 m for construction sites. The most likely reason is that the two datasets mean different things by "one place".
 
-The study came after the application was finished. Neither the learned link nor the tuned rule is in GeoPulse yet, and the score it uses now is weaker than both. Replacing it is the first point of future work.
+Version 1.2 took over the main result: GeoPulse now links by distance, and the user chooses whether one event means a building (5 m, the default) or a whole building site (80 m). Run through the application itself on the 20 site areas, this raised the accuracy from 0.529 to 0.670. It is below the 0.760 of the study, and 59 % of the sites are still split into several events. The learned link of the study is not used. [Details](experiments/event_engine/RESULTS.md).
 
 Other measurements:
 
