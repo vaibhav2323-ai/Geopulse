@@ -33,7 +33,7 @@ The ROI's bounding grid split into 3 × 3 (or 5 × 5) equal parts named by compa
 
 A persistent record that links detections seen in the same place on several dates into one evolving change, with its full history.
 
-A new detection is attached to an existing event only if the change category matches, the polygons overlap (IoU ≥ 0.10 or ≥ 50 % of the smaller one) or touch within 25 m, and the time gap is ≤ 400 days. Otherwise a new event is created. Every decision is logged.
+A new detection is attached to the nearest event with the same signal, within a distance limit that depends on the kind of change (5 m for a building, 45 m for a building site, one or two pixels for other kinds), if the event was seen in the last 400 days (1,200 for building sites). Otherwise a new event is created. Every decision is logged.
 
 *Source:* `terramind/event_engine.py · associate, process_detections`
 

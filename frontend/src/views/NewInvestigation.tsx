@@ -48,7 +48,7 @@ function Wizard({ meta, advanced }: { meta: Meta; advanced: boolean }) {
   const [resolution, setResolution] = useState<string>("");
   const [maxGrid, setMaxGrid] = useState(d.max_grid_dimension);
   const [palette, setPalette] = useState(d.palette);
-  const [assoc, setAssoc] = useState<Record<string, number | string | boolean>>(d.association);
+  const [assoc, setAssoc] = useState<Record<string, number | string | boolean | null>>(d.association);
   const [detectors, setDetectors] = useState<Detector[]>(["index"]);
   // search + run
   const [search, setSearch] = useState<SearchResult | null>(null);
@@ -278,8 +278,8 @@ function Wizard({ meta, advanced }: { meta: Meta; advanced: boolean }) {
         <div className="label mb-2 flex items-center">How change patches are linked into events <Info term="association" /></div>
         <div className="mb-3 flex flex-wrap items-center gap-5 text-[13px]">
           <label className="flex items-center gap-2">Method <select className="input !w-auto" value={String(assoc.method)} onChange={(e) => setAssoc({ ...assoc, method: e.target.value })}><option value="distance">Distance limit per kind of change (recommended)</option><option value="geometry">Overlap, shape and area</option><option value="confidence">Learned link confidence</option><option value="rules">Fixed rules (version 0.6)</option></select></label>
-          {(assoc.method === "distance" || assoc.method === "geometry") && <label className="flex items-center gap-2">One event is <select className="input !w-auto" value={String(assoc.place)} onChange={(e) => setAssoc({ ...assoc, place: e.target.value })}><option value="building">one building (5 m)</option><option value="site">one construction site (80 m)</option></select></label>}
-          {assoc.method !== "rules" && <label className="flex items-center gap-2"><input type="checkbox" checked={!!assoc.auto_merge} onChange={(e) => setAssoc({ ...assoc, auto_merge: e.target.checked })} />Merge events automatically when a patch joins them</label>}
+          {(assoc.method === "distance" || assoc.method === "geometry") && <label className="flex items-center gap-2">One event is <select className="input !w-auto" value={String(assoc.place)} onChange={(e) => setAssoc({ ...assoc, place: e.target.value })}><option value="building">one building (5 m)</option><option value="site">one construction site (45 m)</option></select></label>}
+          {assoc.method !== "rules" && <label className="flex items-center gap-2">When a patch joins two events <select className="input !w-auto" value={assoc.auto_merge == null ? "" : String(assoc.auto_merge)} onChange={(e) => setAssoc({ ...assoc, auto_merge: e.target.value === "" ? null : e.target.value === "true" })}><option value="">merge construction sites only (recommended)</option><option value="true">always merge them</option><option value="false">never merge them</option></select></label>}
         </div>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
           {(assoc.method === "rules" ? ([["min_iou", "Min IoU", 0.01], ["min_overlap_of_smaller", "Min overlap of smaller", 0.05], ["adjacency_m", "Adjacency (m)", 5], ["max_gap_days", "Max gap (days)", 10], ["ambiguity_margin", "Ambiguity margin", 0.01], ["simplify_m", "Simplify (m)", 1]] as const)
@@ -287,7 +287,7 @@ function Wizard({ meta, advanced }: { meta: Meta; advanced: boolean }) {
             : assoc.method === "geometry" ? ([["min_geometry_score", "Lowest agreement", 0.05], ["max_extent_m", "Largest event size (m)", 100], ["max_gap_days", "Max gap (days)", 10], ["ambiguity_margin", "Ambiguity margin", 0.01]] as const)
             : ([["min_link_confidence", "Lowest link confidence", 0.01], ["search_m", "Search distance (m)", 5], ["max_extent_m", "Largest event size (m)", 100], ["max_gap_days", "Max gap (days)", 10], ["ambiguity_margin", "Ambiguity margin", 0.01], ["merge_confidence", "Merge confidence", 0.01]] as const)).map(([k, l, s]) => (
             <Field key={k} label={l}>
-              <input type="number" className="input num" step={s} value={Number(assoc[k])} onChange={(e) => setAssoc({ ...assoc, [k]: +e.target.value })} />
+              <input type="number" className="input num" step={s} placeholder={k === "max_gap_days" ? "automatic" : undefined} value={assoc[k] == null ? "" : Number(assoc[k])} onChange={(e) => setAssoc({ ...assoc, [k]: e.target.value === "" && k === "max_gap_days" ? null : +e.target.value })} />
             </Field>
           ))}
         </div>

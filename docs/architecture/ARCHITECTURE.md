@@ -68,7 +68,7 @@ Every long task is a row in `tm_jobs`. AI investigations and explanations have a
 ## How a change becomes an event
 
 1. Each detector returns patches: outline, two dates, signal, strength, area, the two source images.
-2. For each patch the engine looks up nearby events through the R-tree. The distance limit depends on the kind of change and on the choice of one building (5 m) or a whole building site (80 m).
+2. For each patch the engine looks up nearby events through the R-tree. The distance limit depends on the kind of change and on the choice of one building (5 m) or a whole building site (45 m).
 3. The nearest event within the limits for distance and time gets the patch; ties are decided by the shared part and the size. Without one, a new event is created. The reason is stored in words. Other methods, also the score of version 1.1, can be chosen. A second event that also fits is kept as a possible merge and shown to the user, who decides.
 4. An event whose patches have moved apart can be split. Merging and splitting keep all evidence and are written to the history. A wrong merge is corrected with a split, a wrong split with a merge.
 

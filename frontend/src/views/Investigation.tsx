@@ -454,7 +454,7 @@ function RunEvents({ r }: { r: Results }) {
     <Section title="Change Events created or updated by this run" description="A Change Event links changed patches seen in the same place on different dates. Click a row to see its history, evidence and review status.">
       <EventTable events={r.events} onOpen={(id) => router.push(`/event/?id=${id}`)} />
       <Explain title="How are events formed?">
-        <p>Each pair of images produces detections (changed patches). A detection joins an existing event when it has the same signal, overlaps or touches it, and is within 400 days of its last observation; otherwise it starts a new event. Ambiguous matches are flagged for review, not merged silently.</p>
+        <p>Each pair of images produces detections (changed patches). A detection joins an existing event when it has the same signal, lies within the distance limit of that kind of change, and the event was seen in the last 400 days (1,200 for building sites); otherwise it starts a new event. Ambiguous matches are flagged for review, not merged silently.</p>
         <p>The evidence score is an uncalibrated heuristic (magnitude, size, cloud-free share), not a probability.</p>
       </Explain>
     </Section>

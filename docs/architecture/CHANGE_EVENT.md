@@ -22,7 +22,7 @@ A Change Event is the record of one place that changed. Detections are its input
 flowchart TD
   D["New detection"] --> DUP{"Same image pair, signal<br/>and outline as before?"}
   DUP -- yes --> X["Not counted again"]
-  DUP -- no --> C["Look for events nearby<br/>within the distance limit for this<br/>kind of change, matching signal,<br/>gap of at most 400 days"]
+  DUP -- no --> C["Look for events nearby<br/>within the distance limit for this<br/>kind of change, matching signal,<br/>gap of at most 400 days<br/>(1,200 for building sites)"]
   C --> P{"Any event within<br/>the limits?"}
   P -- no --> N["CREATE a new event"]
   P -- yes --> U["UPDATE the best event"]
@@ -37,11 +37,13 @@ flowchart TD
   N --> H
 ```
 
-**Linking.** The default takes the nearest event within a distance limit: 5 m for a building, 80 m when "a whole building site" is chosen, one or two pixels for vegetation, water and radar. The comparison of all methods is in [RESULTS.md](../../experiments/event_engine/RESULTS.md).
+**Linking.** The default takes the nearest event within a distance limit: 5 m for a building, 45 m when "a whole building site" is chosen, one or two pixels for vegetation, water and radar. The comparison of all methods is in [RESULTS.md](../../experiments/event_engine/RESULTS.md), the change of version 1.3 in [RESULTS_1_3.md](../../experiments/event_engine/RESULTS_1_3.md).
 
 **Link confidence (`link-logit-v1`),** the default until version 1.1 and now an option. A logistic model with six inputs: overlap (IoU), share of the smaller outline that is covered, distance, time gap, size ratio, and whether the signal is the same. It was fitted on 5,185 pairs from ten SpaceNet 7 areas; the values are in `terramind/models_store/link_model.json`. A link that is not an overlap may not make an event wider than 1,500 m.
 
-**Merging is not automatic.** In the validation, every setting with automatic merging made more wrong links. The user interface shows possible merges and a person decides. Splitting of parts that lie apart is automatic, except for events that an analyst has confirmed or rejected.
+**Merging.** Two events of a building site are joined when a later patch lies within the limit of both, because sites grow from several ends. This lowered split and mixed events together on areas that were not used before. Nothing is joined when a person judged one of the events, when the kinds differ, or when the result would be wider than the largest event size. The event that was stored first keeps its number. For all other kinds merging is not automatic: the user interface shows possible merges and a person decides.
+
+**Growth.** Each event holds `growth`: the total ground after every date, the part that was new on that date, and a pattern (`single_date`, `growing` or `same_ground`). Splitting of parts that lie apart is automatic, except for events that an analyst has confirmed or rejected.
 
 **Known weakness.** In the [linking study](../research/LINKING_STUDY.md) a tuned distance rule linked better than this score, for buildings and above all for construction sites. The older rules of version 0.6 can still be chosen with `method="rules"`.
 

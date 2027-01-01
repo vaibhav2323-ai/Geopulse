@@ -107,7 +107,9 @@ The linking study compares a learned link probability with a simple rule, "join 
 
 For buildings the learned link is slightly better. For construction sites it has no advantage, and its probabilities are too high. The best limit was 0 to 5 m for buildings but 80 m for construction sites. The most likely reason is that the two datasets mean different things by "one place".
 
-Version 1.2 took over the main result: GeoPulse now links by distance, and the user chooses whether one event means a building (5 m, the default) or a whole building site (80 m). Run through the application itself on the 20 site areas, this raised the accuracy from 0.529 to 0.670. It is below the 0.760 of the study, and 59 % of the sites are still split into several events. The learned link of the study is not used. [Details](experiments/event_engine/RESULTS.md).
+Version 1.2 took over the main result: GeoPulse now links by distance, and the user chooses whether one event means a building (5 m, the default) or a whole building site (80 m). Run through the application itself on the 20 site areas, this raised the accuracy from 0.529 to 0.670. It is below the 0.760 of the study, and 59 % of the sites were still split into several events. The learned link of the study is not used.
+
+Version 1.3 lets a site rest for longer and joins parts that grow together. On 20 areas that no study had used before, the accuracy rose from 0.703 to 0.777, split sites fell from 51 to 40 %, and events that mix places fell from 10.7 to 7.9 %. [Details](experiments/event_engine/RESULTS_1_3.md). [Details](experiments/event_engine/RESULTS.md).
 
 Other measurements:
 
