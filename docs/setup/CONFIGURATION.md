@@ -31,6 +31,7 @@ Nothing is required for a first test on your own computer. For a server, set at 
 | `TERRAMIND_CORS_ORIGINS` | empty | Other web origins that may call the API |
 | `TERRAMIND_SERVE_FRONTEND`, `TERRAMIND_FRONTEND_DIR` | 1, `frontend/out` | Serve the built web app |
 | `TERRAMIND_MAX_ROI_KM2`, `TERRAMIND_MAX_GRID_DIMENSION`, `TERRAMIND_MAX_SEARCH_ITEMS` | 2500, 1400, 500 | Limits of one analysis |
+| `GDAL_CACHEMAX`, `MALLOC_ARENA_MAX` | 128, 2 in Docker | Memory kept by the image library and the C library. Lower peak memory for about 5 % more time. Without Docker, set `MALLOC_ARENA_MAX=2` yourself |
 | `OHSOME_API_KEY` | empty | Optional OpenStreetMap history statistics (free key from HeiGIT) |
 | `CDSE_S3_ACCESS_KEY`, `CDSE_S3_SECRET_KEY`, `CDSE_USERNAME`, `CDSE_PASSWORD` | empty | Optional access to the Copernicus Data Space |
 

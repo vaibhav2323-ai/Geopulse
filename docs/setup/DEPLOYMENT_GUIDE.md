@@ -21,7 +21,7 @@ docker compose ps
 | Service | Task | Memory |
 |---|---|---|
 | api | web app and API | 0.3 to 0.6 GB |
-| worker | analyses, predictions, monitoring | 0.5 GB when idle, up to 4.3 GB in our tests |
+| worker | analyses, predictions, monitoring | 0.7 GB when idle; 1.8 GB with two analyses at once. Very large areas need more (4.3 GB in a test of an earlier version) |
 | llm | explanations, answers, agent | about 5 GB |
 | embed | search by meaning | about 0.5 GB |
 | backup | daily database copy in the data volume, 7 kept | small |

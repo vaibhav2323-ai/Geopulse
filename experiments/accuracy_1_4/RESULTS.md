@@ -56,6 +56,22 @@ Joining at 60 m would be wrong nearly as often as right. What was tried to tell 
 Two events that were seen on the same dates are not more often one site than two that were not. So a rule that lowers splitting here pays for it with wrong joins.
 **What 1.4 does instead:** the page of a building event lists neighbours up to 110 m away with the share above, and a person can join them with two clicks.
 
+## 2. New buildings: no improvement, the network stays
+
+The idea: compare the mean of up to three images before with the mean of up to three after, so that one hazy or wet image matters less. Truth are the outlines of new buildings that people drew (SpaceNet 7).
+
+**Training did not help.** Starting from the present network, the best F1 on the 10 choice places was 0.351 before the first step and between 0.337 and 0.345 in 1,000 steps (learning rate 1.5e-4, `buildings_training_log.json`). A higher rate had made it worse (0.275), and a lower one gave 0.343 after 200 steps and was stopped. So the choice was the idea with the three present networks as they are (0.351 against 0.347, threshold 0.12).
+
+**Counted once on the 15 test places** (used twice before, in 1.1 and 1.3):
+
+| | Precision | Recall | F1 | IoU | under 150 m² | 150 to 400 m² | over 400 m² |
+|---|---|---|---|---|---|---|---|
+| **network, first against last image (stays)** | 0.284 | 0.329 | **0.305** | 0.180 | 13 % | 32 % | 51 % |
+| up to three images per side | 0.277 | 0.301 | 0.289 | 0.169 | 12 % | 27 % | 45 % |
+
+The 95 % interval of the difference in F1 is −0.033 to 0.013, so by the protocol nothing changes. Together with the nine ways that 1.3 tried, this is the tenth that did not help. What is missing is probably finer images or many more labelled places, not another way to use these.
+A house under 150 m² covers less than two pixels of 10 m. GeoPulse does not claim to find such houses reliably.
+
 ## 4. Radar: farmland that did not change
 
 1.3 compared a change with one earlier year, and only when the two images were of different seasons. 1.4 compares it with up to two earlier years in every case. A patch gets the mark

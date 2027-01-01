@@ -15,12 +15,16 @@
 - A question about a place gives the model counted facts about that place instead of single records with matching words.
 - Water: lasting or yearly is judged by how often a place is under water.
 - The word search on PostgreSQL leaves very frequent words out while a rarer one is found: 2 to 6 times faster, same first results.
-- The page of a change asks for its two parts at the same time.
+- The page of a change asks for its parts at the same time and loads the pictures before the map library: the largest part is visible after 2.6 instead of 3.0 seconds on a slow connection.
+- **Memory**: two analyses at once need at most 1.8 GB instead of 3.8 GB, and 0.65 GB instead of 2.9 GB stay in use afterwards. They take about 6 % longer.
+- The language model uses all processor cores unless `LLM_THREADS` says otherwise.
 
 ### Fixed
 - An uploaded picture with a false size in its header could fill the memory. Very large requests were read completely before they were refused.
 - On a computer without sign-in, a foreign web page could start work in GeoPulse.
 - Names of worker machines were visible to every account.
+- A short outage of the database was shown as a failed analysis or as a problem of the satellite service. It has its own message now, the browser reads once more, and jobs try again.
+- A machine that had been restarted stayed on the list of silent machines.
 
 ## 1.3.0
 

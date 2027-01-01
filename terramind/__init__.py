@@ -4,3 +4,7 @@ The package keeps its first name, `terramind`, so that v0.6.0 scripts, settings 
 
 __version__ = "1.4.0"
 EVENT_SCHEMA_VERSION = "1.0"
+
+import os as _os
+
+_os.environ.setdefault("GDAL_CACHEMAX", "128")      # MB. By itself GDAL keeps 5 % of the memory of the machine; images are read once, so that helps nothing

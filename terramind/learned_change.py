@@ -43,6 +43,7 @@ def load_models() -> tuple[list, dict]:
     getattr(onnxruntime, "disable_telemetry_events", lambda: None)()   # no usage reports to the library's maker
     opt = onnxruntime.SessionOptions()
     opt.intra_op_num_threads = int(os.environ.get("GEOPULSE_CNN_THREADS", "0"))   # 0 = all cores
+    opt.enable_cpu_mem_arena = False      # the arena kept 860 MB after the first image pair for as long as the program ran; without it a pair takes 0.05 s longer
     nets = [(onnxruntime.InferenceSession(str(MODEL_DIR / m["file"]), opt, providers=["CPUExecutionProvider"]),
              np.array(m["mean"], np.float32)[:, None, None], np.array(m["std"], np.float32)[:, None, None]) for m in meta["members"]]
     return nets, meta

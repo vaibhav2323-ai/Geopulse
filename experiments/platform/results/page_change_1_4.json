@@ -1,0 +1,28 @@
+{
+ "runs": 5,
+ "mbps": 1.6,
+ "rtt": 150,
+ "cpu": 4,
+ "pages": {
+  "change": {
+   "v13": {
+    "first": 840,
+    "largest": 2956,
+    "shift": 0.017,
+    "blocked": 972,
+    "last_data": 2962,
+    "kb": 665,
+    "requests": 79
+   },
+   "v14": {
+    "first": 852,
+    "largest": 2564,
+    "shift": 0.002,
+    "blocked": 958,
+    "last_data": 2543,
+    "kb": 667,
+    "requests": 79
+   }
+  }
+ }
+}

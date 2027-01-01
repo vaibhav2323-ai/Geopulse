@@ -3,16 +3,19 @@ import { useEffect, useMemo, useState } from "react";
 import Outline from "./Outline";
 import PictureCompare from "./PictureCompare";
 import { Button, ErrorPanel, Info, Loading, Section, Segmented } from "@/components/ui";
-import { apiUrl } from "@/lib/api";
+import { type ApiError, apiUrl } from "@/lib/api";
 import { EventImages, MapPictures } from "@/lib/explore";
 import { fmt, fmtDate } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
 import type { ChangeEvent } from "@/lib/types";
 
-/** Earlier and later satellite picture of one change. `onMapPictures` also offers them to the map beside it. */
-export function Pictures({ id, onMapPictures, shown = false }: { id: string; onMapPictures?: (p: MapPictures | null) => void; shown?: boolean }) {
+type Answer = { data: EventImages | null; error: ApiError | null; loading: boolean };
+
+/** Earlier and later satellite picture of one change. `onMapPictures` also offers them to the map beside it. `first`: the list of images, when the page has already asked for it. */
+export function Pictures({ id, onMapPictures, shown = false, first }: { id: string; onMapPictures?: (p: MapPictures | null) => void; shown?: boolean; first?: Answer }) {
   const [want, setWant] = useState<"" | "optical" | "radar">("");
-  const { data, error, loading } = useApi<EventImages>(`/api/events/${id}/images${want ? `?sensor=${want}` : ""}`);
+  const own = useApi<EventImages>(want || !first ? `/api/events/${id}/images${want ? `?sensor=${want}` : ""}` : null);
+  const { data, error, loading } = want || !first ? own : first;
   const [pick, setPick] = useState<{ a: string; b: string }>({ a: "", b: "" });
   const [outline, setOutline] = useState(true);
   const dates = data?.images.map((i) => i.date) || [];

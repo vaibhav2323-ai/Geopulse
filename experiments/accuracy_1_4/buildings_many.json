@@ -8,5 +8,43 @@
    "threshold": 0.12,
    "f1": 0.351
   }
+ },
+ "test": {
+  "now": {
+   "precision": 0.284,
+   "recall": 0.329,
+   "f1": 0.305,
+   "iou": 0.18,
+   "difference_95": [
+    0.0,
+    0.0
+   ],
+   "better_places": 0,
+   "found_by_size": [
+    0.13,
+    0.318,
+    0.506
+   ],
+   "patches": 1297,
+   "patches_on_new_building": 0.54
+  },
+  "three": {
+   "precision": 0.277,
+   "recall": 0.301,
+   "f1": 0.289,
+   "iou": 0.169,
+   "difference_95": [
+    -0.033,
+    0.013
+   ],
+   "better_places": 5,
+   "found_by_size": [
+    0.12,
+    0.268,
+    0.453
+   ],
+   "patches": 1091,
+   "patches_on_new_building": 0.55
+  }
  }
 }

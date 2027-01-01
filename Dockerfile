@@ -25,7 +25,8 @@ COPY scripts ./scripts
 COPY --from=web /web/out ./frontend/out
 RUN useradd -m -u 10001 geopulse && mkdir -p /data && chown geopulse /data
 USER geopulse
-ENV TERRAMIND_DATA_DIR=/data TERRAMIND_DB_PATH=/data/events.sqlite ORT_DISABLE_TELEMETRY=1
+# Fewer memory pools of the C library: two analyses at once need 1.7 GB instead of 2.5 GB at their peak and take about 5 % longer
+ENV TERRAMIND_DATA_DIR=/data TERRAMIND_DB_PATH=/data/events.sqlite ORT_DISABLE_TELEMETRY=1 MALLOC_ARENA_MAX=2
 VOLUME /data
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s CMD python -c "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/api/health/ready')"

@@ -1,6 +1,6 @@
 "use client";
 import { useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Claims, { Uncertainty } from "@/components/Claims";
 import ForecastChart from "@/components/ForecastChart";
 import JobProgress from "@/components/JobProgress";
@@ -12,7 +12,7 @@ import { Button, Empty, ErrorPanel, Explain, Facts, Field, Info, LinkButton, Loa
 import { api, ApiError, apiUrl } from "@/lib/api";
 import { useAuth, useCanEdit } from "@/lib/auth";
 import { fmt, fmtDate, fmtDateTime, fmtSigned, humanize } from "@/lib/format";
-import { FoundEvent, Profile } from "@/lib/explore";
+import { EventImages, FoundEvent, Profile } from "@/lib/explore";
 import { useApi } from "@/lib/hooks";
 import type { Bbox, ChangeEvent, EventSummary, Meta, Page } from "@/lib/types";
 
@@ -25,13 +25,14 @@ export default function EventDetail({ advanced = false }: { advanced?: boolean }
   const { data: ev, error, reload, setData } = useApi<ChangeEvent>(id ? `/api/events/${id}` : null);
   const meta = useApi<Meta>("/api/meta");
   const pro = useApi<Profile>(id ? `/api/events/${id}/profile` : null).data;       // asked together with the change, because the title and the first lines come from it
+  const pics = useApi<EventImages>(id ? `/api/events/${id}/images` : null);
   if (!id) return <Empty title="No event selected" action={<LinkButton href="/events/">Open the event register</LinkButton>} />;
   if (error) return <><PageHeader title={id} /><ErrorPanel error={error} onRetry={reload} /></>;
   if (!ev) return <Loading />;
-  return <Detail ev={ev} pro={pro} meta={meta.data} advanced={advanced} onUpdate={setData} reload={reload} />;
+  return <Detail ev={ev} pro={pro} pics={pics} meta={meta.data} advanced={advanced} onUpdate={setData} reload={reload} />;
 }
 
-function Detail({ ev, pro, meta, advanced, onUpdate, reload }: { ev: ChangeEvent; pro: Profile | null; meta: Meta | null; advanced: boolean; onUpdate: (e: ChangeEvent) => void; reload: () => void }) {
+function Detail({ ev, pro, pics, meta, advanced, onUpdate, reload }: { ev: ChangeEvent; pro: Profile | null; pics: { data: EventImages | null; error: ApiError | null; loading: boolean }; meta: Meta | null; advanced: boolean; onUpdate: (e: ChangeEvent) => void; reload: () => void }) {
   const dates = useMemo(() => Array.from(new Set(ev.detection_records.map((d) => d.after.date))).sort(), [ev]);
   const detFc: GeoJSON.FeatureCollection = useMemo(() => ({
     type: "FeatureCollection",
@@ -42,6 +43,10 @@ function Detail({ ev, pro, meta, advanced, onUpdate, reload }: { ev: ChangeEvent
   const bbox = ev.bbox ? ([ev.bbox[0] - 0.003, ev.bbox[1] - 0.003, ev.bbox[2] + 0.003, ev.bbox[3] + 0.003] as Bbox) : null;
   const ow = ev.onset_window;
   const site = pro?.site;
+  // The map library is the largest file of the page. It waits until both pictures are there, at most 3 seconds.
+  const [late, setLate] = useState(false), [loaded, setLoaded] = useState(0);
+  useEffect(() => { const t = setTimeout(() => setLate(true), 3000); return () => clearTimeout(t); }, []);
+  const mapNow = late || loaded > 1 || (!pics.loading && (pics.data?.images.length || 0) < 2);
   return (
     <div>
       <PageHeader
@@ -51,9 +56,9 @@ function Detail({ ev, pro, meta, advanced, onUpdate, reload }: { ev: ChangeEvent
         actions={<div className="flex flex-wrap items-center gap-3">{advanced && <Status value={ev.lifecycle_state} label={`Lifecycle: ${humanize(ev.lifecycle_state)}`} />}<Status value={ev.review_status} label={`Review: ${humanize(ev.review_status)}`} /><LinkButton size="sm" href={`/?event=${ev.event_id}`}>Show on the map</LinkButton><LinkButton size="sm" href={apiUrl(`/api/events/${ev.event_id}`)} target="_blank">Data (JSON)</LinkButton></div>}
       />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_1fr_minmax(320px,0.9fr)]">
-        <Section title="Before and after"><Pictures id={ev.event_id} /></Section>
+        <Section title="Before and after"><div onLoadCapture={() => setLoaded((n) => n + 1)}><Pictures id={ev.event_id} first={pics} /></div></Section>
         <Section title="Where" description="Black outline: the event's combined footprint. Coloured outlines: individual detections, one colour per image date.">
-          <Map height={380} bbox={bbox} vectors={[{ id: "dets", data: detFc, colorProp: "colour", width: 1.4, fill: true }, { id: "event", data: evFc, color: "#16212e", width: 2 }]} ariaLabel="Event map" />
+          {!mapNow ? <div className="h-[380px] rounded-[4px] border border-line bg-[#eef0f2]" /> : <Map height={380} bbox={bbox} vectors={[{ id: "dets", data: detFc, colorProp: "colour", width: 1.4, fill: true }, { id: "event", data: evFc, color: "#16212e", width: 2 }]} ariaLabel="Event map" />}
           <div className="mt-2 flex flex-wrap gap-3 text-[12.5px]">
             {dates.map((d, i) => <span key={d} className="inline-flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded-[2px]" style={{ background: DET_COLOURS[i % DET_COLOURS.length] }} />detected {fmtDate(d)}</span>)}
           </div>
