@@ -37,7 +37,9 @@ flowchart TD
   N --> H
 ```
 
-**Link confidence (`link-logit-v1`).** A logistic model with six inputs: overlap (IoU), share of the smaller outline that is covered, distance, time gap, size ratio, and whether the signal is the same. It was fitted on 5,185 pairs from ten SpaceNet 7 areas; the values are in `terramind/models_store/link_model.json`. A link that is not an overlap may not make an event wider than 1,500 m.
+**Linking.** The default takes the nearest event within a distance limit: 5 m for a building, 80 m when "a whole building site" is chosen, one or two pixels for vegetation, water and radar. The comparison of all methods is in [RESULTS.md](../../experiments/event_engine/RESULTS.md).
+
+**Link confidence (`link-logit-v1`),** the default until version 1.1 and now an option. A logistic model with six inputs: overlap (IoU), share of the smaller outline that is covered, distance, time gap, size ratio, and whether the signal is the same. It was fitted on 5,185 pairs from ten SpaceNet 7 areas; the values are in `terramind/models_store/link_model.json`. A link that is not an overlap may not make an event wider than 1,500 m.
 
 **Merging is not automatic.** In the validation, every setting with automatic merging made more wrong links. The user interface shows possible merges and a person decides. Splitting of parts that lie apart is automatic, except for events that an analyst has confirmed or rejected.
 
