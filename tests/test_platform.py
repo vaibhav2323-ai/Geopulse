@@ -132,7 +132,7 @@ def test_account_locks_after_repeated_wrong_passwords(secured):
     for _ in range(6):
         assert secured.post("/api/auth/login", json={"username": "boss", "password": "wrong-password"}).status_code == 401
     r = secured.post("/api/auth/login", json={"username": "boss", "password": PW})
-    assert r.status_code == 401 and "Too many" in r.json()["error"]["message"]
+    assert r.status_code == 401 and "locked" in r.json()["error"]["message"]
 
 
 # ---------------------------------------------------------------- monitoring

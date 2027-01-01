@@ -14,6 +14,8 @@ Nothing is required for a first test on your own computer. For a server, set at 
 | `GEOPULSE_MAX_QUEUE` | 500 | Largest number of waiting jobs |
 | `GEOPULSE_ONLINE_GEOCODER` | on | `off` uses only the built-in place list |
 | `GEOPULSE_SMTP_*` | empty | Mail server for alerts |
+| `GEOPULSE_ALERT_EMAIL`, `GEOPULSE_ALERT_WEBHOOK` | empty | Also sends a problem of the server here. Administrators always see it under the bell |
+| `GEOPULSE_AREA_CHECK` | 1 | `0` switches off the five-year check that follows an analysis |
 | `GEOPULSE_EMBEDDED_WORKER` | 1 | 0 when the worker runs as its own process |
 | `GEOPULSE_LLM_URL`, `GEOPULSE_EMBED_URL`, `GEOPULSE_LLM_KEY` | ports 8081 and 8082 on the same computer, empty | llama.cpp servers |
 | `GEOPULSE_REGISTRATION` | invite | `invite`: a new account needs a link from an administrator. `open`: anybody may register and gets a private project, without the shared data |

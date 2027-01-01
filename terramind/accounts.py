@@ -17,6 +17,8 @@ from . import db, event_store
 ROLES = ("viewer", "analyst", "admin")
 SESSION_DAYS = 14
 MAX_FAILED, LOCK_MINUTES = 6, 15
+# One text and one waiting time for a wrong name, a wrong password and a locked account. A different answer would tell which names exist.
+WRONG = f"The user name or password is wrong. After {MAX_FAILED} wrong passwords an account is locked for {LOCK_MINUTES} minutes."
 _N, _R, _P = 2 ** 14, 8, 1
 
 
@@ -138,15 +140,16 @@ def login(username: str, password: str, user_agent: str = "") -> tuple[str, dict
     if r is None:
         _DUMMY = _DUMMY or hash_password("no such user")
         verify_password(password, _DUMMY)  # same time as a real check, so names cannot be guessed from timing
-        raise AccountError("The user name or password is wrong.")
+        raise AccountError(WRONG)
     if r["locked_until"] and r["locked_until"] > _iso(_now()):
-        raise AccountError(f"Too many wrong passwords. Try again in {LOCK_MINUTES} minutes.")
+        verify_password(password, r["password_hash"])
+        raise AccountError(WRONG)
     if not verify_password(password, r["password_hash"]):
         with event_store._connect_main() as c:
             c.execute("UPDATE gp_users SET failed_logins=failed_logins+1 WHERE user_id=?", (r["user_id"],))
             c.execute("UPDATE gp_users SET locked_until=?, failed_logins=0 WHERE user_id=? AND failed_logins>=?",
                       (_iso(_now() + timedelta(minutes=LOCK_MINUTES)), r["user_id"], MAX_FAILED))
-        raise AccountError("The user name or password is wrong.")
+        raise AccountError(WRONG)
     if r["disabled"]:
         raise AccountError("This account is switched off. Ask an admin.")
     token = secrets.token_urlsafe(32)

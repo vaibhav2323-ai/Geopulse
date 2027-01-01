@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.4.0
+
+### Added
+- **Does it last?** After an analysis, one month-by-month check of five years tells for all plant, soil and water changes of the area at once whether they lasted, follow the yearly cycle or went back. Before, this needed a click for each change.
+- **Questions**: rankings by confidence, lasting or seasonal changes, positions and distances, the selected region, and comparisons of two places are counted in the database and answered in under a second.
+- Every question has its own address, runs in the background, can be cancelled and stays in a private history.
+- Neighbouring building events that may be one site are offered for joining, with the share that belonged together in checked cases.
+- Administrators see database connections and whether the satellite archives answer, and are told under the bell when a problem starts and when it is over (`GEOPULSE_ALERT_EMAIL`, `GEOPULSE_ALERT_WEBHOOK`).
+
+### Changed
+- **Radar** compares a change with up to two earlier years, also when both images are of the same season. On seven farming regions that were not used before, unchanged fields without a mark fell from 12.8 to 1.9 % ([results](experiments/accuracy_1_4/RESULTS.md)).
+- **Investigations**: fixed checks choose the steps instead of the language model, counted facts appear at once, and the model writes only what connects and explains them ([results](experiments/ai_1_4/RESULTS.md)).
+- A question about a place gives the model counted facts about that place instead of single records with matching words.
+- Water: lasting or yearly is judged by how often a place is under water.
+- The word search on PostgreSQL leaves very frequent words out while a rarer one is found: 2 to 6 times faster, same first results.
+- The page of a change asks for its two parts at the same time.
+
+### Fixed
+- An uploaded picture with a false size in its header could fill the memory. Very large requests were read completely before they were refused.
+- On a computer without sign-in, a foreign web page could start work in GeoPulse.
+- Names of worker machines were visible to every account.
+
 ## 1.3.0
 
 ### Added

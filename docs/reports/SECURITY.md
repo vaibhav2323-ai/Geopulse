@@ -7,12 +7,13 @@
 | Private projects | Owner, editor or viewer per project, checked on the server for every request. Each project has its own database file. |
 | Request limits | Per address; too many requests are answered with 429. |
 | First account | From `GEOPULSE_ADMIN_USER` and `GEOPULSE_ADMIN_PASSWORD`, or in the browser with a one-time code from the server log. |
-| Password guessing | Repeated wrong sign-ins for one name or address are blocked for a while. |
+| Password guessing | Repeated wrong sign-ins for one name or address are blocked for a while. The answer is the same for a wrong name, a wrong password and a locked account. |
 | Weak passwords | Fewer than 10 characters, the user name, and common passwords are refused. |
 | Scripts on pages | Every page allows only its own scripts, named by their checksum (content security policy). Frames, camera and microphone are off. |
 | Errors | People see a reference number. Paths, table names and addresses of other services are shown to administrators only. |
-| Other sites | Requests that change data must come from the same site. Cross-origin access is off unless `TERRAMIND_CORS_ORIGINS` is set. |
+| Other sites | Requests that change data must come from the same site, also on a computer without sign-in. Cross-origin access is off unless `TERRAMIND_CORS_ORIGINS` is set. |
 | Input | All request bodies are checked by schema: size of the area, number of points, dates, text length. |
+| Uploads | Two pictures of at most 15 MB and 24 million pixels each, checked before they are unpacked, for five picture formats only. A request of more than 32 MB is refused before it is read. |
 | Webhooks | Alert addresses must be public HTTPS addresses. Private and local addresses are refused. |
 | Secrets | Only in `.env`, which git ignores. Never in logs, the database or the web app. |
 | AI | The model runs on your server. No text is sent to an outside AI service. Text in stored documents is treated as data, and the agent can only choose from a fixed list of checks. |

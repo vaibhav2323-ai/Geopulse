@@ -274,3 +274,15 @@ def test_questions_are_seen_only_by_the_person_who_asked(secured):  # noqa: F811
         assert other.get("/api/ask/history").json()["items"] == []
         assert q not in other.get("/api/area-reports").text and q not in other.get("/api/agent/investigations").text
     assert ann.get(f"/api/ask/{q}").status_code == 200 and len(ann.get("/api/ask/history").json()["items"]) == 1
+
+
+def test_the_answer_does_not_tell_which_accounts_exist(secured):  # noqa: F811
+    _setup(secured)
+    client_for(secured, "ann", "analyst")
+    stranger = TestClient(secured.app)
+    say = lambda name, pw: stranger.post("/api/auth/login", json={"username": name, "password": pw}, headers={"x-forwarded-for": "10.0.0.1"}).json()["error"]["message"]
+    first = say("nobody", "wrong password 1")
+    assert {say("ann", f"wrong password {i}") for i in range(7)} == {first}         # the last ones meet a locked account
+    from terramind import accounts
+    with pytest.raises(accounts.AccountError, match="locked"):
+        accounts.login("ann", PW)
