@@ -21,7 +21,7 @@ backup() {      # prints the name of the new backup
 
 restore() {     # $1: backup of the main database; the private projects have theirs from the same minute
   say "Restoring the database from $1"
-  dc stop api worker backup >/dev/null 2>&1
+  halt
   if [ -n "$PG" ]; then
     dc run --rm --no-deps --entrypoint bash backup -c "psql -qv ON_ERROR_STOP=1 -c 'DROP SCHEMA IF EXISTS geopulse CASCADE' && for s in \$(psql -Atc \"SELECT nspname FROM pg_namespace WHERE nspname LIKE 'geopulse\\_%'\"); do psql -qc \"DROP SCHEMA \\\"\$s\\\" CASCADE\"; done; pg_restore --no-owner --exit-on-error --clean --if-exists -d geopulse '$1'"
   else
@@ -41,6 +41,15 @@ for p in sorted((data / 'projects').glob('PRJ-*')):
   fi
 }
 
+halt() {        # the website last, so that it is away for seconds only. Jobs that are running get their time to end
+  dc rm -sf backup; dc stop worker; dc stop api
+} >/dev/null 2>&1
+
+start() {       # the proxy and the backup read their files from this folder; without a new start they would keep the files of the version that was here before
+  dc up -d --no-build || return 1
+  if dc config --services | grep -qx web; then dc up -d --no-build --no-deps --force-recreate web; fi
+}
+
 wait_ready() {
   for _ in $(seq 60); do curl -fsS "http://127.0.0.1:${API_PORT:-8000}/api/health/ready" >/dev/null 2>&1 && return 0; sleep 3; done
   return 1
@@ -52,10 +61,10 @@ go_back() {     # $1: 1 = also put the database back
   [ -d "$OLD" ] || stop_with "There is no earlier version beside this folder ($OLD)."
   B=$(sed -n 's/^BACKUP=//p' $NOTE 2>/dev/null || true)
   [ "$1" = 1 ] && [ -n "$B" ] && restore "$B"
-  dc stop api worker backup web >/dev/null 2>&1 || true
+  halt || true
   rm -rf "$HERE.failed"
   cd /; mv -T "$HERE" "$HERE.failed"; mv -T "$OLD" "$HERE"; cd "$HERE"
-  dc up -d --no-build
+  start
   wait_ready || stop_with "The earlier version does not answer either. See: docker compose logs --tail 50 api"
   say "The earlier version runs again. The newer one is kept in $HERE.failed"
 }
@@ -78,11 +87,11 @@ B=$(backup | tr -d '\r'); [ -n "$B" ] || stop_with "The backup failed. Nothing w
 echo "$B"
 
 say "Switching"
-dc stop api worker backup >/dev/null
+halt
 rm -rf "$OLD"
 cd /; mv -T "$HERE" "$OLD"; mv -T "$NEW" "$HERE"; cd "$HERE"
 echo "BACKUP=$B" > $NOTE
-dc up -d --no-build || { go_back 1; exit 1; }
+start || { go_back 1; exit 1; }
 if wait_ready && sleep "${SETTLE_S:-5}" && smoke; then
   say "The new version runs. To go back: sudo bash $HERE/deploy/update.sh --back"
 else
