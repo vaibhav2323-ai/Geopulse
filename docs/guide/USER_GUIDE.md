@@ -1,4 +1,4 @@
-# User guide (version 1.3.0)
+# User guide (version 1.4.0)
 
 **Overview** shows what is stored in the open project. The **Map** is the place to work: everything a new user needs can be done from there. **Changes** is the same data as a list that can be searched and downloaded. More detailed pages are under **More**.
 

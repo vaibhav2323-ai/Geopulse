@@ -298,8 +298,11 @@ def retrieve(q: str, k: int = 8, *, bbox=None, start=None, end=None, mode: str =
     kw: list[int] = []
     with event_store._connect() as c:
         if mode != "vector" and words and len(allowed):
-            hits = np.fromiter(db.search_words(c, words), np.int64)
-            kw = hits if len(allowed) == len(ix.ids) else hits[np.isin(hits, allowed)]   # filter after ranking: asking the word index for single rows is far slower
+            for every in (False, True):
+                hits = np.fromiter(db.search_words(c, words, every), np.int64)
+                kw = hits if len(allowed) == len(ix.ids) else hits[np.isin(hits, allowed)]   # filter after ranking: asking the word index for single rows is far slower
+                if len(kw) or not db.postgres():
+                    break
             kw = kw[:60].tolist()
         vec, vec_state = [], "not used"
         if mode != "keyword":

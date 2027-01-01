@@ -12,6 +12,7 @@ from contextlib import contextmanager
 from functools import lru_cache
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -411,26 +412,29 @@ def drop_schema(project: str) -> None:
 
 
 # Word search. SQLite: FTS5 with BM25. PostgreSQL has no BM25, so the same idea is written out: a rare word counts more than a frequent one,
-# repeated words count less each time, long records count less. Words that stand in most records ("construction") take nearly all the time and change the order least. So
-# when a question also holds rarer words, only records with one of those are ranked. How frequent a word is comes from the statistics that PostgreSQL keeps anyway.
-FREQUENT = 0.2
-_PG_SEARCH = f"""WITH mine AS (SELECT w, plainto_tsquery('pg_catalog.english', w) t FROM unnest(CAST(%s AS text[])) w),
-    known AS (SELECT x.e, x.f FROM pg_stats s, LATERAL ROWS FROM (unnest(CAST(CAST(s.most_common_elems AS text) AS text[])), unnest(s.most_common_elem_freqs)) AS x(e, f)
-              WHERE s.schemaname=current_schema() AND s.tablename='gp_documents' AND s.attname='words' AND x.e IS NOT NULL),
-    q AS (SELECT w, t, COALESCE((SELECT MAX(f) FROM known WHERE e=ANY(tsvector_to_array(to_tsvector('pg_catalog.english', w)))), 0) f FROM mine WHERE numnode(t) > 0),
-    some AS (SELECT * FROM q WHERE f < {FREQUENT} OR NOT EXISTS (SELECT 1 FROM q WHERE f < {FREQUENT})),
-    near AS MATERIALIZED (SELECT DISTINCT d.rowid FROM some JOIN gp_documents d ON d.words @@ some.t),
-    hits AS (SELECT d.rowid, q.w, q.f, ts_rank('{{0,0,0.5,1}}', d.words, q.t, 1) r FROM near JOIN gp_documents d ON d.rowid=near.rowid JOIN q ON d.words @@ q.t),
-    size AS (SELECT COUNT(*) n FROM gp_documents),
-    rare AS (SELECT w, ln(1 + GREATEST(0, MAX(size.n) - GREATEST(COUNT(*), MAX(f) * MAX(size.n)) + 0.5) / (GREATEST(COUNT(*), MAX(f) * MAX(size.n)) + 0.5)) idf FROM hits, size GROUP BY w)
-    SELECT rowid FROM hits JOIN rare USING (w) GROUP BY rowid ORDER BY SUM(r * idf) DESC, rowid"""
+# repeated words count less each time, long records count less. A word that stands in more than half of the records ("construction") gets a weight near zero,
+# but reading and ranking its records took nearly all the time. So such words are left out as long as the question holds a rarer one that is found.
+_PG_COUNT = """SELECT w, CAST(CAST(t AS tsquery) AS text), (SELECT COUNT(*) FROM gp_documents d WHERE d.words @@ t) n
+    FROM (SELECT w, plainto_tsquery('pg_catalog.english', w) t FROM unnest(CAST(%s AS text[])) w) q WHERE numnode(t) > 0"""
+_PG_SEARCH = """SELECT d.rowid FROM gp_documents d WHERE d.words @@ CAST(%s AS tsquery)
+    ORDER BY (SELECT SUM(x.idf * ts_rank('{0,0,0.5,1}', d.words, CAST(x.t AS tsquery), 1)) FROM unnest(CAST(%s AS text[]), CAST(%s AS float8[])) AS x(t, idf)) DESC, d.rowid"""
 
 
-def search_words(conn, words: list[str]) -> Iterator[int]:
-    """Row numbers of the records that hold at least one of the words, best first."""
+def _pg_words(conn, words: list[str], every: bool) -> Iterator[int]:
+    n = conn.raw.execute("SELECT COUNT(*) FROM gp_documents").fetchone()[0]
+    found = {t: k for _, t, k in conn.raw.execute(_PG_COUNT, [words]).fetchall() if k}        # two forms of one word are one
+    if not found:
+        return iter(())
+    few = n if every else max(0.5 * n, min(found.values()))
+    use = {t: math.log(1 + (n - k + 0.5) / (k + 0.5)) for t, k in found.items() if k <= few}
+    return (r[0] for r in conn.raw.execute(_PG_SEARCH, [" | ".join(f"({t})" for t in use), list(use), list(use.values())]))
+
+
+def search_words(conn, words: list[str], every: bool = False) -> Iterator[int]:
+    """Row numbers of the records that hold at least one of the words, best first. `every`: also those that hold only a very frequent one (PostgreSQL leaves them out)."""
     words = list(dict.fromkeys(words))
     if conn.dialect == "postgres":
-        return (r[0] for r in conn.raw.execute(_PG_SEARCH, [words]))
+        return _pg_words(conn, words, every)
     return (r[0] for r in conn.execute("SELECT rowid FROM gp_documents_fts WHERE gp_documents_fts MATCH ? ORDER BY bm25(gp_documents_fts, 2.0, 1.0)", (" OR ".join(f'"{w}"' for w in words),)))
 
 

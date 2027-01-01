@@ -7,7 +7,7 @@ import pytest
 from rasterio.crs import CRS
 from rasterio.transform import from_origin
 
-from terramind import sar_service, workflow
+from terramind import db, rag, sar_service, workflow
 from terramind.detectors import update_series
 from terramind.raster_analysis import Grid, load_scene, roi_mask
 from terramind.geo import to_wgs84_geojson
@@ -110,3 +110,15 @@ def test_event_series_from_the_cells_around_the_outline_equals_the_whole_grid():
     m = roi_mask(event["geometry"], grid) & ok & np.isfinite(v)
     row = event["observation_series"]["ndvi"][0]
     assert row["pixels"] == m.sum() and row["mean"] == round(float(v[m].mean()), 4) and row["std"] == round(float(v[m].std()), 4)
+
+
+def test_words_that_stand_everywhere_cost_nothing_but_are_still_found(temp_db):
+    """PostgreSQL leaves very frequent words out while a rarer word of the question is found. The best record stays first, and nothing is lost when all words are wanted."""
+    for i in range(30):
+        rag.put("document", f"n{i}", f"Site {i}", "New construction was seen here." + (" The bridge is closed." if i == 7 else ""), "s")
+    with temp_db._connect() as c:
+        row = {r["ref_id"]: r["rowid"] for r in c.execute("SELECT rowid, ref_id FROM gp_documents").fetchall()}
+        assert list(db.search_words(c, ["construction", "bridge"]))[0] == row["n7"]
+        assert len(list(db.search_words(c, ["construction", "bridge"], every=True))) == 30
+        assert len(list(db.search_words(c, ["construction"]))) == len(list(db.search_words(c, ["construction", "nowhere"]))) == 30
+        assert list(db.search_words(c, ["nowhere"])) == []

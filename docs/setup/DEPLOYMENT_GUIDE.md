@@ -1,4 +1,4 @@
-# Deployment (version 1.3.0)
+# Deployment (version 1.4.0)
 
 Version 1.2 runs on a public server with the steps of section 1. Version 1.3 was installed, updated from 1.2 and taken back with these scripts on a test machine, on SQLite and on PostgreSQL. It is not yet on the public server.
 

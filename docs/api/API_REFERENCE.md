@@ -1,4 +1,4 @@
-# GeoPulse API reference (version 1.3.0)
+# GeoPulse API reference (version 1.4.0)
 
 Generated from the FastAPI OpenAPI schema (`python scripts/generate_reference_docs.py`). The live, interactive version is served by the backend at **`/api/docs`** (Swagger UI) and the raw schema at `/api/openapi.json`.
 
@@ -148,6 +148,12 @@ For the administrator: what needs attention now, every server and worker, the wo
 | `hours` | query | integer | no | Default `24`. (minimum 1, maximum 720) |
 
 Responses: `200`, `422`
+
+### `GET /api/admin/services`
+
+Whether the satellite archives answer this server. Asked at most once a minute.
+
+Responses: `200`
 
 ## Rois
 
@@ -1181,6 +1187,54 @@ Get Agent
 | Parameter | In | Type | Required | Notes |
 |---|---|---|---|---|
 | `report_id` | path | string | yes |  |
+
+Responses: `200`, `422`
+
+### `POST /api/ask/start`
+
+Counted answers are complete at once. For all others the reply names the question, and its state is read with GET /api/ask/{id}.
+
+Request body (application/json): `Ask`
+
+Responses: `202`, `422`
+
+### `GET /api/ask/history`
+
+Your own earlier questions, the newest first.
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `limit` | query | integer | no | Default `20`. (minimum 1, maximum 100) |
+
+Responses: `200`, `422`
+
+### `GET /api/ask/{ask_id}`
+
+Ask State
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `ask_id` | path | string | yes |  |
+
+Responses: `200`, `422`
+
+### `DELETE /api/ask/{ask_id}`
+
+Ask Delete
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `ask_id` | path | string | yes |  |
+
+Responses: `200`, `422`
+
+### `POST /api/ask/{ask_id}/cancel`
+
+Ask Cancel
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `ask_id` | path | string | yes |  |
 
 Responses: `200`, `422`
 
