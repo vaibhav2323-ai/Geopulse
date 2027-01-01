@@ -21,8 +21,8 @@ const SOURCE_LABEL: Record<string, string> = {
 };
 
 function origin(o?: string | null) {
-  if (o === "live") return <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11.5px] font-medium text-emerald-800">real data</span>;
-  if (o === "test") return <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11.5px] font-medium text-amber-800">test data</span>;
+  if (o === "live") return <span className="rounded-full bg-ok-wash px-2 py-0.5 text-[11.5px] font-medium text-emerald-800">real data</span>;
+  if (o === "test") return <span className="rounded-full bg-warn-wash px-2 py-0.5 text-[11.5px] font-medium text-amber-800">test data</span>;
   return <span className="rounded-full bg-wash px-2 py-0.5 text-[11.5px] text-muted">not labelled</span>;
 }
 

@@ -6,10 +6,10 @@ import { HELP } from "@/lib/help";
 
 export function PageHeader({ title, description, actions, kicker }: { title: string; description?: ReactNode; actions?: ReactNode; kicker?: string }) {
   return (
-    <header className="mb-5 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-4">
+    <header className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
       <div className="max-w-3xl">
         {kicker && <div className="kicker mb-1">{kicker}</div>}
-        <h1 className="text-[22px] font-semibold leading-tight text-ink">{title}</h1>
+        <h1 className="text-[23px] font-semibold leading-tight tracking-[-.01em] text-ink">{title}</h1>
         {description && <p className="mt-1 text-[14px] text-ink-2">{description}</p>}
       </div>
       {actions && <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">{actions}</div>}
@@ -22,10 +22,10 @@ const btnClass = (variant: BtnProps["variant"] = "secondary", size: BtnProps["si
   [
     "inline-flex items-center justify-center gap-1.5 rounded-[4px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap",
     size === "sm" ? "px-2.5 py-1 text-[13px]" : "px-3.5 py-[7px] text-[14px]",
-    variant === "primary" && "bg-accent text-white hover:bg-accent-strong",
-    variant === "secondary" && "border border-line-strong bg-white text-ink hover:border-accent hover:text-accent",
+    variant === "primary" && "bg-accent text-on-accent hover:bg-accent-strong",
+    variant === "secondary" && "border border-line-strong bg-paper text-ink hover:border-accent hover:text-accent",
     variant === "ghost" && "text-accent hover:bg-accent-wash",
-    variant === "danger" && "border border-bad/40 bg-white text-bad hover:bg-red-50",
+    variant === "danger" && "border border-bad/40 bg-paper text-bad hover:bg-bad-wash",
   ]
     .filter(Boolean)
     .join(" ");
@@ -96,7 +96,7 @@ export function Info({ term, text }: { term?: string; text?: string }) {
         i
       </button>
       {open && (
-        <span role="tooltip" id={id} className="absolute left-0 top-5 z-50 w-72 rounded-[4px] border border-line-strong bg-white p-2.5 text-left text-[12.5px] font-normal normal-case leading-snug tracking-normal text-ink shadow-md">
+        <span role="tooltip" id={id} className="absolute left-0 top-5 z-50 w-72 rounded-[6px] border border-line-strong bg-raised p-2.5 text-left text-[12.5px] font-normal normal-case leading-snug tracking-normal text-ink shadow-md">
           {entry?.term && <span className="mb-1 block font-semibold">{entry.term}</span>}
           {body}
           {entry?.formula && <span className="mt-1.5 block font-mono text-[11.5px] text-ink-2">{entry.formula}</span>}
@@ -121,7 +121,7 @@ export function ErrorPanel({ error, onRetry, compact }: { error: ApiError | Erro
   if (!error) return null;
   const e = error as ApiError;
   return (
-    <div role="alert" className={`rounded-[4px] border border-bad/30 bg-red-50/60 ${compact ? "p-2.5" : "p-4"} text-[13.5px]`}>
+    <div role="alert" className={`rounded-[4px] border border-bad/30 bg-bad-wash ${compact ? "p-2.5" : "p-4"} text-[13.5px]`}>
       <div className="font-semibold text-bad">{e.message}</div>
       {e.hint && <div className="mt-1 text-ink-2">{e.hint}</div>}
       <div className="mt-2 flex flex-wrap items-center gap-3">
@@ -143,7 +143,7 @@ export function ErrorPanel({ error, onRetry, compact }: { error: ApiError | Erro
 
 export function Empty({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="rounded-[4px] border border-dashed border-line-strong bg-white px-5 py-8 text-center">
+    <div className="rounded-[4px] border border-dashed border-line-strong bg-paper px-5 py-8 text-center">
       <div className="text-[15px] font-semibold text-ink">{title}</div>
       {children && <div className="mx-auto mt-1 max-w-lg text-[13.5px] text-ink-2">{children}</div>}
       {action && <div className="mt-4">{action}</div>}
@@ -154,7 +154,7 @@ export function Empty({ title, children, action }: { title: string; children?: R
 export function Loading({ label = "Loading…" }: { label?: string }) {
   return (
     <div className="flex items-center gap-2 py-6 text-[13px] text-muted" role="status">
-      <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-line-strong border-t-accent" />
+      <span className="inline-block h-3.5 w-3.5 spin animate-spin rounded-full border-2 border-line-strong border-t-accent" />
       {label}
     </div>
   );
@@ -241,14 +241,14 @@ export function Field({ label, term, help, children, error, htmlFor }: { label: 
 
 export function Segmented<T extends string>({ options, value, onChange, label }: { options: { key: T; label: string }[]; value: T; onChange: (v: T) => void; label: string }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded-[4px] border border-line-strong bg-white p-0.5">
+    <div role="radiogroup" aria-label={label} className="inline-flex rounded-[4px] border border-line-strong bg-paper p-0.5">
       {options.map((o) => (
         <button
           key={o.key}
           role="radio"
           aria-checked={value === o.key}
           onClick={() => onChange(o.key)}
-          className={`rounded-[3px] px-2.5 py-1 text-[13px] ${value === o.key ? "bg-accent text-white" : "text-ink-2 hover:text-accent"}`}
+          className={`rounded-[3px] px-2.5 py-1 text-[13px] ${value === o.key ? "bg-accent text-on-accent" : "text-ink-2 hover:text-accent"}`}
         >
           {o.label}
         </button>
@@ -259,7 +259,7 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
 
 export function Note({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "warn" }) {
   return (
-    <div className={`rounded-[4px] border-l-[3px] px-3 py-2 text-[13px] ${tone === "warn" ? "border-warn bg-amber-50/70 text-ink" : "border-accent bg-accent-wash text-ink"}`}>
+    <div className={`rounded-[4px] border-l-[3px] px-3 py-2 text-[13px] ${tone === "warn" ? "border-warn bg-warn-wash text-ink" : "border-accent bg-accent-wash text-ink"}`}>
       {children}
     </div>
   );

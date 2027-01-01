@@ -48,12 +48,28 @@ def categories(**flt) -> list[dict[str, Any]]:
     return [{"category": r["category"], "family": r["family"], "name": PLAIN.get(r["category"], r["category"]), "events": r["n"], "area_ha": round(r["ha"], 1)} for r in rows]
 
 
+def spots(**flt) -> list[dict[str, Any]]:
+    """Where the changes lie, counted in squares, for a small map. About 26 squares fit across everything that is shown."""
+    sql, a = where_sql(**flt)
+    with event_store._connect() as c:
+        x0, x1, y0, y1 = c.execute(f"SELECT MIN(i.mx), MAX(i.mx), MIN(i.my), MAX(i.my) FROM gp_event_index i WHERE {sql}", a).fetchone()
+        if x0 is None:
+            return []
+        k = 26 / max(x1 - x0, y1 - y0, 1e-5)
+        rows = c.execute(f"SELECT CAST((i.mx - ?) * ? AS INTEGER) gx, CAST((i.my - ?) * ? AS INTEGER) gy, i.family, COUNT(*) n, AVG(i.lon) lon, AVG(i.lat) lat FROM gp_event_index i WHERE {sql} GROUP BY 1, 2, 3", (x0, k, y0, k, *a)).fetchall()
+    cells: dict[tuple, dict] = {}
+    for r in sorted(rows, key=lambda r: -r["n"]):
+        g = cells.setdefault((r["gx"], r["gy"]), {"n": 0, "family": r["family"], "lon": r["lon"], "lat": r["lat"]})
+        g["n"] += r["n"]
+    return [{"n": g["n"], "family": g["family"], "lon": round(g["lon"], 5), "lat": round(g["lat"], 5)} for g in sorted(cells.values(), key=lambda g: -g["n"])]
+
+
 def totals(**flt) -> dict[str, Any]:
     sql, a = where_sql(**flt)
     with event_store._connect() as c:
-        r = c.execute("SELECT COUNT(*) n, COALESCE(SUM(i.area), 0) ha, MIN(i.first) first, MAX(i.last) last, COUNT(*) FILTER (WHERE i.review='pending') pending, COUNT(*) FILTER (WHERE i.review='confirmed') confirmed, COUNT(*) FILTER (WHERE i.episodes>1) repeated, "
+        r = c.execute("SELECT COUNT(*) n, COALESCE(SUM(i.area), 0) ha, MIN(i.first) first, MAX(i.last) last, COUNT(*) FILTER (WHERE i.review='pending') pending, COUNT(*) FILTER (WHERE i.review='confirmed') confirmed, COUNT(*) FILTER (WHERE i.episodes>1) repeated, COUNT(*) FILTER (WHERE i.category='new_construction_signal' AND i.level>=1) likely, COUNT(*) FILTER (WHERE i.category='new_construction_signal' AND COALESCE(i.level, 0)=0) possible, "
                       f"COUNT(*) FILTER (WHERE i.dates>1) lasting, MAX(i.area) largest FROM gp_event_index i WHERE {sql}", a).fetchone()
-    return {"events": r["n"], "area_ha": round(r["ha"], 1), "first": r["first"], "last": r["last"], "waiting_for_review": r["pending"] or 0, "confirmed": r["confirmed"] or 0, "repeated": r["repeated"] or 0,
+    return {"events": r["n"], "area_ha": round(r["ha"], 1), "first": r["first"], "last": r["last"], "waiting_for_review": r["pending"] or 0, "confirmed": r["confirmed"] or 0, "repeated": r["repeated"] or 0, "likely_construction": r["likely"] or 0, "possible_construction": r["possible"] or 0,
             "seen_more_than_once": r["lasting"] or 0, "largest_ha": round(r["largest"] or 0, 2)}
 
 
@@ -81,7 +97,7 @@ def overview(*, region: str | None = None, families: tuple[str, ...] = (), start
 
     def job(r):
         return {k: r[k] for k in ("job_id", "kind", "status", "progress", "message", "created_at", "finished_at", "created_by")} | {"name": json.loads(r["params_json"]).get("roi_name")}
-    return {"totals": t | {"new_in_last_year": new, "year_from": year_ago, "areas": len(shown)}, "categories": categories(**flt), "years": intelligence.timeline(**{k: v for k, v in flt.items() if k not in ("start", "end")}), "regions": shown[:12],
+    return {"totals": t | {"new_in_last_year": new, "year_from": year_ago, "areas": len(shown)}, "categories": categories(**flt), "spots": spots(**flt), "years": intelligence.timeline(**{k: v for k, v in flt.items() if k not in ("start", "end")}), "regions": shown[:12],
             "areas": [{"name": a["name"], "events": a["events"], "bbox": a["bbox"]} for a in areas],
             "recent": intelligence.find(sort="newest", limit=8, min_priority=20, **flt)["events"] or intelligence.find(sort="newest", limit=8, **flt)["events"],
             "important": intelligence.find(sort="priority", limit=5, **flt)["events"],

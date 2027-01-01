@@ -18,7 +18,7 @@ export default function YearBar({ years, filters, onChange }: { years: YearCount
     else onChange({ ...filters, from: Math.min(from, y), to: Math.max(from, y) });
   };
   return (
-    <div className="pointer-events-auto flex items-end gap-2 rounded-[6px] border border-line-strong bg-white px-3 pb-1.5 pt-2" role="group" aria-label="Changes per year in this view">
+    <div className="pointer-events-auto flex items-end gap-2 rounded-[6px] border border-line-strong bg-paper px-3 pb-1.5 pt-2" role="group" aria-label="Changes per year in this view">
       <button onClick={() => onChange({ ...filters, from: null, to: null })} aria-pressed={!from} className={`mb-0.5 whitespace-nowrap rounded-[3px] px-2 py-1 text-[12.5px] ${!from ? "bg-accent-wash font-semibold text-accent-strong" : "text-accent hover:bg-wash"}`}>All years</button>
       <div className="flex items-end">
         {all.map((y) => (

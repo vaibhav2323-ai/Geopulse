@@ -1,30 +1,74 @@
 @import "tailwindcss";
 @import "maplibre-gl/dist/maplibre-gl.css";
 
-/* GeoPulse design tokens.
-   One accent (deep teal). Every other colour carries meaning (change classes, status) and is defined once here
-   or comes from the backend palette, so legends and maps always agree. */
+/* GeoPulse design tokens, version 1.6.
+   Neutral greys carry the interface. One teal marks what can be pressed and where you are. The four data colours (buildings, vegetation, water,
+   radar) belong to the changes alone and live in lib/explore.ts, so a colour never means two things. Dark values are below. */
+@font-face { font-family: "Plex"; src: url("/fonts/plex-sans.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: optional; }
+
 @theme {
-  --color-ink: #16212e;          /* primary text, dark navy-charcoal */
-  --color-ink-2: #3d4a5a;        /* secondary text */
-  --color-muted: #66717f;        /* captions, units */
-  --color-line: #e2e6eb;         /* borders */
-  --color-line-strong: #c9d0d8;
-  --color-paper: #ffffff;
-  --color-wash: #f6f7f9;         /* page background behind panels */
-  --color-accent: #0e6178;       /* the single accent: actions, links, focus */
-  --color-accent-strong: #0a4c5f;
-  --color-accent-wash: #e7f1f4;
-  --color-ok: #2f7d4f;
-  --color-warn: #a35f00;
+  --color-ink: #13202b;          /* primary text */
+  --color-ink-2: #3c4b58;        /* secondary text */
+  --color-muted: #5f6d79;        /* captions, units: 5.1 to 1 on paper */
+  --color-line: #e0e5e9;
+  --color-line-strong: #c3ccd3;
+  --color-paper: #ffffff;        /* surface of panels */
+  --color-raised: #ffffff;       /* menus and pop-ups above panels */
+  --color-wash: #f2f4f6;         /* page behind the panels */
+  --color-accent: #0c6076;
+  --color-accent-strong: #08495a;
+  --color-accent-wash: #e3eff2;
+  --color-on-accent: #ffffff;
+  --color-ok: #24744a;
+  --color-ok-wash: #e6f2ea;
+  --color-warn: #935500;
+  --color-warn-wash: #fbf1df;
   --color-bad: #b42318;
-  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  --color-bad-wash: #fcebe9;
+  --color-shade: #13202b;        /* labels on pictures, always dark */
+  --color-rail: #10242d;         /* navigation, dark in both themes */
+  --color-rail-2: #1b3540;
+  --color-rail-text: #b9c9d0;
+  --font-sans: "Plex", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-lg: 8px;
+  --shadow-pop: 0 6px 24px rgb(16 36 45 / .18);
 }
 
-/* Element defaults live in the base layer so Tailwind utilities (e.g. text-white on a primary link button) win. */
+:root[data-theme="dark"] {
+  --color-ink: #e7edf1;
+  --color-ink-2: #b9c5cd;
+  --color-muted: #93a2ad;
+  --color-line: #27353f;
+  --color-line-strong: #40525f;
+  --color-paper: #16212a;
+  --color-raised: #1d2a34;
+  --color-wash: #0e161c;
+  --color-accent: #5cbad2;
+  --color-accent-strong: #8ed3e4;
+  --color-accent-wash: #173540;
+  --color-on-accent: #06212a;
+  --color-ok: #6cc495;
+  --color-ok-wash: #163226;
+  --color-warn: #e3a951;
+  --color-warn-wash: #352913;
+  --color-bad: #f28b80;
+  --color-bad-wash: #3b1c1a;
+  --color-rail: #0a1217;
+  --color-rail-2: #17303a;
+  --shadow-pop: 0 6px 24px rgb(0 0 0 / .5);
+}
+/* The light mode for weak computers keeps the letters of the system, so no font is loaded, and nothing moves. */
+:root[data-mode="light"] { --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; }
+:root[data-mode="light"] *, :root[data-mode="light"] *::before, :root[data-mode="light"] *::after { transition: none !important; animation-duration: 0s !important; }
+:root[data-mode="light"] .spin { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
+
 @layer base {
 html { color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; }
 body {
   background: var(--color-wash);
   color: var(--color-ink);
@@ -37,49 +81,46 @@ body {
 :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 a { color: var(--color-accent); }
 a:hover { color: var(--color-accent-strong); }
-
 }
 
 @layer components {
-/* Small reusable primitives (kept in CSS so components stay readable). */
-.panel { background: var(--color-paper); border: 1px solid var(--color-line); border-radius: 6px; min-width: 0; }
-.label { font-size: 12px; font-weight: 600; color: var(--color-ink-2); }
+.panel { background: var(--color-paper); border: 1px solid var(--color-line); border-radius: var(--radius-lg); min-width: 0; }
+.label { font-size: 12.5px; font-weight: 600; color: var(--color-ink-2); }
 .caption { font-size: 12px; color: var(--color-muted); }
-.kicker { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--color-muted); font-weight: 600; }
+.kicker { font-size: 12px; color: var(--color-muted); font-weight: 600; }
+.pop { background: var(--color-raised); border: 1px solid var(--color-line-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-pop); }
 .input {
-  width: 100%; border: 1px solid var(--color-line-strong); border-radius: 4px; padding: 6px 8px; background: #fff;
+  width: 100%; border: 1px solid var(--color-line-strong); border-radius: var(--radius-md); padding: 6px 9px; background: var(--color-paper);
   font-size: 14px; color: var(--color-ink);
 }
+.input::placeholder { color: var(--color-muted); opacity: 1; }
 .input:focus { outline: 2px solid var(--color-accent); outline-offset: -1px; border-color: transparent; }
 .input:disabled { background: var(--color-wash); color: var(--color-muted); }
 table.data { width: 100%; border-collapse: collapse; font-size: 13px; }
-table.data th { text-align: left; font-weight: 600; color: var(--color-ink-2); font-size: 12px; padding: 6px 10px;
-  border-bottom: 1px solid var(--color-line-strong); background: #fafbfc; white-space: nowrap; }
-table.data td { padding: 6px 10px; border-bottom: 1px solid var(--color-line); vertical-align: top; }
+table.data th { text-align: left; font-weight: 600; color: var(--color-ink-2); font-size: 12px; padding: 7px 10px;
+  border-bottom: 1px solid var(--color-line-strong); background: var(--color-wash); white-space: nowrap; }
+table.data td { padding: 7px 10px; border-bottom: 1px solid var(--color-line); vertical-align: top; }
+table.data tbody tr:last-child td { border-bottom: 0; }
 table.data tr.clickable { cursor: pointer; }
 table.data tr.clickable:hover td { background: var(--color-accent-wash); }
 .maplibregl-ctrl-attrib { font-size: 10px; }
 details > summary { cursor: pointer; }
 details > summary::-webkit-details-marker { color: var(--color-muted); }
 }
+:root[data-theme="dark"] .maplibregl-ctrl-group { background: var(--color-raised); }
+:root[data-theme="dark"] .maplibregl-ctrl-group button span { filter: invert(1); }
+:root[data-theme="dark"] .maplibregl-ctrl-attrib, :root[data-theme="dark"] .maplibregl-ctrl-scale { background: rgb(22 33 42 / .8); color: var(--color-ink-2); }
+:root[data-theme="dark"] .maplibregl-ctrl-attrib a { color: var(--color-ink-2); }
 
 /* on a phone a wide table scrolls inside its card instead of widening the whole page */
 @media (max-width: 1023px) { table.data { display: block; overflow-x: auto; } }
-@media (max-width: 767px) { main { overflow-x: clip; } }
-@media (max-width: 767px) { select { max-width: 100%; } }
+@media (max-width: 767px) { main { overflow-x: clip; } select { max-width: 100%; } }
 
-/* The narrow menu in a short window: closer rows first, then icons without words. A scrollbar would take the width the words need. */
-@media (min-width: 768px) {
-  .main-nav { scrollbar-width: none; }
-  .main-nav::-webkit-scrollbar { display: none; }
-}
-@media (min-width: 768px) and (max-height: 760px) {
-  .main-nav a { padding-top: 3px; padding-bottom: 3px; }
-}
-@media (min-width: 768px) and (max-height: 620px) {
-  .main-nav a { padding-top: 5px; padding-bottom: 5px; }
-  .main-nav a:not(:focus-visible) .nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-}
-@media (min-width: 1280px) and (max-height: 620px) {
-  .main-nav.wide a .nav-label { position: static !important; width: auto !important; height: auto !important; clip-path: none !important; }
-}
+/* The menu in a short window: closer rows first, then icons without words. A scrollbar would take the width the words need. */
+.main-nav { scrollbar-width: none; }
+.main-nav::-webkit-scrollbar { display: none; }
+@media (min-width: 768px) and (max-height: 760px) { .main-nav a { padding-top: 3px; padding-bottom: 3px; } .main-nav .nav-group { padding-top: 6px; } }
+@media (min-width: 768px) and (max-height: 620px) { .main-nav .nav-group { padding-top: 2px; } .main-nav .nav-group-name { display: none; } .main-nav a { padding-top: 1px; padding-bottom: 1px; } }
+@media print { aside, .topbar, .no-print { display: none !important; } body { background: #fff; } }
+.static-base { filter: saturate(.35) contrast(.95); }
+:root[data-theme="dark"] .static-base { filter: invert(1) hue-rotate(180deg) saturate(.35) brightness(.85) contrast(.85); }

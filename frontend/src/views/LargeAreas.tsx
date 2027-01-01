@@ -18,7 +18,7 @@ type Child = Tile & { investigation_id: string; status: string; message: string 
 type Large = BgJob & { geometry: Geometry; detail: { children: Child[]; tile_km: number; area_km2: number; analysed_km2: number; coverage_pct: number; sea_tiles_skipped: number; totals: { events_created: number; events_updated: number; detections: number } } | null };
 
 const ago = (d: number) => new Date(Date.now() - d * 86400000).toISOString().slice(0, 10);
-const COLOUR: Record<string, string> = { succeeded: "#1a7f4b", running: "#0e6178", queued: "#9aa5b1", failed: "#b42318", interrupted: "#b42318", cancelled: "#66717f" };
+const COLOUR: Record<string, string> = { succeeded: "var(--color-ok)", running: "var(--color-accent)", queued: "var(--color-muted)", failed: "var(--color-bad)", interrupted: "var(--color-bad)", cancelled: "var(--color-muted)" };
 const fc = (rows: Tile[], colour: (t: Tile, i: number) => string): GeoJSON.FeatureCollection => ({ type: "FeatureCollection", features: rows.map((t, i) => ({ type: "Feature", id: i, geometry: t.geometry as GeoJSON.Geometry, properties: { colour: colour(t, i), id: i } })) });
 
 export default function LargeAreas() {
@@ -66,7 +66,7 @@ function Start() {
           <div className="flex gap-2"><Button disabled={!area || busy} onClick={() => run("plan")}>Show the tiles</Button><Button variant="primary" disabled={!plan?.count || busy || end <= start} onClick={() => run("start")}>{plan ? `Analyse ${plan.count} tiles` : "Analyse"}</Button></div>
           {plan && area && <>
             <Note tone={plan.count > 200 ? "warn" : "neutral"}>{plan.count} tiles of {plan.tile_km} km cover {fmt(plan.area_km2, 0)} km².{plan.sea_tiles_skipped > 0 && ` ${plan.sea_tiles_skipped} tiles that are only open sea are left out.`}{plan.count > 200 && " This is a long job. Add more workers or choose larger tiles to finish sooner."}</Note>
-            <Map height={340} bbox={area.info.bbox} roi={area.geometry} vectors={[{ id: "tiles", data: fc(plan.tiles, () => "#0e6178"), colorProp: "colour", fill: true, width: 1 }]} ariaLabel="Planned tiles" />
+            <Map height={340} bbox={area.info.bbox} roi={area.geometry} vectors={[{ id: "tiles", data: fc(plan.tiles, () => "var(--color-accent)"), colorProp: "colour", fill: true, width: 1 }]} ariaLabel="Planned tiles" />
           </>}
           <ErrorPanel error={err} compact />
         </div>
@@ -85,7 +85,7 @@ function View({ id }: { id: string }) {
   const canEdit = useCanEdit();
   const { data: j, error, reload } = usePoll<Large>(`/api/large-areas/${id}`, (d) => !d || isActive(d.status), 4000);
   const d = j?.detail;
-  const tiles = useMemo(() => (d ? fc(d.children, (t) => COLOUR[(t as Child).status] || "#9aa5b1") : null), [d]);
+  const tiles = useMemo(() => (d ? fc(d.children, (t) => COLOUR[(t as Child).status] || "var(--color-muted)") : null), [d]);
   if (error) return <ErrorPanel error={error} onRetry={reload} />;
   if (!j) return <Loading />;
   return (

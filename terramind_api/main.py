@@ -36,7 +36,7 @@ from terramind.sensors import get_profile
 from terramind.stac_service import coverage_gaps, select_observations
 from terramind.workflow import discover, InvestigationParams, check_for_new_observations
 
-from . import actions, assistant, auth, catalog, explore, platform, projects_api, register, schemas, storage, web, worker
+from . import actions, assistant, auth, catalog, explore, platform, projects_api, register, schemas, storage, web, worker, workspace
 from .errors import ApiError, classify_exception, error_body
 from .jobs import RUNNER, new_investigation_id
 from .results import compare_any, event_summary, history_any
@@ -640,6 +640,7 @@ def legacy_events(limit: int = Query(500, ge=1, le=5000)):
     return event_store.list_events(limit)
 
 
+app.include_router(workspace.router)
 app.include_router(register.router)      # before /api/events/{event_id}
 
 

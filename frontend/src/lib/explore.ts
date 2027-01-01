@@ -89,3 +89,12 @@ export function takeOver(): { name: string; geometry: Geometry } | null {
 }
 
 export const span = (days: number) => (days < 1 ? "one date" : days < 60 ? `${days} days` : days < 700 ? `${Math.round(days / 30.4)} months` : `${(days / 365.25).toFixed(1)} years`);
+
+/** Shows an area on the map, from any page. The map listens when it is open already. */
+export function openOnMap(a: { name: string; geometry?: Geometry; bbox?: Bbox }, go: (to: string) => void) {
+  const [w, s, e, n] = a.bbox || [0, 0, 0, 0];
+  const geometry = a.geometry || ({ type: "Polygon", coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] } as Geometry);
+  if (window.location.pathname === "/") { window.dispatchEvent(new CustomEvent("geopulse:area", { detail: { name: a.name, geometry } })); return; }
+  handOver({ name: a.name, geometry });
+  go("/");
+}

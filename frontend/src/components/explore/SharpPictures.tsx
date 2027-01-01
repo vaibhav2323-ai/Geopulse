@@ -65,8 +65,8 @@ function Tiles({ w, p }: { w: Window; p: Sharp }) {
     // eslint-disable-next-line @next/next/no-img-element
     <img key={`${p.id}-${i}`} src={tileUrl(p, w.z, w.x + c, w.y + r)} alt="" draggable={false} referrerPolicy="origin" className="absolute select-none" style={{ left: `${c * s}%`, top: `${r * s}%`, width: `${s + 0.05}%`, height: `${s + 0.05}%` }} />); })}</>;
 }
-const SQUARE = "relative aspect-square w-full overflow-hidden rounded-[4px] bg-[#dfe4e8]";
-const Day = ({ p, right }: { p: Sharp; right?: boolean }) => <span className={`absolute top-2 rounded-[3px] bg-ink/85 px-1.5 py-0.5 text-[11.5px] text-white ${right ? "right-2" : "left-2"}`}>{day(p)}</span>;
+const SQUARE = "relative aspect-square w-full overflow-hidden rounded-[4px] bg-line";
+const Day = ({ p, right }: { p: Sharp; right?: boolean }) => <span className={`absolute top-2 rounded-[3px] bg-shade/85 px-1.5 py-0.5 text-[11.5px] text-white ${right ? "right-2" : "left-2"}`}>{day(p)}</span>;
 
 function One({ w, p, geometry }: { w: Window; p: Sharp; geometry?: Geometry }) {
   return <div className={SQUARE} role="img" aria-label={`Sharp picture, ${day(p)}`}><Tiles w={w} p={p} /><Outline geometry={geometry} bbox={w.bbox} /><Day p={p} /></div>;
@@ -84,9 +84,9 @@ function Compare({ w, a, b, geometry }: { w: Window; a: Sharp; b: Sharp; geometr
     <div className={`${SQUARE} cursor-ew-resize touch-none`} onPointerDown={drag} onPointerMove={drag} role="slider" tabIndex={0} aria-label="Sharp pictures: the earlier one is on the left of the divider" aria-valuenow={Math.round(at)} aria-valuemin={0} aria-valuemax={100}
       onKeyDown={(e) => { if (e.key === "ArrowLeft") setAt((v) => Math.max(0, v - 5)); if (e.key === "ArrowRight") setAt((v) => Math.min(100, v + 5)); }}>
       <Tiles w={w} p={b} />
-      <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - at}% 0 0)` }}><div className="absolute inset-0 bg-[#dfe4e8]" /><Tiles w={w} p={a} /></div>
+      <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - at}% 0 0)` }}><div className="absolute inset-0 bg-line" /><Tiles w={w} p={a} /></div>
       <Outline geometry={geometry} bbox={w.bbox} />
-      <div aria-hidden className="absolute inset-y-0 w-[2px] -translate-x-1/2 bg-white shadow-[0_0_0_1px_rgba(22,33,46,.3)]" style={{ left: `${at}%` }} />
+      <div aria-hidden className="absolute inset-y-0 w-[2px] -translate-x-1/2 bg-paper shadow-[0_0_0_1px_rgba(22,33,46,.3)]" style={{ left: `${at}%` }} />
       <Day p={a} /><Day p={b} right />
     </div>
   );

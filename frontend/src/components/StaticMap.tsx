@@ -1,0 +1,65 @@
+"use client";
+// A map that only shows: picture tiles and an SVG over them, without the map engine (270 KB less to load). Used wherever nobody needs to move the map.
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { familyColor } from "@/lib/explore";
+import { useSpeed } from "@/lib/prefs";
+import type { Bbox, Geometry } from "@/lib/types";
+
+const TILE = 256;
+const SOURCES = {
+  map: { url: (z: number, x: number, y: number) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`, by: "© OpenStreetMap contributors", href: "https://www.openstreetmap.org/copyright", max: 18 },
+  satellite: { url: (z: number, x: number, y: number) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`, by: "© Esri, Maxar, Earthstar Geographics. Date unknown", href: "https://www.esri.com", max: 18 },
+};
+const X = (lon: number) => (lon + 180) / 360;
+const Y = (lat: number) => { const s = Math.sin((Math.max(-85, Math.min(85, lat)) * Math.PI) / 180); return 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI); };
+export type Dot = { lon: number; lat: number; family: string; n?: number; rank?: number; href?: string; label?: string; weak?: boolean };
+export type Shape = { geometry: Geometry; color?: string; fill?: boolean; dashed?: boolean };
+
+const rings = (g: Geometry) => ((g.type === "Polygon" ? [g.coordinates] : g.coordinates) as number[][][][]).flat();
+
+export default function StaticMap({ bbox, dots = [], shapes = [], base = "map", label, className = "", pad = 28, maxZoom = 16 }: { bbox: Bbox; dots?: Dot[]; shapes?: Shape[]; base?: keyof typeof SOURCES; label: string; className?: string; pad?: number; maxZoom?: number }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState<[number, number] | null>(null);
+  const [lost, setLost] = useState(0);
+  const speed = useSpeed();
+  useEffect(() => {
+    if (!box.current) return;
+    const o = new ResizeObserver(([e]) => setSize([Math.round(e.contentRect.width), Math.round(e.contentRect.height)]));
+    o.observe(box.current);
+    return () => o.disconnect();
+  }, []);
+  const src = SOURCES[base];
+  const view = useMemo(() => {
+    if (!size || !size[0] || !size[1]) return null;
+    const [w, h] = size, x0 = X(bbox[0]), x1 = X(bbox[2]), y0 = Y(bbox[3]), y1 = Y(bbox[1]);
+    const zoom = Math.min(maxZoom, Math.max(0.6, Math.log2(Math.min((w - 2 * pad) / (TILE * Math.max(x1 - x0, 1e-7)), (h - 2 * pad) / (TILE * Math.max(y1 - y0, 1e-7))))));
+    const scale = TILE * 2 ** zoom, left = ((x0 + x1) / 2) * scale - w / 2, top = ((y0 + y1) / 2) * scale - h / 2;
+    const z = Math.min(src.max, Math.max(0, Math.round(zoom - (speed === "light" ? 0.5 : 0)))), t = scale / 2 ** z, n = 2 ** z;
+    const tiles = [];
+    for (let i = Math.floor(left / t); i * t < left + w; i++) for (let j = Math.max(0, Math.floor(top / t)); j < n && j * t < top + h; j++) tiles.push({ key: `${z}/${i}/${j}`, url: src.url(z, ((i % n) + n) % n, j), x: i * t - left, y: j * t - top, s: t });
+    return { w, h, tiles, px: (lon: number, lat: number): [number, number] => [X(lon) * scale - left, Y(lat) * scale - top] };
+  }, [size, bbox, pad, maxZoom, src, speed]);
+  const most = Math.max(...dots.map((d) => d.n || 1), 1);
+  return (
+    <div ref={box} role="group" aria-label={label} className={`relative overflow-hidden bg-line/60 ${className}`}>
+      {view && <>
+        <div aria-hidden className={base === "map" ? "static-base absolute inset-0" : "absolute inset-0"}>{/* eslint-disable-next-line @next/next/no-img-element */}
+          {view.tiles.map((t) => <img key={t.key} src={t.url} alt="" draggable={false} loading="lazy" decoding="async" onError={(e) => { e.currentTarget.style.visibility = "hidden"; setLost((n) => n + 1); }} className="absolute max-w-none select-none" style={{ left: Math.round(t.x), top: Math.round(t.y), width: Math.ceil(t.s), height: Math.ceil(t.s) }} />)}</div>
+        <svg aria-hidden width={view.w} height={view.h} className="absolute inset-0" strokeLinejoin="round">
+          {shapes.map((s, i) => { const d = rings(s.geometry).map((r) => `M${r.map(([x, y]) => view.px(x, y).map((v) => v.toFixed(1)).join(" ")).join("L")}Z`).join(""), c = s.color || "var(--color-accent)"; return <g key={i}><path d={d} fill="none" stroke="#fff" strokeWidth="4" opacity=".75" /><path d={d} fill={s.fill ? c : "none"} fillOpacity=".2" stroke={c} strokeWidth="2" strokeDasharray={s.dashed ? "5 4" : undefined} /></g>; })}
+        </svg>
+        {dots.map((d, i) => {
+          const [x, y] = view.px(d.lon, d.lat), c = familyColor(d.family), r = d.rank ? 12 : d.n && d.n > 1 ? 9 + 13 * Math.sqrt(d.n / most) : 6;
+          if (x < -r || y < -r || x > view.w + r || y > view.h + r) return null;
+          const look = { left: x - r, top: y - r, width: 2 * r, height: 2 * r, background: d.weak ? "#fff" : c, color: d.weak ? "#13202b" : "#fff", boxShadow: d.weak ? `inset 0 0 0 2.5px ${c}, 0 0 0 1px rgb(255 255 255/.8)` : "0 0 0 1.5px rgb(255 255 255/.9)", opacity: d.rank ? 1 : 0.86 };
+          const cls = "num absolute flex items-center justify-center rounded-full text-[11.5px] font-semibold no-underline hover:z-10 hover:text-white", text = d.rank || (d.n && d.n > 9 ? d.n.toLocaleString("en-GB") : "");
+          return d.href ? <Link key={i} href={d.href} prefetch={false} aria-label={d.label} title={d.label} className={cls} style={look}>{text}</Link> : <span key={i} title={d.label} className={cls} style={look}>{text}</span>;
+        })}
+        {lost > view.tiles.length / 2 && <span role="status" className="absolute left-2 top-2 rounded-[4px] bg-paper/95 px-2 py-0.5 text-[12px] text-ink-2">The background map cannot be reached</span>}
+        <a href={src.href} target="_blank" rel="noreferrer" className="absolute bottom-0 right-0 bg-paper/80 px-1.5 text-[10px] text-ink-2 no-underline">{src.by}</a>
+      </>}
+    </div>
+  );
+}
+export const boxOf = (b: Bbox[]): Bbox => [Math.min(...b.map((x) => x[0])), Math.min(...b.map((x) => x[1])), Math.max(...b.map((x) => x[2])), Math.max(...b.map((x) => x[3]))];

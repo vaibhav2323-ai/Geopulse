@@ -310,14 +310,14 @@ export default function ExploreMap(p: Props) {
         <div className="absolute inset-y-0 z-10 w-8 -translate-x-1/2 cursor-ew-resize touch-none" style={{ left: `${split}%` }} onPointerDown={drag} onPointerMove={drag}
           role="slider" tabIndex={0} aria-label="Divider between the earlier and the later picture" aria-valuenow={Math.round(split)} aria-valuemin={0} aria-valuemax={100}
           onKeyDown={(e) => { if (e.key === "ArrowLeft") setSplit((v) => Math.max(3, v - 3)); if (e.key === "ArrowRight") setSplit((v) => Math.min(97, v + 3)); }}>
-          <div className="mx-auto h-full w-[3px] bg-white shadow-[0_0_0_1px_rgba(22,33,46,.35)]" />
-          <div className="absolute left-1/2 top-1/2 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-line-strong bg-white text-[13px] text-ink" aria-hidden>⇄</div>
+          <div className="mx-auto h-full w-[3px] bg-paper shadow-[0_0_0_1px_rgba(22,33,46,.35)]" />
+          <div className="absolute left-1/2 top-1/2 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-line-strong bg-paper text-[13px] text-ink" aria-hidden>⇄</div>
         </div>
       </>}
-      {noBase && <div role="status" className={`pointer-events-none absolute left-3 z-10 ${p.bare ? "bottom-[84px]" : "top-[136px]"} rounded-[4px] bg-white/95 px-2 py-1 text-[12px] text-ink-2 max-md:hidden`}>The background map cannot be reached. Changes are shown without it.</div>}
-      {tip && <div className="pointer-events-none absolute z-20 max-w-60 rounded-[4px] bg-ink px-2 py-1 text-[12px] text-white" style={{ left: tip.x + 12, top: tip.y + 12 }}>{tip.text}</div>}
-      {p.draw !== "none" && <div className="absolute left-1/2 top-28 z-20 flex -translate-x-1/2 items-center gap-2 rounded-[4px] bg-ink px-3 py-1.5 text-[13px] text-white md:top-4">
-        {p.draw === "rectangle" ? (count ? "Click the opposite corner" : "Click one corner of the area") : count < 3 ? "Click the corners of the area" : <><span>Click more corners, or</span><button className="rounded-[3px] bg-white px-2 py-0.5 text-ink" onClick={finish}>Finish</button></>}
+      {noBase && <div role="status" className={`pointer-events-none absolute left-3 z-10 ${p.bare ? "bottom-[84px]" : "top-[136px]"} rounded-[4px] bg-paper/95 px-2 py-1 text-[12px] text-ink-2 max-md:hidden`}>The background map cannot be reached. Changes are shown without it.</div>}
+      {tip && <div className="pointer-events-none absolute z-20 max-w-60 rounded-[4px] bg-shade px-2 py-1 text-[12px] text-white" style={{ left: tip.x + 12, top: tip.y + 12 }}>{tip.text}</div>}
+      {p.draw !== "none" && <div className="absolute left-1/2 top-28 z-20 flex -translate-x-1/2 items-center gap-2 rounded-[4px] bg-shade px-3 py-1.5 text-[13px] text-white md:top-4">
+        {p.draw === "rectangle" ? (count ? "Click the opposite corner" : "Click one corner of the area") : count < 3 ? "Click the corners of the area" : <><span>Click more corners, or</span><button className="rounded-[3px] bg-paper px-2 py-0.5 text-ink" onClick={finish}>Finish</button></>}
       </div>}
     </div>
   );

@@ -9,7 +9,7 @@ import { fmt, fmtDate, fmtInt, humanize } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
 import type { EventSummary, Meta, Page } from "@/lib/types";
 
-const KEYS = ["q", "region", "category", "family", "review", "state", "start", "end", "min_area", "sort", "roi"] as const;
+const KEYS = ["q", "region", "category", "family", "review", "state", "start", "end", "min_area", "sort", "roi", "level", "view"] as const;
 type Choice = Record<(typeof KEYS)[number], string>;
 const SORTS = [["newest", "Newest first"], ["oldest", "Oldest first"], ["largest", "Largest first"], ["priority", "Highest priority first"], ["evidence", "Strongest evidence first"], ["updated", "Last edited first"]];
 const PLAIN_COUNT = (n: number) => `${fmtInt(n)} change${n === 1 ? "" : "s"}`;
@@ -28,7 +28,10 @@ export default function Events({ advanced = false }: { advanced?: boolean }) {
   };
   const meta = useApi<Meta>("/api/meta");
   const places = useApi<{ areas: { name: string; events: number }[] }>("/api/overview");
-  const filter = new URLSearchParams(Object.entries({ q: c.q, region: c.region, category: c.category, family: c.family, review_status: c.review, state: c.state, start: c.start, end: c.end, min_area: c.min_area, roi_id: c.roi }).filter(([, v]) => v));
+  const filter = new URLSearchParams(Object.entries({ q: c.q, region: c.region, category: c.category, family: c.family, review_status: c.review, state: c.state, start: c.start, end: c.end, min_area: c.min_area, roi_id: c.roi, level: c.level, show: c.view, ...(c.review === "all" ? { review_status: "" } : {}) }).filter(([, v]) => v));
+  const narrowed = filter.size > 0;
+  // What a person marked as not real is left out, as on the overview, unless it is asked for. The advanced list shows everything.
+  if (!advanced && !["all", "rejected"].includes(c.review)) { filter.set("include_rejected", "false"); filter.set("include_resolved", "false"); }
   const { data, error, loading, reload } = useApi<Page<EventSummary> & { area_ha: number }>(`/api/events?${filter}${filter.size ? "&" : ""}sort=${c.sort || "newest"}&page=${page}&page_size=25`);
   const [q, setQ] = useState(c.q);
   const [more, setMore] = useState(false);
@@ -38,9 +41,8 @@ export default function Events({ advanced = false }: { advanced?: boolean }) {
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q]);
-  const narrowed = filter.size > 0;
   const detail = (id: string) => (advanced ? `/advanced/event/?id=${id}` : `/event/?id=${id}`);
-  const download = (kind: string) => apiUrl(`/api/events/export/${kind}${narrowed ? `?${filter}` : ""}`);
+  const download = (kind: string) => apiUrl(`/api/events/export/${kind}${filter.size ? `?${filter}` : ""}`);
   const pages = data ? Math.max(1, Math.ceil(data.total / data.page_size)) : 1;
   const families = c.family ? c.family.split(",") : [];
   const flip = (k: string) => go({ family: (families.includes(k) ? families.filter((x) => x !== k) : [...families, k]).join(","), category: "" });
@@ -52,7 +54,7 @@ export default function Events({ advanced = false }: { advanced?: boolean }) {
 
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <input type="search" className="input !w-full sm:!w-72" aria-label="Search the changes" placeholder="Search by number, area or kind" value={q} maxLength={100} onChange={(e) => setQ(e.target.value)} />
-        {FAMILIES.map((f) => <button key={f.key} aria-pressed={families.includes(f.key)} onClick={() => flip(f.key)} className={`inline-flex items-center gap-1.5 rounded-full border bg-white px-3 py-1 text-[13px] ${families.includes(f.key) ? "border-ink font-semibold" : "border-line-strong text-ink-2 hover:border-ink"}`}><span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: f.color }} />{f.label}</button>)}
+        {FAMILIES.map((f) => <button key={f.key} aria-pressed={families.includes(f.key)} onClick={() => flip(f.key)} className={`inline-flex items-center gap-1.5 rounded-full border bg-paper px-3 py-1 text-[13px] ${families.includes(f.key) ? "border-ink font-semibold" : "border-line-strong text-ink-2 hover:border-ink"}`}><span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: f.color }} />{f.label}</button>)}
         {(narrowed || q) && <button className="text-[13px] text-accent" onClick={() => { setQ(""); router.replace(here, { scroll: false }); }}>Clear all filters</button>}
       </div>
       <button className="mb-3 text-[13px] text-accent md:hidden" aria-expanded={more} onClick={() => setMore(!more)}>{more ? "Hide filters and order" : "More filters and order"}</button>

@@ -18,7 +18,7 @@ import type { Bbox, ChangeEvent, EventSummary, Meta, Page } from "@/lib/types";
 
 const HELP_LINK = "GeoPulse links a new detection to a stored change when it lies close enough and is of a fitting kind. The sentence says what decided it.";
 const STAYS: Record<string, string> = { yearly: "Normal yearly cycle", lasting: "Yes, it lasted", returned: "No, it went back", new: "Too new to say", unclear: "Unclear" };
-const DET_COLOURS = ["#0e6178", "#a35f00", "#6b3fa0", "#2f7d4f", "#b42318", "#3d4a5a"];
+const DET_COLOURS = ["var(--color-accent)", "var(--color-warn)", "#6b3fa0", "var(--color-ok)", "var(--color-bad)", "var(--color-ink-2)"];
 
 export default function EventDetail({ advanced = false }: { advanced?: boolean }) {
   const id = useSearchParams().get("id");
@@ -58,7 +58,7 @@ function Detail({ ev, pro, pics, meta, advanced, onUpdate, reload }: { ev: Chang
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_1fr_minmax(320px,0.9fr)]">
         <Section title="Before and after"><div onLoadCapture={() => setLoaded((n) => n + 1)}><Pictures id={ev.event_id} first={pics} /></div></Section>
         <Section title="Where" description="Black outline: the event's combined footprint. Coloured outlines: individual detections, one colour per image date.">
-          {!mapNow ? <div className="h-[380px] rounded-[4px] border border-line bg-[#eef0f2]" /> : <Map height={380} bbox={bbox} vectors={[{ id: "dets", data: detFc, colorProp: "colour", width: 1.4, fill: true }, { id: "event", data: evFc, color: "#16212e", width: 2 }]} ariaLabel="Event map" />}
+          {!mapNow ? <div className="h-[380px] rounded-[4px] border border-line bg-wash" /> : <Map height={380} bbox={bbox} vectors={[{ id: "dets", data: detFc, colorProp: "colour", width: 1.4, fill: true }, { id: "event", data: evFc, color: "var(--color-ink)", width: 2 }]} ariaLabel="Event map" />}
           <div className="mt-2 flex flex-wrap gap-3 text-[12.5px]">
             {dates.map((d, i) => <span key={d} className="inline-flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded-[2px]" style={{ background: DET_COLOURS[i % DET_COLOURS.length] }} />detected {fmtDate(d)}</span>)}
           </div>

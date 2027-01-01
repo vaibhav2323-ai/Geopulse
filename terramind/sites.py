@@ -247,7 +247,7 @@ def _card(lead: dict, partners: list[dict], dets: dict, latest: str | None) -> d
     recent = _recent(last, latest)
     also = sorted({PLAIN.get(c, c) for c in {d["category"] for d in dets.get(lead["event_id"], [])} | {p["category"] for p in partners} if c != cat and not (cat == BUILD and c in WORK)})
     return {"event_id": lead["event_id"], "headline": _headline(cat, conf), "category": cat, "family": FAMILY.get(cat, "other"), "meaning": MEANS.get(cat, ""), "confidence": conf, "also": also, "began_after": first["before"], "first": first["after"], "last": last,
-            "still_changing": conf["times"] > 1 and recent, "next": _next(lead, conf, recent), "lon": lead["lon"], "lat": lead["lat"], "area_ha": story["area_ha"], "place": lead.get("place"), "review": lead["review"]}
+            "still_changing": conf["times"] > 1 and recent, "recent": recent, "next": _next(lead, conf, recent), "lon": lead["lon"], "lat": lead["lat"], "area_ha": story["area_ha"], "place": lead.get("place"), "review": lead["review"]}
 
 
 def _newest(conn, roi_ids: set) -> dict[str, str]:
@@ -280,6 +280,19 @@ def group(events: list[dict]) -> list[list[dict]]:
     return out
 
 
+def flags_of(conn, event_id: str | None = None) -> dict[str, dict]:
+    """What people decided about changes beside the review: put aside, and who should look."""
+    return {r["event_id"]: dict(r) for r in conn.execute("SELECT * FROM gp_event_flags" + (" WHERE event_id=?" if event_id else ""), (event_id,) if event_id else ())}
+
+
+def _watched(conn) -> list[tuple]:
+    import json
+
+    from .geo import roi_bounds
+
+    return [roi_bounds(json.loads(r[0])) for r in conn.execute("SELECT geometry_geojson FROM gp_monitors WHERE enabled=1")]
+
+
 def ranked(**where_) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     """The stored changes of a view or an area, and the sites that they form, most important first."""
     found = intelligence.find(sort="priority", limit=MAX_EVENTS, **where_)
@@ -290,6 +303,8 @@ def ranked(**where_) -> tuple[dict[str, Any], list[dict[str, Any]]]:
         partners, dets = _agreeing(c, leads)
         roi = _roi(c, [e["event_id"] for e in leads])
         newest = _newest(c, set(roi.values()))
+        flags = flags_of(c)
+        watched = _watched(c)
     sites = []
     for g in groups:
         e = g[0]
@@ -298,6 +313,8 @@ def ranked(**where_) -> tuple[dict[str, Any], list[dict[str, Any]]]:
         p = intelligence.parts(s["area_ha"], s["confidence"]["times"], len(s["confidence"]["methods"]), evidence)
         s["score"] = intelligence.priority(p, w, review=e["review"], water=e["open_water"] or s["confidence"]["seasonal"])     # both look like change and often are none
         s["events"], s["_ids"] = len(g), [m["event_id"] for m in g]
+        f = flags.get(e["event_id"], {})
+        s["watched"], s["dismissed"], s["assigned_to"] = any(w <= s["lon"] <= ea and so <= s["lat"] <= n for w, so, ea, n in watched), bool(f.get("dismissed_at")), f.get("assigned_to")
         sites.append(s)
     return found, sorted(sites, key=lambda s: -s["score"])
 
@@ -337,4 +354,6 @@ def of_event(event_id: str) -> dict[str, Any] | None:
         e = intelligence.row_out(r)
         partners, dets = _agreeing(c, [e])
         s = _card(e, partners[event_id], dets, _newest(c, {r["roi_id"]}).get(r["roi_id"]))
+        f = flags_of(c, event_id).get(event_id, {})
+        s |= {"watched": any(w <= e["lon"] <= ea and so <= e["lat"] <= n for w, so, ea, n in _watched(c)), "dismissed": bool(f.get("dismissed_at")), "assigned_to": f.get("assigned_to"), "flags": f or None}
     return s | {"where": where(e["lon"], e["lat"])}

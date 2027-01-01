@@ -255,7 +255,15 @@ ALTER TABLE gp_event_index ADD COLUMN level INTEGER;
 CREATE INDEX idx_gp_event_index_unjudged ON gp_event_index(id) WHERE level IS NULL;
 """
 
-MIGRATIONS: list[tuple[int, str]] = [(3, V3), (4, V4), (5, V5), (6, V6), (7, V7), (8, V8), (9, V9), (10, V10)]
+# Version 11: what people decided about a change beside the review: put aside (real or not, it does not matter here) and who should look at it.
+V11 = """
+CREATE TABLE gp_event_flags (
+    event_id TEXT PRIMARY KEY REFERENCES tm_events(event_id) ON DELETE CASCADE, dismissed_at TEXT, dismissed_by TEXT, reason TEXT,
+    assigned_to TEXT, assigned_by TEXT, assigned_at TEXT);
+CREATE INDEX idx_gp_event_flags_assigned ON gp_event_flags(assigned_to) WHERE assigned_to IS NOT NULL;
+"""
+
+MIGRATIONS: list[tuple[int, str]] = [(3, V3), (4, V4), (5, V5), (6, V6), (7, V7), (8, V8), (9, V9), (10, V10), (11, V11)]
 LATEST = MIGRATIONS[-1][0]
 
 

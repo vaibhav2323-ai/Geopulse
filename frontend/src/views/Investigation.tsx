@@ -84,7 +84,7 @@ function Failed({ job }: { job: Job }) {
     <div>
       <PageHeader kicker="Investigation stopped" title={job.roi_name || "Investigation"} description={job.investigation_id} actions={<LinkButton href="/new/" variant="primary">Start a new investigation</LinkButton>} />
       <div className="max-w-3xl space-y-3">
-        <div role="alert" className="rounded-[4px] border border-bad/30 bg-red-50/60 p-4">
+        <div role="alert" className="rounded-[4px] border border-bad/30 bg-bad-wash p-4">
           <div className="font-semibold text-bad">{e?.message || job.message}</div>
           {e?.hint && <p className="mt-1 text-ink-2">{e.hint}</p>}
           {job.status === "interrupted" && <p className="mt-1 text-ink-2">The backend restarted while this analysis was running. Start it again.</p>}
@@ -252,7 +252,7 @@ function ResultMap({ r, L }: { r: Results; L: (f: string) => string }) {
   const ov = layer === "classes" ? r.layers.overall.classes : layer === "difference" ? r.layers.overall.difference : layer === "natural" ? sc.natural : layer === "false" ? sc.false_colour : sc.index[r.index];
   const outlines: GeoJSON.FeatureCollection = useMemo(() => ({
     type: "FeatureCollection",
-    features: r.overall.boundaries.map((b) => ({ type: "Feature", id: b.id, geometry: b.geometry as GeoJSON.Geometry, properties: { id: b.id, colour: r.palette_hex[b.class] || "#16212e", cls: b.class } })),
+    features: r.overall.boundaries.map((b) => ({ type: "Feature", id: b.id, geometry: b.geometry as GeoJSON.Geometry, properties: { id: b.id, colour: r.palette_hex[b.class] || "var(--color-ink)", cls: b.class } })),
   }), [r]);
   const doInspect = async (lng: number, lat: number) => {
     setInspect({ lng, lat });
@@ -285,7 +285,7 @@ function ResultMap({ r, L }: { r: Results; L: (f: string) => string }) {
           overlays={ov ? [{ id: "main", url: L(ov.file), coordinates: ov.coordinates, opacity }] : []}
           vectors={[
             ...(showOutlines && ["classes", "difference", "natural"].includes(layer) ? [{ id: "outlines", data: outlines, colorProp: "colour", width: 1.4 }] : []),
-            ...(showEvents && events ? [{ id: "events", data: events, color: "#16212e", width: 1.2 }] : []),
+            ...(showEvents && events ? [{ id: "events", data: events, color: "var(--color-ink)", width: 1.2 }] : []),
           ]}
           onMapClick={doInspect}
           onFeatureClick={(lid, p) => lid === "outlines" && setPicked(r.overall.boundaries.find((b) => b.id === p.id) || null)}
@@ -293,7 +293,7 @@ function ResultMap({ r, L }: { r: Results; L: (f: string) => string }) {
           ariaLabel="Results map"
         />
         <div className="mt-2 flex flex-wrap items-center gap-4 text-[13px]">
-          <label className="flex items-center gap-1.5">Layer opacity <input type="range" min={0.2} max={1} step={0.05} value={opacity} onChange={(e) => setOpacity(+e.target.value)} className="accent-[#0e6178]" /></label>
+          <label className="flex items-center gap-1.5">Layer opacity <input type="range" min={0.2} max={1} step={0.05} value={opacity} onChange={(e) => setOpacity(+e.target.value)} className="accent-accent" /></label>
           <label className="flex items-center gap-1.5"><input type="checkbox" checked={showOutlines} onChange={(e) => setShowOutlines(e.target.checked)} /> Change outlines</label>
           <label className="flex items-center gap-1.5"><input type="checkbox" checked={showEvents} onChange={(e) => setShowEvents(e.target.checked)} /> Change Event boundaries (black)</label>
           <Segmented<Basemap> label="Basemap" value={basemap} onChange={setBasemap} options={[{ key: "osm", label: "Map" }, { key: "imagery", label: "Reference imagery" }, { key: "none", label: "None" }]} />
@@ -386,7 +386,7 @@ function BeforeAfter({ r, L }: { r: Results; L: (f: string) => string }) {
       </Section>
       <Section title={`Difference ${fmtDate(r.overall.before)} → ${fmtDate(r.overall.after)}`} description={`Δ${r.index.toUpperCase()} for every comparable pixel. Red = the index fell, green = it rose, near-white = little change.`}>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <figure className="overflow-hidden rounded-[4px] border border-line bg-[#eef0f2]">
+          <figure className="overflow-hidden rounded-[4px] border border-line bg-wash">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={L(r.layers.overall.difference.file)} alt="Index difference map" className="block w-full [image-rendering:pixelated]" />
           </figure>

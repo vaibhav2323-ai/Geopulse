@@ -28,8 +28,8 @@ export default function ForecastChart({ history, forecast, unit, name, digits = 
     <div>
       <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
         <div className="flex flex-wrap gap-4 text-ink-2">
-          <span className="inline-flex items-center gap-1.5"><svg width="20" height="8" aria-hidden><line x1="0" x2="20" y1="4" y2="4" stroke="#0e6178" strokeWidth="2" /></svg>Observed</span>
-          <span className="inline-flex items-center gap-1.5"><svg width="20" height="8" aria-hidden><rect width="20" height="8" fill="#0e6178" opacity="0.16" /><line x1="0" x2="20" y1="4" y2="4" stroke="#0e6178" strokeWidth="2" strokeDasharray="4 3" /></svg>Model forecast with 80 % range</span>
+          <span className="inline-flex items-center gap-1.5"><svg width="20" height="8" aria-hidden><line x1="0" x2="20" y1="4" y2="4" stroke="var(--color-accent)" strokeWidth="2" /></svg>Observed</span>
+          <span className="inline-flex items-center gap-1.5"><svg width="20" height="8" aria-hidden><rect width="20" height="8" fill="var(--color-accent)" opacity="0.16" /><line x1="0" x2="20" y1="4" y2="4" stroke="var(--color-accent)" strokeWidth="2" strokeDasharray="4 3" /></svg>Model forecast with 80 % range</span>
         </div>
         <button className="text-accent" onClick={() => setTable(!table)}>{table ? "Show chart" : "Show as table"}</button>
       </div>
@@ -44,17 +44,17 @@ export default function ForecastChart({ history, forecast, unit, name, digits = 
               const px = ((e.clientX - r.left) / r.width) * W;
               setHover(rows.reduce((b, q, i) => (Math.abs(X(q.x) - px) < Math.abs(X(rows[b].x) - px) ? i : b), 0));
             }}>
-            {ticks.map((v, i) => <g key={i}><line x1={m.l} x2={W - m.r} y1={Y(v)} y2={Y(v)} stroke="#e2e6eb" /><text x={m.l - 6} y={Y(v) + 4} textAnchor="end" fontSize="11" fill="#66717f">{fmt(v, digits)}</text></g>)}
-            {Array.from(new Set(xt)).map((x, i, a) => <text key={x} x={X(x)} y={height - 8} fontSize="11" fill="#66717f" textAnchor={i === 0 ? "start" : i === a.length - 1 ? "end" : "middle"}>{label(x)}</text>)}
+            {ticks.map((v, i) => <g key={i}><line x1={m.l} x2={W - m.r} y1={Y(v)} y2={Y(v)} stroke="var(--color-line)" /><text x={m.l - 6} y={Y(v) + 4} textAnchor="end" fontSize="11" fill="var(--color-muted)">{fmt(v, digits)}</text></g>)}
+            {Array.from(new Set(xt)).map((x, i, a) => <text key={x} x={X(x)} y={height - 8} fontSize="11" fill="var(--color-muted)" textAnchor={i === 0 ? "start" : i === a.length - 1 ? "end" : "middle"}>{label(x)}</text>)}
             {forecast.length > 0 && <>
-              <polygon fill="#0e6178" opacity="0.16" points={[...band.map((b) => `${X(b.x)},${Y(b.high)}`), ...[...band].reverse().map((b) => `${X(b.x)},${Y(b.low)}`)].join(" ")} />
-              <polyline fill="none" stroke="#0e6178" strokeWidth={2} strokeDasharray="5 4" points={[last, ...forecast].map((p) => `${X(p.x)},${Y(p.value)}`).join(" ")} />
+              <polygon fill="var(--color-accent)" opacity="0.16" points={[...band.map((b) => `${X(b.x)},${Y(b.high)}`), ...[...band].reverse().map((b) => `${X(b.x)},${Y(b.low)}`)].join(" ")} />
+              <polyline fill="none" stroke="var(--color-accent)" strokeWidth={2} strokeDasharray="5 4" points={[last, ...forecast].map((p) => `${X(p.x)},${Y(p.value)}`).join(" ")} />
             </>}
-            <polyline fill="none" stroke="#0e6178" strokeWidth={2} strokeLinejoin="round" points={history.map((p) => `${X(p.x)},${Y(p.value)}`).join(" ")} />
-            <circle cx={X(last.x)} cy={Y(last.value)} r={4} fill="#0e6178" stroke="#fff" strokeWidth={2} />
-            {h && <><line x1={X(h.x)} x2={X(h.x)} y1={m.t} y2={height - m.b} stroke="#c9d0d8" /><circle cx={X(h.x)} cy={Y(h.value)} r={4.5} fill={h.f ? "#fff" : "#0e6178"} stroke="#0e6178" strokeWidth={2} /></>}
+            <polyline fill="none" stroke="var(--color-accent)" strokeWidth={2} strokeLinejoin="round" points={history.map((p) => `${X(p.x)},${Y(p.value)}`).join(" ")} />
+            <circle cx={X(last.x)} cy={Y(last.value)} r={4} fill="var(--color-accent)" stroke="var(--color-paper)" strokeWidth={2} />
+            {h && <><line x1={X(h.x)} x2={X(h.x)} y1={m.t} y2={height - m.b} stroke="var(--color-line-strong)" /><circle cx={X(h.x)} cy={Y(h.value)} r={4.5} fill={h.f ? "var(--color-paper)" : "var(--color-accent)"} stroke="var(--color-accent)" strokeWidth={2} /></>}
           </svg>
-          {h && <div className="pointer-events-none absolute top-0 rounded-[4px] border border-line-strong bg-white px-2 py-1 text-[12px] shadow-sm" style={X(h.x) > W / 2 ? { right: `${100 - (X(h.x) / W) * 100 + 1}%` } : { left: `${(X(h.x) / W) * 100 + 1}%` }}>
+          {h && <div className="pointer-events-none absolute top-0 rounded-[4px] border border-line-strong bg-paper px-2 py-1 text-[12px] shadow-sm" style={X(h.x) > W / 2 ? { right: `${100 - (X(h.x) / W) * 100 + 1}%` } : { left: `${(X(h.x) / W) * 100 + 1}%` }}>
             <strong className="num">{fmt(h.value, digits)} {unit}</strong><br />{label(h.x)} · {h.f ? "forecast" : "observed"}{h.low !== null && <><br />{fmt(h.low, digits)} to {fmt(h.high, digits)}</>}
           </div>}
         </div>

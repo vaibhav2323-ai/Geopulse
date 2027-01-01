@@ -6,12 +6,13 @@ import io
 import json
 from typing import Any, Iterator, Literal
 
-from fastapi import APIRouter, Query, Response
+from fastapi import APIRouter, Query, Request, Response
 from fastapi.responses import StreamingResponse
 
 from terramind import analytics, db, event_store, memo, projects
-from terramind.intelligence import FAMILY, PLAIN
+from terramind.intelligence import FAMILY, LEVELS, PLAIN
 
+from . import auth
 from .results import event_summary
 
 router = APIRouter(prefix="/api")
@@ -20,10 +21,12 @@ _DATE = r"^\d{4}-\d{2}-\d{2}$"
 Sort = Literal["newest", "oldest", "largest", "smallest", "priority", "evidence", "updated"]
 ORDER = {"newest": "t.last_observed_at DESC", "oldest": "t.first_observed_at NULLS FIRST", "largest": "t.affected_area_ha DESC", "smallest": "t.affected_area_ha NULLS FIRST", "priority": "i.priority DESC",
          "evidence": "t.evidence_score DESC", "updated": "t.updated_at DESC"}
+Level = Literal["low", "medium", "high", "sure"]
+Show = Literal["assigned", "dismissed"]
 Region = Query(None, max_length=120, description="Name of an analysed area. The tiles of a large area count as one.")
 
 
-def _where(*, q=None, region=None, roi_id=None, state=None, category=None, review_status=None, run_id=None, include_resolved=True, start=None, end=None, min_area=None, max_area=None, bbox=None, family=None) -> tuple[str, list]:
+def _where(*, q=None, region=None, roi_id=None, state=None, category=None, review_status=None, run_id=None, include_resolved=True, start=None, end=None, min_area=None, max_area=None, bbox=None, family=None, level=None, include_rejected=True, show=None, person=None) -> tuple[str, list]:
     w, a = ["1=1"], []
     for sql, v in (("t.roi_id=?", roi_id), ("t.lifecycle_state=?", state), ("t.review_status=?", review_status), ("t.event_id IN (SELECT event_id FROM gp_run_events WHERE run_id=?)", run_id), ("t.last_observed_at>=?", start),
                    ("t.first_observed_at<=?", end), ("t.affected_area_ha>=?", min_area), ("t.affected_area_ha<=?", max_area)):
@@ -37,6 +40,15 @@ def _where(*, q=None, region=None, roi_id=None, state=None, category=None, revie
         a += names
     if not include_resolved:
         w.append("t.lifecycle_state!='resolved'")
+    if not include_rejected:
+        w.append("t.review_status!='rejected'")
+    if level:
+        w.append("t.event_id IN (SELECT event_id FROM gp_event_index WHERE " + {"low": "level=0", "medium": "level=1", "high": "level=2", "sure": "level>=1"}[level] + ")")
+    if show == "dismissed":
+        w.append("t.event_id IN (SELECT event_id FROM gp_event_flags WHERE dismissed_at IS NOT NULL)")
+    elif show == "assigned":
+        w.append("t.event_id IN (SELECT event_id FROM gp_event_flags WHERE assigned_to=? AND dismissed_at IS NULL)")
+        a.append(person or "")
     if region:
         w.append("t.roi_id IN (SELECT roi_id FROM tm_rois WHERE name=? OR substr(name, 1, ?)=?)")
         head = region + " · tile "
@@ -54,15 +66,19 @@ def _where(*, q=None, region=None, roi_id=None, state=None, category=None, revie
 
 
 @router.get("/events", tags=["events"])
-def list_events(q: str | None = Query(None, max_length=100), region: str | None = Region, roi_id: str | None = None, state: str | None = None, category: str | None = Query(None, max_length=300, description="One or more, separated by commas"),
-                family: str | None = Query(None, max_length=60, description="building, vegetation, water or radar; one or more, separated by commas"), review_status: str | None = None, run_id: str | None = None, include_resolved: bool = True, start: str | None = Query(None, pattern=_DATE), end: str | None = Query(None, pattern=_DATE),
+def list_events(request: Request, q: str | None = Query(None, max_length=100), region: str | None = Region, roi_id: str | None = None, state: str | None = None, category: str | None = Query(None, max_length=300, description="One or more, separated by commas"),
+                family: str | None = Query(None, max_length=60, description="building, vegetation, water or radar; one or more, separated by commas"), review_status: str | None = None, run_id: str | None = None, include_resolved: bool = True, include_rejected: bool = True, level: Level | None = None, show: Show | None = None, start: str | None = Query(None, pattern=_DATE), end: str | None = Query(None, pattern=_DATE),
                 min_area: float | None = Query(None, ge=0), max_area: float | None = Query(None, ge=0), sort: Sort = "newest", page: int = Query(1, ge=1, le=1_000_000), page_size: int = Query(25, ge=1, le=500)) -> dict[str, Any]:
-    w, a = _where(q=q, region=region, roi_id=roi_id, state=state, category=category, family=family, review_status=review_status, run_id=run_id, include_resolved=include_resolved, start=start, end=end, min_area=min_area, max_area=max_area)
+    w, a = _where(q=q, region=region, roi_id=roi_id, state=state, category=category, family=family, review_status=review_status, run_id=run_id, include_resolved=include_resolved, include_rejected=include_rejected, level=level, show=show, person=auth.current(request)["username"], start=start, end=end, min_area=min_area, max_area=max_area)
     with event_store._connect() as c:
         join = " LEFT JOIN gp_event_index i ON i.id=t.rowid" if sort == "priority" else ""
-        rows = c.execute(f"SELECT t.doc_json FROM tm_events t{join} WHERE {w} ORDER BY {ORDER[sort]}, t.event_id LIMIT ? OFFSET ?", (*a, page_size, (page - 1) * page_size)).fetchall()
+        rows = c.execute(f"SELECT t.doc_json, t.event_id FROM tm_events t{join} WHERE {w} ORDER BY {ORDER[sort]}, t.event_id LIMIT ? OFFSET ?", (*a, page_size, (page - 1) * page_size)).fetchall()
         n, ha = c.execute(f"SELECT COUNT(*), COALESCE(SUM(t.affected_area_ha), 0) FROM tm_events t WHERE {w}", a).fetchone()
-    return {"items": [event_summary(json.loads(r[0])) for r in rows], "total": n, "page": page, "page_size": page_size, "area_ha": round(ha, 2)}
+        ids = [r["event_id"] for r in rows]
+        judged = {r["event_id"]: r["level"] for r in c.execute("SELECT event_id, level FROM gp_event_index WHERE event_id IN (SELECT value FROM json_each(?))", (json.dumps(ids),))}
+        flags = {r["event_id"]: r for r in c.execute("SELECT event_id, assigned_to, dismissed_at FROM gp_event_flags WHERE event_id IN (SELECT value FROM json_each(?))", (json.dumps(ids),))}
+    more = lambda i: {"level": None if judged.get(i) is None else LEVELS[judged[i]], "assigned_to": flags[i]["assigned_to"] if i in flags else None, "dismissed": bool(i in flags and flags[i]["dismissed_at"])}
+    return {"items": [event_summary(json.loads(r[0])) | more(r["event_id"]) for r in rows], "total": n, "page": page, "page_size": page_size, "area_ha": round(ha, 2)}
 
 
 def _docs(w: str, a: list, history: bool = False) -> Iterator[dict]:
@@ -98,10 +114,10 @@ def _row(e: dict) -> list:
 
 
 @router.get("/events/export/{kind}", tags=["events"], response_class=Response)
-def export_events(kind: Literal["csv", "geojson", "json"], q: str | None = Query(None, max_length=100), region: str | None = Region, roi_id: str | None = None, state: str | None = None, category: str | None = Query(None, max_length=300),
-                  family: str | None = Query(None, max_length=60), review_status: str | None = None, include_resolved: bool = True, start: str | None = Query(None, pattern=_DATE), end: str | None = Query(None, pattern=_DATE), min_area: float | None = Query(None, ge=0), max_area: float | None = Query(None, ge=0)):
+def export_events(kind: Literal["csv", "geojson", "json"], request: Request, q: str | None = Query(None, max_length=100), region: str | None = Region, roi_id: str | None = None, state: str | None = None, category: str | None = Query(None, max_length=300),
+                  family: str | None = Query(None, max_length=60), review_status: str | None = None, include_resolved: bool = True, include_rejected: bool = True, level: Level | None = None, show: Show | None = None, start: str | None = Query(None, pattern=_DATE), end: str | None = Query(None, pattern=_DATE), min_area: float | None = Query(None, ge=0), max_area: float | None = Query(None, ge=0)):
     """The same filters as the list. JSON includes the full history of every event."""
-    w, a = _where(q=q, region=region, roi_id=roi_id, state=state, category=category, family=family, review_status=review_status, include_resolved=include_resolved, start=start, end=end, min_area=min_area, max_area=max_area)
+    w, a = _where(q=q, region=region, roi_id=roi_id, state=state, category=category, family=family, review_status=review_status, include_resolved=include_resolved, include_rejected=include_rejected, level=level, show=show, person=auth.current(request)["username"], start=start, end=end, min_area=min_area, max_area=max_area)
 
     def as_csv():
         yield "\ufeff"      # lets spreadsheet programs read names in every script

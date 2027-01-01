@@ -77,7 +77,7 @@ export default function LandcoverResults({ r, job }: { r: LC; job: Job }) {
             <Map height={520} bbox={r.roi.bbox} roi={r.roi.geometry} basemap={basemap}
               overlays={[{ id: "lc", url: L(ov.file), coordinates: ov.coordinates, opacity }]} ariaLabel="Land-cover map" />
             <div className="mt-2 flex flex-wrap items-center gap-4 text-[13px]">
-              <label className="flex items-center gap-1.5">Layer opacity <input type="range" min={0.2} max={1} step={0.05} value={opacity} onChange={(e) => setOpacity(+e.target.value)} className="accent-[#0e6178]" /></label>
+              <label className="flex items-center gap-1.5">Layer opacity <input type="range" min={0.2} max={1} step={0.05} value={opacity} onChange={(e) => setOpacity(+e.target.value)} className="accent-accent" /></label>
               <Segmented<Basemap> label="Basemap" value={basemap} onChange={setBasemap} options={[{ key: "osm", label: "Map" }, { key: "imagery", label: "Reference imagery" }, { key: "none", label: "None" }]} />
             </div>
           </div>

@@ -147,7 +147,7 @@ function Wizard({ meta, advanced }: { meta: Meta; advanced: boolean }) {
             const on = months.includes(i + 1);
             return (
               <button key={m} type="button" aria-pressed={on} onClick={() => setMonths(on ? months.filter((x) => x !== i + 1) : [...months, i + 1].sort((a, b) => a - b))}
-                className={`rounded-[3px] border px-2 py-0.5 text-[12.5px] ${on ? "border-accent bg-accent text-white" : "border-line-strong bg-white text-ink-2 hover:border-accent"}`}>
+                className={`rounded-[3px] border px-2 py-0.5 text-[12.5px] ${on ? "border-accent bg-accent text-on-accent" : "border-line-strong bg-paper text-ink-2 hover:border-accent"}`}>
                 {m}
               </button>
             );
@@ -306,8 +306,8 @@ function Wizard({ meta, advanced }: { meta: Meta; advanced: boolean }) {
         {STEPS.map((s, i) => (
           <li key={s}>
             <button disabled={!(i <= step || (i === step + 1 && canNext))} onClick={() => go(i)} aria-current={i === step ? "step" : undefined}
-              className={`flex items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-[13px] ${i === step ? "bg-white font-semibold text-ink ring-1 ring-line-strong" : i < step ? "text-accent hover:bg-white" : "text-muted disabled:cursor-default"}`}>
-              <span className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px] ${i < step ? "bg-accent text-white" : i === step ? "border border-accent text-accent" : "border border-line-strong"}`}>{i < step ? "✓" : i + 1}</span>
+              className={`flex items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-[13px] ${i === step ? "bg-paper font-semibold text-ink ring-1 ring-line-strong" : i < step ? "text-accent hover:bg-paper" : "text-muted disabled:cursor-default"}`}>
+              <span className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px] ${i < step ? "bg-accent text-on-accent" : i === step ? "border border-accent text-accent" : "border border-line-strong"}`}>{i < step ? "✓" : i + 1}</span>
               {s}
             </button>
           </li>

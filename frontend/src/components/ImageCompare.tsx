@@ -5,7 +5,7 @@ import { Segmented } from "./ui";
 
 function Tag({ text, date, side }: { text: string; date: string; side: "left" | "right" }) {
   return (
-    <span className={`absolute top-2 ${side === "left" ? "left-2" : "right-2"} rounded-[3px] bg-white/90 px-1.5 py-0.5 text-[11.5px] font-semibold text-ink shadow-sm`}>
+    <span className={`absolute top-2 ${side === "left" ? "left-2" : "right-2"} rounded-[3px] bg-paper/90 px-1.5 py-0.5 text-[11.5px] font-semibold text-ink shadow-sm`}>
       {text} · {fmtDate(date)}
     </span>
   );
@@ -34,12 +34,12 @@ export function ImageCompare({ before, after, beforeDate, afterDate, overlay, ov
       </div>
       {mode === "side" ? (
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          <figure className="relative overflow-hidden rounded-[4px] border border-line bg-[#eef0f2]">
+          <figure className="relative overflow-hidden rounded-[4px] border border-line bg-wash">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={before} alt={`Earlier image, ${beforeDate}`} className={img} />
             <Tag text="EARLIER" date={beforeDate} side="left" />
           </figure>
-          <figure className="relative overflow-hidden rounded-[4px] border border-line bg-[#eef0f2]">
+          <figure className="relative overflow-hidden rounded-[4px] border border-line bg-wash">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={after} alt={`Later image, ${afterDate}`} className={img} />
             {overlay && showOverlay && (
@@ -51,7 +51,7 @@ export function ImageCompare({ before, after, beforeDate, afterDate, overlay, ov
         </div>
       ) : (
         <div>
-          <div className="relative mx-auto max-w-[720px] overflow-hidden rounded-[4px] border border-line bg-[#eef0f2]">
+          <div className="relative mx-auto max-w-[720px] overflow-hidden rounded-[4px] border border-line bg-wash">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={after} alt={`Later image, ${afterDate}`} className={img} />
             {overlay && showOverlay && (
@@ -60,11 +60,11 @@ export function ImageCompare({ before, after, beforeDate, afterDate, overlay, ov
             )}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={before} alt={`Earlier image, ${beforeDate}`} className={`${img} absolute inset-0`} style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }} />
-            <div aria-hidden className="absolute inset-y-0 w-0.5 bg-white shadow" style={{ left: `${pos}%` }} />
+            <div aria-hidden className="absolute inset-y-0 w-0.5 bg-paper shadow" style={{ left: `${pos}%` }} />
             <Tag text="EARLIER" date={beforeDate} side="left" />
             <Tag text="LATER" date={afterDate} side="right" />
           </div>
-          <input type="range" min={0} max={100} value={pos} onChange={(e) => setPos(+e.target.value)} aria-label="Swipe position: left shows the earlier image" className="mx-auto mt-2 block w-full max-w-[720px] accent-[#0e6178]" />
+          <input type="range" min={0} max={100} value={pos} onChange={(e) => setPos(+e.target.value)} aria-label="Swipe position: left shows the earlier image" className="mx-auto mt-2 block w-full max-w-[720px] accent-accent" />
         </div>
       )}
     </div>

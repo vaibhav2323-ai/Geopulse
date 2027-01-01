@@ -29,7 +29,7 @@ export default function Claims({ data }: { data: ClaimSet }) {
               <li key={i} className={`border-l-[3px] ${g.bar} pl-3 text-[14px]`}>
                 {c.text}{" "}
                 {c.evidence.map((id) => (
-                  <button key={id} onClick={() => setOpen(open === id ? null : id)} aria-expanded={open === id} aria-label={`Show evidence ${id}`} className={`num mr-1 rounded-[3px] border px-1 text-[11.5px] ${open === id ? "border-accent bg-accent text-white" : "border-line-strong text-accent hover:border-accent"}`}>{id}</button>
+                  <button key={id} onClick={() => setOpen(open === id ? null : id)} aria-expanded={open === id} aria-label={`Show evidence ${id}`} className={`num mr-1 rounded-[3px] border px-1 text-[11.5px] ${open === id ? "border-accent bg-accent text-on-accent" : "border-line-strong text-accent hover:border-accent"}`}>{id}</button>
                 ))}
                 {c.counted && <span className="caption">counted, not written by the AI model</span>}
                 {c.moved && <span className="caption block">Moved here because it {c.moved}.</span>}

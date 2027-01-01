@@ -56,9 +56,11 @@ def _maybe_crop(s: dict) -> bool:
 
 
 def importance(s: dict) -> float:
-    """0 to 1 from the kind of change, the evidence and the size. Size counts least, because the largest changes of most towns are fields."""
+    """0 to 1 from the kind of change, the evidence and the size. Size counts least, because the largest changes of most towns are fields.
+
+    New changes and places inside a regularly checked area come a little earlier. `insights.factors` tells the same reasons in words."""
     size = min(1.0, max(0.0, math.log10(max(s["area_ha"], 0.01) / 0.02) / 2.7))
-    return MATTERS.get(s["category"], 0.3) * SURE[s["confidence"]["level"]] * (0.55 + 0.45 * size) * (PASSING if _passing(s) else 1.0 if not _maybe_crop(s) else 0.3 if s["area_ha"] > 30 else 0.7) * (1.2 if s["review"] == "confirmed" else 1.0)
+    return MATTERS.get(s["category"], 0.3) * SURE[s["confidence"]["level"]] * (0.55 + 0.45 * size) * (PASSING if _passing(s) else 1.0 if not _maybe_crop(s) else 0.3 if s["area_ha"] > 30 else 0.7) * (1.2 if s["review"] == "confirmed" else 1.0) * (1.0 if s.get("recent", True) else 0.9) * (1.1 if s.get("watched") else 1.0)
 
 
 def size_text(ha: float) -> str:
@@ -209,6 +211,8 @@ def _build(geometry: dict, name: str, start: str | None, end: str | None, famili
     first: list[dict] = []
     for most, least, many in ((3, IMPORTANT, SHOW), (SHOW, IMPORTANT, SHOW), (SHOW, IMPORTANT * 0.7, 3)):       # weaker places only fill a list that would be very short
         for s in real:
+            if s.get("dismissed"):
+                continue
             if len(first) < many and s["matters"] >= least and s not in first and all(_km(s, f) > 0.5 for f in first) and sum(f["category"] == s["category"] for f in first) < most:
                 first.append(s)
     first.sort(key=lambda s: -s["matters"])

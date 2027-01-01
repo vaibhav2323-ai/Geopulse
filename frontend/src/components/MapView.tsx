@@ -256,7 +256,7 @@ export default function MapView({ height = 480, bbox, roi, overlays = [], vector
 
   return (
     <div role="region" aria-label={ariaLabel} className="w-full">
-      <div ref={el} style={{ height }} className="w-full overflow-hidden rounded-[4px] border border-line bg-[#eef0f2]" />
+      <div ref={el} style={{ height }} className="w-full overflow-hidden rounded-[4px] border border-line bg-wash" />
     </div>
   );
 }

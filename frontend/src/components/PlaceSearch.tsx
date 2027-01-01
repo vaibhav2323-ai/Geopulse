@@ -55,7 +55,7 @@ export default function PlaceSearch({ onPick, label = "Search any place on Earth
         }}
       />
       {items && (
-        <ul id={`${id}-list`} role="listbox" className="absolute z-30 mt-1 max-h-72 w-full overflow-auto rounded-[4px] border border-line-strong bg-white shadow-md">
+        <ul id={`${id}-list`} role="listbox" className="absolute z-30 mt-1 max-h-72 w-full overflow-auto rounded-[4px] border border-line-strong bg-paper shadow-md">
           {items.length === 0 && <li className="caption px-3 py-2">No place found. Try another spelling, or enter coordinates.</li>}
           {items.map((p, i) => (
             <li key={p.id} role="option" aria-selected={i === active} onMouseDown={(e) => { e.preventDefault(); pick(p); }} className={`cursor-pointer px-3 py-1.5 text-[13.5px] ${i === active ? "bg-accent-wash" : ""}`}>

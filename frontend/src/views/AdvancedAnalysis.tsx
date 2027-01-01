@@ -206,7 +206,7 @@ function AreasBody({ r }: { r: Results }) {
           <Section title="Sector map" actions={<select className="input !w-auto" value={metric} onChange={(e) => setMetric(e.target.value as typeof metric)} aria-label="Metric"><option value="changed_pct">Changed %</option><option value="decrease_pct">Decrease %</option><option value="increase_pct">Increase %</option></select>}>
             <div className="grid gap-0.5" style={{ gridTemplateColumns: `repeat(${n}, minmax(0,1fr))` }}>
               {c.sectors.map((s) => (
-                <div key={s.sector} className="flex aspect-square flex-col items-center justify-center rounded-[2px] p-1 text-center" style={{ background: shade(Number(s[metric]) || 0), color: Number(s[metric]) / maxV > 0.55 ? "#fff" : "#16212e" }} title={`${s.sector}: ${fmt(Number(s[metric]), 2)} %`}>
+                <div key={s.sector} className="flex aspect-square flex-col items-center justify-center rounded-[2px] p-1 text-center" style={{ background: shade(Number(s[metric]) || 0), color: Number(s[metric]) / maxV > 0.55 ? "#fff" : "var(--color-ink)" }} title={`${s.sector}: ${fmt(Number(s[metric]), 2)} %`}>
                   <span className="text-[10.5px] leading-tight">{s.sector.replace(/^R\d+C\d+ \(|\)$/g, "")}</span>
                   <span className="num text-[13px] font-semibold">{fmt(Number(s[metric]), 1)}%</span>
                 </div>

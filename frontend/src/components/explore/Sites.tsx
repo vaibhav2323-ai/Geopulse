@@ -5,18 +5,19 @@ import { apiUrl } from "@/lib/api";
 import { began, Confidence, EventImages, familyColor, FAMILIES, LEVEL, Site, SitesFound } from "@/lib/explore";
 import { fmt, fmtDate, fmtInt } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
+import { useSpeed } from "@/lib/prefs";
 import Outline from "./Outline";
 import { Button, Loading } from "@/components/ui";
 
 /** Three steps and the level in words, so that it does not depend on colour. */
 export function ConfidenceMark({ c }: { c: Confidence }) {
   const n = { low: 1, medium: 2, high: 3 }[c.level];
-  return <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12.5px]"><span aria-hidden className="inline-flex gap-[2px]">{[1, 2, 3].map((i) => <span key={i} className="h-2 w-3.5 rounded-[1px]" style={{ background: i <= n ? "#16212e" : "#d5dae0" }} />)}</span><strong className="font-semibold">{LEVEL[c.level]}</strong></span>;
+  return <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12.5px]"><span aria-hidden className="inline-flex gap-[2px]">{[1, 2, 3].map((i) => <span key={i} className="h-2 w-3.5 rounded-[1px]" style={{ background: i <= n ? "var(--color-ink)" : "var(--color-line-strong)" }} />)}</span><strong className="font-semibold">{LEVEL[c.level]}</strong></span>;
 }
 
 export function Pin({ site, size = 22 }: { site: Pick<Site, "family" | "confidence"> & { rank?: number }; size?: number }) {
   const low = site.confidence.level === "low", c = familyColor(site.family);
-  return <span aria-hidden className="num inline-flex shrink-0 items-center justify-center rounded-full text-[12px] font-semibold" style={{ width: size, height: size, background: low ? "#fff" : c, color: low ? "#16212e" : "#fff", boxShadow: `inset 0 0 0 2px ${c}` }}>{site.rank}</span>;
+  return <span aria-hidden className="num inline-flex shrink-0 items-center justify-center rounded-full text-[12px] font-semibold" style={{ width: size, height: size, background: low ? "#fff" : c, color: low ? "var(--color-ink)" : "#fff", boxShadow: `inset 0 0 0 2px ${c}` }}>{site.rank}</span>;
 }
 
 export default function Sites({ found, busy, area, filtered, limit, onMore, onSelect, onHover, onAll, onReset }: { found: SitesFound | null; busy: boolean; area: boolean; filtered: boolean; limit: number; onMore: () => void; onSelect: (s: Site) => void; onHover: (id: string | null) => void; onAll: () => void; onReset: () => void }) {
@@ -73,27 +74,29 @@ function Card({ site: s, onSelect, onHover }: { site: Site; onSelect: () => void
 }
 
 /** Before and after next to each other. Pictures are read from the archive only when the card comes into sight. */
-export function Thumbs({ id }: { id: string }) {
+export function Thumbs({ id, small }: { id: string; small?: boolean }) {
   const box = useRef<HTMLSpanElement>(null);
+  const light = useSpeed() === "light";        // pictures come from a far archive, so a weak computer loads them when asked
   const [seen, setSeen] = useState(false);
   const [bad, setBad] = useState(false);
   useEffect(() => {
-    if (!box.current) return;
+    if (!box.current || light) return;
     let t: ReturnType<typeof setTimeout> | undefined;
     const o = new IntersectionObserver(([e]) => { clearTimeout(t); if (e.isIntersecting) t = setTimeout(() => { setSeen(true); o.disconnect(); }, 350); });
     o.observe(box.current);
     return () => { clearTimeout(t); o.disconnect(); };
-  }, []);
+  }, [light]);
   const { data, error } = useApi<EventImages>(seen ? `/api/events/${id}/images` : null);
   const a = data?.images[0], b = data?.images[data.images.length - 1];
   if (error || bad || (data && (!a || !b || a.date === b.date))) return <span className="caption mt-2 block">No pair of pictures could be read for this place.</span>;
+  if (light && !seen) return <span role="button" tabIndex={0} onClick={(e) => { e.stopPropagation(); setSeen(true); }} onKeyDown={(e) => { if (e.key === "Enter") { e.stopPropagation(); setSeen(true); } }} className="mt-2 inline-block text-[12.5px] text-accent">Show the pictures</span>;
   return (
     <span ref={box} className="mt-2 grid grid-cols-2 gap-[3px]">
-      {[a, b].map((i, n) => <span key={n} className="relative block h-[104px] overflow-hidden rounded-[3px] bg-[#dfe4e8]">
+      {[a, b].map((i, n) => <span key={n} className={`relative block ${small ? "h-[92px]" : "h-[104px]"} overflow-hidden rounded-[3px] bg-line`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {i && <img src={apiUrl(`/api/events/${id}/image?sensor=${data!.sensor}&date=${i.date}`)} alt={`${n ? "After" : "Before"}, ${fmtDate(i.date)}`} className="h-full w-full object-cover" onError={() => setBad(true)} />}
         {i && <Outline geometry={data!.geometry} bbox={data!.frame.bbox} />}
-        {i && <span className="absolute bottom-1 left-1 rounded-[2px] bg-ink/85 px-1 text-[10.5px] leading-4 text-white">{n ? "After" : "Before"}, {fmtDate(i.date)}</span>}
+        {i && <span className="absolute bottom-1 left-1 rounded-[2px] bg-shade/85 px-1 text-[10.5px] leading-4 text-white">{n ? "After" : "Before"}, {fmtDate(i.date)}</span>}
       </span>)}
     </span>
   );
