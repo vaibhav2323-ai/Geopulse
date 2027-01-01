@@ -17,7 +17,8 @@ from typing import Any, Callable
 from urllib.parse import urlparse
 import uuid
 
-import requests
+import certifi
+import urllib3
 
 from . import automation, event_store
 from .geo import area_km2, roi_bounds
@@ -217,15 +218,31 @@ def _finish(m: dict, rid: str, status: str, msg: str, lines: list, res: dict, la
 
 # ---------------------------------------------------------------- notifications
 
-def _safe_webhook(url: str) -> bool:
-    """Only https to public addresses: a webhook must not reach services inside the server's own network."""
-    u = urlparse(url)
-    if u.scheme != "https" or not u.hostname:
-        return False
+def _public_address(url: str) -> str | None:
+    """The address behind a webhook, when it is https and public: it must not reach services inside the server's own network."""
     try:
-        return all(ipaddress.ip_address(a[4][0]).is_global for a in socket.getaddrinfo(u.hostname, u.port or 443))
+        u = urlparse(url)
+        if u.scheme != "https" or not u.hostname or u.username or u.password:
+            return None
+        found = [a[4][0] for a in socket.getaddrinfo(u.hostname, u.port or 443, type=socket.SOCK_STREAM)]
+        return found[0] if found and all(ipaddress.ip_address(a).is_global for a in found) else None
     except (OSError, ValueError):
-        return False
+        return None
+
+
+def _safe_webhook(url: str) -> bool:
+    return _public_address(url) is not None
+
+
+def _call_webhook(url: str, doc: dict) -> int:
+    """Sends to exactly the address that was checked. Asking for the name a second time could give an address inside of this network (DNS rebinding)."""
+    address, u = _public_address(url), urlparse(url)
+    if not address:
+        raise ValueError("address not allowed")
+    with urllib3.HTTPSConnectionPool(address, u.port or 443, server_hostname=u.hostname, assert_hostname=u.hostname, ca_certs=os.environ.get("REQUESTS_CA_BUNDLE") or certifi.where(), timeout=10, retries=False) as pool:
+        r = pool.request("POST", (u.path or "/") + (f"?{u.query}" if u.query else ""), body=json.dumps(doc).encode(), headers={"Host": u.netloc, "Content-Type": "application/json"}, redirect=False, preload_content=False)
+        r.close()
+        return r.status
 
 
 def notify(m: dict, kind: str, title: str, body: str, link: str | None = None, say: Callable[[str], None] = lambda s: None) -> int:
@@ -251,10 +268,8 @@ def notify(m: dict, kind: str, title: str, body: str, link: str | None = None, s
         sent["email"] = "not sent: no mail server is configured"
     if n.get("webhook"):
         try:
-            if not _safe_webhook(n["webhook"]):
-                raise ValueError("address not allowed")
-            r = requests.post(n["webhook"], json={"kind": kind, "title": title, "body": body, "link": base + link if base and link else link, "monitor_id": m["monitor_id"]}, timeout=10, allow_redirects=False)
-            sent["webhook"] = f"HTTP {r.status_code}"
+            status = _call_webhook(n["webhook"], {"kind": kind, "title": title, "body": body, "link": base + link if base and link else link, "monitor_id": m["monitor_id"]})
+            sent["webhook"] = f"HTTP {status}"
         except Exception as exc:
             sent["webhook"] = f"failed: {type(exc).__name__}"
     with event_store._connect() as c:

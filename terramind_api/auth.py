@@ -42,6 +42,10 @@ def enabled() -> bool:
     return os.environ.get("GEOPULSE_AUTH", "on").lower() not in ("off", "0", "false")
 
 
+def is_https(request: Request) -> bool:
+    return request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
+
+
 def token_of(request: Request) -> str | None:
     h = request.headers.get("authorization", "")
     return h[7:].strip() if h.lower().startswith("bearer ") else request.cookies.get(COOKIE)

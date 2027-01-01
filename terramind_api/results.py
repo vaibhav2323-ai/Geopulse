@@ -341,7 +341,7 @@ def compare_any(investigation_id: str, manifest: dict, before: str, after: str, 
                       extra_indices=extra, sector_grid=(sectors, sectors), moderate_threshold=moderate_threshold)
     boundaries = change_boundaries(cmp["masks"], grid, signed_delta=cmp["signed_delta"], sectors=cmp["sectors"],
                                    classes=("decrease", "increase") + (("moderate",) if moderate_threshold else ()))
-    key = hashlib.sha1(json.dumps([before, after, index, threshold, moderate_threshold, palette]).encode()).hexdigest()[:12]
+    key = hashlib.sha1(json.dumps([before, after, index, threshold, moderate_threshold, palette]).encode(), usedforsecurity=False).hexdigest()[:12]
     rd = storage.run_dir(investigation_id)
     layers = comparison_layers(rd, f"cmp_{key}", cmp, grid, palette)
     return comparison_payload(cmp, boundaries) | {"before": before, "after": after, "layers": layers,
@@ -355,7 +355,7 @@ def history_any(investigation_id: str, manifest: dict, *, index: str | None = No
     index = index or manifest["index"]
     threshold = float(threshold if threshold is not None else manifest["threshold"])
     tl = change_timeline(scenes, grid, index=index, threshold=threshold, sector_grid=(sectors, sectors))
-    key = hashlib.sha1(json.dumps([index, threshold, sectors]).encode()).hexdigest()[:12]
+    key = hashlib.sha1(json.dumps([index, threshold, sectors]).encode(), usedforsecurity=False).hexdigest()[:12]
     rd = storage.run_dir(investigation_id)
     n = tl["n_periods"]
     return {"periods": tl["periods"], "summary": tl["summary"], "labels": tl["labels"], "sector_periods": tl["sector_periods"],

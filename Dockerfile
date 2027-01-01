@@ -17,8 +17,9 @@ WORKDIR /app
 COPY deploy/ca/ /usr/local/share/ca-certificates/
 # The full Python image already has the system libraries that the rasterio wheel needs, so no system packages are installed.
 RUN update-ca-certificates
-COPY requirements-core.txt ./
-RUN pip install -r requirements-core.txt
+# Exact versions with their SHA-256. Made from requirements-core.txt with: uv pip compile requirements-core.txt --python-version 3.12 --universal --generate-hashes -o requirements-core.lock
+COPY requirements-core.lock ./
+RUN pip install --require-hashes -r requirements-core.lock
 COPY terramind ./terramind
 COPY terramind_api ./terramind_api
 COPY scripts ./scripts

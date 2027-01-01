@@ -373,7 +373,7 @@ def download_product(
     dest_dir = Path(dest_dir)
     dest_dir.mkdir(parents=True, exist_ok=True)
     part = dest_dir / (name + ".part")
-    md5 = hashlib.md5()  # noqa: S324 - integrity check against the provider's published MD5
+    md5 = hashlib.md5(usedforsecurity=False)  # noqa: S324 - integrity check against the provider's published MD5
     written = 0
     try:
         with open(part, "wb") as fh:

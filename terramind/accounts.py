@@ -19,7 +19,8 @@ SESSION_DAYS = 14
 MAX_FAILED, LOCK_MINUTES = 6, 15
 # One text and one waiting time for a wrong name, a wrong password and a locked account. A different answer would tell which names exist.
 WRONG = f"The user name or password is wrong. After {MAX_FAILED} wrong passwords an account is locked for {LOCK_MINUTES} minutes."
-_N, _R, _P = 2 ** 14, 8, 1
+_N, _R, _P = 2 ** 15, 8, 3          # as strong as OWASP asks for, with 32 MB of memory for each check, so that a small server can answer several at once
+IDLE_HOURS = 72                     # a sign-in that nobody uses ends earlier than the 14 days
 
 
 class AccountError(ValueError):
@@ -36,14 +37,22 @@ def _iso(t: datetime) -> str:
 
 def hash_password(password: str) -> str:
     salt = secrets.token_bytes(16)
-    h = hashlib.scrypt(password.encode(), salt=salt, n=_N, r=_R, p=_P, dklen=32)
+    h = hashlib.scrypt(password.encode(), salt=salt, n=_N, r=_R, p=_P, maxmem=2 ** 26, dklen=32)
     return f"scrypt${_N}${_R}${_P}${base64.b64encode(salt).decode()}${base64.b64encode(h).decode()}"
 
 
 def verify_password(password: str, stored: str) -> bool:
     _, n, r, p, salt, h = stored.split("$")
-    got = hashlib.scrypt(password.encode(), salt=base64.b64decode(salt), n=int(n), r=int(r), p=int(p), dklen=32)
+    got = hashlib.scrypt(password.encode(), salt=base64.b64decode(salt), n=int(n), r=int(r), p=int(p), maxmem=2 ** 26, dklen=32)
     return hmac.compare_digest(got, base64.b64decode(h))
+
+
+def outdated(stored: str) -> bool:
+    return stored.split("$")[1:4] != [str(_N), str(_R), str(_P)]
+
+
+def idle_hours() -> float:
+    return max(0.25, float(os.environ.get("GEOPULSE_IDLE_HOURS", IDLE_HOURS)))
 
 
 _DUMMY = None
@@ -152,12 +161,15 @@ def login(username: str, password: str, user_agent: str = "") -> tuple[str, dict
         raise AccountError(WRONG)
     if r["disabled"]:
         raise AccountError("This account is switched off. Ask an admin.")
+    fresh = hash_password(password) if outdated(r["password_hash"]) else None        # a password from an older version is stored in the stronger way from now on
     token = secrets.token_urlsafe(32)
     with event_store._connect_main() as c:
         c.execute("DELETE FROM gp_sessions WHERE expires_at < ?", (_iso(_now()),))
-        c.execute("INSERT INTO gp_sessions(token_hash, user_id, created_at, expires_at, user_agent) VALUES (?,?,?,?,?)",
-                  (_token_hash(token), r["user_id"], _iso(_now()), _iso(_now() + timedelta(days=SESSION_DAYS)), user_agent[:200]))
+        c.execute("INSERT INTO gp_sessions(token_hash, user_id, created_at, expires_at, user_agent, last_seen_at) VALUES (?,?,?,?,?,?)",
+                  (_token_hash(token), r["user_id"], _iso(_now()), _iso(_now() + timedelta(days=SESSION_DAYS)), user_agent[:200], _iso(_now())))
         c.execute("UPDATE gp_users SET failed_logins=0, locked_until=NULL, last_login_at=? WHERE user_id=?", (_iso(_now()), r["user_id"]))
+        if fresh:
+            c.execute("UPDATE gp_users SET password_hash=? WHERE user_id=? AND password_hash=?", (fresh, r["user_id"], r["password_hash"]))
     return token, get_user(r["user_id"])
 
 
@@ -166,9 +178,12 @@ def _token_hash(token: str) -> str:
 
 
 def user_for_token(token: str) -> dict | None:
+    now = _now()
     with event_store._connect_main() as c:
-        r = c.execute("SELECT u.*, s.project_id AS session_project FROM gp_sessions s JOIN gp_users u ON u.user_id=s.user_id WHERE s.token_hash=? AND s.expires_at>? AND u.disabled=0",
-                      (_token_hash(token), _iso(_now()))).fetchone()
+        r = c.execute("SELECT u.*, s.project_id AS session_project, s.last_seen_at FROM gp_sessions s JOIN gp_users u ON u.user_id=s.user_id WHERE s.token_hash=? AND s.expires_at>? AND u.disabled=0 AND (s.last_seen_at IS NULL OR s.last_seen_at>?)",
+                      (_token_hash(token), _iso(now), _iso(now - timedelta(hours=idle_hours())))).fetchone()
+        if r and (r["last_seen_at"] or "") < _iso(now - timedelta(minutes=10)):        # not with every request, because that would be a write each time
+            c.execute("UPDATE gp_sessions SET last_seen_at=? WHERE token_hash=?", (_iso(now), _token_hash(token)))
     return public(dict(r)) | {"session_project": r["session_project"]} if r else None
 
 
@@ -227,6 +242,20 @@ def logout(token: str) -> None:
 def end_other_sessions(user_id: str, token: str | None) -> int:
     with event_store._connect_main() as c:
         return c.execute("DELETE FROM gp_sessions WHERE user_id=? AND token_hash!=?", (user_id, _token_hash(token or ""))).rowcount
+
+
+def sessions(user_id: str, token: str | None = None) -> list[dict]:
+    """The open sign-ins of a person. `id` is a part of the hash, which cannot be used to sign in."""
+    mine, now = _token_hash(token or ""), _now()
+    with event_store._connect_main() as c:
+        rows = c.execute("SELECT token_hash, created_at, last_seen_at, user_agent FROM gp_sessions WHERE user_id=? AND expires_at>? AND (last_seen_at IS NULL OR last_seen_at>?) ORDER BY created_at DESC",
+                         (user_id, _iso(now), _iso(now - timedelta(hours=idle_hours())))).fetchall()
+    return [{"id": r["token_hash"][:16], "created_at": r["created_at"], "last_seen_at": r["last_seen_at"], "device": r["user_agent"], "this_one": r["token_hash"] == mine} for r in rows]
+
+
+def end_session(user_id: str, session_id: str) -> bool:
+    with event_store._connect_main() as c:
+        return c.execute("DELETE FROM gp_sessions WHERE user_id=? AND substr(token_hash, 1, 16)=?", (user_id, session_id)).rowcount > 0
 
 
 def audit(username: str | None, action: str, target: str | None = None, **detail) -> None:

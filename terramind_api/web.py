@@ -5,6 +5,7 @@ import base64
 from collections import OrderedDict, deque
 from functools import lru_cache
 import hashlib
+import json
 import os
 from pathlib import Path
 import random
@@ -33,6 +34,54 @@ class VersionAlias:
             path = "/api" + scope["path"][7:]
             scope = dict(scope, path=path, raw_path=path.encode())
         await self.app(scope, receive, send)
+
+
+MAX_JSON, MAX_UPLOAD = 6 * 1024 * 1024, 32 * 1024 * 1024         # an outline with many corners; two pictures of 15 MB
+_UPLOADS = ("/api/tools/",)
+
+
+class BodyLimit:
+    """Counts a request while it arrives. A caller who leaves the length out, or writes a wrong one, is stopped all the same."""
+
+    def __init__(self, app: ASGIApp):
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http" or scope["method"] in ("GET", "HEAD", "OPTIONS"):
+            return await self.app(scope, receive, send)
+        most, got, started = MAX_UPLOAD if scope["path"].startswith(_UPLOADS) else MAX_JSON, 0, False
+        length = next((v for k, v in scope["headers"] if k == b"content-length"), b"")
+
+        async def refuse() -> None:
+            body = json.dumps({"error": {"code": "invalid_input", "message": "This request is too large.", "hint": "", "detail": "request too large"}}).encode()
+            await send({"type": "http.response.start", "status": 413, "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode()), (b"connection", b"close")]})
+            await send({"type": "http.response.body", "body": body})
+        if length.isdigit() and int(length) > most:
+            return await refuse()
+
+        async def counted():
+            nonlocal got
+            m = await receive()
+            got += len(m.get("body") or b"")
+            if got > most:
+                raise TooLarge
+            return m
+
+        async def watched(m) -> None:
+            nonlocal started
+            started = started or m["type"] == "http.response.start"
+            if got <= most:
+                await send(m)
+        try:
+            await self.app(scope, counted, watched)
+        except TooLarge:
+            pass
+        if got > most and not started or got > most:
+            await refuse()
+
+
+class TooLarge(Exception):
+    pass
 
 
 class Compress(GZipMiddleware):
@@ -128,8 +177,10 @@ def too_many(request, user: dict | None) -> float:
 
 _SCRIPT = re.compile(rb"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", re.S)
 # Scripts only from this server, and inline ones only when they are exactly those of the built page. Pictures and data also come from map services.
-PAGE_POLICY = ("default-src 'self'; script-src 'self' {scripts}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; worker-src 'self' blob:; child-src 'self' blob:; "
-               "connect-src 'self' https: http://localhost:* http://127.0.0.1:*; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'")
+# The map services that the pages show. GEOPULSE_CSP_HOSTS adds others, for example an own tile server.
+MAP_HOSTS = "https://tile.openstreetmap.org https://server.arcgisonline.com https://wayback.maptiles.arcgis.com https://s3-us-west-2.amazonaws.com"
+PAGE_POLICY = ("default-src 'self'; script-src 'self' {scripts}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: {hosts}; font-src 'self' data:; worker-src 'self' blob:; child-src 'self' blob:; "
+               "connect-src 'self' {hosts} http://localhost:* http://127.0.0.1:*; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'")
 # Reports are documents: they hold their pictures themselves, and nothing in them may run.
 REPORT_POLICY = "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; sandbox allow-popups allow-modals allow-same-origin"
 
@@ -137,7 +188,7 @@ REPORT_POLICY = "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inl
 @lru_cache(maxsize=512)
 def _policy(path: str, changed: int) -> str:
     found = {base64.b64encode(hashlib.sha256(x).digest()).decode() for x in _SCRIPT.findall(Path(path).read_bytes())}
-    return PAGE_POLICY.format(scripts=" ".join(f"'sha256-{h}'" for h in sorted(found)))
+    return PAGE_POLICY.format(scripts=" ".join(f"'sha256-{h}'" for h in sorted(found)), hosts=" ".join([MAP_HOSTS, *re.findall(r"https://[\w.*:-]+", os.environ.get("GEOPULSE_CSP_HOSTS", ""))]))
 
 
 class Pages(StaticFiles):

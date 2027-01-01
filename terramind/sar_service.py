@@ -283,7 +283,9 @@ def _geolocation(gcps, lon: np.ndarray, lat: np.ndarray, height: np.ndarray, n: 
 
 
 def _calibration(xml: bytes) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    root = ET.fromstring(xml)
+    if b"<!DOCTYPE" in xml or b"<!ENTITY" in xml:       # entities could blow a small file up to gigabytes; the real files have none
+        raise ValueError("The calibration file of this radar scene is not valid.")
+    root = ET.fromstring(xml)  # nosec B314
     lines, pix, sig = [], None, []
     for v in root.iter("calibrationVector"):
         lines.append(int(v.find("line").text))

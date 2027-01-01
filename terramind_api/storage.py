@@ -116,25 +116,26 @@ class SceneCache:
 
     def __init__(self, max_runs: int = 3):
         self.max_runs = max_runs
-        self._d: OrderedDict[str, list[tuple[str, dict]]] = OrderedDict()
+        self._d: OrderedDict[tuple[str | None, str], list[tuple[str, dict]]] = OrderedDict()
         self._lock = threading.Lock()
 
     def get(self, investigation_id: str, manifest: dict) -> list[tuple[str, dict]]:
+        key = (event_store.PROJECT.get(), investigation_id)         # the same number in another project is another analysis
         with self._lock:
-            if investigation_id in self._d:
-                self._d.move_to_end(investigation_id)
-                return self._d[investigation_id]
+            if key in self._d:
+                self._d.move_to_end(key)
+                return self._d[key]
         rd = run_dir(investigation_id)
         scenes = [(s["label"], load_scene_file(rd / "scenes" / s["file"])) for s in manifest["scenes"]]
         with self._lock:
-            self._d[investigation_id] = scenes
+            self._d[key] = scenes
             while len(self._d) > self.max_runs:
                 self._d.popitem(last=False)
         return scenes
 
     def put(self, investigation_id: str, scenes: list[tuple[str, dict]]) -> None:
         with self._lock:
-            self._d[investigation_id] = scenes
+            self._d[(event_store.PROJECT.get(), investigation_id)] = scenes
             while len(self._d) > self.max_runs:
                 self._d.popitem(last=False)
 

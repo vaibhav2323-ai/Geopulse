@@ -17,7 +17,7 @@ from terramind.detectors import CNN_MAX_CELL_M
 from terramind.geo import ROIError, area_km2, bbox_to_polygon, normalize_geometry
 from terramind.sensors import get_profile
 
-from . import auth, handlers, schemas, storage
+from . import auth, handlers, schemas, storage, web
 from .errors import ApiError
 from .jobs import RUNNER
 
@@ -106,12 +106,14 @@ def _signed_in(request: Request, response: Response, username: str, password: st
     try:
         token, user = accounts.login(username, password, request.headers.get("user-agent", ""))
     except accounts.AccountError as exc:
-        accounts.audit(username[:60], "login_failed")
+        accounts.audit(username[:60], "login_failed", web.client_address(request))
         raise ApiError(401, "sign_in_failed", str(exc), message=str(exc))
     secure = request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
     response.set_cookie(auth.COOKIE, token, max_age=accounts.SESSION_DAYS * 86400, httponly=True, samesite="lax", secure=secure, path="/")
-    accounts.audit(user["username"], "login")
-    return {"user": user, "token": token}
+    accounts.audit(user["username"], "login", web.client_address(request))
+    # A page gets the cookie only, which its scripts cannot read. Scripts outside of a browser get the token.
+    browser = request.headers.get("origin") or request.headers.get("sec-fetch-site")
+    return {"user": user} if browser else {"user": user, "token": token}
 
 
 @router.get("/auth/state", tags=["accounts"])
@@ -158,6 +160,32 @@ def change_password(body: PasswordChange, request: Request, response: Response):
     _guard(accounts.update_user, u["user_id"], password=body.new)
     accounts.audit(u["username"], "password_changed")
     return _signed_in(request, response, u["username"], body.new)
+
+
+@router.get("/auth/sessions", tags=["accounts"])
+def my_sessions(request: Request):
+    """Where this account is signed in."""
+    return accounts.sessions(auth.current(request)["user_id"], auth.token_of(request))
+
+
+@router.delete("/auth/sessions/{session_id}", tags=["accounts"])
+def end_my_session(session_id: str, request: Request):
+    u = auth.current(request)
+    if not accounts.end_session(u["user_id"], session_id):
+        raise ApiError(404, "not_found", "session")
+    accounts.audit(u["username"], "session_ended")
+    return {"ended": 1}
+
+
+@router.post("/admin/users/{user_id}/sign-out", tags=["accounts"])
+def sign_out_user(user_id: str, request: Request):
+    """Ends every sign-in of an account, for example after a lost laptop."""
+    u = accounts.get_user(user_id)
+    if not u:
+        raise ApiError(404, "not_found", user_id)
+    n = accounts.end_other_sessions(user_id, None)
+    accounts.audit(auth.current(request)["username"], "signed_out_everywhere", u["username"])
+    return {"ended": n}
 
 
 @router.get("/admin/users", tags=["accounts"])
@@ -316,6 +344,11 @@ class MonitorParams(BaseModel):
         return v
 
 
+def _check_webhook(n: "Notify | None") -> None:
+    if n and n.webhook and not monitoring._safe_webhook(n.webhook):
+        raise ApiError(400, "invalid_input", "webhook", message="This web address cannot be used. It must begin with https and lead to a public server, not to one inside this network.")
+
+
 class Notify(BaseModel):
     email: str | None = Field(default=None, max_length=200, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
     webhook: str | None = Field(default=None, max_length=500, pattern=r"^https://")
@@ -357,6 +390,7 @@ def create_monitor(body: MonitorIn, request: Request):
         body.params.max_grid_dimension = max(body.params.max_grid_dimension, math.ceil(tiling.width_km(g) * 1000 / (CNN_MAX_CELL_M - 1)))
         if body.params.max_grid_dimension > 2000:
             raise ApiError(400, "invalid_input", "area", message="Building detection in a regular check works for areas up to 28 km wide. Choose a smaller area or switch it off.")
+    _check_webhook(body.notify)
     u = auth.current(request)
     m = monitoring.create(body.name, g, body.interval_minutes, body.params.model_dump(), body.notify.model_dump(exclude_none=True), u["username"])
     accounts.audit(u["username"], "monitor_created", m["monitor_id"])
@@ -376,6 +410,7 @@ def get_monitor(mid: str):
 @router.patch("/monitors/{mid}", tags=["monitoring"])
 def patch_monitor(mid: str, body: MonitorPatch, request: Request):
     _monitor(mid)
+    _check_webhook(body.notify)
     d = body.model_dump(exclude_none=True)
     accounts.audit(auth.current(request)["username"], "monitor_changed", mid, fields=list(d))
     return monitoring.update(mid, **d)

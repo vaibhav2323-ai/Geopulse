@@ -17,7 +17,7 @@ browser ──https──> Caddy ──> FastAPI ──> SQLite file per project
 | Editor | manage people, delete the project | owner only | same |
 | Owner | reach other projects or the server | global role is separate | same |
 | Administrator | (trusted) | every action is in the audit log. Can read the files of the server: known limit | |
-| Somebody with a stolen password or cookie | stay in unseen | list of sessions, sign out everywhere, sessions end after days without use, new session when rights change | same |
+| Somebody with a stolen password or cookie | stay in unseen | list of sessions, sign out everywhere, sessions end after days without use, rights are read again for every request, new password ends all others | same |
 | Hostile file | crash the server, write outside its folder | size and pixel limits before unpacking, fixed list of formats, own file names | same |
 | Hostile text in a name, a note or a document | make the AI do or say something | the AI only picks from a fixed list of tools; each tool checks its input and the rights of the person; actions need a yes; every claim is checked against the evidence | same, `test_assistant_v16.py` |
 | Other web page in the same browser | send requests in the name of the person | SameSite cookie, origin check, no cross-origin access, no frames | same |

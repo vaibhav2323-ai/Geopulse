@@ -23,6 +23,10 @@ Nothing is required for a first test on your own computer. For a server, set at 
 | `GEOPULSE_AREA_CHECK` | 1 | `0` switches off the five-year check that follows an analysis |
 | `GEOPULSE_EMBEDDED_WORKER` | 1 | 0 when the worker runs as its own process |
 | `GEOPULSE_LLM_URL`, `GEOPULSE_EMBED_URL`, `GEOPULSE_LLM_KEY` | ports 8081 and 8082 on the same computer, empty | llama.cpp servers |
+| `GEOPULSE_LLM_SLOTS`, `GEOPULSE_LLM_QUEUE`, `GEOPULSE_LLM_QUEUE_SECONDS` | 1, 4, 180 | Answers of the AI model at the same time, questions that may wait behind them, and how long they wait. Everybody else is told that the AI is busy |
+| `GEOPULSE_AI_ALLOW_REMOTE` | empty | `1` allows an AI address outside of this computer and its network. Questions and evidence of private projects are then sent there. Without it, such an address is refused |
+| `GEOPULSE_IDLE_HOURS` | 72 | A sign-in that nobody used for this long ends. Every sign-in ends after 14 days |
+| `GEOPULSE_CSP_HOSTS` | empty | More `https://` addresses that the pages may load map pictures from, separated by spaces |
 | `GEOPULSE_REGISTRATION` | invite | `invite`: a new account needs a link from an administrator. `open`: anybody may register and gets a private project, without the shared data |
 | `GEOPULSE_RATE_LIMIT` | 1 | Scales all request limits. 2 allows twice as many, 0 switches them off |
 | `GEOPULSE_JOBS_PER_USER` | 4, analysts 20 | Unfinished jobs of one person. Administrators have no limit |

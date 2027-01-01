@@ -130,6 +130,12 @@ async def request_log_and_pna(request: Request, call_next):
         response.headers["X-API-Version"] = web.API_VERSION
         if response.headers.get("content-type", "").startswith("text/html") and request.url.path != "/api/docs":
             response.headers["Content-Security-Policy"] = web.REPORT_POLICY
+    if denied and denied[0] in (403, 404) or wait:
+        await run_in_threadpool(_note_denial, request, 429 if wait else denied[0])
+    if auth.is_https(request):
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+    response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
+    response.headers.setdefault("Cross-Origin-Resource-Policy", "cross-origin" if _origins else "same-origin")
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
@@ -145,10 +151,19 @@ async def request_log_and_pna(request: Request, call_next):
     return response
 
 
+def _note_denial(request: Request, status: int) -> None:
+    """Refused requests go to the audit log, at most one a minute for each person, path and reason: an attack must not fill the disk."""
+    who = (request.state.user or {}).get("username") or web.client_address(request)
+    if web.LIMITER.wait(("denied", who, status, request.url.path[:120]), 1, 60) or web.LIMITER.wait(("denied", who), 30, 60):
+        return
+    accounts.audit((request.state.user or {}).get("username"), "rate_limited" if status == 429 else "access_denied", request.url.path[:200], method=request.method, address=web.client_address(request))
+
+
 def _project_of(request: Request) -> str | None:
     return (request.state.project or {}).get("project_id")
 
 
+app.add_middleware(web.BodyLimit)
 app.add_middleware(web.Compress, minimum_size=1500, compresslevel=5)
 app.add_middleware(web.VersionAlias)
 
@@ -208,6 +223,8 @@ def health(request: Request):
     """Public liveness check; paths and job ids are only shown to signed-in users."""
     base = {"status": "ok", "version": __version__, "event_schema": EVENT_SCHEMA_VERSION}
     if request.state.user is None:
+        return base
+    if auth.ROLE.get() != "admin":          # paths of the server are nobody else's business
         return base
     return base | {"database": str(event_store.DB_PATH), "data_dir": str(storage.data_dir()),
             "job_workers": RUNNER.workers, "active_jobs": len(RUNNER.active)}

@@ -263,7 +263,12 @@ CREATE TABLE gp_event_flags (
 CREATE INDEX idx_gp_event_flags_assigned ON gp_event_flags(assigned_to) WHERE assigned_to IS NOT NULL;
 """
 
-MIGRATIONS: list[tuple[int, str]] = [(3, V3), (4, V4), (5, V5), (6, V6), (7, V7), (8, V8), (9, V9), (10, V10), (11, V11)]
+# Version 12: when a sign-in was used last, so that one that nobody uses can end.
+V12 = """
+ALTER TABLE gp_sessions ADD COLUMN last_seen_at TEXT;
+"""
+
+MIGRATIONS: list[tuple[int, str]] = [(3, V3), (4, V4), (5, V5), (6, V6), (7, V7), (8, V8), (9, V9), (10, V10), (11, V11), (12, V12)]
 LATEST = MIGRATIONS[-1][0]
 
 
