@@ -40,6 +40,9 @@ class JobCancelled(RuntimeError):
     pass
 
 
+AI_KINDS = ["agent", "explain"]   # minutes of waiting for the language model; they have one slot of their own
+
+
 class JobRunner:
     def __init__(self, workers: int | None = None):
         self.workers = workers or int(os.environ.get("TERRAMIND_JOB_WORKERS", "1"))
@@ -65,6 +68,7 @@ class JobRunner:
                 return
             self._stop.clear()
             self._threads = [threading.Thread(target=self._loop, args=(i,), name=f"geopulse-worker-{i}", daemon=True) for i in range(self.workers)]
+            self._threads.append(threading.Thread(target=self._loop, args=(self.workers, AI_KINDS), name="geopulse-worker-ai", daemon=True))
             self._threads.append(threading.Thread(target=self._heartbeats, name="geopulse-heartbeat", daemon=True))
         for t in self._threads:
             t.start()
@@ -81,10 +85,11 @@ class JobRunner:
             self.start()
             self._wake.set()
 
-    def _loop(self, i: int) -> None:
+    def _loop(self, i: int, kinds: list[str] | None = None) -> None:
+        kinds = kinds or [k for k in HANDLERS if k not in AI_KINDS]
         while not self._stop.is_set():
             try:
-                job = projects.claim_job(self.name)
+                job = projects.claim_job(self.name, kinds)
             except Exception:  # e.g. the database is briefly locked: keep the worker alive
                 log.exception("Could not read the job queue")
                 job = None

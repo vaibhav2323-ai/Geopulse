@@ -23,9 +23,10 @@ Found by using every page (33 addresses, 241 controls clicked) and calling 100 A
 | 13 | No dashboard and no page for several projects | Medium | frontend | Missing | Overview, Projects and Administration pages |
 | 14 | No automatic checks, no readiness check | Medium | repository | Missing | `.github/workflows/checks.yml`, `/api/health/ready` |
 | 15 | A forecast did not finish within 8 minutes while the AI model was working | High | `terramind/growth_prediction.py` | Both used every processor core and the forecast's threads waited for each other | The forecast uses half the cores, same result |
-| 16 | Pages wider than the screen, cut tables | Low | advanced pages, Regions, Reports | Fixed widths | Tables scroll inside their frame |
-| 17 | Empty add-user form did nothing, step tabs looked clickable, history update gave no feedback | Low | `views/More.tsx`, `AdvancedAnalysis.tsx` | Missing states | Messages and disabled states |
-| 18 | The OpenStreetMap history button failed without a key | Low | `views/AdvancedTools.tsx` | The key was not checked first | Disabled, with the reason |
+| 16 | AI investigations held up analyses, forecasts and monitoring for minutes | High | `terramind_api/jobs.py` | They used the same job slots | AI jobs have a slot of their own |
+| 17 | Pages wider than the screen, cut tables | Low | advanced pages, Regions, Reports | Fixed widths | Tables scroll inside their frame |
+| 18 | Empty add-user form did nothing, step tabs looked clickable, history update gave no feedback | Low | `views/More.tsx`, `AdvancedAnalysis.tsx` | Missing states | Messages and disabled states |
+| 19 | The OpenStreetMap history button failed without a key | Low | `views/AdvancedTools.tsx` | The key was not checked first | Disabled, with the reason |
 
 ## 2. Work per phase
 
@@ -113,7 +114,7 @@ Analyses depend on the network and ran once each. Word questions depend on the p
 
 | Test | Result |
 |---|---|
-| Python tests | 292 pass, after one test was corrected and rerun. One of them copies data to a real PostgreSQL with PostGIS |
+| Python tests | 293 pass, after one test was corrected and rerun. One of them copies data to a real PostgreSQL with PostGIS |
 | Browser tests on artificial data | 33 of 33 pass |
 | Frontend unit tests, types, lint, build | 12 of 12 pass, no errors |
 | Use on real data: search, filters, download, notes, questions, invitation, roles, archive | all steps pass |

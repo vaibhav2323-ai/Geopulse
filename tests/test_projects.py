@@ -168,7 +168,7 @@ def test_standard_user_has_a_limit_of_unfinished_jobs(secured, monkeypatch):  # 
     monkeypatch.setenv("GEOPULSE_JOBS_PER_USER", "2")
     from terramind import projects
 
-    monkeypatch.setattr(projects, "claim_job", lambda w: None)
+    monkeypatch.setattr(projects, "claim_job", lambda w, kinds=None: None)
     body = {"name": "x", "bbox": [73.0, 18.5, 73.05, 18.55], "horizons": [1]}
     assert [ann.post("/api/predictions", json=body).status_code for _ in range(3)] == [202, 202, 429]
 
@@ -192,3 +192,31 @@ def test_projects_work_without_sign_in(tmp_path, monkeypatch):
         assert c.get(f"/api/events/{eid}").status_code == 200
         r = c.patch(f"/api/events/{eid}", json={"note": "hi", "actor": "Mina"})
         assert r.json()["history"][-1]["actor"] == "Mina"
+
+
+def test_a_long_ai_job_does_not_hold_up_an_analysis(temp_db, monkeypatch):
+    import threading
+    import time
+
+    from terramind import event_store
+    from terramind_api import jobs
+
+    let_go, done = threading.Event(), threading.Event()
+    monkeypatch.setitem(jobs.HANDLERS, "agent", lambda *a: let_go.wait(20) and None)
+    monkeypatch.setitem(jobs.HANDLERS, "prediction", lambda *a: done.set())
+    r = jobs.JobRunner(workers=1)
+    for i in range(2):
+        event_store.create_job(f"AGNT-{i}", "agent", {})
+    event_store.create_job("PRED-1", "prediction", {})
+    r.start()
+    try:
+        assert done.wait(10), "the forecast waited for the language model"
+        assert sorted(event_store.get_job(f"AGNT-{i}")["status"] for i in range(2)) == ["queued", "running"]
+        let_go.set()
+        t = time.time()
+        while time.time() - t < 10 and event_store.get_job("AGNT-1")["status"] != "succeeded":
+            time.sleep(0.05)
+        assert event_store.get_job("AGNT-1")["status"] == "succeeded"
+    finally:
+        let_go.set()
+        r.stop()

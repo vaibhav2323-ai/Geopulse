@@ -12,6 +12,7 @@
 - `/api/v1` addresses, `/api/health/ready`, request limits, compressed answers, `scripts/migrate_to_postgis.py`, automatic checks for GitHub.
 
 ### Changed
+- AI investigations and explanations have a job slot of their own and no longer hold up analyses, forecasts and monitoring.
 - A forecast uses half the processor cores. Before, it could stall for minutes while the language model was working. The result is the same.
 - Detections are linked by a distance limit per kind of change. On the development areas this is a little more accurate and faster than before; for building sites, choose "a whole building site" ([results](experiments/event_engine/RESULTS.md)).
 - Names in the history of a change come from the account and can no longer be typed in.

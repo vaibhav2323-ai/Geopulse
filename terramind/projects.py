@@ -178,13 +178,13 @@ def busy() -> list[str]:
         return [r[0] for r in c.execute("SELECT b.project_id FROM gp_busy_projects b JOIN gp_projects p USING(project_id) WHERE p.archived_at IS NULL")]
 
 
-def claim_job(worker: str) -> dict | None:
+def claim_job(worker: str, kinds: list[str] | None = None) -> dict | None:
     """The next queued job of any project. Projects take turns in random order, so that one large area cannot hold up everybody else."""
     order: list[str | None] = [None, *busy()]
     random.shuffle(order)
     for pid in order:
         with use(pid):
-            job = event_store.claim_job(worker)
+            job = event_store.claim_job(worker, kinds)
             if job:
                 return job | {"project_id": pid}
             if pid is not None and not event_store.active_jobs():

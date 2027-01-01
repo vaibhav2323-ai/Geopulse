@@ -8,7 +8,7 @@ Nothing is required for a first test on your own computer. For a server, set at 
 |---|---|---|
 | `GEOPULSE_ADMIN_USER`, `GEOPULSE_ADMIN_PASSWORD` | `admin`, empty | First account. With an empty password the server log shows a one-time setup code. |
 | `GEOPULSE_DOMAIN`, `GEOPULSE_PUBLIC_URL` | `localhost`, `http://localhost:8000` | Domain for the certificate, address used in alerts |
-| `TERRAMIND_JOB_WORKERS` | 1 | Analyses at the same time |
+| `TERRAMIND_JOB_WORKERS` | 1 | Analyses at the same time. AI investigations and explanations have one more slot of their own, so they never hold up an analysis |
 | `GEOPULSE_SCHEDULER_SECONDS` | 30 | How often due monitoring checks are looked for |
 | `GEOPULSE_MAX_PATCHES` | 40 | Detections kept per image pair and signal |
 | `GEOPULSE_MAX_QUEUE` | 500 | Largest number of waiting jobs |
