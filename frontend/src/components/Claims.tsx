@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Info } from "./ui";
 import { fmtDate } from "@/lib/format";
 
-export type Claim = { text: string; evidence: string[]; section?: string | null; moved?: string; reason?: string; citation_completed?: boolean };
+export type Claim = { text: string; evidence: string[]; section?: string | null; moved?: string; reason?: string; citation_completed?: boolean; counted?: boolean };
 export type EvidenceItem = { id: string; kind: string; text: string; source: string; date: string | null; ref: { event_id?: string; url?: string | null; kind?: string; ref_id?: string } };
 export type ClaimSet = { observations: Claim[]; interpretations: Claim[]; predictions: Claim[]; rejected: Claim[]; evidence: EvidenceItem[] };
 
@@ -18,7 +18,7 @@ export default function Claims({ data }: { data: ClaimSet }) {
   const [open, setOpen] = useState<string | null>(null);
   const [all, setAll] = useState(false);
   const cited = new Set(GROUPS.flatMap((g) => data[g.key].flatMap((c) => c.evidence)));
-  const shown = data.evidence.filter((e) => all || cited.has(e.id));
+  const shown = data.evidence.filter((e) => all || !cited.size || cited.has(e.id));       // before the first statement: everything that is being read
   return (
     <div className="space-y-4">
       {GROUPS.map((g) => data[g.key].length > 0 && (
@@ -31,6 +31,7 @@ export default function Claims({ data }: { data: ClaimSet }) {
                 {c.evidence.map((id) => (
                   <button key={id} onClick={() => setOpen(open === id ? null : id)} aria-expanded={open === id} aria-label={`Show evidence ${id}`} className={`num mr-1 rounded-[3px] border px-1 text-[11.5px] ${open === id ? "border-accent bg-accent text-white" : "border-line-strong text-accent hover:border-accent"}`}>{id}</button>
                 ))}
+                {c.counted && <span className="caption">counted, not written by the AI model</span>}
                 {c.moved && <span className="caption block">Moved here because it {c.moved}.</span>}
               </li>
             ))}
@@ -40,7 +41,7 @@ export default function Claims({ data }: { data: ClaimSet }) {
       <div>
         <div className="mb-1.5 flex items-center justify-between">
           <h3 className="text-[13.5px] font-semibold">Sources</h3>
-          {data.evidence.length > cited.size && <button className="text-[12.5px] text-accent" onClick={() => setAll(!all)}>{all ? "Show cited only" : `Show all ${data.evidence.length}`}</button>}
+          {cited.size > 0 && data.evidence.length > cited.size && <button className="text-[12.5px] text-accent" onClick={() => setAll(!all)}>{all ? "Show cited only" : `Show all ${data.evidence.length}`}</button>}
         </div>
         <ul className="divide-y divide-line rounded-[4px] border border-line text-[13px]">
           {shown.map((e) => (

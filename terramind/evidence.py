@@ -65,6 +65,9 @@ def event_items(ev: dict, *, max_detections: int = 8, with_forecast: bool = True
     for name, rows in (ev.get("observation_series") or {}).items():
         if len(rows) >= 2 and name in (ev.get("index"), "ndvi", "sar_vv_db"):
             items.append(Evidence(OBSERVATION, series_text(name, rows), "Satellite series of this event", rows[-1]["date"], {"event_id": eid, "series": name}))
+    p = ev.get("persistence") or {}
+    if p.get("kind") in ("lasting", "yearly", "returned"):
+        items.append(Evidence(OBSERVATION, f"Does the change last? Judged as '{p['kind']}' from the images of several years. {p['text']}", "Satellite series of this event", None, {"event_id": eid}))
     for r in ev.get("evidence_records", []):
         if r.get("kind") == "landcover_history":
             items.append(landcover_item(r["years"], eid))

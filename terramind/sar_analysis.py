@@ -21,6 +21,7 @@ DEFAULT_THRESHOLD_DB = 3.0
 SEASON_DAYS = 45            # images of more different times of the year are also compared with the same month of an earlier year
 
 
+MAX_REFERENCES = 2
 SEASON_FLAG = "same_in_an_earlier_year"
 
 
@@ -59,26 +60,28 @@ def _ref(scenes: list[SarScene]) -> dict[str, Any]:
 
 
 def detect(before: list[SarScene], after: list[SarScene], grid: Grid, roi_geometry: dict, *, threshold_db: float = DEFAULT_THRESHOLD_DB,
-           min_pixels: int = 8, max_detections: int = MAX_PATCHES, composites: dict | None = None, reference: list[SarScene] | None = None) -> dict:
-    """`reference`: images of the same month as `after` from a year before the change. A patch that looked the same then is the season rather than a change, and gets the flag
-    SEASON_FLAG. It is kept, because the same check also misses a part of the real buildings: see experiments/detection_1_3/RESULTS.md."""
+           min_pixels: int = 8, max_detections: int = MAX_PATCHES, composites: dict | None = None, references: list[list[SarScene]] = ()) -> dict:
+    """`references`: images of the same month as `after` from one or two years before the change. A patch that already looked like this in one of them is the season, the crop of that
+    year or wet soil rather than a change, and gets the flag SEASON_FLAG. It is kept and only ranks lower, because the same check also misses a part of the real buildings:
+    see experiments/accuracy_1_4/RESULTS.md."""
     if not before or not after:
         raise RuntimeError("Radar comparison needs at least one scene on both sides.")
     if before[0].track != after[0].track:
         raise ValueError("Radar scenes of different orbit tracks must not be compared: the viewing geometry differs.")
     cache = composites if composites is not None else {}
-    for sc in (before, after, *([reference] if reference else [])):
+    references = [r for r in references if r][:MAX_REFERENCES]
+    for sc in (before, after, *references):
         k = tuple(s.product_id for s in sc)
         if k not in cache:
             cache[k] = composite(sc, grid)
     cb, ca = (cache[tuple(s.product_id for s in sc)] for sc in (before, after))
     d = combined_change(cb, ca)
     valid = np.isfinite(d) & roi_mask(roi_geometry, grid)
-    d0 = combined_change(cache[tuple(s.product_id for s in reference)], ca) if reference else None
+    past = [combined_change(cache[tuple(s.product_id for s in r)], ca) for r in references]
     dets, seasonal = [], 0
     for sign, direction, cat in ((1, "increase", "radar_backscatter_increase_signal"), (-1, "decrease", "radar_backscatter_decrease_signal")):
         mask = valid & (sign * np.nan_to_num(d) >= threshold_db)
-        same = mask & np.isfinite(d0) & (sign * np.nan_to_num(d0) < threshold_db / 2) if d0 is not None else None
+        same = mask & np.any([np.isfinite(p) & (sign * np.nan_to_num(p) < threshold_db / 2) for p in past], axis=0) if past else None
         seasonal += int(same.sum()) if same is not None else 0
         dets += detections_from_mask(mask, d, grid, category=cat, direction=direction, detector=DETECTOR,
                                      index="sar", threshold=threshold_db, before=_ref(before), after=_ref(after), min_pixels=min_pixels,
@@ -87,7 +90,18 @@ def detect(before: list[SarScene], after: list[SarScene], grid: Grid, roi_geomet
                                      score_method="sar_heuristic_v1 (uncalibrated)",
                                      flags=["few_radar_looks"] if min(len(before), len(after)) < 3 else [], marks={SEASON_FLAG: same} if same is not None else None)
     return {"change_db": d, "valid": valid, "detections": dets, "threshold_db": threshold_db, "before": cb, "after": ca,
-            "season_check": {"date": _ref(reference)["date"], "seasonal_ha": round(seasonal * grid.pixel_area_m2 / 1e4, 2)} if reference else None}
+            "season_check": {"date": _ref(references[0])["date"], "dates": [_ref(r)["date"] for r in references], "seasonal_ha": round(seasonal * grid.pixel_area_m2 / 1e4, 2)} if references else None}
+
+
+def earlier_years(before: str, after: str, groups: list[dict]) -> list[list[SarScene]]:
+    """The groups of a series that show the season of `after` in the years before the change, the latest first. They are read anyway, so this check costs nothing."""
+    day = lambda d: date.fromisoformat(d)
+    out = []
+    for g in sorted(groups, key=lambda g: g["date"], reverse=True):
+        apart = abs(day(g["date"]).timetuple().tm_yday - day(after).timetuple().tm_yday)
+        if day(g["date"]) < day(before) and min(apart, 365 - apart) <= SEASON_DAYS:
+            out.append(g["scenes"])
+    return out
 
 
 def series(geometry: dict, dates: list[date], *, catalog: SarCatalog | None = None, direction: str | None = None, looks: int = 4, extra: list[date] = ()) -> dict:

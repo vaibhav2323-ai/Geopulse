@@ -306,30 +306,66 @@ def test_ai_routes_say_offline_instead_of_inventing(secured):
     assert r.status_code == 503 and r.json()["error"]["code"] == "ai_offline"
 
 
-def test_agent_stays_inside_its_actions_and_area(temp_db, monkeypatch):
-    """The planner is replaced by a script here: the test covers the guard rails, not the language model."""
+def test_a_question_is_answered_in_the_background_and_belongs_to_the_person(secured, monkeypatch):
+    import time
+
+    _setup(secured)
+    from terramind import llm, rag
+
+    r = secured.post("/api/ask/start", json={"question": "How many changes are there?"})
+    assert r.status_code == 202 and r.json()["status"] == "succeeded" and r.json()["doc"]["route"] == "database"
+    assert secured.post("/api/ask/start", json={"question": "Which road is planned?"}).status_code == 503       # the model is off, and the history says so
+    rag.put("document", "a", "Road plan", "A new road is planned in 2026.", "s")
+    monkeypatch.setattr(llm, "status", lambda: {"language": {"ready": True}, "embedding": {"ready": False}})
+    seen = []
+
+    def write(system, user, schema, on_part=None, **k):
+        seen.append(1)
+        on_part({"claims": [{"text": "A road is planned in 2026.", "kind": "observation", "evidence": ["E1"]}]})
+        return {"claims": [{"text": "A road is planned in 2026.", "kind": "observation", "evidence": ["E1"]}], "answered": True}, {"model": "m", "seconds": 1}
+    monkeypatch.setattr(rag.llm, "chat_json", write)
+    q = secured.post("/api/ask/start", json={"question": "Which road is planned?"}).json()
+    for _ in range(100):
+        got = secured.get(f"/api/ask/{q['report_id']}").json()
+        if got["status"] not in ("queued", "running"):
+            break
+        time.sleep(0.05)
+    assert got["status"] == "succeeded" and got["doc"]["observations"][0]["text"].startswith("A road is planned") and seen, got
+    assert [x["status"] for x in secured.get("/api/ask/history").json()["items"]].count("succeeded") == 2
+    assert all(x["kind"] != "ask" for x in secured.get("/api/agent/investigations").json()) and secured.get(f"/api/agent/investigations/{q['report_id']}").status_code == 404
+    assert "road" not in secured.get("/api/jobs").text.lower(), "other members see that a question runs, not its words"
+    assert secured.post(f"/api/ask/{q['report_id']}/cancel").status_code == 409
+    assert secured.delete(f"/api/ask/{q['report_id']}").status_code == 200 and secured.get(f"/api/ask/{q['report_id']}").status_code == 404
+
+
+def test_agent_fills_the_gaps_of_the_evidence_and_stays_inside_its_area(temp_db, monkeypatch):
+    """The language model is replaced by a script: the test covers the steps and the guard rails."""
     from terramind import investigator as I
     from terramind.event_engine import new_event
 
     det = {"detection_id": "D1", "index": "ndvi", "direction": "decrease", "change_category": "vegetation_loss_signal", "geometry": roi_geometry(), "area_ha": 1.0, "n_pixels": 9, "mean_delta": -0.3,
            "threshold": 0.2, "evidence_score": 0.5, "before": {"item_id": "a", "date": "2024-01-01"}, "after": {"item_id": "b", "date": "2024-02-01"}}
-    ev = new_event(det, None, "f", {"run_id": "R"})
+    ev = new_event(det, None, "f", {"run_id": "R"}) | {"persistence": {"kind": "lasting", "text": "The difference is still there."}}
     temp_db.upsert_change_event(ev)
-    plans = iter([{"action": "event_history", "event_id": "EVT-NOPE"}, {"action": "finish"}, {"action": "finish"}, {"action": "finish"}])
-    blank = {"reason": "r", "event_id": "", "query": "", "date_a": "", "date_b": ""}
+    asked, seen = [], []
 
     def fake(system, user, schema, **k):
-        if "action" in schema["properties"]:
-            assert ev["event_id"] in schema["properties"]["event_id"]["enum"] and "list_events" not in schema["properties"]["action"]["enum"]
-            return blank | next(plans), {}
-        return {"claims": [{"section": "finding", "text": "A vegetation change was seen on 2024-02-01.", "kind": "observation", "evidence": ["E1"]}, {"section": "finding", "text": "It covers 999 ha.", "kind": "observation", "evidence": ["E1"]}]}, {}
+        asked.append(user)
+        return {"claims": [{"part": "finding", "text": "A vegetation change was seen on 2024-02-01.", "evidence": ["E2"]}, {"part": "finding", "text": "It covers 999 ha.", "evidence": ["E2"]},
+                           {"part": "explanation", "text": "The trees may have been cleared.", "evidence": ["E2"]}]}, {}
     monkeypatch.setattr(I.llm, "chat_json", fake)
-    r = I.Investigation("What happened?", roi_geometry(), landcover=lambda g: [{"year": 2023, "classes": {"trees": 90.0}}, {"year": 2024, "classes": {"built-up": 80.0}}]).run()
-    acts = [(s["action"], s["status"], s["planned_by"]) for s in r["steps"]]
-    assert ("event_history", "failed", "language model") in acts
-    assert ("landcover_history", "ok", "required check before the report") in acts  # an independent source is compulsory
-    assert len(r["observations"]) == 1 and len(r["rejected"]) == 1
-    assert r["uncertainty"] == "high" and r["not_available"]
+    work = I.Investigation("What happened?", roi_geometry(), landcover=lambda g: [{"year": 2023, "classes": {"trees": 90.0}}, {"year": 2024, "classes": {"built-up": 80.0}}], partial=seen.append)
+    work.run_action({"action": "event_history", "event_id": "EVT-NOPE"}, "test")
+    assert work.steps[-1]["status"] == "failed" and not work.items
+    work.steps.clear()
+    r = work.run()
+    assert [(s["action"], s["status"]) for s in r["steps"]] == [("list_events", "ok"), ("event_history", "ok"), ("landcover_history", "ok"), ("related_events", "ok")] and all(s["reason"] for s in r["steps"])
+    assert len(asked) == 1, "the language model writes once and chooses nothing"
+    said = [x["text"] for x in r["observations"]]
+    assert ev["event_id"] in said[0] and r["observations"][0]["counted"] and "'lasting'" in said[1] and said[1] in asked[0], "what is certain is stated first and the model is told"
+    assert len(r["rejected"]) == 1 and "999" in r["rejected"][0]["text"] and r["interpretations"][0]["section"] == "explanation"
+    assert r["uncertainty"] == "high" and {s["status"] for s in r["stages"]} == {"done"}
+    assert seen[0]["partial"] and seen[0]["observations"] and seen[0]["stages"][-1]["status"] == "waiting", "facts can be read before the model has written anything"
 
 
 def test_agent_starts_with_events_that_fit_the_question():
@@ -418,10 +454,7 @@ def test_agent_collects_what_the_question_needs_and_stops_when_nothing_fits(temp
 
     def fake(system, user, schema, **k):
         calls.append(1)
-        if "action" in schema["properties"]:
-            assert "area_timeline" not in schema["properties"]["action"]["enum"]        # already done, so it cannot be chosen again
-            return {"reason": "r", "event_id": "", "query": "", "date_a": "", "date_b": "", "action": "finish"}, {}
-        return {"claims": [{"section": "finding", "text": "The most vegetation loss was in 2022.", "kind": "observation", "evidence": ["E3"]}]}, {}
+        return {"claims": [{"part": "finding", "text": "The most vegetation loss was in 2022.", "evidence": ["E3"]}]}, {}
     monkeypatch.setattr(I.llm, "chat_json", fake)
     lc = lambda g: [{"year": 2020, "classes": {"trees": 90.0}}, {"year": 2023, "classes": {"trees": 60.0}}]
     r = I.Investigation("In which year was the most forest lost, and what comes in the future?", roi_geometry(), landcover=lc).run()

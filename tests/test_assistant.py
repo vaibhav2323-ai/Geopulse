@@ -142,6 +142,18 @@ def test_a_viewer_can_read_but_never_start_work(app, step):
     assert "cannot start an analysis" in s["text"] and not jobs()
 
 
+def test_plain_requests_do_not_wait_for_the_language_model(app, monkeypatch):
+    def never(*a, **k):
+        raise AssertionError("the language model was asked")
+    monkeypatch.setattr(assistant.planner, "plan", never)
+    add(event_store, "A", box(10, 50), "2022-01-01", "2023-01-01")
+    for text, tool in (("Show building changes since 2020", "show_changes"), ("How many changes are in this area?", "answer"), ("Which changes have the highest confidence?", "answer")):
+        r = app.post("/api/assistant/messages", json={"text": text, "area": {"geometry": AREA}, "area_name": "Testville"}).json()
+        s = last(read(app, r["thread_id"]))
+        assert s["tool"] == tool and s["status"] in ("done", "running"), s
+    assert s["events"] and "sites in the selected area" in s["text"]
+
+
 def test_conversations_are_private(app):
     t = ask(app, "What is running?", [{"tool": "status", "where": "world"}])
     h, url = app.member("anna", "analyst"), f"/api/assistant/threads/{t['thread_id']}"

@@ -95,6 +95,9 @@ _origins = [o.strip() for o in os.environ.get("TERRAMIND_CORS_ORIGINS", "").spli
 app.add_middleware(CORSMiddleware, allow_origins=_origins, allow_methods=["*"], allow_headers=["*"], allow_credentials=False)
 
 
+MAX_BODY = 32 * 1024 * 1024         # two pictures of 15 MB are the largest thing anybody may send
+
+
 @app.middleware("http")
 async def request_log_and_pna(request: Request, call_next):
     """Structured access log + Private Network Access header so a Vercel-hosted (https) frontend may call a backend
@@ -103,7 +106,10 @@ async def request_log_and_pna(request: Request, call_next):
     rid = request.state.rid = uuid.uuid4().hex[:8]
     denied = await run_in_threadpool(auth.authorise, request)
     wait = await run_in_threadpool(web.too_many, request, request.state.user)
-    if wait:
+    length = request.headers.get("content-length", "")
+    if length.isdigit() and int(length) > MAX_BODY:
+        response = JSONResponse(error_body("invalid_input", "request too large", message="This request is too large."), status_code=413)
+    elif wait:
         response = JSONResponse(error_body("rate_limited"), status_code=429, headers={"Retry-After": str(int(wait) + 1)})
     elif denied:
         response = JSONResponse(denied[1], status_code=denied[0])
@@ -781,7 +787,7 @@ def copernicus_s1(body: schemas.S1SearchRequest):
 
 
 @app.post("/api/tools/compare-images", tags=["tools"])
-async def compare_images(before: UploadFile = File(...), after: UploadFile = File(...), threshold: float = Query(0.18, ge=0.05, le=0.5)):
+def compare_images(before: UploadFile = File(...), after: UploadFile = File(...), threshold: float = Query(0.18, ge=0.05, le=0.5)):
     """Non-geospatial fallback: pixel difference of two ordinary images. No georeferencing, index or area."""
     import base64
 
@@ -790,7 +796,10 @@ async def compare_images(before: UploadFile = File(...), after: UploadFile = Fil
 
     if (before.size or 0) > 15e6 or (after.size or 0) > 15e6:
         raise ApiError(413, "invalid_input", "file too large", message="Each image must be smaller than 15 MB.")
-    r = compare_uploaded_images(io.BytesIO(await before.read()), io.BytesIO(await after.read()), threshold)
+    try:
+        r = compare_uploaded_images(before.file, after.file, threshold)
+    except ValueError as e:
+        raise ApiError(422, "invalid_input", "picture", message=str(e)) from None
 
     def b64(a):
         return "data:image/png;base64," + base64.b64encode(png_bytes(a)).decode()

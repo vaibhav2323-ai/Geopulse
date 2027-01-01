@@ -269,7 +269,7 @@ def row_out(r) -> dict:
 SORT = {"priority": "i.priority DESC, i.area DESC", "largest": "i.area DESC", "first": "i.first NULLS FIRST, i.priority DESC", "newest": "i.last DESC, i.priority DESC", "longest": "i.span_days DESC, i.dates DESC, i.area DESC", "latest_start": "i.first DESC NULLS LAST, i.id"}
 
 
-def where_sql(*, bbox=None, families=None, categories=None, start=None, end=None, min_priority=None, min_area=None, min_dates=None, min_detectors=None, repeated=False, run_id=None, roi_id=None, roi_ids=None, seen=None, first_seen=None, review=None, include_rejected=False) -> tuple[str, list]:
+def where_sql(*, bbox=None, families=None, categories=None, start=None, end=None, min_priority=None, min_area=None, min_dates=None, min_detectors=None, repeated=False, run_id=None, roi_id=None, roi_ids=None, seen=None, first_seen=None, review=None, stays=None, event_ids=None, include_rejected=False) -> tuple[str, list]:
     """`seen`: a change was detected on an image of this period. `first_seen`: the event began in it. `start` and `end` only ask whether the life of the event touches the period."""
     q, a = ["i.state!='resolved'"], []
     if not include_rejected:
@@ -298,9 +298,13 @@ def where_sql(*, bbox=None, families=None, categories=None, start=None, end=None
     if first_seen:
         q.append("i.first BETWEEN ? AND ?")
         a += first_seen
-    if review:
-        q.append("i.review=?")
-        a.append(review)
+    if event_ids is not None:       # the events inside an outline that `find` has tested on the real shapes
+        q.append("i.event_id IN (SELECT value FROM json_each(?))")
+        a.append(json.dumps(list(event_ids)))
+    for col, v in (("review", review), ("stays", stays)):
+        if v:
+            q.append(f"i.{col}=?")
+            a.append(v)
     return " AND ".join(q), a
 
 
@@ -400,7 +404,7 @@ def describe(event_id: str) -> dict | None:
         if not r:
             return None
         w = weights(c)
-        reports = [dict(x) for x in c.execute("SELECT report_id, title, created_at FROM gp_reports WHERE status='succeeded' AND (ref_id=? OR doc_json LIKE ?) ORDER BY created_at DESC LIMIT 5", (event_id, f'%"{event_id}"%'))]
+        reports = [dict(x) for x in c.execute("SELECT report_id, title, created_at FROM gp_reports WHERE status='succeeded' AND kind!='ask' AND (ref_id=? OR doc_json LIKE ?) ORDER BY created_at DESC LIMIT 5", (event_id, f'%"{event_id}"%'))]
         rank = c.execute("SELECT COUNT(*) FROM gp_event_index WHERE priority>? AND roi_id IS ? AND state!='resolved'", (r["priority"], r["roi_id"])).fetchone()[0] + 1
         me = places_of(c, [row_out(r)])[0]
         shape_ = json.loads(c.execute("SELECT geometry_geojson FROM tm_events WHERE event_id=?", (event_id,)).fetchone()[0])

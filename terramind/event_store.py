@@ -339,11 +339,11 @@ def _job_row(r) -> dict:
     return d
 
 
-PRIORITY = {"investigation": 5, "prediction": 5, "area_report": 5, "event_forecast": 6, "explain": 6, "agent": 5, "monitor": 4, "large_area": 7, "index": 1}
+PRIORITY = {"investigation": 5, "prediction": 5, "area_report": 5, "event_forecast": 6, "explain": 6, "agent": 5, "monitor": 4, "large_area": 7, "index": 1, "area_check": 1, "ask": 8}
 TILE_PRIORITY = 2                       # the many parts of a large area let single analyses pass
 HEAD_START = timedelta(minutes=10)      # per step of priority: an urgent job overtakes jobs that wait up to this long, older ones still go first
 RETRY_AFTER = (60, 300, 900)            # seconds before the next try after a fault that usually passes
-ONCE = {"investigation", "prediction", "large_area", "explain", "event_forecast", "index"}     # the same request twice gives the same result, so one job is enough
+ONCE = {"investigation", "prediction", "large_area", "explain", "event_forecast", "index", "area_check"}     # the same request twice gives the same result, so one job is enough
 _CLAIM: ContextVar[tuple[str, str] | None] = ContextVar("geopulse_claim", default=None)
 
 

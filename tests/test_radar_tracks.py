@@ -74,12 +74,26 @@ def test_a_harvest_is_left_out_and_a_new_building_stays():
     both = lambda a: {"vv": a, "vh": a}
     comps = {(s[0].product_id,): both(a) for s, a in ((was, summer), (now, winter), (year_before, old_winter))}
     plain = detect(was, now, grid, area, composites=comps)
-    checked = detect(was, now, grid, area, composites=comps, reference=year_before)
+    checked = detect(was, now, grid, area, composites=comps, references=[year_before])
     assert {d["category"] if "category" in d else d["change_category"] for d in plain["detections"]} == {"radar_backscatter_increase_signal", "radar_backscatter_decrease_signal"}
     season = {d["direction"]: "same_in_an_earlier_year" in d["uncertainty_flags"] for d in checked["detections"]}
     assert len(plain["detections"]) == len(checked["detections"]) == 2 and season == {"increase": False, "decrease": True}
     assert checked["season_check"]["date"] == "2021-01-15" and 15 < checked["season_check"]["seasonal_ha"] < 17
     assert plain["season_check"] is None
+    older = [scene("2020-01-15", "050000", full)]
+    wet = flat.copy()
+    wet[house] = -3                                    # the same place was as bright two winters before, so it is not new
+    two = detect(was, now, grid, area, composites=comps | {(older[0].product_id,): both(wet)}, references=[year_before, older])
+    assert all("same_in_an_earlier_year" in d["uncertainty_flags"] for d in two["detections"]) and two["season_check"]["dates"] == ["2021-01-15", "2020-01-15"]
+
+
+def test_earlier_years_of_a_series_are_used_without_new_images():
+    from terramind.sar_analysis import earlier_years
+
+    groups = [{"date": d, "scenes": [d]} for d in ("2019-02-01", "2020-01-10", "2020-07-10", "2021-01-20", "2022-01-15", "2023-01-15")]
+    assert earlier_years("2022-01-15", "2023-01-15", groups) == [["2021-01-20"], ["2020-01-10"], ["2019-02-01"]]       # the image before the change itself is the comparison, not a reference
+    assert earlier_years("2020-07-10", "2021-01-20", groups) == [["2020-01-10"], ["2019-02-01"]]
+    assert earlier_years("2019-02-01", "2020-01-10", groups) == []
 
 
 def test_a_radar_change_that_returns_every_year_is_called_the_season(temp_db):

@@ -309,7 +309,15 @@ class Work:
         sel = self._selected() if s["where"] == "selected" else None
         r = rag.ask(self.text, bbox=sel["bbox"] if sel else None, partial=lambda c: self.partial({"text": "", "claims": c}))
         if st := r.get("statistics"):
-            return {"text": st["text"], "table": st["table"], "note": st["coverage"], "counted": True}
+            out = {"text": st["text"], "table": st["table"], "note": st["coverage"], "counted": True}
+            ids = st.get("events") or []
+            if ids:         # the rows can be opened on the map, and "them" in the next request means these
+                found = {e["event_id"]: e for e in intelligence.find(event_ids=ids, limit=len(ids))["events"]}
+                self.ctx["events"] = [i for i in ids if i in found]
+                out |= {"events": [found[i] for i in self.ctx["events"]], "table": None if st["intent"] in ("list", "largest", "recent", "began") else st["table"]}
+            if st.get("regions"):
+                out["map"] = {"boxes": st["regions"]}
+            return out
         n = sum(len(r[k]) for k in ("observations", "predictions", "interpretations"))
         return {"text": "" if r["answered"] else (r["message"] or "The stored evidence does not answer this."), "claims": {k: r[k] for k in ("observations", "interpretations", "predictions", "rejected", "evidence")} if n else None,
                 "evidence_only": None if n else [{"title": e["text"][:160], "source": e["source"], "ref": e["ref"]} for e in r["evidence"][:4]]}
@@ -322,7 +330,7 @@ class Work:
         return {"text": f"{_count(len(jobs), 'job')} {'is' if len(jobs) == 1 else 'are'} running or waiting." if jobs else "Nothing is running at the moment.", "table": {"columns": ["Work", "State"], "rows": rows} if rows else None}
 
 
-KIND_NAMES = {"investigation": "Analysis", "large_area": "Large area", "prediction": "Prediction", "monitor": "Regular check", "agent": "Investigation", "area_report": "Report", "explain": "Explanation", "event_forecast": "Forecast", "index": "Search index"}
+KIND_NAMES = {"ask": "Question", "investigation": "Analysis", "large_area": "Large area", "prediction": "Prediction", "monitor": "Regular check", "agent": "Investigation", "area_report": "Report", "explain": "Explanation", "event_forecast": "Forecast", "area_check": "Five-year check", "index": "Search index"}
 
 
 def rank(flt: dict[str, Any], a: dict | None) -> list[dict[str, Any]]:
@@ -396,6 +404,22 @@ def _save(mid: int, status: str, text: str, doc: dict) -> None:
         c.execute("UPDATE gp_messages SET status=?, text=?, doc_json=? WHERE id=?", (status, text, json.dumps(doc, default=str), mid))
 
 
+def _without_model(text: str, ctx: dict) -> list[dict] | None:
+    """The steps of a request that the fixed rules understand completely. The AI model would need half a minute to fill in the same form."""
+    p = None if ctx.get("event_id") else questions.parse(text)
+    if p is None or p.intent == "summary":
+        return None
+    if p.intent in ("list", "largest", "recent") and not p.need_area and set(p.flt) <= {"families", "categories", "seen", "roi_ids", "bbox"}:      # shown on the map. This tool also knows whether anybody looked there, and offers to do it
+        year = lambda d: int(d[:4]) if "1900" < d[:4] < "2900" else None
+        a, b = map(year, p.period) if p.period else (None, None)
+        place = p.unanalysed or p.unknown_place or p.region and p.region["name"] or p.flt.get("bbox") and p.where.removeprefix("the surroundings of ")
+        where = {"where": "named", "place": place} if place else {"where": "selected" if ctx.get("area") else "world"}
+        s = where | {"from": a, "to": b or (a and date.today().year), "sort": {"largest": "largest", "recent": "newest"}.get(p.intent), "kinds": p.flt.get("families") or sorted({intelligence.FAMILY[c] for c in p.flt.get("categories") or []})}
+        return [{"tool": "show_changes", **{k: v for k, v in s.items() if v}}]
+    named = p.region or p.regions or p.unknown_place or p.flt.get("bbox")
+    return [{"tool": "answer", "where": "selected" if ctx.get("area") and not named else "world"}]
+
+
 def _reply(thread_id: str, mid: int, user: dict, ctx: dict, text: str, before: str | None, steps: list[dict] | None = None) -> None:
     doc: dict[str, Any] = {"steps": []}
 
@@ -406,10 +430,7 @@ def _reply(thread_id: str, mid: int, user: dict, ctx: dict, text: str, before: s
     try:
         w = Work(user, ctx, text)
         if steps is None:
-            counted = None if ctx.get("event_id") else questions.parse(text)
-            if counted and counted.intent not in ("summary", "largest", "recent", "list"):       # the database counts: no need to wait for the AI model. Lists of events are shown on the map instead
-                named = counted.region or counted.unknown_place or counted.flt.get("bbox")
-                steps = [{"tool": "answer", "where": "selected" if ctx.get("area") and not named else "world"}]
+            steps = _without_model(text, ctx)
         if steps is None:
             sel = w._selected()
             ev = intelligence.describe(ctx["event_id"]) if ctx.get("event_id") else None

@@ -5,7 +5,7 @@ rankings are fused. The language model only sees what was retrieved, and every s
 from __future__ import annotations
 
 from collections import OrderedDict
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 import hashlib
 import json
 import logging
@@ -126,6 +126,10 @@ def embed_missing(limit: int = 100_000) -> int:
 
 # ---------------------------------------------------------------- understanding the question
 
+_COUNT = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "twelve": 12}
+_LAST = re.compile(rf"\b(?:last|past|previous|recent)\s+(\d{{1,2}}|{'|'.join(_COUNT)})\s+(years|months|days)\b")
+
+
 def parse_time(q: str, today: date | None = None) -> tuple[str | None, str | None]:
     today, low = today or date.today(), q.lower()
     from .grounding import _MON, _MONTHS
@@ -146,6 +150,13 @@ def parse_time(q: str, today: date | None = None) -> tuple[str | None, str | Non
             pts.append((m.start(), m.end(), f"{m[1]}-01-01", f"{m[1]}-12-31"))
     pts.sort()
     if not pts:
+        if m := _LAST.search(low):
+            n = _COUNT.get(m[1]) or int(m[1])
+            months = n * {"y": 12, "m": 1, "d": 0}[m[2][0]]
+            if not months:
+                return (today - timedelta(days=n)).isoformat(), today.isoformat()
+            y, mo = divmod(today.year * 12 + today.month - 1 - months, 12)
+            return date(y, mo + 1, min(today.day, 28)).isoformat(), today.isoformat()
         if "last year" in low:
             return f"{today.year - 1}-01-01", f"{today.year - 1}-12-31"
         if "this year" in low:
@@ -349,6 +360,11 @@ SYSTEM = """You answer questions about changes on the ground, seen by satellites
 Write plain English."""
 
 
+def counted_answer(q: str, got: dict) -> dict:
+    """An answer of the database in the form that all answers have."""
+    return {"question": q, "route": "database", "statistics": got, "answered": got["answered"], "message": None if got["answered"] else got["text"], "evidence": [], "observations": [], "predictions": [], "interpretations": [], "rejected": []}
+
+
 _answers: OrderedDict[tuple, dict] = OrderedDict()      # finished AI answers; a changed record gives a new key
 KEEP_ANSWERS = 200
 
@@ -360,7 +376,7 @@ def ask(q: str, *, k: int = 8, bbox=None, start=None, end=None, mode: str = "hyb
 
     got = questions.answer(q, bbox=bbox, start=start, end=end)
     if got is not None:
-        return {"question": q, "route": "database", "statistics": got, "answered": got["answered"], "message": None if got["answered"] else got["text"], "evidence": [], "observations": [], "predictions": [], "interpretations": [], "rejected": []}
+        return counted_answer(q, got)
     ix = _load()
     key = (*ix.key, " ".join(q.lower().split()), k, tuple(bbox or ()), start, end, mode, bool(ix.has.all()))
     with _lock:
@@ -390,6 +406,8 @@ def _ask_model(q: str, *, k: int, bbox, start, end, mode: str, partial=None) -> 
     if not items:
         return base | {"answered": False, "message": "No stored event, analysis or document matches this place, time and question. Run an analysis of the area first.",
                        "evidence": [], "observations": [], "predictions": [], "interpretations": [], "rejected": []}
+    if partial:         # the records can be read while the model reads them, too
+        partial({"evidence": [e.to_dict() for e in items], "observations": [], "predictions": [], "interpretations": [], "rejected": []})
     raw, info = llm.chat_json(SYSTEM, f"Evidence:\n{as_prompt(items)}\n\nQuestion: {q}", ANSWER_SCHEMA, max_tokens=650,
                               on_part=partial and (lambda raw: partial({"evidence": [e.to_dict() for e in items]} | check_claims([dict(x) for x in raw["claims"]], items))))
     c = check_claims(raw["claims"], items)

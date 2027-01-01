@@ -1,6 +1,10 @@
-"""Investigation agent. The language model decides which evidence to collect next, but it can only pick from the actions below;
-each one runs normal GeoPulse code and returns numbered evidence. Steps are limited and logged. The final report is written
-from the collected evidence only, checked by `grounding`, and its uncertainty level comes from countable facts."""
+"""Investigation agent. It works through fixed stages: understand the question, find the events, read their history, check them with other sources, compare, explain.
+Which step comes next follows from what the evidence still lacks (`_gap`), and every step names that reason. Each step runs normal GeoPulse code and returns numbered evidence.
+
+What can be counted is stated at once, in sentences put together from the evidence. The language model is used once, for what rules cannot do: connections and possible
+explanations. Its statements are checked by `grounding`, and the level of uncertainty comes from countable facts.
+
+Until 1.3 the language model also chose the steps. That took 30 to 60 seconds per investigation, and it chose among the same few checks (experiments/ai_1_4/RESULTS.md)."""
 from __future__ import annotations
 
 from datetime import date, datetime, timedelta, timezone
@@ -14,8 +18,7 @@ from .evidence import event_items, label, landcover_item, landcover_years, relat
 from .geo import area_km2, bbox_to_polygon, roi_bounds
 from .grounding import CONTEXT, OBSERVATION, PREDICTION, Evidence, as_prompt, check_claims, number, uncertainty_level
 
-MAX_STEPS = 8
-FREE_STEPS = 2
+MAX_STEPS = 10
 ACTIONS = {
     "list_events": "find the stored change events of the area (those that fit the question first)",
     "event_history": "all detections, dates and history of one event (needs event_id)",
@@ -44,22 +47,19 @@ NEEDS = (("development over the years", r"\b(year|years|when|develop\w*|over tim
 ABOUT_YEARS = re.compile(r"\b(years?|develop\w*|over time|trend|timeline)\b", re.I)
 KIND_NAMES = {"building": "building", "vegetation": "vegetation", "water": "water", "radar": "radar"}
 USES = {"compare_dates": ("event_id", "date_a", "date_b"), "search_records": ("query",), "list_events": (), "area_timeline": (), "optical_radar": (), "area_prediction": ()}   # all other actions use only event_id
-PLAN_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["reason", "action", "event_id", "query", "date_a", "date_b"], "properties": {
-    "reason": {"type": "string", "maxLength": 160}, "action": {"type": "string", "enum": list(ACTIONS)}, "event_id": {"type": "string", "maxLength": 40},
-    "query": {"type": "string", "maxLength": 120}, "date_a": {"type": "string", "maxLength": 10}, "date_b": {"type": "string", "maxLength": 10}}}
-# One text for planning and for the report, and in every request the question and the evidence come first and only ever grow at the end. The model server
-# keeps what it has read, so each piece of evidence is read once and not again at every step.
-SYSTEM = (rag.SYSTEM + "\n\nYou work on one investigation. The last lines of each message say whether to choose the next action or to write the report.\n"
-          "Choosing: exactly one action that adds missing evidence for the question. Do not repeat a done action. Look at the events first, then at the history of the most important ones, "
-          "then check them with an independent source (radar or land cover). Use an empty string for unused fields.\nActions:\n" + "\n".join(f"- {k}: {v}" for k, v in ACTIONS.items()))
-REPORT_TASK = ("Write the investigation report: findings first, then the timeline, connections between events, possible explanations (kind interpretation) and one conclusion. "
-               "The first finding answers the question directly. Each statement is one or two short sentences about one event or one point that no other statement covers. Name the events, places, dates and sizes that the evidence gives. If the evidence answers only a part, say which part.")
-READ_CHARS = 9000
-REPORT_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["claims"], "properties": {"claims": {"type": "array", "minItems": 3, "maxItems": 7, "items": {
-    "type": "object", "additionalProperties": False, "required": ["section", "text", "kind", "evidence"], "properties": {
-        "section": {"type": "string", "enum": ["finding", "timeline", "connection", "explanation", "conclusion"]}, "text": {"type": "string", "maxLength": 320},
-        "kind": {"type": "string", "enum": ["observation", "interpretation", "prediction"]},
+# The rules come first and are the same for every request about evidence, so the model server reads them once and keeps them.
+SYSTEM = rag.SYSTEM
+REPORT_TASK = ("Write the part of the investigation report that needs judgement. The facts that were counted are already in it, do not repeat them. "
+               "First what the evidence says beyond them about the question (part finding), then how events are connected in place and time (connection), then possible causes in the light of land cover and season (explanation), then one conclusion. "
+               "Each statement is one or two short sentences with the events, dates or sizes that it rests on. Leave out a part for which there is no evidence.")
+READ_CHARS = 6000
+PARTS = {"finding": "observation", "connection": "observation", "explanation": "interpretation", "prediction": "prediction", "conclusion": "interpretation"}
+REPORT_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["claims"], "properties": {"claims": {"type": "array", "minItems": 2, "maxItems": 4, "items": {
+    "type": "object", "additionalProperties": False, "required": ["part", "text", "evidence"], "properties": {
+        "part": {"type": "string", "enum": list(PARTS)}, "text": {"type": "string", "maxLength": 280},
         "evidence": {"type": "array", "minItems": 1, "maxItems": 4, "items": {"type": "string", "pattern": "^E[0-9]{1,2}$"}}}}}}}
+STAGES = ("Understand the question", "Find the events", "Read their history", "Check with other sources", "Compare", "Explain")
+STAGE_OF = {"list_events": 1, "area_timeline": 1, "event_history": 2, "compare_dates": 2, "forecast": 2, "landcover_history": 3, "optical_radar": 3, "radar_check": 3, "related_events": 4, "similar_events": 4, "area_prediction": 4, "search_records": 4}
 
 
 class Investigation:
@@ -70,6 +70,7 @@ class Investigation:
         self.question, self.geometry, self.event_id = question, geometry, event_id
         self.items: list[Evidence] = []
         self.steps: list[dict] = []
+        self.stage = 0
         self.events: dict[str, dict] = {}
         self.done: set[str] = set()
         self.say, self.landcover, self.radar = say, landcover, radar or radar_check
@@ -78,6 +79,7 @@ class Investigation:
         self.prediction = prediction
         low = question.lower()
         self.kinds = sorted({intelligence.FAMILY[c] for cs, words in TOPICS.items() if re.search(words, low) for c in cs} - {"radar"})
+        self.sure = bool(re.search(NEEDS[1][1], low))
         self.plan = [{"need": n, "action": a, "status": "open"} for n, words, a in NEEDS if re.search(words, low) and not (n == "optical against radar" and event_id)]
 
     @property
@@ -92,7 +94,8 @@ class Investigation:
         """Up to five events with a signal that the question asks about, best supported first, and the largest others."""
         cats = {c for cs, words in TOPICS.items() if re.search(words, self.question.lower()) for c in cs}
         size = lambda e: e.get("affected_area_ha") or 0
-        fit = sorted((e for e in evs if e["change_category"] in cats), key=lambda e: (-min(_detectors(e), 2), -min(_dates(e), 3), -size(e)))[:5]
+        best = (lambda e: -size(e)) if re.search(r"\b(largest|biggest|main|major)\b", self.question.lower()) else lambda e: (-min(_detectors(e), 2), -min(_dates(e), 3), -size(e))
+        fit = sorted((e for e in evs if e["change_category"] in cats), key=best)[:5]
         used = {e["event_id"] for e in fit}
         return fit + sorted((e for e in evs if e["event_id"] not in used), key=lambda e: -size(e))[:2 if fit else 6]
 
@@ -160,7 +163,7 @@ class Investigation:
             return [Evidence(PREDICTION, f"Built-up land in {r['roi']['name']}: {last['built_ha']:.0f} ha were mapped in {last['year']}. Predicted: " + "; ".join(f"{h['built_ha']:.0f} ha in {h['year']} (80 % range {h['low_ha']:.0f} to {h['high_ha']:.0f} ha{'' if h['tested_horizon'] else ', this far ahead is untested'})" for h in r["horizons"]) + ".",
                              "GeoPulse built-up prediction", None, {"prediction": r.get("prediction_id")})]
         if act == "event_history":
-            return event_items(self._event(a["event_id"]), max_detections=5, with_forecast=False)
+            return event_items(self._event(a["event_id"]), max_detections=3, with_forecast=False)
         if act == "compare_dates":
             ev = self._event(a["event_id"])
             out = []
@@ -264,6 +267,7 @@ class Investigation:
             step.update(status="skipped", result="already done")
         else:
             self.done.add(key)
+            self.stage = max(self.stage, STAGE_OF.get(a["action"], 1))
             self.say(f"Step {step['n']}: {ACTIONS[a['action']].split(' (')[0]}", min(0.1 + 0.09 * step["n"], 0.8))
             try:
                 known = {e.text for e in self.items}
@@ -287,68 +291,90 @@ class Investigation:
         for p in self.plan:
             self.run_action({"action": p["action"], "event_id": self._main_event() or "", "reason": f"The question asks about {p['need']}."}, "needed by the question")
             p["status"] = "covered" if self.steps[-1]["status"] == "ok" else "not available"
-        if self.partial and any(self._counted().values()):      # what was asked to be counted is known now, minutes before the report
-            self.partial(self._base([]) | {"observations": [], "interpretations": [], "predictions": [], "rejected": []} | self._counted() | {"partial": True})
-        if self.plan and all(p["status"] == "covered" for p in self.plan):   # what was asked for is there: only a few more checks, each takes up to a minute
-            max_steps = min(max_steps, len(self.steps) + FREE_STEPS)
-        while len(self.steps) < max_steps and self.events:
-            schema = json.loads(json.dumps(PLAN_SCHEMA))   # only actions and events that exist can be chosen
-            known = sorted({e.ref["event_id"] for e in self.items if e.ref.get("event_id")} | set(self.focus))
-            schema["properties"]["event_id"] = {"type": "string", "enum": ["", *known]}
-            schema["properties"]["action"]["enum"] = [k for k in ACTIONS if k != "list_events" and not (k in USES and not USES[k] and json.dumps([k, "", "", "", ""]) in self.done)]
-            log = "\n".join(f"- {s['action']} {json.dumps(s['arguments'])}: {s['status']}, {s['result']}" for s in self.steps)
-            plan, info = llm.chat_json(SYSTEM, f"{self._read()}\n\nDone actions:\n{log}\n\nChoose the next action.", schema, max_tokens=200)
-            calls.append(info)
-            if len(plan["reason"]) >= 130 and plan["reason"][-1] not in ".!?":   # the reason ran into its length limit
-                plan["reason"] = plan["reason"].rsplit(" ", 1)[0].rstrip(" ,;:(") + " …"
-            if plan["action"] == "finish":
-                self.steps.append({"n": len(self.steps) + 1, "action": "finish", "arguments": {}, "reason": plan["reason"], "planned_by": "language model", "status": "ok", "result": "the model has enough evidence"})
-                break
-            self.run_action(plan, "language model")
-            if self.steps[-1]["status"] == "skipped":
-                break  # the model repeats itself: complete the evidence and write the report
-        while self.events and (missing := self._minimum()) is not None:
-            self.run_action(missing, "required check before the report")
+            self._tell()
+        while self.events and len(self.steps) < max_steps and (missing := self._gap()) is not None:
+            self.run_action(missing, "gap in the evidence")
+            self._tell()
         return self.report(calls)
+
+    def _tell(self) -> None:
+        """What is already certain can be read while the work goes on."""
+        if self.partial:
+            self.partial(self._base([]) | {"observations": [], "interpretations": [], "predictions": [], "rejected": []} | self._counted() | {"partial": True})
 
     def _asked(self) -> set[str]:
         return {i for st in self.steps if st["planned_by"] == "needed by the question" and (st["action"] != "area_timeline" or ABOUT_YEARS.search(self.question)) for i in st.get("evidence", [])}
 
     def _counted(self) -> dict[str, list[dict]]:
-        """What the question asked to be counted is answered with the counted text itself. The model once turned "52 % of the optical changes" into "52 % of the radar changes"."""
-        asked = self._asked()
-        return {part: [{"text": e.text, "evidence": [e.id], "section": "finding", "counted": True} for e in self.items if e.id in asked and e.kind == kind][:2] for kind, part in ((OBSERVATION, "observations"), (PREDICTION, "predictions"))}
+        """Statements that need no language model, put together from the evidence: what the question asked to be counted, the main events, and whether the main one lasted.
+        The model once turned "52 % of the optical changes" into "52 % of the radar changes"."""
+        asked, main = self._asked(), self.focus[:2]
+        rows: dict[str, list[dict]] = {"observations": [], "predictions": []}
+
+        def add(e: Evidence, section: str) -> None:
+            rows["predictions" if e.kind == PREDICTION else "observations"].append({"text": e.text, "evidence": [e.id], "section": section, "counted": True})
+        for e in [e for e in self.items if e.id in asked and e.kind in (OBSERVATION, PREDICTION)][:3]:
+            add(e, "finding")
+        for eid in main:
+            e = next((e for e in self.items if e.ref.get("event_id") == eid and e.text.startswith(("Event ", "Change event of type"))), None)
+            if e and e.id not in asked:
+                add(e, "finding")
+        e = next((e for e in self.items if main and e.ref.get("event_id") == main[0] and e.text.startswith("Does the change last?")), None)
+        if e and e.id not in asked:
+            add(e, "timeline")
+        return rows
+
+    def _checked(self, raw: dict) -> dict[str, list[dict]]:
+        """The statements of the model after the check, behind those that were counted."""
+        claims = [{"text": k["text"], "evidence": k["evidence"], "kind": PARTS[k["part"]]} for k in raw["claims"]]
+        c, known = check_claims(claims, self.items), self._counted()
+        part_of = [(" ".join(k["text"].split()).lower(), k["part"]) for k in raw["claims"]]
+        for rows in c.values():
+            for r in rows:
+                r["section"] = next((p for t, p in part_of if t.startswith(r["text"].lower().rstrip("."))), None)
+        for part, x in known.items():
+            c[part][:0] = x
+        return c
 
     def _show(self, raw: dict) -> None:
         """Finished statements can be read while the model still writes. They pass the same check as the final report, and `say` ends the work when it was cancelled."""
         n = len(raw["claims"])
-        self.say(f"Writing the report: {n} statement{'s' if n > 1 else ''} so far", min(0.85 + 0.02 * n, 0.98))
-        c = check_claims([dict(k) for k in raw["claims"]], self.items)
-        for part, known in self._counted().items():
-            c[part][:0] = known
-        self.partial(self._base([]) | c | {"partial": True})
+        self.say(f"Explaining: {n} statement{'s' if n > 1 else ''} so far", min(0.85 + 0.03 * n, 0.98))
+        self.partial(self._base([]) | self._checked(raw) | {"partial": True})
 
     def _read(self) -> str:
-        return f"Question: {self.question}\n\nEvidence:\n{as_prompt(self.items, READ_CHARS)}"
+        """The evidence for the model: first what the question asks for and the main events, then the rest, until the limit. Shown in the order of collection."""
+        asked, main = self._asked(), self.focus[:2]
+        rank = lambda e: 0 if e.id in asked else 1 if e.ref.get("event_id") in main[:1] else 2 if e.ref.get("event_id") in main else 3
+        used, keep = 0, set()
+        for e in sorted(self.items, key=rank):
+            n = len(as_prompt([e], 10 ** 6)) + 1
+            if used + n <= READ_CHARS:
+                used += n
+                keep.add(e.id)
+        return f"Evidence:\n{as_prompt([e for e in self.items if e.id in keep], 10 ** 6)}\n\nQuestion: {self.question}"
 
     def _main_event(self) -> str | None:
         if self.event_id:
             return self.event_id
         return self.focus[0] if self.focus else max(self.events, key=lambda k: self.events[k].get("affected_area_ha") or 0, default=None)
 
-    def _minimum(self) -> dict | None:
-        """Every report rests on the history of its two main events and on land cover as an independent source, whatever the model decides."""
+    def _gap(self) -> dict | None:
+        """The next step, from what the evidence lacks. Two main events get their history, an independent source and their neighbours; None when nothing useful is left."""
         done = {(s["action"], s["arguments"].get("event_id")) for s in self.steps}
-        for eid in self.focus[:2]:
-            if ("event_history", eid) not in done:
-                return {"action": "event_history", "event_id": eid, "reason": "The report needs the dates and detections of the main events."}
-        for eid in self.focus[:2]:
-            if ("landcover_history", eid) not in done:
-                return {"action": "landcover_history", "event_id": eid, "reason": "The report needs an independent source for the main events."}
+        main = self.focus[:2]
+        for action, events, why in (
+                ("event_history", main, "The report needs the dates and detections of the main events."),
+                ("landcover_history", main, "An independent source is needed for the main events."),
+                ("radar_check", [e for e in main[:1] if self.sure and "sar-logratio-v1" not in ((self.events.get(e) or {}).get("confidence") or {}).get("detectors", [])], "The question asks how sure this is, and radar has not seen the event yet."),
+                ("related_events", main[:1], "Connections need the events around the main one.")):
+            for eid in events:
+                if (action, eid) not in done:
+                    return {"action": action, "event_id": eid, "reason": why}
         return None
 
     def _base(self, calls: list[dict]) -> dict[str, Any]:
-        return {"question": self.question, "plan": self.plan, "steps": self.steps, "evidence": [e.to_dict() for e in self.items], "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "model_calls": calls,
+        return {"question": self.question, "plan": self.plan, "stages": [{"name": n, "status": "done" if i < self.stage else "working" if i == self.stage else "waiting"} for i, n in enumerate(STAGES)], "steps": self.steps, "evidence": [e.to_dict() for e in self.items], "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "model_calls": calls,
                 "events_examined": sorted({s["arguments"]["event_id"] for s in self.steps if s["arguments"].get("event_id") and s["status"] == "ok"})}
 
     def _empty(self, calls: list[dict], why: dict) -> dict[str, Any]:
@@ -359,25 +385,14 @@ class Investigation:
         if not self.events:
             return self._empty(calls, {"message": "No change event is stored for this area. Run an analysis first.", "suggestion": {"action": "analyse", "kinds": self.kinds}})
         base = self._base(calls)
-        self.say("Writing the report from the collected evidence", 0.85)
-        known = self._counted()
-        said = "".join(f"\n- {x['text']}" for part in known.values() for x in part)
-        schema = json.loads(json.dumps(REPORT_SCHEMA))
-        if said:            # a repeated statement would be thrown away below, after half a minute of writing
-            schema["properties"]["claims"]["maxItems"] = 5
-        task = REPORT_TASK + (f" These statements are already in the report. Do not repeat them, go on from them:{said}" if said else "")
-        raw, info = llm.chat_json(SYSTEM, f"{self._read()}\n\n{task}", schema, max_tokens=1100, on_part=self._show if self.partial else None)
+        self.stage = len(STAGES) - 1
+        self.say("Explaining the collected evidence", 0.85)
+        said = "".join(f"\n- {x['text']}" for part in self._counted().values() for x in part)
+        raw, info = llm.chat_json(SYSTEM, f"{self._read()}\n\n{REPORT_TASK}\nAlready in the report:{said}", REPORT_SCHEMA, max_tokens=700, on_part=self._show if self.partial else None)
         calls.append(info)
-        c = check_claims([k | {"kind": k["kind"]} for k in raw["claims"]], self.items)
-        asked = self._asked()
-        for part in ("observations", "predictions", "interpretations"):
-            c[part] = [x for x in c[part] if not set(x["evidence"]) <= asked]
-        for part, x in known.items():
-            c[part][:0] = x
-        sect = [(" ".join(k["text"].split()).lower(), k["section"]) for k in raw["claims"]]
-        for part in c.values():
-            for r in part:
-                r["section"] = r.get("section") or next((sec for t, sec in sect if t.startswith(r["text"].lower().rstrip("."))), None)
+        self.stage = len(STAGES)
+        base |= {"stages": self._base(calls)["stages"]}
+        c = self._checked(raw)
         # The certainty belongs to the event that the report is about: the one that its statements cite most.
         ref = {e.id: e.ref.get("event_id") for e in self.items}
         cited = Counter(ref[i] for part in ("observations", "interpretations") for x in c[part] for i in x["evidence"] if ref.get(i) in self.events)

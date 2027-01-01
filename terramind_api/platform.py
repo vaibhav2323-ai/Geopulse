@@ -11,7 +11,7 @@ from typing import Any, Literal
 from fastapi import APIRouter, Query, Request, Response
 from pydantic import BaseModel, Field, field_validator
 
-from terramind import __version__, accounts, automation, db, event_store, gazetteer, llm, memo, monitoring, projects, rag, tiling, vitals
+from terramind import __version__, accounts, automation, db, event_store, gazetteer, llm, memo, monitoring, projects, questions, rag, tiling, vitals
 from terramind.detectors import CNN_MAX_CELL_M
 from terramind.geo import ROIError, area_km2, bbox_to_polygon, normalize_geometry
 from terramind.sensors import get_profile
@@ -538,17 +538,78 @@ def _report(r) -> dict:
 @router.get("/agent/investigations", tags=["ai"])
 def list_agent(limit: int = Query(50, ge=1, le=200)):
     with event_store._connect() as c:
-        rows = c.execute("SELECT report_id, kind, ref_id, title, status, question, job_id, created_by, created_at, updated_at FROM gp_reports ORDER BY created_at DESC LIMIT ?", (limit,)).fetchall()
+        rows = c.execute("SELECT report_id, kind, ref_id, title, status, question, job_id, created_by, created_at, updated_at FROM gp_reports WHERE kind!='ask' ORDER BY created_at DESC LIMIT ?", (limit,)).fetchall()
     return [dict(r) for r in rows]
 
 
 @router.get("/agent/investigations/{report_id}", tags=["ai"])
 def get_agent(report_id: str):
     with event_store._connect() as c:
-        r = c.execute("SELECT * FROM gp_reports WHERE report_id=?", (report_id,)).fetchone()
+        r = c.execute("SELECT * FROM gp_reports WHERE report_id=? AND kind!='ask'", (report_id,)).fetchone()
     if not r:
         raise ApiError(404, "not_found", report_id)
     return _report(r)
+
+
+# ---------------------------------------------------------------- questions that take a minute: answered in the background, kept for the person who asked
+
+def _question(ask_id: str, request: Request):
+    with event_store._connect() as c:
+        r = c.execute("SELECT * FROM gp_reports WHERE report_id=? AND kind='ask' AND created_by=?", (ask_id, auth.current(request)["username"])).fetchone()
+    if not r:
+        raise ApiError(404, "not_found", ask_id)
+    return r
+
+
+@router.post("/ask/start", status_code=202, tags=["ai"])
+def ask_start(body: Ask, request: Request):
+    """Counted answers are complete at once. For all others the reply names the question, and its state is read with GET /api/ask/{id}."""
+    import uuid
+
+    u, jid = auth.current(request), "ASK-" + uuid.uuid4().hex[:10].upper()
+    counted = questions.answer(body.question, bbox=body.bbox, start=body.start, end=body.end)
+    rid = handlers.new_report("ask", body.question[:120], body.question, jid, u["username"])
+    if counted is not None:
+        handlers.save_report(rid, status="succeeded", doc=rag.counted_answer(body.question, counted))
+    else:
+        try:
+            _need_llm()
+            _submit("ask", "ASK", {"report_id": rid, "roi_name": "Question", **body.model_dump()}, u, jid)       # the name is what others see in the list of jobs
+        except ApiError as exc:
+            handlers.save_report(rid, status="failed", doc={"error": exc.detail["error"]["message"] if isinstance(exc.detail, dict) else str(exc.detail)})
+            raise
+    return _report(_question(rid, request))
+
+
+@router.get("/ask/history", tags=["ai"])
+def ask_history(request: Request, limit: int = Query(20, ge=1, le=100)):
+    """Your own earlier questions, the newest first."""
+    with event_store._connect() as c:
+        rows = c.execute("SELECT report_id, question, status, created_at FROM gp_reports WHERE kind='ask' AND created_by=? ORDER BY created_at DESC, report_id LIMIT ?", (auth.current(request)["username"], limit)).fetchall()
+    return {"items": [dict(r) for r in rows]}
+
+
+@router.get("/ask/{ask_id}", tags=["ai"])
+def ask_state(ask_id: str, request: Request):
+    return _report(_question(ask_id, request))
+
+
+@router.post("/ask/{ask_id}/cancel", tags=["ai"])
+def ask_cancel(ask_id: str, request: Request):
+    r = _question(ask_id, request)
+    if not event_store.cancel_job(r["job_id"]):
+        raise ApiError(409, "conflict", r["status"], message="This question has already been answered.")
+    handlers.save_report(ask_id, status="cancelled")
+    return _report(_question(ask_id, request))
+
+
+@router.delete("/ask/{ask_id}", tags=["ai"])
+def ask_delete(ask_id: str, request: Request):
+    r = _question(ask_id, request)
+    event_store.cancel_job(r["job_id"])
+    with event_store._connect() as c:
+        c.execute("DELETE FROM gp_reports WHERE report_id=?", (ask_id,))
+    return {"deleted": ask_id}
 
 
 # ============================================================================ jobs and system health

@@ -401,10 +401,18 @@ def drop_schema(project: str) -> None:
 
 
 # Word search. SQLite: FTS5 with BM25. PostgreSQL has no BM25, so the same idea is written out: a rare word counts more than a frequent one,
-# repeated words count less each time, long records count less.
-_PG_SEARCH = """WITH q AS (SELECT w, plainto_tsquery('pg_catalog.english', w) t FROM unnest(CAST(%s AS text[])) w),
-    hits AS (SELECT d.rowid, q.w, ts_rank('{0,0,0.5,1}', d.words, q.t, 1) r FROM q JOIN gp_documents d ON d.words @@ q.t WHERE numnode(q.t) > 0),
-    rare AS (SELECT w, ln(1 + ((SELECT COUNT(*) FROM gp_documents) - COUNT(*) + 0.5) / (COUNT(*) + 0.5)) idf FROM hits GROUP BY w)
+# repeated words count less each time, long records count less. Words that stand in most records ("construction") take nearly all the time and change the order least. So
+# when a question also holds rarer words, only records with one of those are ranked. How frequent a word is comes from the statistics that PostgreSQL keeps anyway.
+FREQUENT = 0.2
+_PG_SEARCH = f"""WITH mine AS (SELECT w, plainto_tsquery('pg_catalog.english', w) t FROM unnest(CAST(%s AS text[])) w),
+    known AS (SELECT x.e, x.f FROM pg_stats s, LATERAL ROWS FROM (unnest(CAST(CAST(s.most_common_elems AS text) AS text[])), unnest(s.most_common_elem_freqs)) AS x(e, f)
+              WHERE s.schemaname=current_schema() AND s.tablename='gp_documents' AND s.attname='words' AND x.e IS NOT NULL),
+    q AS (SELECT w, t, COALESCE((SELECT MAX(f) FROM known WHERE e=ANY(tsvector_to_array(to_tsvector('pg_catalog.english', w)))), 0) f FROM mine WHERE numnode(t) > 0),
+    some AS (SELECT * FROM q WHERE f < {FREQUENT} OR NOT EXISTS (SELECT 1 FROM q WHERE f < {FREQUENT})),
+    near AS MATERIALIZED (SELECT DISTINCT d.rowid FROM some JOIN gp_documents d ON d.words @@ some.t),
+    hits AS (SELECT d.rowid, q.w, q.f, ts_rank('{{0,0,0.5,1}}', d.words, q.t, 1) r FROM near JOIN gp_documents d ON d.rowid=near.rowid JOIN q ON d.words @@ q.t),
+    size AS (SELECT COUNT(*) n FROM gp_documents),
+    rare AS (SELECT w, ln(1 + GREATEST(0, MAX(size.n) - GREATEST(COUNT(*), MAX(f) * MAX(size.n)) + 0.5) / (GREATEST(COUNT(*), MAX(f) * MAX(size.n)) + 0.5)) idf FROM hits, size GROUP BY w)
     SELECT rowid FROM hits JOIN rare USING (w) GROUP BY rowid ORDER BY SUM(r * idf) DESC, rowid"""
 
 

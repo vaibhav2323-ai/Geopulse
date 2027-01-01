@@ -8,7 +8,7 @@ import type { Bbox, Geometry, Layer } from "@/lib/types";
 export type DetectorResult = {
   status: string; reason: string | null; detector: string | null; errors: string[]; track: number | string | null; missing_dates: string[]; unit: string;
   scenes: Record<string, { product_id: string; date: string; platform: string }[]> | null; scale: { value: number; rgba: number[] }[];
-  pairs: { before: string; after: string; layer: Layer; file: string; threshold: number; detections: number; flagged_ha: number; compared_ha: number; season_check?: { date: string; seasonal_ha: number } | null }[];
+  pairs: { before: string; after: string; layer: Layer; file: string; threshold: number; detections: number; flagged_ha: number; compared_ha: number; season_check?: { date: string; dates?: string[]; seasonal_ha: number } | null }[];
 };
 
 const TEXT = {
@@ -45,7 +45,7 @@ export default function DetectorPanel({ detectors, roi, bbox, url }: { detectors
               ...(d.scenes?.[p.after] ? [{ label: "Radar images averaged", value: `${d.scenes[p.before]?.length ?? 0} before, ${d.scenes[p.after].length} after` }] : []),
             ]} />
             <a className="text-[13px]" href={url(p.file)}>Download as GeoTIFF</a>
-            {p.season_check && <p className="caption">The two dates are of different seasons, so the newer image was also compared with {fmtDate(p.season_check.date)}. {p.season_check.seasonal_ha > 0 ? `${fmt(p.season_check.seasonal_ha, 1)} ha looked the same then, so they are probably the season.` : "No part looked the same then."}</p>}
+            {p.season_check && <p className="caption">The newer image was also compared with the same season in earlier years ({(p.season_check.dates || [p.season_check.date]).map(fmtDate).join(" and ")}). {p.season_check.seasonal_ha > 0 ? `${fmt(p.season_check.seasonal_ha, 1)} ha already looked like this then, so they are probably the season or the crop of that year.` : "No part looked like this then."}</p>}
             {d.missing_dates.length > 0 && <p className="caption">No radar image near {d.missing_dates.map(fmtDate).join(", ")}.</p>}
             {d.errors.map((e) => <Note key={e} tone="warn">{e}</Note>)}
           </div>

@@ -1,61 +1,81 @@
 "use client";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import Claims, { ClaimSet } from "@/components/Claims";
+import JobProgress from "@/components/JobProgress";
 import Statistics, { Counted } from "@/components/Statistics";
-import { Button, ErrorPanel, Field, Loading, Note, PageHeader, Section } from "@/components/ui";
+import { Button, ErrorPanel, Field, Loading, Note, PageHeader, Section, Status } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 import { useCanEdit } from "@/lib/auth";
-import { fmtDate } from "@/lib/format";
-import { useApi } from "@/lib/hooks";
+import { fmtDate, fmtDateTime } from "@/lib/format";
+import { useApi, usePoll } from "@/lib/hooks";
 import type { Bbox } from "@/lib/types";
 import PlaceSearch from "@/components/PlaceSearch";
 
-type Answer = ClaimSet & { route?: "database" | "evidence"; statistics?: Counted; cached?: boolean; question: string; answered: boolean; message: string | null; vector_search?: string; searched_documents?: number; understood?: { place: string | null; bbox: Bbox | null; start: string | null; end: string | null }; model?: { model: string; seconds: number } };
+type Answer = ClaimSet & { route?: "database" | "evidence"; statistics?: Counted; cached?: boolean; partial?: boolean; error?: string; question: string; answered: boolean; message: string | null; vector_search?: string; searched_documents?: number; understood?: { place: string | null; bbox: Bbox | null; start: string | null; end: string | null }; model?: { model: string; seconds: number } };
+type Asked = { report_id: string; question: string; status: string; job_id: string; created_at: string; doc: Partial<Answer>; job: { message: string | null } | null };
 type Doc = { doc_id: string; title: string; text: string; source: string; url: string | null; date_start: string | null; date_end: string | null; added_by: string | null };
 
-const IDEAS = ["How many changes are there per area?", "Which are the largest changes?", "How many changes were found per year?", "Which kinds of change are most frequent?"];
+const IDEAS = ["How many changes are there per area?", "What were the largest construction changes during the last three years?", "Which events have the highest confidence?", "Which locations experienced persistent vegetation loss?"];
 
+/** Every question has its own address, so an answer stays when you leave the page, go back or reload. */
 export default function Ask() {
+  const id = useSearchParams().get("id");
+  const router = useRouter();
+  const history = useApi<{ items: { report_id: string; question: string; status: string; created_at: string }[] }>("/api/ask/history");
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
-  const [a, setA] = useState<Answer | null>(null);
   const [err, setErr] = useState<ApiError | null>(null);
   const ask = async (text: string) => {
     if (text.trim().length < 3 || busy) return;
-    setBusy(true); setErr(null); setA(null);
+    setBusy(true); setErr(null);
     try {
-      setA(await api<Answer>("/api/ask", { method: "POST", json: { question: text.trim() } }));
-    } catch (x) {
-      setErr(x as ApiError);
-    } finally {
-      setBusy(false);
-    }
+      const r = await api<Asked>("/api/ask/start", { method: "POST", json: { question: text.trim() } });
+      router.push(`/ask/?id=${r.report_id}`);
+    } catch (x) { setErr(x as ApiError); } finally { setBusy(false); history.reload(); }
   };
-  const u = a?.understood;
+  const old = history.data?.items.filter((x) => x.report_id !== id) || [];
   return (
     <div className="space-y-4">
-      <PageHeader title="Ask a question" description="Questions about numbers are counted in the database and answered at once. Other questions are answered by the AI model on this server from stored records only, with the source of every sentence." />
+      <PageHeader title="Ask a question" description="Questions about numbers, rankings, periods and comparisons are counted in the database and answered at once. Other questions are answered by the AI model on this server from stored records only, with the source of every sentence." />
       <Section>
         <form onSubmit={(e) => { e.preventDefault(); ask(q); }} className="space-y-3">
           <Field label="Your question" help="Name a place and a period to narrow the search, for example: What changed in Navi Mumbai since 2023?">
-            <textarea className="input" rows={2} maxLength={500} value={q} onChange={(e) => setQ(e.target.value)} />
+            <textarea className="input" rows={2} maxLength={500} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(q); } }} />
           </Field>
-          <Button variant="primary" type="submit" disabled={busy || q.trim().length < 3}>{busy ? "Reading the evidence…" : "Ask"}</Button>
-          {!a && !busy && <p className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]"><span className="text-muted">For example</span>{IDEAS.map((x) => <button key={x} type="button" className="text-accent" onClick={() => { setQ(x); ask(x); }}>{x}</button>)}</p>}
+          <Button variant="primary" type="submit" disabled={busy || q.trim().length < 3}>{busy ? "Sending…" : "Ask"}</Button>
+          {!id && !busy && <p className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]"><span className="text-muted">For example</span>{IDEAS.map((x) => <button key={x} type="button" className="text-left text-accent" onClick={() => { setQ(x); ask(x); }}>{x}</button>)}</p>}
         </form>
-        {busy && <Loading label="The local AI model is writing an answer. This can take a minute or two." />}
         {err && <div className="mt-3"><ErrorPanel error={err} compact /></div>}
       </Section>
-      {a?.statistics && <Section title={a.question}><Statistics s={a.statistics} /></Section>}
-      {a && !a.statistics && (
-        <Section title={a.question} description={`Searched ${a.searched_documents} stored records${u?.place ? ` for ${u.place}` : ""}${u?.start || u?.end ? `, ${u.start ? `from ${fmtDate(u.start)}` : ""} ${u.end ? `until ${fmtDate(u.end)}` : ""}` : ""}.${a.vector_search && a.vector_search !== "used" ? ` Note: ${a.vector_search}.` : ""}`}>
-          {a.message && <div className="mb-3"><Note tone="warn">{a.message}</Note></div>}
-          {a.evidence.length > 0 && <Claims data={a} />}
-          {a.model && <p className="caption mt-3">Written by {a.model.model} on this server in {a.model.seconds} s, then checked against the evidence.{a.cached && " The same question was answered before and nothing has changed since."}</p>}
-        </Section>
-      )}
+      {id && <AnswerView key={id} id={id} onEnd={history.reload} />}
+      {old.length > 0 && <Section title="Your earlier questions" description="Only you can see them.">
+        <ul className="divide-y divide-line text-[13.5px]">{old.map((x) => <li key={x.report_id} className="flex items-center justify-between gap-3 py-1.5">
+          <a className="min-w-0 truncate" href={`/ask/?id=${x.report_id}`}>{x.question}</a>
+          <span className="flex shrink-0 items-center gap-3">{x.status !== "succeeded" && <Status value={x.status} />}<span className="caption">{fmtDateTime(x.created_at)}</span><button className="caption hover:text-bad" aria-label={`Delete the question ${x.question}`} onClick={() => api(`/api/ask/${x.report_id}`, { method: "DELETE" }).then(history.reload).catch(setErr)}>Delete</button></span>
+        </li>)}</ul>
+      </Section>}
       <Documents />
     </div>
+  );
+}
+
+function AnswerView({ id, onEnd }: { id: string; onEnd: () => void }) {
+  const { data: r, error, reload } = usePoll<Asked>(`/api/ask/${id}`, (x) => x?.status === "running", 1200);
+  if (error) return <ErrorPanel error={error} onRetry={reload} />;
+  if (!r) return <Loading />;
+  const a = r.doc, u = a.understood, written = (["observations", "predictions", "interpretations"] as const).some((k) => a[k]?.length);
+  if (a.statistics) return <Section title={r.question}><Statistics s={a.statistics} /></Section>;
+  return (
+    <Section title={r.question} description={a.searched_documents ? `Searched ${a.searched_documents} stored records${u?.place ? ` for ${u.place}` : ""}${u?.start || u?.end ? `, ${u.start ? `from ${fmtDate(u.start)}` : ""} ${u.end ? `until ${fmtDate(u.end)}` : ""}` : ""}.${a.vector_search && a.vector_search !== "used" ? ` Note: ${a.vector_search}.` : ""}` : undefined}>
+      {r.status === "running" && <div className="mb-4"><JobProgress id={r.job_id} onDone={() => { reload(); onEnd(); }} /></div>}
+      {r.status === "failed" && <ErrorPanel compact error={new ApiError(500, { code: "failed", message: a.error || "The question could not be answered.", hint: "Ask it again in a moment." })} />}
+      {r.status === "cancelled" && <Note>This question was cancelled.</Note>}
+      {a.message && <div className="mb-3"><Note tone="warn">{a.message}</Note></div>}
+      {r.status === "running" && !!a.evidence?.length && <p className="caption mb-2">{written ? "Each statement is already checked against its sources. More may follow." : "These records fit your question. The AI model is reading them now."}</p>}
+      {!!a.evidence?.length && <Claims data={a as ClaimSet} />}
+      {a.model && <p className="caption mt-3">Written by {a.model.model} on this server in {a.model.seconds} s, then checked against the evidence.{a.cached && " The same question was answered before and nothing has changed since."}</p>}
+    </Section>
   );
 }
 

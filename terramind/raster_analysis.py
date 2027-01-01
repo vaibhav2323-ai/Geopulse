@@ -324,12 +324,27 @@ def compare_scenes(before: dict, after: dict, grid: Grid, threshold: float = 0.1
     }
 
 
-def compare_uploaded_images(before_image, after_image, threshold: float = 0.18) -> dict:
-    """Non-geospatial fallback for demonstrating the interface with a supplied image pair."""
+MAX_UPLOAD_PIXELS = 24_000_000
+UPLOAD_FORMATS = ("PNG", "JPEG", "WEBP", "TIFF", "BMP")
+
+
+def open_upload(f):
+    """An uploaded picture. Its size is read from the header before anything is unpacked: a file of a few kilobytes can hold a picture that needs gigabytes of memory."""
     from PIL import Image
 
-    before = Image.open(before_image).convert("RGB")
-    after = Image.open(after_image).convert("RGB").resize(before.size)
+    try:
+        im = Image.open(f, formats=UPLOAD_FORMATS)
+        if im.width * im.height > MAX_UPLOAD_PIXELS:
+            raise ValueError(f"An image has {im.width} by {im.height} pixels. At most {MAX_UPLOAD_PIXELS // 1_000_000} million pixels are possible.")
+        return im.convert("RGB")
+    except (OSError, SyntaxError, Image.DecompressionBombError):
+        raise ValueError("This file is not a picture that can be read. Use PNG, JPEG, WebP or TIFF.") from None
+
+
+def compare_uploaded_images(before_image, after_image, threshold: float = 0.18) -> dict:
+    """Non-geospatial fallback for demonstrating the interface with a supplied image pair."""
+    before = open_upload(before_image)
+    after = open_upload(after_image).resize(before.size)
     a = np.asarray(before, dtype=np.float32) / 255.0
     b = np.asarray(after, dtype=np.float32) / 255.0
     delta = np.mean(np.abs(b - a), axis=2)

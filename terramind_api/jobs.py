@@ -52,6 +52,7 @@ PASSING = {"provider_unreachable", "ai_offline"}        # faults that usually go
 
 
 AI_KINDS = ["agent", "explain"]   # minutes of waiting for the language model; they have one slot of their own
+ASK_KINDS = ["ask"]               # somebody sits in front of the screen: a question never waits behind an investigation. The model server has two slots
 
 
 class JobRunner:
@@ -80,6 +81,7 @@ class JobRunner:
             self._stop.clear()
             self._threads = [threading.Thread(target=self._loop, args=(i,), name=f"geopulse-worker-{i}", daemon=True) for i in range(self.workers)]
             self._threads.append(threading.Thread(target=self._loop, args=(self.workers, AI_KINDS), name="geopulse-worker-ai", daemon=True))
+            self._threads.append(threading.Thread(target=self._loop, args=(self.workers + 1, ASK_KINDS), name="geopulse-worker-ask", daemon=True))
             self._threads.append(threading.Thread(target=self._heartbeats, name="geopulse-heartbeat", daemon=True))
         for t in self._threads:
             t.start()
@@ -105,7 +107,7 @@ class JobRunner:
             self._wake.set()
 
     def _loop(self, i: int, kinds: list[str] | None = None) -> None:
-        kinds = kinds or [k for k in HANDLERS if k not in AI_KINDS]
+        kinds = kinds or [k for k in HANDLERS if k not in AI_KINDS + ASK_KINDS]
         while not self._stop.is_set():
             try:
                 job = projects.claim_job(self.name, kinds)
@@ -242,11 +244,13 @@ def run_investigation_job(runner: "JobRunner", job_id: str, req: dict, progress)
     build_outputs(job_id, run, moderate_threshold=req.get("moderate_threshold"), palette=req.get("palette") or "", data_origin=origin,
                   progress=lambda m, f: event_store.update_job(job_id, message=m, progress=f))
     handlers.after_events(run["run_id"], run["events"])
+    if origin == "live":
+        handlers.follow_with_area_check(run, (event_store.get_job(job_id) or {}).get("created_by"))
     return {"message": "Analysis complete"}
 
 
 from . import handlers  # noqa: E402  (handlers uses the names above)
 
 HANDLERS = {"investigation": run_investigation_job, "large_area": handlers.large_area, "prediction": handlers.prediction, "monitor": handlers.monitor,
-            "explain": handlers.explain, "event_forecast": handlers.event_forecast, "agent": handlers.agent, "area_report": handlers.area_report, "index": handlers.index}
+            "explain": handlers.explain, "event_forecast": handlers.event_forecast, "area_check": handlers.area_check, "agent": handlers.agent, "ask": handlers.ask, "area_report": handlers.area_report, "index": handlers.index}
 RUNNER = JobRunner()

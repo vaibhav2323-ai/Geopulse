@@ -4,6 +4,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import json
 import logging
+import os
 import uuid
 
 import numpy as np
@@ -268,6 +269,23 @@ def event_forecast(runner, job_id: str, req: dict, progress) -> dict:
     return {"message": "Forecast ready" if f["status"] == "ok" else f"No forecast: {f['reason']}"}
 
 
+def area_check(runner, job_id: str, req: dict, progress) -> dict:
+    """Whether the changes of an area lasted, from five years of monthly images."""
+    from terramind import area_history
+
+    got = area_history.check_area(req["roi_id"], catalog=getattr(runner, "optical_catalog", None), item_loader=runner.item_loader, same_day_loader=runner.same_day_loader, say=progress)
+    return {"message": area_history.summary(got), "roi_id": req["roi_id"]}
+
+
+def follow_with_area_check(run: dict, user: str | None) -> None:
+    """Queues the five-year check behind all other work. Switched off with GEOPULSE_AREA_CHECK=0."""
+    from terramind import area_history
+
+    if os.environ.get("GEOPULSE_AREA_CHECK", "1") == "0" or not run.get("roi_id") or not area_history.due(run["params"], run["events"]):
+        return
+    event_store.create_job("AREA-" + uuid.uuid4().hex[:10].upper(), "area_check", {"roi_id": run["roi_id"], "roi_name": run["params"]["roi_name"]}, created_by=user)
+
+
 def save_report(report_id: str, **f) -> None:
     f = {("doc_json" if k == "doc" else k): (json.dumps(v, default=str) if k == "doc" else v) for k, v in f.items()} | {"updated_at": _now()}
     with event_store._connect() as c:
@@ -301,6 +319,20 @@ def agent(runner, job_id: str, req: dict, progress) -> dict:
                         partial=lambda d: save_report(req["report_id"], doc=d)).run(req.get("max_steps", 8))
     save_report(req["report_id"], status="succeeded", doc=doc)
     return {"message": "Investigation report ready"}
+
+
+def ask(runner, job_id: str, req: dict, progress) -> dict:
+    """A question to the evidence search. What is finished can be read at once, and the answer stays when the person leaves the page."""
+    rid = req["report_id"]
+    progress("Searching the stored records", 0.05)
+
+    def part(got: dict) -> None:
+        n = sum(len(got.get(k) or []) for k in ("observations", "predictions", "interpretations"))
+        progress(f"Writing: {n} checked statement{'' if n == 1 else 's'} so far" if n else f"Reading {len(got['evidence'])} records that fit", min(0.3 + 0.15 * n, 0.95))     # raises when it was cancelled
+        save_report(rid, doc=got | {"partial": True})
+    doc = rag.ask(req["question"], bbox=req.get("bbox"), start=req.get("start"), end=req.get("end"), partial=part)
+    save_report(rid, status="succeeded", doc=doc)
+    return {"message": "Answer ready"}
 
 
 def area_report(runner, job_id: str, req: dict, progress) -> dict:

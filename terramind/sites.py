@@ -255,8 +255,8 @@ def group(events: list[dict]) -> list[list[dict]]:
     return out
 
 
-def top(*, limit: int = 10, **where_) -> dict[str, Any]:
-    """The most important sites of a view or an area, best first, and what kinds of site there are in all."""
+def top(*, limit: int = 10, surest: bool = False, **where_) -> dict[str, Any]:
+    """The most important sites of a view or an area, best first, and what kinds of site there are in all. `surest`: the level of confidence counts before the importance."""
     found = intelligence.find(sort="priority", limit=MAX_EVENTS, **where_)
     groups = group(found["events"])
     with event_store._connect() as c:
@@ -274,7 +274,7 @@ def top(*, limit: int = 10, **where_) -> dict[str, Any]:
             s["score"] = intelligence.priority(p, w, review=e["review"], water=e["open_water"] or s["confidence"]["seasonal"])     # both look like change and often are none
             s["events"], s["_ids"] = len(g), [m["event_id"] for m in g]
             sites.append(s)
-        sites.sort(key=lambda s: -s["score"])
+        sites.sort(key=lambda s: (-LEVELS.index(s["confidence"]["level"]) if surest else 0, -s["score"]))
         kinds: dict[str, dict] = {}
         for s in sites:
             k = kinds.setdefault(s["category"], {"category": s["category"], "family": s["family"], "name": PLAIN.get(s["category"], s["category"]), "sites": 0})

@@ -101,7 +101,9 @@ def authorise(request: Request) -> tuple[int, dict] | None:
         user = user if user is LOCAL_USER and p is None else {**user, "can_edit": bool(p and p["can_edit"])}
     request.state.user = user
     reading = method in ("GET", "HEAD")
-    if path in OPEN and (reading or not enabled() or _same_site(request)):
+    if not reading and not _same_site(request):       # also without sign-in: a foreign page must not start work on the computer of somebody who visits it
+        return 403, error_body("forbidden", "cross-site request")
+    if path in OPEN:
         return None
     if user is None:
         return 401, error_body("sign_in_required")
@@ -109,8 +111,6 @@ def authorise(request: Request) -> tuple[int, dict] | None:
         return 403, error_body("forbidden")
     if reading or not enabled():
         return None
-    if not _same_site(request):
-        return 403, error_body("forbidden", "cross-site request")
     ok = path.startswith((*ADMIN_ONLY, *READ_POSTS)) or user["can_edit"]
     return None if ok else (403, error_body("forbidden"))
 

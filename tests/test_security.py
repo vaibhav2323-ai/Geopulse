@@ -215,3 +215,62 @@ def test_a_user_cannot_raise_their_own_rights(secured):  # noqa: F811
     assert r.status_code in (201, 422) and eve.get("/api/admin/users").status_code in (401, 403)
     assert ann.post("/api/rois", json={"name": "a", "bbox": [73, 18, 73.1, 18.1]}, headers={"X-GeoPulse-Project": "shared"}).status_code == 403
     assert ann.post("/api/rois", json={"name": "a", "bbox": [73, 18, 73.1, 18.1]}, headers={"X-Forwarded-User": "boss", "X-GeoPulse-Project": "shared"}).status_code == 403
+
+
+def png(width, height, shown=None):
+    """A PNG of one colour. `shown`: the size that its header claims."""
+    import struct
+    import zlib
+
+    chunk = lambda k, d: struct.pack(">I", len(d)) + k + d + struct.pack(">I", zlib.crc32(k + d))
+    w, h = shown or (width, height)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 0, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(b"\0" * (width + 1) * height)) + chunk(b"IEND", b"")
+
+
+def test_uploaded_pictures_that_would_fill_the_memory_or_are_none_are_refused(secured):  # noqa: F811
+    _setup(secured)
+    send = lambda a, b: secured.post("/api/tools/compare-images", files={"before": ("a.png", a), "after": ("b.png", b)})
+    ok = png(20, 20)
+    assert send(ok, ok).status_code == 200
+    for bad in (png(1, 1, (30000, 30000)), png(1, 1, (6000, 5000)), png(20, 20)[:45], b"", b"%PDF-1.4", b"<svg xmlns='http://www.w3.org/2000/svg'/>", b"%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 9 9\n"):
+        for pair in ((bad, ok), (ok, bad)):
+            r = send(*pair)
+            assert r.status_code == 422 and ("pixels" in r.text or "not a picture" in r.text), r.text[:200]
+
+
+def test_very_large_requests_are_refused_before_they_are_read(secured):  # noqa: F811
+    _setup(secured)
+    r = secured.post("/api/rois", content=b"{}", headers={"content-type": "application/json", "content-length": str(2 ** 31)})
+    assert r.status_code == 413 and "too large" in r.text
+
+
+def test_a_foreign_page_cannot_start_work_on_a_computer_without_sign_in(secured, monkeypatch):  # noqa: F811
+    monkeypatch.setenv("GEOPULSE_AUTH", "off")
+    body = {"name": "x", "geometry": {"type": "Polygon", "coordinates": [[[73, 18], [73.01, 18], [73.01, 18.01], [73, 18]]]}}
+    assert secured.post("/api/rois", json=body, headers={"origin": "https://evil.example"}).status_code == 403
+    assert secured.post("/api/rois", json=body, headers={"origin": "http://testserver"}).status_code < 300 and secured.post("/api/rois", json=body).status_code < 300
+    monkeypatch.setenv("TERRAMIND_CORS_ORIGINS", "https://pages.example")
+    assert secured.post("/api/rois", json=body, headers={"origin": "https://pages.example"}).status_code < 300
+
+
+def test_the_part_of_pillow_with_a_known_hole_is_not_used():
+    """CVE-2026-137940 is a fault in ImageMath of Pillow 13.0.0 and older. 13.1.0 was not published when this was written. Nothing here or in the libraries that run here may use that module."""
+    from pathlib import Path
+    import subprocess
+    import sys
+
+    root = Path(__file__).resolve().parents[1]
+    assert not [p for d in ("terramind", "terramind_api", "scripts") for p in (root / d).rglob("*.py") if "ImageMath" in p.read_text()]
+    code = "import sys, terramind_api.main, terramind_api.worker, terramind_api.report_v2, terramind.comparison, terramind.visualization, matplotlib.pyplot; print('PIL.ImageMath' in sys.modules)"
+    assert subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=root, check=True).stdout.strip() == "False"
+
+
+def test_questions_are_seen_only_by_the_person_who_asked(secured):  # noqa: F811
+    _setup(secured)
+    ann, bob = client_for(secured, "ann", "analyst"), client_for(secured, "bob", "analyst")
+    q = ann.post("/api/ask/start", json={"question": "How many changes are there?"}).json()["report_id"]
+    for other in (bob, secured):
+        assert other.get(f"/api/ask/{q}").status_code == other.post(f"/api/ask/{q}/cancel").status_code == other.delete(f"/api/ask/{q}").status_code == 404
+        assert other.get("/api/ask/history").json()["items"] == []
+        assert q not in other.get("/api/area-reports").text and q not in other.get("/api/agent/investigations").text
+    assert ann.get(f"/api/ask/{q}").status_code == 200 and len(ann.get("/api/ask/history").json()["items"]) == 1

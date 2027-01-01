@@ -74,8 +74,8 @@ def overview(*, region: str | None = None, families: tuple[str, ...] = (), start
         m = c.execute("SELECT COUNT(*) n, COUNT(*) FILTER (WHERE enabled=1) active, COUNT(*) FILTER (WHERE enabled=1 AND consecutive_failures>0) failing, MIN(CASE WHEN enabled=1 THEN next_run_at END) next, MAX(last_run_at) last FROM gp_monitors").fetchone()
         alerts = [dict(r) for r in c.execute("SELECT id, created_at, kind, title, body, link FROM gp_notifications ORDER BY id DESC LIMIT 4")]
         jobs = c.execute("SELECT job_id, kind, status, progress, message, params_json, created_at, finished_at, created_by FROM tm_jobs WHERE parent_id IS NULL AND kind IN ('investigation','large_area','prediction') ORDER BY created_at DESC LIMIT 60").fetchall()
-        reports = [dict(r) for r in c.execute("SELECT report_id, kind, title, status, created_at FROM gp_reports ORDER BY created_at DESC LIMIT 5")]
-        n_reports = c.execute("SELECT COUNT(*) FROM gp_reports").fetchone()[0]
+        reports = [dict(r) for r in c.execute("SELECT report_id, kind, title, status, created_at FROM gp_reports WHERE kind!='ask' ORDER BY created_at DESC LIMIT 5")]
+        n_reports = c.execute("SELECT COUNT(*) FROM gp_reports WHERE kind!='ask'").fetchone()[0]
         n_jobs = dict(c.execute("SELECT CASE WHEN status IN ('queued','running') THEN 'open' ELSE status END s, COUNT(*) FROM tm_jobs WHERE parent_id IS NULL AND kind IN ('investigation','large_area') GROUP BY 1").fetchall())
         n_pred = c.execute("SELECT COUNT(*) FROM tm_jobs WHERE kind='prediction' AND status='succeeded'").fetchone()[0]
 

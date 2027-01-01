@@ -64,7 +64,7 @@ function Detail({ ev, meta, advanced, onUpdate, reload }: { ev: ChangeEvent; met
             { label: "Signal", value: ev.category_label, term: ev.index },
             { label: "Affected area", value: `${fmt(ev.affected_area_ha, 2)} ha`, term: "affected_area" },
             { label: "Change started between", value: ow ? `${fmtDate(ow.after)} and ${fmtDate(ow.before)}` : "—", term: "onset_window" },
-            { label: "Did it stay?", value: ev.persistence ? STAYS[ev.persistence.kind] : "not checked", hint: ev.persistence?.text || "Read 5 years of images under Forecast to find out" },
+            { label: "Did it stay?", value: ev.persistence ? STAYS[ev.persistence.kind] : "not checked", hint: ev.persistence?.text || "Analyses of areas up to 200 km² check this by themselves. For this change alone, read 5 years of images under Forecast" },
             ...(ev.growth && ev.growth.steps.length > 1 ? [{ label: "Course", value: ev.growth.pattern === "growing" ? "It grew" : "It stayed on the same ground", hint: `${fmt(ev.growth.steps[0].total_ha, 2)} ha on ${fmtDate(ev.growth.steps[0].date)}, ${fmt(ev.growth.steps[ev.growth.steps.length - 1].total_ha, 2)} ha on ${fmtDate(ev.growth.steps[ev.growth.steps.length - 1].date)}` }] : []),
             { label: "Supporting detections / image dates", value: `${ev.confidence.supporting_detections} / ${ev.confidence.supporting_observation_dates}`, term: "detection" },
             { label: "Evidence score (heuristic, not a probability)", value: fmt(ev.confidence.evidence_score ?? null, 2), term: "evidence_score" },

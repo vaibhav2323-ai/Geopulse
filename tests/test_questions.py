@@ -82,7 +82,7 @@ def test_a_place_without_an_analysis_is_said_to_be_unknown_not_zero(db):
     assert a["answered"] is False and "Xyzzyville" in a["text"]
 
 
-@pytest.mark.parametrize("q", ["How many people moved to Navi Mumbai in 2024?", "Why did vegetation decrease in Hinjawadi?", "What does a radar signal mean?", "How many houses will be built next year?", "What changed near 18.59, 73.74 since 2022?",
+@pytest.mark.parametrize("q", ["How many people moved to Navi Mumbai in 2024?", "Why did vegetation decrease in Hinjawadi?", "What does a radar signal mean?", "How many houses will be built next year?",
                                "Tell me about TM-1234567890", "How accurate is the building detection?", "Who owns the largest site?"])
 def test_other_questions_are_left_to_the_evidence_search(db, q):
     assert questions.parse(q, today=TODAY) is None
@@ -104,6 +104,54 @@ def test_when_did_it_begin(db):
                                "Show me events where the model was wrong"])
 def test_a_list_is_given_only_when_every_word_was_understood(db, q):
     assert questions.parse(q, today=TODAY) is None
+
+
+def stays(temp_db, ev, kind):
+    temp_db.upsert_change_event(ev | {"persistence": {"kind": kind}})
+
+
+def test_lasting_and_seasonal_changes_are_told_apart_and_unjudged_ones_are_named(db, temp_db):
+    stays(temp_db, db[2], "lasting")
+    a = questions.answer("Which locations experienced persistent vegetation loss?")
+    assert a["events"] == [db[2]["event_id"]] and "1 of 2 changes" in a["text"] and "The other 1 have too few images" in a["text"]
+    stays(temp_db, db[4], "yearly")
+    a = questions.answer("Where did trees disappear permanently?")
+    assert a["events"] == [db[2]["event_id"]] and "Judged by the image series" in a["text"]
+    assert questions.answer("Which vegetation losses are only seasonal?")["events"] == [db[4]["event_id"]]
+
+
+def test_the_last_years_are_a_period():
+    assert rag.parse_time("largest changes during the last three years", TODAY) == ("2023-06-01", "2026-06-01")
+    assert rag.parse_time("in the past 18 months", TODAY) == ("2024-12-01", "2026-06-01")
+    assert rag.parse_time("the last 2 years since 2021", TODAY) == ("2021-01-01", None)       # a year that is written wins
+
+
+def test_a_distance_is_measured_on_the_real_outlines(db):
+    lon, lat = db[2]["bbox"][0], db[2]["bbox"][1]
+    a = questions.answer(f"How many changes are within 0.3 km of {lat:.5f}, {lon:.5f}?")
+    assert value(a, "Change events") == 1, a["text"]
+    assert questions.answer(f"What changed near {lat:.4f}, {lon:.4f}?")["events"][0] == db[2]["event_id"]
+    a = questions.answer("How many changes are within 5 km of 52.5200, 13.4050?")
+    assert a["answered"] is False and "No analysis has covered" in a["text"]
+
+
+def test_two_areas_side_by_side(db):
+    a = questions.answer("Compare vegetation loss in Hinjawadi and Ulwe from 2022 to 2024")
+    assert a["intent"] == "compare_places" and [r["name"] for r in a["regions"]] == ["Hinjawadi", "Ulwe, Raigad"]
+    assert a["table"]["rows"][0] == ["Vegetation loss", 1, 9.0, 1, 25.0] and "per km²" in a["text"] and ("the larger share" in a["text"] or "the largest share" in a["text"])
+    assert questions.answer("Is there more construction in Hinjawadi than in Ulwe?")["table"]["rows"][0] == ["New construction", 2, round(db[0]["affected_area_ha"] + db[1]["affected_area_ha"], 1), 0, 0.0]
+
+
+def test_the_best_supported_changes_come_with_their_reasons(db):
+    a = questions.answer("Which events have the highest confidence?")
+    assert a["events"][0] == db[0]["event_id"] and a["table"]["rows"][0][3] == "high" and "a person checked it" in a["text"] and "not a probability" in a["text"]
+
+
+def test_this_area_without_a_selection_is_asked_back_and_not_counted_everywhere(db):
+    a = questions.answer("How many water-body changes occurred in a selected region?")
+    assert a["answered"] is False and "No area is selected" in a["text"] and not a["facts"]
+    a = questions.answer("How many water-body changes occurred in the selected region?", bbox=list(db[3]["bbox"]))
+    assert value(a, "Change events") == 1
 
 
 def test_ask_counts_without_a_language_model(db):

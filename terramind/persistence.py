@@ -108,16 +108,26 @@ def _judge(dates: list[str], values: list[float], before: str, after: str) -> di
     return out | {"kind": kind, "text": TEXT[kind]}
 
 
-def of_event(event: dict) -> dict[str, Any] | None:
-    """The judgement for a stored event, from the optical signal that fits it best and its stored series."""
+def pair_of(event: dict) -> dict[str, str] | None:
+    """The index and the two dates by which a stored event is judged: those of its largest detection. Radar and network events are seen through the built-up index."""
     dets = sorted(event.get("detection_records") or [], key=lambda d: d["after"]["date"])
-    series = event.get("observation_series") or {}
     if not dets:
         return None
     d = max(dets, key=lambda x: x["area_ha"])
-    index = d["index"] if d["index"] in series else next((i for i in ("ndvi", "ndbi", "mndwi") if i in series), None)
-    if index is None:
+    return {"index": d["index"] if d["index"] in ("ndvi", "ndbi", "mndwi") else "ndbi", "before": d["before"]["date"], "after": d["after"]["date"]}
+
+
+def of_event(event: dict) -> dict[str, Any] | None:
+    """The judgement for a stored event, from the optical signal that fits it best and its stored series. A check of the whole area on many more images
+    (area_history.py) stays, as long as it was made for the same pair of images."""
+    p, old = pair_of(event), event.get("persistence") or {}
+    series = event.get("observation_series") or {}
+    if p is None:
         return None
+    index = p["index"] if p["index"] in series else next((i for i in ("ndvi", "ndbi", "mndwi") if i in series), None)
+    checked = old.get("source") == "area check" and all(old.get(k) == v for k, v in p.items())
+    if index is None or checked and len(series[index]) < old.get("images", 0):
+        return old if checked else None
     rows = series[index]
-    got = judge([r["date"] for r in rows], [r["mean"] for r in rows], d["before"]["date"], d["after"]["date"], index=index)
-    return got | {"index": index, "before": d["before"]["date"], "after": d["after"]["date"]}
+    got = judge([r["date"] for r in rows], [r["mean"] for r in rows], p["before"], p["after"], index=index)
+    return got | {"index": index, "before": p["before"], "after": p["after"]}

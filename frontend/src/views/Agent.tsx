@@ -12,7 +12,7 @@ import { fmtDateTime, humanize } from "@/lib/format";
 import { useApi, usePoll } from "@/lib/hooks";
 
 type Step = { n: number; action: string; arguments: Record<string, string>; reason: string; planned_by: string; status: string; result: string; seconds?: number };
-type Doc = ClaimSet & { steps: Step[]; uncertainty: string; reasons: string[]; main_event?: string; enough?: boolean; plan?: { need: string; status: string }[]; suggestion?: { action: string; kinds: string[] }; not_available?: string[]; limits?: string[]; message?: string; error?: string };
+type Doc = ClaimSet & { steps: Step[]; uncertainty: string; reasons: string[]; main_event?: string; enough?: boolean; plan?: { need: string; status: string }[]; suggestion?: { action: string; kinds: string[] }; stages?: { name: string; status: "done" | "working" | "waiting" }[]; not_available?: string[]; limits?: string[]; message?: string; error?: string };
 type Report = { report_id: string; title: string; question: string; status: string; job_id: string; created_by: string; created_at: string; doc: Partial<Doc> };
 
 export default function Agent() {
@@ -38,7 +38,7 @@ function Start() {
   };
   return (
     <div className="space-y-4">
-      <PageHeader title="Investigation agent" description="The agent collects evidence step by step: event history, nearby events, land-cover maps and radar. Then it writes a report with its sources and how uncertain it is." />
+      <PageHeader title="Investigation agent" description="The agent collects evidence step by step: event history, nearby events, land-cover maps and radar. What can be counted is shown at once. Then the AI model adds connections and possible explanations, with sources." />
       {canEdit && <Section title={eventId ? `Investigate event ${eventId}` : "New investigation"}>
         <div className="space-y-4">
           <Field label="Question"><textarea className="input" rows={2} value={q} maxLength={500} onChange={(e) => setQ(e.target.value)} /></Field>
@@ -59,14 +59,16 @@ function Start() {
 }
 
 function ReportView({ id }: { id: string }) {
-  const { data: r, error, reload } = usePoll<Report>(`/api/agent/investigations/${id}`, (x) => x?.status === "running", 3000);
+  const { data: r, error, reload } = usePoll<Report>(`/api/agent/investigations/${id}`, (x) => x?.status === "running", 1500);
   if (error) return <ErrorPanel error={error} onRetry={reload} />;
   if (!r) return <Loading />;
   const d = r.doc;
   return (
     <div className="space-y-4">
       <PageHeader kicker="Investigation report" title={r.question} description={`Started ${fmtDateTime(r.created_at)} by ${r.created_by}`} actions={<><Button size="sm" onClick={() => window.print()}>Print</Button><LinkButton href="/agent/" size="sm">All reports</LinkButton></>} />
-      {r.status === "running" && <Section title="The agent is working"><JobProgress id={r.job_id} onDone={reload} /></Section>}
+      {r.status === "running" && <Section title="The agent is working"><JobProgress id={r.job_id} onDone={reload} />
+        {d.stages && <ol className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-[13px]" aria-label="Stages">{d.stages.map((s) => <li key={s.name} aria-current={s.status === "working" ? "step" : undefined} className={s.status === "waiting" ? "text-muted" : ""}><span aria-hidden className={s.status === "done" ? "text-ok" : "text-accent"}>{s.status === "done" ? "✓ " : s.status === "working" ? "… " : "○ "}</span>{s.name}<span className="sr-only">, {s.status}</span></li>)}</ol>}
+      </Section>}
       {r.status === "running" && d.evidence && <Section title="Statements so far" description="Each one is already checked against the evidence. The report is not complete yet."><Claims data={d as ClaimSet} /></Section>}
       {r.status === "failed" && <JobProgress id={r.job_id} onDone={() => undefined} />}
       {r.status === "cancelled" && <Empty title="This investigation was cancelled" />}

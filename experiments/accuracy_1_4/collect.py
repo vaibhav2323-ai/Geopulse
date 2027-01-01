@@ -73,12 +73,53 @@ def radar(job):
         return name, f"FAILED {type(exc).__name__}: {str(exc)[:150]}"
 
 
+def buildings(job):
+    """A SpaceNet 7 place of detection_1_3, with July 2016 as a second earlier year."""
+    import radar as r13
+    from pathlib import Path as P
+    from datetime import date as D
+    import terramind.sar_analysis as sa
+
+    name, out = job
+    if (P(out) / f"{name}.npz").exists():
+        return name, "there"
+    real = sa.series
+
+    def more(geometry, dates, **k):         # r13.building_place asks for three dates; the fourth comes back under `extra`
+        got = real(geometry, dates, extra=[D(2016, 7, 15)], **k)
+        buildings.extra = got["extra"]
+        return got
+    sa.series = more
+    try:
+        r13.building_place(name, P(out))
+        from terramind.sar_service import composite
+        from terramind.raster_analysis import Grid
+        from rasterio.crs import CRS
+        from rasterio.transform import Affine
+        src = np.load(P(os.environ["GEOPULSE_RESEARCH_DATA"]) / "sn7s2" / f"{name}.npz")
+        h, w = src["V"].shape[1:]
+        tr = Affine(*src["transform"][:6])
+        grid = Grid(crs=CRS.from_epsg(int(src["epsg"])), transform=tr, width=w, height=h, pixel_area_m2=abs(tr.a * tr.e))
+        data = dict(np.load(P(out) / f"{name}.npz"))
+        for sc in buildings.extra.values():
+            data |= {f"C0_{p}": a.astype("f4") for p, a in composite(sc, grid, workers=3).items()}
+        np.savez_compressed(P(out) / f"{name}.npz", **data)
+        return name, f"July 2016: {bool(buildings.extra)}"
+    except Exception as exc:
+        return name, f"FAILED {type(exc).__name__}: {str(exc)[:150]}"
+    finally:
+        sa.series = real
+
+
 DAYS = {"J19": "2019-01-15", "S19": "2019-07-15", "J20": "2020-01-15", "S20": "2020-07-15", "B0": "2021-01-15", "A1": "2021-07-15", "A2": "2022-07-15", "B2": "2023-01-15"}
 
 if __name__ == "__main__":
     what, out = sys.argv[1:3]
     os.makedirs(out, exist_ok=True)
-    if what == "optical":
+    if sys.argv[3:] == ["buildings"]:
+        split = json.loads((Path(os.environ["GEOPULSE_RESEARCH_DATA"]) / "sn7s2" / "split.json").read_text())["split"]
+        jobs, fn = [(n, out) for n, h in split.items() if h in ("val", "test")], buildings
+    elif what == "optical":
         jobs, fn = [(n, out, p) for n, p in {**WATER, **PLANTS}.items()], optical
     else:
         places = RADAR

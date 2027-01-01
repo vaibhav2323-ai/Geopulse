@@ -76,8 +76,8 @@ def run_sar(dates: list[str], grid: Grid, geometry: dict, *, catalog=None, thres
     for i, (b, a) in enumerate(steps):
         say(f"Radar: {b['date']} against {a['date']} ({i + 1}/{len(steps)})")
         try:
-            ref = ser["extra"].get(sa.same_month_before(date.fromisoformat(b["date"]), date.fromisoformat(a["date"])))
-            r = sa.detect(b["scenes"], a["scenes"], grid, geometry, composites=comps, reference=ref, **kw)
+            extra = ser["extra"].get(sa.same_month_before(date.fromisoformat(b["date"]), date.fromisoformat(a["date"])))
+            r = sa.detect(b["scenes"], a["scenes"], grid, geometry, composites=comps, references=sa.earlier_years(b["date"], a["date"], groups) or [extra], **kw)
             out.append(_entry(b["date"], a["date"], r, "change_db") | ({"season_check": r["season_check"]} if r["season_check"] else {}))
         except Exception as exc:
             log.warning("Radar pair %s-%s failed: %s", b["date"], a["date"], exc)
