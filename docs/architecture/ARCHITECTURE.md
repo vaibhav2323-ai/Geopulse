@@ -92,7 +92,7 @@ Table `gp_event_index` has one short row per event and is written in the same tr
 
 ## Areas of any size
 
-One analysis reads up to 1,400 by 1,400 cells. Up to 14 km width this is the full 10 m detail. Wider areas are split into tiles of 14 km. The tiles of one area count as one place in rankings, suggestions and names.
+One analysis reads up to 1,400 by 1,400 cells. Up to 14 km width this is the full 10 m detail. Wider areas are split into tiles of 14 km. A scan from the map uses parts of 7 km, reads the centre first, leaves out parts that were scanned before, and keeps only the changes. One part is in memory at a time, so memory does not grow with the city. The tiles of one area count as one place in rankings, suggestions and names.
 
 ## What happens without a person
 

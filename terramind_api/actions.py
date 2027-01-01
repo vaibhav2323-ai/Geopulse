@@ -21,7 +21,7 @@ from .errors import ApiError
 router = APIRouter(prefix="/api")
 Kind = Literal["building", "vegetation", "water", "radar"]
 FIRST_YEAR = 2017
-MAX_SCAN_KM2 = float(os.environ.get("GEOPULSE_MAX_SCAN_KM2", "20000"))     # a part of 196 km² takes some minutes, so the map says how long a scan takes before it starts
+MAX_SCAN_KM2 = float(os.environ.get("GEOPULSE_MAX_SCAN_KM2", "3000"))      # about an hour and 1 GB of stored changes on a computer with 4 cores; Jammu has 389 km², Delhi about 1,500
 
 
 def analysis_settings(kinds: list[str], years: float) -> dict[str, Any]:

@@ -10,12 +10,13 @@ from concurrent.futures import ThreadPoolExecutor, TimeoutError as StillRunning
 from dataclasses import asdict, dataclass, field
 from datetime import date, timedelta
 from typing import Any, Callable
+import logging
 import uuid
 
 import numpy as np
 
 from . import __version__
-from . import event_store, persistence, sites
+from . import event_store, persistence, riverbed, sites
 from .detectors import DETECTORS, run_cnn, run_sar, update_series
 from .forecasting import forecast_event
 from .learned_change import stack_from_scene
@@ -278,6 +279,13 @@ def _analyse(params, profile, run_id, say, found, chosen, grid, indices, ahead, 
     if "sar" in params.detectors:
         radar = ahead.result([o.date for o in usable], lambda m: say(m, 0.9))
         detections += [d for p in radar["pairs"] for d in p["detections"]]
+
+    if item_loader is None and detections:
+        say("Checking which marks lie in a river bed", 0.91)
+        try:
+            riverbed.mark(detections, grid, params.geometry)
+        except Exception as exc:        # a help for the ranking, never a reason to lose the analysis
+            logging.getLogger(__name__).warning("River beds were not checked: %s", exc)
 
     layers = {i: [(o.date, loaded["scenes"][o.item_id]["indices"][i], loaded["scenes"][o.item_id]["valid"]) for o in usable] for i in indices}
     ctx = {"params": params, "profile": profile, "grid": grid, "run_id": run_id, "chosen": chosen, "say": say, "persist": persist, "assoc_cfg": assoc_cfg}

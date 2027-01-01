@@ -1,4 +1,4 @@
-# Limitations (version 1.4.0)
+# Limitations (version 1.5.0)
 
 ## What is tested and what is not
 
@@ -24,7 +24,11 @@ Working in a place does not mean that the result there was checked.
 - Radar shows that a surface became rougher, wetter or higher. It does not say what it is. Wind, tides and ships change the echo of open water, so radar events on rivers and bays often mean nothing lasting. On farmland, another crop than last year is enough for a radar signal. GeoPulse marks most of these cases by itself, but on new regions 2 % of unchanged fields still showed a change without a mark.
 - "Same in an earlier year" on a radar change is a hint. The same check also marks about one in six cells of really new buildings, so these changes are ranked lower but not removed.
 - "It lasted" on water needs a look at the pictures, and "went back" on forest only means that the place is green again, mostly with grass and shrubs.
-- Of each image pair and signal only the 40 largest patches become events (`GEOPULSE_MAX_PATCHES`). The change maps and area sums contain all pixels.
+- Of each image pair and signal the largest patches become events: 40, or one for each km² of the area and eight for each km² for building marks, if that is more. Smaller patches beyond that are not stored. The change maps and area sums contain all pixels.
+- "All of it was scanned" means that the methods ran on every part. It does not mean that every change was found.
+- A change in a river bed or on a shore counts as weak evidence. The check uses yearly land-cover maps up to 2025, which have errors of their own. Real work in a river bed, for example a new bridge or a dam, is ranked too low, and a few sand banks are still listed as building work.
+- A whole-city scan stores the changes, not the pictures. Pictures are read again from the archive when somebody opens a change, which needs the internet.
+- The sharp pictures come from a service of Esri. Their dates are the dates of the source photographs, which can be years apart, and many places have only few versions. Nothing is measured in them.
 
 ## Neural network
 - It misses most small houses: it found 13 % of new buildings under 150 m² and 51 % of those over 400 m².

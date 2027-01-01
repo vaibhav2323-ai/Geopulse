@@ -36,7 +36,7 @@ flowchart TD
    | `sar-logratio-v1` | Sentinel-1 composites of one orbit track | log-ratio in decibel |
 
    A detector that cannot run reports the reason. It is never counted as "nothing found".
-6. **Detections.** Changed pixels are grouped into patches. Of each image pair and signal, the 40 largest become detections (`GEOPULSE_MAX_PATCHES`). The change maps and area sums still contain every pixel.
+6. **Detections.** Changed pixels are grouped into patches. Of each image pair and signal, the largest become detections: at least 40 (`GEOPULSE_MAX_PATCHES`), or one per km² (`GEOPULSE_PATCHES_PER_KM2`), for building marks eight per km² (`GEOPULSE_BUILDINGS_PER_KM2`). Marks in a river bed get the flag `river_bed`, which makes their evidence weak (`riverbed.py`). The change maps and area sums still contain every pixel.
 7. **Events.** Each detection is attached to an existing event or starts a new one. See [CHANGE_EVENT.md](CHANGE_EVENT.md).
 8. **Does it stay?** A change between two dates can be the season. If at least about one and a half years of images exist before the change, `persistence.py` compares each later image with the same time of earlier years and says *yearly cycle*, *lasted*, *went back* or *unclear*. New analyses are often too short for this, so the page of a change offers to read five years of images. How well this works: [results](../../experiments/detection_1_3/RESULTS.md).
 9. **Afterwards.** Events are indexed for the map and search, a forecast is calculated where the history is long enough, and suggestions are renewed.

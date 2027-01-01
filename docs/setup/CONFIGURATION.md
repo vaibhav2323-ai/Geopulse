@@ -10,7 +10,12 @@ Nothing is required for a first test on your own computer. For a server, set at 
 | `GEOPULSE_DOMAIN`, `GEOPULSE_PUBLIC_URL` | `localhost`, `http://localhost:8000` | Domain for the certificate, address used in alerts |
 | `TERRAMIND_JOB_WORKERS` | 1 | Analyses at the same time. AI investigations and explanations have one more slot of their own, so they never hold up an analysis |
 | `GEOPULSE_SCHEDULER_SECONDS` | 30 | How often due monitoring checks are looked for |
-| `GEOPULSE_MAX_PATCHES` | 40 | Detections kept per image pair and signal |
+| `GEOPULSE_MAX_PATCHES` | 40 | Smallest number of detections kept per image pair and signal |
+| `GEOPULSE_PATCHES_PER_KM2`, `GEOPULSE_BUILDINGS_PER_KM2` | 1, 8 | More detections are kept in larger areas. The second number is for marks of the building network |
+| `GEOPULSE_SCAN_TILE_KM` | 7 | Width of one part of a scan. A smaller part needs less memory |
+| `GEOPULSE_MAX_SCAN_KM2` | 3000 | Largest area of one scan |
+| `GEOPULSE_MIN_FREE_GB` | 2 | A scan stops before the disk has less free space than this, and can go on later |
+| `GEOPULSE_SHARP_PICTURES` | on | `off` hides the button for sharp pictures. They come from Esri, straight to the browser, and only after a click |
 | `GEOPULSE_MAX_QUEUE` | 500 | Largest number of waiting jobs |
 | `GEOPULSE_ONLINE_GEOCODER` | on | `off` uses only the built-in place list |
 | `GEOPULSE_SMTP_*` | empty | Mail server for alerts |
@@ -31,7 +36,7 @@ Nothing is required for a first test on your own computer. For a server, set at 
 | `TERRAMIND_CORS_ORIGINS` | empty | Other web origins that may call the API |
 | `TERRAMIND_SERVE_FRONTEND`, `TERRAMIND_FRONTEND_DIR` | 1, `frontend/out` | Serve the built web app |
 | `TERRAMIND_MAX_ROI_KM2`, `TERRAMIND_MAX_GRID_DIMENSION`, `TERRAMIND_MAX_SEARCH_ITEMS` | 2500, 1400, 500 | Limits of one analysis |
-| `GDAL_CACHEMAX`, `MALLOC_ARENA_MAX` | 128, 2 in Docker | Memory kept by the image library and the C library. Lower peak memory for about 5 % more time. Without Docker, set `MALLOC_ARENA_MAX=2` yourself |
+| `GDAL_CACHEMAX`, `MALLOC_ARENA_MAX` | 128, 2 in Docker | Memory kept by the image library and the C library. Lower peak memory for about 5 % more time. The server sets the second one itself on Linux |
 | `OHSOME_API_KEY` | empty | Optional OpenStreetMap history statistics (free key from HeiGIT) |
 | `CDSE_S3_ACCESS_KEY`, `CDSE_S3_SECRET_KEY`, `CDSE_USERNAME`, `CDSE_PASSWORD` | empty | Optional access to the Copernicus Data Space |
 

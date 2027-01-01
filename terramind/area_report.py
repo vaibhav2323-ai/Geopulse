@@ -9,7 +9,7 @@ import json
 from datetime import date, datetime, timezone
 from typing import Any, Callable
 
-from . import __version__, event_store, imagery, intelligence, overview
+from . import __version__, event_store, imagery, intelligence, overview, sites
 from .geo import area_km2, roi_bounds
 
 FAMILY = {"building": ("Buildings", "#d9480f"), "vegetation": ("Vegetation", "#0b7a55"), "water": ("Water", "#2f6fed"), "radar": ("Radar", "#9b2c86"), "other": ("Other", "#66717f")}
@@ -177,7 +177,7 @@ def render(d: dict[str, Any], say: Callable[[str, float], None] = lambda m, f: N
             say(f"Reading pictures of change {i} of {len(d['events'])}", 0.25 + 0.6 * i / len(d["events"]))
             pic = _before_after(x["event_id"]) if pictures else ""
             H.append(f"<div class='ev'><h3>{i}. {e(x['name'])}, {_ha(x['area_ha'])}</h3><p>{e(x['course'])} First seen {_d(x['first'])}, last seen {_d(x['last'])}. Found by {x['detectors']} method{'s' if x['detectors'] != 1 else ''} on {x['dates']} date{'s' if x['dates'] != 1 else ''}."
-                     + (f" {x['related']} other change{'s' if x['related'] != 1 else ''} within 500 m." if x["related"] else "") + (" It lies on open water, where waves can look like change." if x["open_water"] else "")
+                     + (f" {x['related']} other change{'s' if x['related'] != 1 else ''} within 500 m." if x["related"] else "") + (f" {sites.WATERY}." if x["open_water"] else "")
                      + f"</p>{pic}<p class='sub'>{x['event_id']}, {x['lat']}, {x['lon']}. Priority {x['priority']:.0f} of 100. Review: {e((x['review'] or 'pending').replace('_', ' '))}.</p></div>")
     if d["prediction"]:
         p = d["prediction"]

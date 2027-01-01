@@ -1,6 +1,7 @@
 """Scans of whole towns: what was looked at, what is missing, and how strong the evidence of each change is."""
 from datetime import date
 
+import pytest
 from shapely.geometry import box as rect, mapping, shape
 
 from terramind import event_store, intelligence, scan, sites, tiling
@@ -62,3 +63,63 @@ def test_level_is_stored_and_follows_new_evidence(temp_db):
     assert sites.settle() == 2 and sites.settle() == 0
     stored = {e["event_id"]: e["level"] for e in intelligence.find()["events"]}
     assert stored[a["event_id"]] == sites.of_event(a["event_id"])["confidence"]["level"] == "medium"
+
+
+@pytest.fixture
+def api(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    monkeypatch.setenv("GEOPULSE_AUTH", "off")
+    monkeypatch.setenv("TERRAMIND_DB_PATH", str(tmp_path / "s.sqlite"))
+    monkeypatch.setenv("TERRAMIND_DATA_DIR", str(tmp_path / "data"))
+    from terramind_api import jobs, main
+
+    monkeypatch.setattr(jobs.JobRunner, "start", lambda self: None)       # jobs stay in the queue, nothing is downloaded
+    with TestClient(main.app, raise_server_exceptions=False) as c:
+        yield c
+
+
+ASK = {"geometry": TOWN, "start": "2021-01-01", "end": "2026-12-01"}
+
+
+def test_a_scan_can_be_started_and_found_again(api):
+    s = api.post("/api/scan/status", json=ASK).json()
+    assert s["missing_parts"] == 16 and s["job"] is None and not s["too_large"]
+    j = api.post("/api/actions/changes", json=ASK | {"name": "Town", "only_missing": True})
+    assert j.status_code == 202 and j.json()["kind"] == "large_area", j.text
+    assert api.post("/api/scan/status", json=ASK).json()["job"]["job_id"] == j.json()["job_id"]      # another window shows the same bar
+    p = event_store.get_job(j.json()["job_id"])["params"]
+    assert p["keep"] == "changes" and p["only_missing"] and p["tile_km"] == 7
+
+
+def test_an_area_above_the_limit_is_refused_with_the_reason(api):
+    wide = ASK | {"geometry": mapping(rect(74, 32, 76, 34))}
+    assert api.post("/api/scan/status", json=wide).json()["too_large"]
+    r = api.post("/api/actions/changes", json=wide | {"name": "Region"})
+    assert r.status_code == 400 and "3,000 km²" in r.text
+
+
+def test_a_part_stores_no_pictures_and_says_so(api):
+    from types import SimpleNamespace as N
+
+    from terramind_api import errors, handlers, main, storage
+
+    run = {"params": {"roi_name": "Town"}, "run_id": "R", "roi_id": None, "chosen": [N(date="2024-01-01")], "detections": [], "events": []}
+    event_store.create_job("INV-0123456789", "investigation", {})
+    handlers.keep_changes("INV-0123456789", run)
+    assert [f.name for f in storage.run_dir("INV-0123456789").rglob("*")] == ["manifest.json"]
+    with pytest.raises(errors.ApiError) as e:
+        main._manifest("INV-0123456789")
+    assert e.value.status_code == 409 and "town scan" in str(e.value.detail)
+
+
+def test_a_scan_stops_before_the_disk_is_full(api, monkeypatch):
+    from types import SimpleNamespace as N
+
+    from terramind_api import errors, handlers
+
+    monkeypatch.setattr(handlers.shutil, "disk_usage", lambda p: N(free=1e9))
+    with pytest.raises(errors.DiskFull):
+        handlers.enough_disk()
+    monkeypatch.setattr(handlers.shutil, "disk_usage", lambda p: N(free=9e9))
+    handlers.enough_disk()

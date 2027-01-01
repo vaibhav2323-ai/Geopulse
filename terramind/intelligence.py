@@ -59,7 +59,10 @@ def moments(dates: list[str], apart_days: int = 45) -> int:
 
 
 def open_water(event: dict) -> bool:
-    """Radar alone, on ground that never showed plants or soil: waves, tides and ships change the echo there."""
+    """Radar alone, on ground that never showed plants or soil: waves, tides and ships change the echo there. Or most of it in a river bed or on a shore, see `riverbed`."""
+    dets = event.get("detection_records", [])
+    if sum(d.get("area_ha") or 0 for d in dets if "river_bed" in (d.get("uncertainty_flags") or [])) > 0.5 * sum(d.get("area_ha") or 0 for d in dets):
+        return True
     if any(d["index"] != "sar" for d in event.get("detection_records", [])):
         return False
     s = [r["mean"] for r in (event.get("observation_series") or {}).get("ndvi", [])]

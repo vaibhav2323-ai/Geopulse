@@ -1,0 +1,14 @@
+import { chromium } from "@playwright/test";
+const b = await chromium.launch({ executablePath:"/usr/bin/google-chrome", args:["--no-sandbox"]});
+const p = await b.newPage({viewport:{width:1440,height:900}});
+p.on("pageerror",e=>console.log("ERR",String(e)));
+p.on("console",m=>{if(m.type()==="error"&&!/tile|arcgis|Failed to load|ERR_|AJAX/i.test(m.text()))console.log("CON",m.text().slice(0,300))});
+await p.goto("http://127.0.0.1:8015/");
+await p.getByPlaceholder(/Search a city/).fill("Jammu");
+await p.waitForTimeout(1200);
+await p.getByText(/Jammu/).first().click().catch(e=>console.log(e.message));
+await p.waitForTimeout(6000);
+await p.screenshot({path:"/tmp/shots/a1.png"});
+const aside=p.locator("aside").first();
+console.log((await aside.innerText()).slice(0,4000));
+await b.close();

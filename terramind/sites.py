@@ -35,6 +35,7 @@ METHOD = {"cnn": "building detector", "sar": "radar", "index": "colour change in
 # How many of 10 marks touched a really new building, by the score of the network: 2,834 marks on the 15 test places (experiments/detection_1_3/reliability.json).
 SCORE_HITS = ((0.60, "about 6 of 10"), (0.45, "3 to 4 of 10"), (0.0, "only about 2 of 10"))
 LEVELS = intelligence.LEVELS
+WATERY = "It lies on water, in a river bed or on a shore, where water and sand move every year"
 
 
 def _method(detector: str) -> str:
@@ -164,7 +165,7 @@ def confidence(lead: dict, story: dict[str, Any]) -> dict[str, Any]:
         but.append("The newest images are back near the values of the same season before")
     if lead["open_water"]:
         level, why = 0, []
-        but.insert(0, "It lies on open water, where waves can look like change")
+        but.insert(0, WATERY)
     if lead["review"] == "confirmed":
         level = 2
         why.insert(0, "A person checked it and confirmed it")
@@ -195,6 +196,8 @@ def settle(limit: int = 5000) -> int:
 
 
 def _headline(cat: str, conf: dict) -> str:
+    if cat == BUILD and WATERY in conf["against"]:
+        return "Changed ground in a river bed or on a shore"
     if cat == BUILD:
         return "Likely new construction" if conf["level"] != "low" and "sar" in conf["methods"] else "Possible new construction"
     return HEADLINE.get(cat, PLAIN.get(cat, cat)) + ((", the normal yearly cycle" if conf.get("stays") == "yearly" else ", maybe the season") if conf["seasonal"] else ", and came back to the old state" if conf.get("stays") == "returned" else "")

@@ -18,7 +18,7 @@ from .sites import BARE, BUILD, GREEN_DOWN, GREEN_UP, LESS_BARE, ROUGH, SMOOTH, 
 # How much a kind of change usually matters to a planner or a buyer, from 0 to 1. Crops and seasons matter least.
 MATTERS = {BUILD: 1.0, GREEN_DOWN: 0.8, WET_UP: 0.8, WET_DOWN: 0.8, BARE: 0.6, ROUGH: 0.5, SMOOTH: 0.45, GREEN_UP: 0.3, LESS_BARE: 0.3}
 SURE = {"high": 1.0, "medium": 0.8, "low": 0.4}
-PASSING = 0.1                   # for changes that are the season, went back to the old state, or lie on open water
+PASSING = 0.1                   # for changes that are the season, went back to the old state, or lie on water or in a river bed
 IMPORTANT = 0.3                 # below this a place is listed, but never called important
 NAMES = {BUILD: ("new building work", "places with new building work"), GREEN_DOWN: ("lost plants or trees", "places that lost plants or trees"), GREEN_UP: ("more plants", "places with more plants"),
          WET_UP: ("more water", "places with more water"), WET_DOWN: ("less water", "places with less water"), BARE: ("opened ground", "places with newly opened ground"), LESS_BARE: ("less bare ground", "places with less bare ground"),
@@ -47,7 +47,7 @@ def _km(a: dict, b: dict) -> float:
 
 def _passing(s: dict) -> bool:
     c = s["confidence"]
-    return s["review"] != "confirmed" and (c["seasonal"] or c.get("stays") in ("yearly", "returned") or s["confidence"]["against"][:1] == ["It lies on open water, where waves can look like change"])
+    return s["review"] != "confirmed" and (c["seasonal"] or c.get("stays") in ("yearly", "returned") or sites.WATERY in c["against"])
 
 
 def _maybe_crop(s: dict) -> bool:
@@ -228,7 +228,7 @@ def _build(geometry: dict, name: str, start: str | None, end: str | None, famili
     if not places:
         headline = f"{title}: no change was found in the part that was scanned." if checked["seen_share"] > 0 else f"{name[:1].upper() + name[1:]} has not been scanned yet."
     elif not real:
-        headline = f"{title}: nothing important. All {len(places)} changes look like the normal season or went back."
+        headline = f"{title}: nothing important. All {len(places)} changes look like the normal season, went back, or lie in a river bed or on water."
     else:
         lead = BUILD if kinds[BUILD] else top       # building work is what a planner or a buyer asks for first
         good = sum(s["category"] == lead and s["confidence"]["level"] != "low" for s in real)
@@ -249,7 +249,7 @@ def _build(geometry: dict, name: str, start: str | None, end: str | None, famili
         said.append(f"{sure:,} of these {'has' if sure == 1 else 'have'} more than one sign. The other {len(real) - sure:,} are possible changes that need a look at the picture." if sure and sure < len(real) else
                     "All of them have more than one sign." if sure else "Each of them has only one sign so far, so treat them as possible changes until you have looked at the picture.")
     if passing and real:
-        said.append(f"{len(passing):,} more look like the normal season of fields, or went back to the old state. They are left out here.")
+        said.append(f"{len(passing):,} more look like the normal season of fields, went back to the old state, or lie in a river bed or on water. They are left out here.")
     overall = "high" if real and levels["high"] >= 0.5 * len(real) else "medium" if real and sure >= 0.5 * len(real) else "low"
     todo = []
     if first:

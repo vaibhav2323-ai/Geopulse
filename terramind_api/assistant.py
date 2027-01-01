@@ -27,7 +27,7 @@ router = APIRouter(prefix="/api")
 LABELS = {"show_changes": "Search stored changes", "rank_places": "Rank places", "compare_years": "Compare two years", "show_pictures": "Satellite pictures", "similar_events": "Find similar changes",
           "predict": "Prediction", "monitor": "Regular check", "investigate": "Investigation", "report": "Report", "analyse": "New analysis", "answer": "Answer from stored evidence", "status": "Work in progress"}
 KIND_WORDS = {"building": "building", "vegetation": "vegetation", "water": "water", "radar": "radar"}
-ASK_ABOVE_KM2, REFUSE_ABOVE_KM2 = 400.0, 20_000.0
+ASK_ABOVE_KM2, REFUSE_ABOVE_KM2 = 400.0, actions.MAX_SCAN_KM2
 MAX_OPEN = 3
 
 
@@ -174,7 +174,7 @@ class Work:
         if not self.can_edit:
             return {"text": lead + "Your account cannot start an analysis. Ask an analyst to do it."}
         if a["km2"] > REFUSE_ABOVE_KM2:
-            return {"text": lead + f"{a['name']} has {a['km2']:,.0f} km². One server would need days for that at 10 m detail. Choose a district or a city, or draw a smaller area."}
+            return {"text": lead + f"{a['name']} has {a['km2']:,.0f} km². One scan covers up to {REFUSE_ABOVE_KM2:,.0f} km². Choose a city or a district, or draw a smaller area."}
         first = max(2017, s.get("from") or date.today().year - 5)
         if a["km2"] > ASK_ABOVE_KM2 and not yes:
             n = max(2, round(a["km2"] / tiling.SCAN_TILE_KM ** 2))

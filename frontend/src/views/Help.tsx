@@ -44,6 +44,7 @@ export default function Help() {
             <li><strong>Agent</strong> investigates a question step by step and writes a report with a level of uncertainty.</li>
             <li><strong>Predictions</strong> shows how much built-up land may be added in the next years and where, with an 80 % range.</li>
             <li><strong>Monitoring</strong> checks areas on a schedule, updates events and sends alerts.</li>
+            <li><strong>Scan the whole area</strong> on the map looks at a whole city part by part. The bar shows what is done, and the panel says what was not scanned.</li>
             <li><strong>Large areas</strong> splits a big region or several countries into tiles and works through them.</li>
           </ul>
         </Section>

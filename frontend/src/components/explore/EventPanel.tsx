@@ -53,7 +53,7 @@ export default function EventPanel({ id, site, onReviewed, onClose, onSelect, on
           <ul className="mt-1.5 space-y-1.5">{p.priority_parts.map((x) => <li key={x.part}><div className="flex justify-between"><span>{x.text}</span><span className="num ml-3 whitespace-nowrap">{fmt(x.points, 0)} of {fmt(x.of, 0)}</span></div><div className="mt-0.5 h-1 bg-line"><div className="h-full bg-accent" style={{ width: `${(100 * x.points) / Math.max(1, x.of)}%` }} /></div></li>)}</ul>
         </details>
         {e.uncertainty.flags.length > 0 && <p className="caption mt-2">Take care: {e.uncertainty.flags.map((f) => humanize(f).toLowerCase()).join(", ")}.</p>}
-        {p.open_water && <p className="caption mt-2">This radar signal lies on open water, where waves often look like change. Its priority is lowered.</p>}
+        {p.open_water && <p className="caption mt-2">This place lies on water, in a river bed or on a shore, where water and sand move every year. Its priority is lowered.</p>}
       </Section>
       <Course ev={e} />
       <Explanation ev={e} reload={ev.reload} />

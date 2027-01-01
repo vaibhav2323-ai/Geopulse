@@ -181,7 +181,7 @@ export const HELP: Record<string, HelpEntry> = {
   affected_area: { term: "Affected area", short: "Area of the union of all detection polygons in the event.", unit: "hectares" },
   uncertainty_flags: {
     term: "Uncertainty flags",
-    short: "Automatic warnings: season_mismatch (images > 60 days apart in the year), low_clear_fraction (< 70 % clear), cross_platform_pair, small_relative_to_pixel_size, single_pair_support, same_in_an_earlier_year (radar: the same month of an earlier year looked alike, so it is probably the season).",
+    short: "Automatic warnings: season_mismatch (images > 60 days apart in the year), low_clear_fraction (< 70 % clear), cross_platform_pair, small_relative_to_pixel_size, single_pair_support, same_in_an_earlier_year (radar: the same month of an earlier year looked alike, so it is probably the season), river_bed (most of the ground was water or a sand bank in the years before).",
   },
   natural_colour: { term: "Natural colour", short: "Red, green and blue bands shown as red, green and blue, contrast-stretched (2–98 %) per date. Close to what the eye would see." },
   false_colour: {

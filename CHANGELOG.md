@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.5.0
+
+### Added
+- **Scan a whole city.** Search a place and scan all of it. The work runs part by part, the centre first. The map shows what is done and what nobody has looked at, **Scan the rest** reads only the missing parts, and a scan goes on after a restart.
+- **The short answer** of an area or a change: what changed, why it matters, how sure it is, and what to do next. It is counted from stored changes, so it is there in about a second and works without the AI model. Places have names instead of positions and codes.
+- **See it sharp** shows high-resolution photographs of the same spot from before and after, from Esri, after a click.
+- Marks in river beds and on shores are recognised with yearly land-cover maps. Moving sand looked like new buildings before.
+
+### Changed
+- The map shows every change of the chosen area. Weak ones are rings called possible, and one click hides them.
+- Larger areas keep more changes than the 40 largest of each comparison.
+- Answers and investigations start with the short answer at once. The AI adds its explanation later. Reports begin with the places to look at, and codes and positions stand at the end.
+- A scan keeps changes, not pictures, and holds one part of 7 km in memory at a time. It stops in time when the disk is nearly full.
+- "Confirmed by the evidence" is gone. Evidence is strong, some, or weak with the advice to check the picture.
+
 ## 1.4.0
 
 ### Added

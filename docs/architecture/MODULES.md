@@ -32,6 +32,9 @@ This package has no web code. It can be used from scripts, for example `scripts/
 | `mask_detections.py` | Turns a change mask of the network or radar into the common detection record. |
 | `landcover_transition.py` | Which land-cover class turned into which between two years. |
 | `tiling.py` | Splits large areas into tiles and skips open sea. |
+| `scan.py` | Which part of an area was scanned with the needed methods, which part is missing, and how long it takes. |
+| `riverbed.py` | Marks detections that lie in a river bed or on a shore, with the yearly land-cover maps. |
+| `overview.py` | The short answer for an area: counted sentences, places to look at first, what belongs together, what was not scanned. No language model. |
 | `geo.py` | Area geometry: validation, size, choice of projection, transformations. |
 
 ### Change Events
