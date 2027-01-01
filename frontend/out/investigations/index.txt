@@ -1,0 +1,27 @@
+1:"$Sreact.fragment"
+2:"/_next/static/chunks/1q_miv_pr06_5.js"
+3:"/_next/static/chunks/3f7a3v5cr7qnp.js"
+4:I[4121,["$2","$3"],"default"]
+5:I[39756,["$2","$3"],"default"]
+6:I[37457,["$2","$3"],"default"]
+7:I[22016,["$2","$3"],""]
+b:"$Sreact.suspense"
+c:"/_next/static/chunks/2wztv62o0zy3d.js"
+d:I[95810,["$2","$3","$c"],"default"]
+e:I[97367,["$2","$3"],"OutletBoundary"]
+10:"ViewportBoundary"
+11:I[97367,["$2","$3"],"$10"]
+13:"MetadataBoundary"
+14:I[97367,["$2","$3"],"$13"]
+16:I[68027,["$2","$3"],"default",1]
+:HL["/_next/static/chunks/0u7t5_clwxdbl.css","style"]
+:HL["/api/auth/state","fetch",{"crossOrigin":"anonymous"}]
+9:X
+a:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":[["$","$b",null,{"fallback":null,"children":["$","$Ld",null,{}]}],[["$","script","script-0",{"src":"/_next/static/chunks/2wztv62o0zy3d.js","async":true,"nonce":"$undefined"}]],["$","$Le",null,{"children":["$","$b",null,{"name":"Next.MetadataOutlet","children":"$@f"}]}]]}],"p":false,"v":null}}]]
+8:[["children",{"s":"investigations","h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$L5",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L6",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$9"},"c":"$Qa"}]]
+0:{"P":null,"c":["","investigations",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/0u7t5_clwxdbl.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/_next/static/chunks/1q_miv_pr06_5.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/_next/static/chunks/3f7a3v5cr7qnp.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"en","children":[["$","head",null,{"children":["$","link",null,{"rel":"preload","href":"/api/auth/state","as":"fetch","crossOrigin":"anonymous"}]}],["$","body",null,{"children":["$","$L4",null,{"children":["$","$L5",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L6",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","div",null,{"className":"mx-auto max-w-lg px-5 py-20 text-center","children":[["$","h1",null,{"className":"text-[20px] font-semibold","children":"This page does not exist"}],["$","p",null,{"className":"mt-1.5 text-[14px] text-ink-2","children":"The address may be misspelt, or the page has moved."}],["$","p",null,{"className":"mt-5 flex justify-center gap-5 text-[14px]","children":[["$","$L7",null,{"href":"/overview/","children":"Overview"}],["$","$L7",null,{"href":"/","children":"Map"}],["$","$L7",null,{"href":"/events/","children":"Changes"}],["$","$L7",null,{"href":"/help/","children":"Help"}]]}]]}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]]}]]}],"p":false,"v":null},"c":"$Q8"},"h":{"r":["$","$1","h",{"children":[null,["$","$L11",null,{"children":"$L12"}],["$","$L14",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$b",null,{"name":"Next.Metadata","children":"$L15"}]}],null]}],null]}],"p":false,"v":null}},"m":"$undefined","G":["$16",[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/0u7t5_clwxdbl.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"FBjCU8Pe-VAZvWuSeAHdi"}
+9:C
+12:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+17:I[27201,["$2","$3"],"IconMark"]
+f:null
+15:[["$","title","0",{"children":"GeoPulse"}],["$","meta","1",{"name":"description","content":"Find, follow and forecast change anywhere on Earth from satellite images."}],["$","link","2",{"rel":"icon","href":"/favicon.ico?favicon.117ezoe8m31dk.ico","sizes":"48x48","type":"image/x-icon"}],["$","$L17","3",{}]]
