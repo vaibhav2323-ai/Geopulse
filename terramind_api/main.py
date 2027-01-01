@@ -16,6 +16,7 @@ import logging
 import os
 import threading
 from pathlib import Path
+import re
 import time
 import uuid
 
@@ -23,11 +24,11 @@ from fastapi import FastAPI, File, Query, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from terramind import EVENT_SCHEMA_VERSION, __version__, accounts, event_engine, event_store
+from terramind import EVENT_SCHEMA_VERSION, __version__, accounts, event_engine, event_store, projects
 from terramind import copernicus_service as cdse
 from terramind.config import PROJECT_ROOT, get_settings
 from terramind.event_engine import EventError
@@ -36,7 +37,7 @@ from terramind.sensors import get_profile
 from terramind.stac_service import coverage_gaps, select_observations
 from terramind.workflow import discover, InvestigationParams, check_for_new_observations
 
-from . import actions, assistant, auth, catalog, explore, platform, schemas, storage, worker
+from . import actions, assistant, auth, catalog, explore, platform, projects_api, register, schemas, storage, web, worker
 from .errors import ApiError, classify_exception, error_body
 from .jobs import RUNNER, new_investigation_id
 from .results import compare_any, event_summary, history_any
@@ -56,16 +57,22 @@ def _configure_db() -> None:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     _configure_db()
-    n = event_store.mark_unfinished_jobs_interrupted()
+    n = 0
+    for pid in projects.scopes():
+        try:
+            with projects.use(pid):
+                n += event_store.mark_unfinished_jobs_interrupted()
+        except Exception:       # a damaged project must not keep everybody else out
+            log.exception("Project %s could not be opened", pid)
     if n:
         log.warning("Marked %s unfinished job(s) from a previous server process as interrupted", n)
     if auth.enabled():
-        code = accounts.bootstrap(storage.data_dir())
+        code = accounts.bootstrap(storage.base_dir())
         if code:
             log.warning("No account exists yet. Open the app and create the first admin with this setup code: %s", code)
     stop = threading.Event()
     if RUNNER.embedded:
-        event_store.recover_stale_jobs()
+        projects.for_busy(event_store.recover_stale_jobs)
         RUNNER.start()
         threading.Thread(target=worker.scheduler_loop, args=(stop, RUNNER._wake), name="geopulse-scheduler", daemon=True).start()
         threading.Thread(target=worker.index_loop, args=(stop,), name="geopulse-index", daemon=True).start()
@@ -90,9 +97,26 @@ async def request_log_and_pna(request: Request, call_next):
     """Structured access log + Private Network Access header so a Vercel-hosted (https) frontend may call a backend
     running on the user's own machine (http://localhost:8000) in Chromium browsers."""
     t0 = time.perf_counter()
-    rid = uuid.uuid4().hex[:8]
+    rid = request.state.rid = uuid.uuid4().hex[:8]
     denied = await run_in_threadpool(auth.authorise, request)
-    response = JSONResponse(denied[1], status_code=denied[0]) if denied else await call_next(request)
+    wait = web.too_many(request, request.state.user)
+    if wait:
+        response = JSONResponse(error_body("rate_limited"), status_code=429, headers={"Retry-After": str(int(wait) + 1)})
+    elif denied:
+        response = JSONResponse(denied[1], status_code=denied[0])
+    else:
+        project = request.state.project
+        pid = project["project_id"] if project and project["private"] else None
+        if pid:
+            await run_in_threadpool(projects.prepare, pid)
+        active = event_store.PROJECT.set(pid)       # every query and file path of this request now belongs to this project
+        try:
+            response = await call_next(request)
+        finally:
+            event_store.PROJECT.reset(active)
+    if request.url.path.startswith("/api"):
+        response.headers.setdefault("Cache-Control", "private, no-store")
+        response.headers["X-API-Version"] = web.API_VERSION
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
@@ -102,15 +126,23 @@ async def request_log_and_pna(request: Request, call_next):
     if request.url.path.startswith("/api"):
         platform.METRICS.add(response.status_code, 1000 * (time.perf_counter() - t0))
         log.info(json.dumps({"rid": rid, "method": request.method, "path": request.url.path, "status": response.status_code,
-                             "ms": round(1000 * (time.perf_counter() - t0), 1)}))
+                             "ms": round(1000 * (time.perf_counter() - t0), 1), "user": (request.state.user or {}).get("username"), "project": _project_of(request)}))
     return response
+
+
+def _project_of(request: Request) -> str | None:
+    return (request.state.project or {}).get("project_id")
+
+
+app.add_middleware(web.Compress, minimum_size=1500, compresslevel=5)
+app.add_middleware(web.VersionAlias)
 
 
 @app.exception_handler(StarletteHTTPException)
 async def http_error(request: Request, exc: StarletteHTTPException):
     if isinstance(exc.detail, dict) and "error" in exc.detail:
         return JSONResponse(exc.detail, status_code=exc.status_code)
-    code = "not_found" if exc.status_code == 404 else "invalid_input"
+    code = {404: "not_found", 405: "method_not_allowed"}.get(exc.status_code, "invalid_input")
     return JSONResponse(error_body(code, str(exc.detail)), status_code=exc.status_code)
 
 
@@ -124,6 +156,10 @@ async def validation_error(request: Request, exc: RequestValidationError):
 async def unhandled(request: Request, exc: Exception):
     code = classify_exception(exc)
     log.exception("Unhandled error on %s", request.url.path)
+    try:
+        accounts.record_error(getattr(request.state, "rid", ""), request.method, request.url.path, exc, (getattr(request.state, "user", None) or {}).get("username"))
+    except Exception:
+        log.exception("The error could not be recorded")
     status = 400 if code == "invalid_input" else 502 if code in ("provider_unreachable", "authentication") else 500
     return JSONResponse(error_body(code, f"{type(exc).__name__}: {exc}"), status_code=status)
 
@@ -148,7 +184,29 @@ def health(request: Request):
     if request.state.user is None:
         return base
     return base | {"database": str(event_store.DB_PATH), "data_dir": str(storage.data_dir()),
-            "job_workers": RUNNER.workers, "active_jobs": sorted(RUNNER.active)}
+            "job_workers": RUNNER.workers, "active_jobs": len(RUNNER.active)}
+
+
+@app.get("/api/health/ready", tags=["system"])
+def ready():
+    """Readiness: the database takes writes and the data folder can be written. 503 when one of them fails."""
+    checks = {}
+    try:
+        with event_store._connect_main() as c:
+            c.execute("BEGIN IMMEDIATE")
+            c.rollback()
+        checks["database"] = "ok"
+    except Exception as exc:
+        checks["database"] = type(exc).__name__
+    try:
+        p = storage.base_dir() / f".ready_{uuid.uuid4().hex[:8]}"
+        p.write_bytes(b"1")
+        p.unlink()
+        checks["storage"] = "ok"
+    except OSError as exc:
+        checks["storage"] = type(exc).__name__
+    ok = set(checks.values()) == {"ok"}
+    return JSONResponse({"status": "ready" if ok else "not_ready", "checks": checks}, status_code=200 if ok else 503)
 
 
 @app.get("/api/meta", tags=["system"])
@@ -304,8 +362,7 @@ def create_investigation(body: schemas.InvestigationCreate, request: Request, sy
     a = area_km2(g)
     if a > SETTINGS.max_roi_km2:
         raise ApiError(400, "invalid_input", f"{a:.0f} km²", message=f"The area ({a:.0f} km²) exceeds the limit of {SETTINGS.max_roi_km2:.0f} km² for one analysis. Use a large-area analysis, which splits it into tiles.")
-    if event_store.job_counts().get("queued", 0) >= int(os.environ.get("GEOPULSE_MAX_QUEUE", "500")):
-        raise ApiError(429, "busy")
+    platform.check_quota(auth.current(request))
     req = body.model_dump(mode="json", exclude={"geometry", "bbox"}) | {"geometry": g}
     req["extra_indices"] = [i for i in req["extra_indices"] if i in profile.supported_indices]
     inv_id = new_investigation_id()
@@ -435,7 +492,7 @@ def _file(inv_id: str, sub: str, name: str) -> Path:
 
 @app.get("/api/investigations/{inv_id}/layers/{name}", tags=["investigations"])
 def layer(inv_id: str, name: str):
-    return FileResponse(_file(inv_id, "layers", name), media_type="image/png", headers={"Cache-Control": "public, max-age=86400"})
+    return FileResponse(_file(inv_id, "layers", name), media_type="image/png", headers={"Cache-Control": "private, max-age=86400"})
 
 
 EXPORT_TYPES = {".html": "text/html", ".json": "application/json", ".geojson": "application/geo+json", ".csv": "text/csv",
@@ -528,32 +585,13 @@ def runs(limit: int = Query(50, ge=1, le=500)):
 
 # ============================================================================ Change Events
 
-@app.get("/api/events", tags=["events"])
-def list_events(roi_id: str | None = None, state: str | None = None, category: str | None = None, review_status: str | None = None,
-                run_id: str | None = None, include_resolved: bool = True, page: int = Query(1, ge=1), page_size: int = Query(25, ge=1, le=500)):
-    kw = dict(roi_id=roi_id, state=state, include_resolved=include_resolved, category=category, review_status=review_status, run_id=run_id)
-    items = event_store.list_change_events(limit=page_size, offset=(page - 1) * page_size, **kw)
-    return _page([event_summary(e) for e in items], event_store.count_change_events(**kw), page, page_size)
-
-
-@app.get("/api/events/export/geojson", tags=["events"])
-def events_geojson(roi_id: str | None = None):
-    evs = event_store.list_change_events(roi_id=roi_id, limit=100000)
-    return Response(json.dumps(event_store.events_to_geojson(evs), default=str), media_type="application/geo+json",
-                    headers={"Content-Disposition": "attachment; filename=geopulse_events.geojson"})
-
-
-@app.get("/api/events/export/json", tags=["events"])
-def events_json(roi_id: str | None = None):
-    evs = event_store.list_change_events(roi_id=roi_id, with_history=True, limit=100000)
-    return Response(json.dumps(evs, indent=1, default=str), media_type="application/json",
-                    headers={"Content-Disposition": "attachment; filename=geopulse_events_with_history.json"})
-
-
 @app.get("/api/events/legacy", tags=["events"])
 def legacy_events(limit: int = Query(500, ge=1, le=5000)):
     """v0.2 change register (table `change_events`), kept readable for backward compatibility."""
     return event_store.list_events(limit)
+
+
+app.include_router(register.router)      # before /api/events/{event_id}
 
 
 def _event_or_404(event_id: str) -> dict:
@@ -571,9 +609,9 @@ def get_event(event_id: str):
 
 
 @app.patch("/api/events/{event_id}", tags=["events"])
-def patch_event(event_id: str, body: schemas.EventPatch):
+def patch_event(event_id: str, body: schemas.EventPatch, request: Request):
     """Lifecycle transition, review status, note and/or hypothesis, applied through `event_engine` (logged in history)."""
-    ev = _event_or_404(event_id)
+    ev, body.actor = _event_or_404(event_id), auth.name_of(request, body.actor)
     try:
         if body.lifecycle_state:
             event_engine.transition(ev, body.lifecycle_state, body.actor, body.note or "")
@@ -590,7 +628,8 @@ def patch_event(event_id: str, body: schemas.EventPatch):
 
 
 @app.post("/api/events/{event_id}/merge", tags=["events"])
-def merge_event(event_id: str, body: schemas.MergeRequest):
+def merge_event(event_id: str, body: schemas.MergeRequest, request: Request):
+    body.actor = auth.name_of(request, body.actor)
     primary, secondary = _event_or_404(event_id), _event_or_404(body.other_event_id)
     try:
         primary, secondary = event_engine.merge_events(primary, secondary, body.actor, body.note)
@@ -602,7 +641,8 @@ def merge_event(event_id: str, body: schemas.MergeRequest):
 
 
 @app.post("/api/events/{event_id}/split", tags=["events"])
-def split_event(event_id: str, body: schemas.SplitRequest):
+def split_event(event_id: str, body: schemas.SplitRequest, request: Request):
+    body.actor = auth.name_of(request, body.actor)
     ev = _event_or_404(event_id)
     try:
         parent, child = event_engine.split_event(ev, body.detection_ids, body.actor, body.note)
@@ -614,11 +654,12 @@ def split_event(event_id: str, body: schemas.SplitRequest):
 
 
 @app.post("/api/events/{event_id}/evidence/landcover", tags=["events"])
-def event_landcover(event_id: str, actor: str = "analyst"):
+def event_landcover(event_id: str, request: Request, actor: str = "analyst"):
     """Attach Impact Observatory land-cover composition (context, not ground truth) for the event's first and last year."""
     from terramind.landcover_service import class_composition, find_item, landcover_evidence, open_landcover_catalog, read_landcover
     from terramind.raster_analysis import make_grid, roi_mask
 
+    actor = auth.name_of(request, actor)
     ev = _event_or_404(event_id)
     cat = open_landcover_catalog()
     g = make_grid(ev["geometry"], 10.0, 600)
@@ -701,10 +742,21 @@ async def compare_images(before: UploadFile = File(...), after: UploadFile = Fil
             "difference": b64(r["heatmap"])}
 
 
+app.include_router(projects_api.router)
 app.include_router(platform.router)
 app.include_router(explore.router)
 app.include_router(actions.router)
 app.include_router(assistant.router)
+
+
+@app.api_route("/api/{rest:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"], include_in_schema=False)
+def unknown_address(rest: str, request: Request):
+    """Without this an unknown API address would return the web page for "not found"."""
+    path = request.url.path.rstrip("/")
+    allowed = {m.upper() for p, methods in app.openapi()["paths"].items() if re.fullmatch(re.sub(r"\\\{[^}]*\\\}", "[^/]+", re.escape(p)), path) for m in methods}
+    if allowed:
+        raise ApiError(405, "method_not_allowed", f"{request.method} not in {', '.join(sorted(allowed))}")
+    raise ApiError(404, "not_found", f"/api/{rest}", message="There is no such API address. See /api/docs.")
 
 
 # ============================================================================ optional static frontend

@@ -24,8 +24,9 @@ def version(conn) -> str:
 
 
 def current_version() -> str:
+    """Changes with the events and with the project, so a browser never shows tiles of another project."""
     with event_store._connect() as c:
-        return version(c)
+        return f"{event_store.PROJECT.get() or 'shared'}-{version(c)}"
 
 
 def tile_bounds(z: int, x: int, y: int) -> tuple[float, float, float, float]:
@@ -40,7 +41,7 @@ def tile(z: int, x: int, y: int, **flt) -> bytes:
     if not (0 <= z <= 22 and 0 <= x < 2 ** z and 0 <= y < 2 ** z):
         raise ValueError("no such tile")
     with event_store._connect() as c:
-        key = (str(event_store.DB_PATH), version(c), z, x, y, json.dumps(flt, sort_keys=True))
+        key = (str(event_store.db_path()), version(c), z, x, y, json.dumps(flt, sort_keys=True))
         with _lock:
             if key in _cache:
                 _cache.move_to_end(key)

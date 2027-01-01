@@ -17,7 +17,7 @@ import time
 import traceback
 import uuid
 
-from terramind import event_store
+from terramind import event_store, projects
 from terramind.event_engine import AssociationConfig
 from terramind.workflow import InvestigationParams, SourceMismatchError, clearest_season, run_investigation, run_radar_investigation, validate
 
@@ -76,7 +76,7 @@ class JobRunner:
     def submit(self, job_id: str, request: dict, *, sync: bool = False) -> None:
         if sync:
             event_store.update_job(job_id, status="running")
-            self._execute(event_store.get_job(job_id))
+            self._execute(event_store.get_job(job_id) | {"project_id": event_store.PROJECT.get()})
         elif self.embedded:
             self.start()
             self._wake.set()
@@ -84,7 +84,7 @@ class JobRunner:
     def _loop(self, i: int) -> None:
         while not self._stop.is_set():
             try:
-                job = event_store.claim_job(self.name)
+                job = projects.claim_job(self.name)
             except Exception:  # e.g. the database is briefly locked: keep the worker alive
                 log.exception("Could not read the job queue")
                 job = None
@@ -97,8 +97,7 @@ class JobRunner:
     def _heartbeats(self) -> None:
         while not self._stop.wait(20):
             try:
-                event_store.heartbeat(self.name)
-                event_store.recover_stale_jobs()
+                projects.for_busy(lambda: (event_store.heartbeat(self.name), event_store.recover_stale_jobs()))
             except Exception:
                 log.exception("Heartbeat failed")
 
@@ -114,6 +113,10 @@ class JobRunner:
         return cb
 
     def _execute(self, job: dict) -> None:
+        with projects.use(job["project_id"]):
+            self._run(job)
+
+    def _run(self, job: dict) -> None:
         job_id, t0 = job["job_id"], time.time()
         with self._lock:
             self.active.add(job_id)

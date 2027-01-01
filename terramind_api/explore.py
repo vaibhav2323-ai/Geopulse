@@ -168,7 +168,7 @@ def get_weights() -> dict[str, Any]:
     return {"weights": w, "text": intelligence.WEIGHT_TEXT, "default": intelligence.WEIGHTS}
 
 
-class Weights(BaseModel):
+class Weights(BaseModel, extra="forbid"):
     size: float | None = Field(default=None, ge=0, le=100)
     lasting: float | None = Field(default=None, ge=0, le=100)
     independent: float | None = Field(default=None, ge=0, le=100)
@@ -178,6 +178,8 @@ class Weights(BaseModel):
 @router.put("/admin/priority", tags=["events"])
 def put_weights(body: Weights, request: Request) -> dict[str, Any]:
     """Changes how events are ranked, for everybody. The priority of all events is calculated again."""
+    if not body.model_dump(exclude_none=True):
+        raise ApiError(400, "invalid_input", "empty", message="Give at least one weight to change.")
     try:
         w = intelligence.set_weights({k: v for k, v in body.model_dump().items() if v is not None})
     except ValueError as exc:

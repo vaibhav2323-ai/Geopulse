@@ -25,6 +25,7 @@ import numpy as np
 from affine import Affine
 from rasterio.crs import CRS
 
+from terramind import event_store
 from terramind.config import get_settings
 from terramind.models import Observation
 from terramind.raster_analysis import Grid
@@ -32,8 +33,17 @@ from terramind.raster_analysis import Grid
 _SAFE = re.compile(r"^[A-Za-z0-9_.\-]+$")
 
 
-def data_dir() -> Path:
+def base_dir() -> Path:
+    """Folder of the whole installation."""
     d = Path(os.environ.get("TERRAMIND_DATA_DIR") or get_settings().data_dir)
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def data_dir() -> Path:
+    """Folder of the active project. Results of a private project can only be reached while that project is active."""
+    pid = event_store.PROJECT.get()
+    d = base_dir() if pid is None else base_dir() / "projects" / pid
     d.mkdir(parents=True, exist_ok=True)
     return d
 

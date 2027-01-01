@@ -11,7 +11,7 @@ import signal
 import threading
 import time
 
-from terramind import automation, event_store, llm, monitoring, rag
+from terramind import automation, event_store, llm, monitoring, projects, rag
 
 log = logging.getLogger("terramind.worker")
 STATE: dict = {"last_tick": None, "started_checks": 0}
@@ -21,14 +21,17 @@ def scheduler_loop(stop: threading.Event, wake=None, every_s: float | None = Non
     every_s = every_s or float(os.environ.get("GEOPULSE_SCHEDULER_SECONDS", "30"))
     while not stop.is_set():
         try:
-            ids = monitoring.tick()
+            ids = []
+            for pid in projects.scopes():
+                try:
+                    with projects.use(pid):
+                        ids += _check()
+                except Exception:       # one damaged project must not stop the checks of the others
+                    log.exception("Scheduled checks of project %s failed", pid or "shared")
             now = monitoring._now()
             STATE.update(last_tick=now, started_checks=STATE["started_checks"] + len(ids))
-            with event_store._connect() as c:
+            with event_store._connect_main() as c:
                 c.execute("INSERT INTO tm_meta(key, value) VALUES ('scheduler_heartbeat', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (now,))
-            if automation.due():
-                for s in automation.refresh()["new_unusual"]:
-                    monitoring.notify({"monitor_id": None, "created_by": None}, "unusual", s["title"], s["why"], "/monitoring/?tab=suggestions")
             if ids:
                 log.info("Started %s monitoring check(s): %s", len(ids), ", ".join(ids))
                 if wake:
@@ -38,21 +41,31 @@ def scheduler_loop(stop: threading.Event, wake=None, every_s: float | None = Non
         stop.wait(every_s)
 
 
+def _check() -> list[str]:
+    ids = monitoring.tick()
+    if automation.due():
+        for s in automation.refresh()["new_unusual"]:
+            monitoring.notify({"monitor_id": None, "created_by": None}, "unusual", s["title"], s["why"], "/monitoring/?tab=suggestions")
+    return ids
+
+
 def index_loop(stop: threading.Event, every_s: float = 10) -> None:
     """Gives new records their meaning vector in the background, so that no analysis waits for the search index. One process at a time."""
-    try:
-        rag.index_knowledge()  # method notes are searchable from the first question on
-    except Exception:
-        log.exception("The method notes could not be indexed")
     me = f"{os.getpid()}-{threading.get_ident()}"
+    noted: set = set()
     while not stop.is_set():
         n, mine = 0, 0
         try:
             now = time.time()
-            with event_store._connect() as c:
+            with event_store._connect_main() as c:
                 mine = c.execute("INSERT INTO tm_meta(key, value) VALUES ('index_lease', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value "
                                  "WHERE CAST(substr(value, 1, instr(value, ' ')) AS REAL) < ? OR value LIKE ?", (f"{now + 120:.0f} {me}", now, f"% {me}")).rowcount
-            n = rag.embed_missing(limit=16) if mine and not llm.writing() else 0
+            for pid in projects.scopes() if mine else ():
+                with projects.use(pid):
+                    if pid not in noted:
+                        noted.add(pid)
+                        rag.index_knowledge()   # method notes are searchable from the first question on
+                    n += rag.embed_missing(limit=16) if not llm.writing() else 0
         except Exception:
             log.exception("The search index update failed once and goes on")
         stop.wait(0.2 if n else 3 if mine else every_s)

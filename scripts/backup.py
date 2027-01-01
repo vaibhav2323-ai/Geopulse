@@ -28,6 +28,8 @@ if __name__ == "__main__":
     while True:
         try:
             print("Backup written:", backup(db, db.parent / "backups", max(1, a.keep)), flush=True)
+            for p in sorted((db.parent / "projects").glob("PRJ-*/events.sqlite")):      # every private project has its own database
+                print("Backup written:", backup(p, db.parent / "backups" / p.parent.name, max(1, a.keep)), flush=True)
         except Exception as exc:
             print("Backup failed:", exc, flush=True)
             if not a.every_hours:

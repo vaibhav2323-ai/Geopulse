@@ -10,7 +10,7 @@ from typing import Any, Literal
 from fastapi import APIRouter, Query, Request, Response
 from pydantic import BaseModel, Field, field_validator
 
-from terramind import __version__, accounts, automation, event_store, gazetteer, llm, monitoring, rag, tiling
+from terramind import __version__, accounts, automation, event_store, gazetteer, llm, monitoring, projects, rag, tiling
 from terramind.detectors import CNN_MAX_CELL_M
 from terramind.geo import ROIError, area_km2, bbox_to_polygon, normalize_geometry
 from terramind.sensors import get_profile
@@ -30,12 +30,21 @@ def _geometry(body: schemas.GeometryIn) -> dict:
         raise ApiError(400, "invalid_input", str(exc), message=str(exc))
 
 
+def check_quota(user: dict) -> None:
+    """A full queue, or one person with too many unfinished jobs, gets a clear answer instead of a job that never starts."""
+    if event_store.job_counts().get("queued", 0) >= int(os.environ.get("GEOPULSE_MAX_QUEUE", "500")):
+        raise ApiError(429, "busy")
+    if user["role"] == "admin":
+        return
+    most = int(os.environ.get("GEOPULSE_JOBS_PER_USER", "20" if user["role"] == "analyst" else "4"))
+    if projects.active_jobs_of(user["username"]) >= most:
+        raise ApiError(429, "busy", f"{most} unfinished jobs", message=f"You already have {most} unfinished jobs. Wait for one to finish or cancel one.")
+
+
 def _submit(kind: str, prefix: str, params: dict, user: dict, job_id: str | None = None) -> str:
     import uuid
 
-    counts = event_store.job_counts()
-    if counts.get("queued", 0) > int(os.environ.get("GEOPULSE_MAX_QUEUE", "500")):
-        raise ApiError(429, "busy")
+    check_quota(user)
     jid = job_id or f"{prefix}-" + uuid.uuid4().hex[:10].upper()
     event_store.create_job(jid, kind, params, created_by=user["username"])
     RUNNER.submit(jid, params)
@@ -114,11 +123,11 @@ def auth_setup(body: Setup, request: Request, response: Response):
 
     if accounts.count_users():
         raise ApiError(409, "conflict", "setup done", message="The first account already exists. Sign in instead.")
-    if not hmac.compare_digest(body.code.strip(), accounts.setup_code(storage.data_dir())):
+    if not hmac.compare_digest(body.code.strip(), accounts.setup_code(storage.base_dir())):
         time.sleep(1)
         raise ApiError(403, "forbidden", "wrong code", message="The setup code is wrong. It is shown in the server log.")
     _guard(accounts.create_user, body.username, body.password, "admin", only_if_first=True)
-    (storage.data_dir() / "setup_code.txt").unlink(missing_ok=True)
+    (storage.base_dir() / "setup_code.txt").unlink(missing_ok=True)
     accounts.audit(body.username, "first_admin_created")
     return _signed_in(request, response, body.username, body.password)
 
@@ -571,8 +580,9 @@ def rebuild_index(request: Request):
 def _scheduler() -> dict:
     from datetime import datetime, timezone
 
-    with event_store._connect() as c:
+    with event_store._connect_main() as c:
         r = c.execute("SELECT value FROM tm_meta WHERE key='scheduler_heartbeat'").fetchone()
+    with event_store._connect() as c:
         nxt = c.execute("SELECT MIN(next_run_at) FROM gp_monitors WHERE enabled=1").fetchone()[0]
     age = (datetime.now(timezone.utc) - datetime.fromisoformat(r[0])).total_seconds() if r else None
     return {"last_heartbeat": r[0] if r else None, "alive": age is not None and age < 180, "next_check_at": nxt}
@@ -592,7 +602,7 @@ def system_status():
                          "WHERE finished_at IS NOT NULL AND created_at > datetime('now','-7 days') GROUP BY kind").fetchall()
         workers = c.execute("SELECT worker, MAX(heartbeat_at) h, COUNT(*) n FROM tm_jobs WHERE status='running' AND worker!='children' GROUP BY worker").fetchall()
     db_ms = round(1000 * (time.perf_counter() - t), 1)
-    d = shutil.disk_usage(storage.data_dir())
+    d = shutil.disk_usage(storage.base_dir())
     return {"version": __version__, "uptime_s": round(time.time() - STARTED), "database": {"ok": ok, "schema_version": int(version), "events": events, "check_ms": db_ms},
             "disk": {"free_gb": round(d.free / 1e9, 1), "used_pct": round(100 * d.used / d.total, 1)}, "jobs": event_store.job_counts(),
             "job_times_7d": [{"kind": r["kind"], "finished": r["n"], "failed": r["failed"], "mean_seconds": round(r["s"] or 0, 1)} for r in perf],

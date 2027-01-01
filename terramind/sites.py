@@ -5,12 +5,11 @@ Everything here is counted from stored detections. The level of confidence count
 from __future__ import annotations
 
 from datetime import date
-import json
 import math
 from typing import Any
 
 from . import event_store, gazetteer, intelligence
-from .intelligence import FAMILY, OPPOSITE, PLAIN
+from .intelligence import FAMILY, PLAIN
 
 REACH_M = 150.0         # a site takes in changes this close to its main change
 MAX_EVENTS = 4000       # beyond this only the highest ranked changes are grouped

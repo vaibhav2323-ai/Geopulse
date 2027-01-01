@@ -1,7 +1,7 @@
 """Sites: grouping, headline and confidence with its reasons. Made-up events test the logic only."""
 from __future__ import annotations
 
-from terramind import intelligence as I, sites as S
+from terramind import sites as S
 from terramind.event_engine import attach_detection
 from test_intelligence import add, box, det
 

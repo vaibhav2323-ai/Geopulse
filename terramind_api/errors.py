@@ -30,8 +30,11 @@ FRIENDLY = {
                               "The annual land-cover product covers 2017 onward; choose two different years inside its range."),
     "sign_in_required": ("Sign in to use GeoPulse.", "Your session may have ended. Sign in again."),
     "sign_in_failed": ("The user name or password is wrong.", "Check both and try again."),
-    "forbidden": ("Your account is not allowed to do this.", "Viewers can look at results; analysts can start analyses; admins manage users. Ask an admin for a higher role."),
+    "forbidden": ("Your account is not allowed to do this.", "You can read this project but not change it. Switch to a project of your own, or ask the owner for the editor role."),
     "ai_offline": ("The AI model is not running on this server.", "The satellite analysis works without it. An admin can start the AI models (see the deployment guide)."),
+    "no_project": ("You have no project yet.", "Create a project to start, or ask somebody to add you to theirs."),
+    "rate_limited": ("Too many requests in a short time.", "Wait a moment and try again."),
+    "method_not_allowed": ("This address does not support this action.", "See /api/docs for the methods of each address."),
     "busy": ("The backend is already running the maximum number of analyses.", "Wait for the current analysis to finish."),
 }
 

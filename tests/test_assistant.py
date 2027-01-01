@@ -137,7 +137,7 @@ def test_a_no_starts_nothing(app):
 def test_a_viewer_can_read_but_never_start_work(app, step):
     h = app.member("vera", "viewer")
     s = last(ask(app, "do it", [{"where": "selected", **step}], headers=h))
-    assert s["status"] == "stopped" and "analyst role" in s["text"] and not jobs()
+    assert s["status"] == "stopped" and "cannot start work in this project" in s["text"] and not jobs()
     s = last(ask(app, "Show changes", [{"tool": "show_changes", "where": "selected"}], headers=h))
     assert "cannot start an analysis" in s["text"] and not jobs()
 

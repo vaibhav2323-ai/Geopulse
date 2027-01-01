@@ -9,6 +9,7 @@ GiST index; bbox columns become unnecessary; `doc_json` -> JSONB. See docs/archi
 """
 from __future__ import annotations
 
+from contextvars import ContextVar
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -18,6 +19,9 @@ import uuid
 from . import intelligence, migrations
 
 DB_PATH = Path(__file__).resolve().parents[1] / "data" / "events.sqlite"
+# The project whose data this request or job works on. None is the shared workspace. Every private project has its own database file, so
+# no query can return another project's rows, whatever its WHERE clause says. Set with `projects.use()`.
+PROJECT: ContextVar[str | None] = ContextVar("geopulse_project", default=None)
 
 
 class _Connection(sqlite3.Connection):
@@ -30,9 +34,27 @@ class _Connection(sqlite3.Connection):
             self.close()
 
 
-def _connect():
-    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(DB_PATH, timeout=30, factory=_Connection)
+def db_path() -> Path:
+    """Database of the active project."""
+    pid = PROJECT.get()
+    return DB_PATH if pid is None else project_dir(pid) / "events.sqlite"
+
+
+def project_dir(pid: str) -> Path:
+    if not pid.startswith("PRJ-") or not pid[4:].isalnum():
+        raise ValueError("Invalid project id.")
+    return DB_PATH.parent / "projects" / pid
+
+
+def _connect_main():
+    """The main database: accounts, sessions, the audit log and the list of projects, whatever project is active."""
+    return _connect(DB_PATH)
+
+
+def _connect(path: Path | None = None):
+    path = path or db_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(path, timeout=30, factory=_Connection)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     conn.execute("PRAGMA synchronous = NORMAL")
@@ -140,7 +162,7 @@ def init_db() -> None:
         conn.execute("INSERT OR IGNORE INTO tm_meta(key, value) VALUES ('db_schema_version', '2')")
         if migrations.MIGRATIONS and migrations.current_version(conn) < migrations.LATEST and conn.execute("SELECT EXISTS(SELECT 1 FROM tm_events) OR EXISTS(SELECT 1 FROM tm_jobs)").fetchone()[0]:
             conn.commit()
-            copy = Path(f"{DB_PATH}.before_v{migrations.LATEST}")
+            copy = Path(f"{db_path()}.before_v{migrations.LATEST}")
             if not copy.exists():  # a filled database is copied once before its schema changes
                 with sqlite3.connect(copy) as dst:
                     conn.backup(dst)
@@ -315,21 +337,20 @@ def list_rois(watch_only: bool = False) -> list[dict]:
     sql = "SELECT * FROM tm_rois" + (" WHERE watch=1" if watch_only else "") + " ORDER BY created_at DESC"
     with _connect() as conn:
         rows = conn.execute(sql).fetchall()
-    out = []
-    for r in rows:
-        d = dict(r)
-        d["geometry"] = json.loads(d.pop("geometry_geojson"))
-        d["watch"] = bool(d["watch"])
-        out.append(d)
-    return out
+    return [_roi_row(r) for r in rows]
+
+
+def _roi_row(r) -> dict:
+    d = dict(r)
+    d["geometry"] = json.loads(d.pop("geometry_geojson"))
+    d["watch"] = bool(d["watch"])
+    return d
 
 
 def find_roi_by_geometry(geometry: dict) -> dict | None:
-    target = json.dumps(geometry)
-    for roi in list_rois():
-        if json.dumps(roi["geometry"]) == target:
-            return roi
-    return None
+    with _connect() as conn:
+        r = conn.execute("SELECT * FROM tm_rois WHERE geometry_geojson=? ORDER BY created_at DESC LIMIT 1", (json.dumps(geometry),)).fetchone()
+    return _roi_row(r) if r else None
 
 
 def mark_roi_checked(roi_id: str, last_seen_acquisition: str | None) -> None:
@@ -403,7 +424,15 @@ def create_job(job_id: str, kind: str, params: dict, *, parent_id: str | None = 
     with _connect() as conn:
         conn.execute("INSERT INTO tm_jobs(job_id, kind, status, progress, message, params_json, created_at, updated_at, parent_id, created_by) "
                      "VALUES (?,?,?,?,?,?,?,?,?,?)", (job_id, kind, "queued", 0.0, "Waiting to start", json.dumps(params, default=str), now, now, parent_id, created_by))
+    _has_work()
     return get_job(job_id)
+
+
+def _has_work() -> None:
+    """Tells the workers, which watch the main database, that this project has jobs."""
+    if PROJECT.get() is not None:
+        with _connect_main() as conn:
+            conn.execute("INSERT OR IGNORE INTO gp_busy_projects(project_id) VALUES (?)", (PROJECT.get(),))
 
 
 def claim_job(worker: str, kinds: list[str] | None = None) -> dict | None:
@@ -437,6 +466,12 @@ def recover_stale_jobs(stale_seconds: int = 180, max_attempts: int = 2) -> tuple
 def child_jobs(parent_id: str) -> list[dict]:
     with _connect() as conn:
         return [_job_row(r) for r in conn.execute("SELECT * FROM tm_jobs WHERE parent_id=? ORDER BY created_at, rowid", (parent_id,)).fetchall()]
+
+
+def active_jobs(username: str | None = None) -> int:
+    """Jobs that wait or run; the parts of a large area count as one."""
+    with _connect() as conn:
+        return int(conn.execute("SELECT COUNT(*) FROM tm_jobs WHERE status IN ('queued','running') AND parent_id IS NULL" + (" AND created_by=?" if username else ""), ([username] if username else [])).fetchone()[0])
 
 
 def job_counts() -> dict[str, int]:
@@ -510,7 +545,6 @@ def get_run(run_id: str) -> dict | None:
 
 
 def get_roi(roi_id: str) -> dict | None:
-    for roi in list_rois():
-        if roi["roi_id"] == roi_id:
-            return roi
-    return None
+    with _connect() as conn:
+        r = conn.execute("SELECT * FROM tm_rois WHERE roi_id=?", (roi_id,)).fetchone()
+    return _roi_row(r) if r else None

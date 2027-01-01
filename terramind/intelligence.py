@@ -258,7 +258,8 @@ def row_out(r) -> dict:
 SORT = {"priority": "i.priority DESC, i.area DESC", "largest": "i.area DESC", "first": "i.first, i.priority DESC", "newest": "i.last DESC, i.priority DESC", "longest": "i.span_days DESC, i.dates DESC, i.area DESC"}
 
 
-def where_sql(*, bbox=None, families=None, categories=None, start=None, end=None, min_priority=None, min_area=None, min_dates=None, min_detectors=None, repeated=False, run_id=None, roi_id=None, include_rejected=False) -> tuple[str, list]:
+def where_sql(*, bbox=None, families=None, categories=None, start=None, end=None, min_priority=None, min_area=None, min_dates=None, min_detectors=None, repeated=False, run_id=None, roi_id=None, roi_ids=None, seen=None, first_seen=None, review=None, include_rejected=False) -> tuple[str, list]:
+    """`seen`: a change was detected on an image of this period. `first_seen`: the event began in it. `start` and `end` only ask whether the life of the event touches the period."""
     q, a = ["i.state!='resolved'"], []
     if not include_rejected:
         q.append("i.review!='rejected'")
@@ -277,6 +278,18 @@ def where_sql(*, bbox=None, families=None, categories=None, start=None, end=None
             a.append(v)
     if repeated:
         q.append("i.episodes>1")
+    if roi_ids is not None:
+        q.append("i.roi_id IN (SELECT value FROM json_each(?))")
+        a.append(json.dumps(roi_ids))
+    if seen:
+        q.append("i.event_id IN (SELECT event_id FROM gp_detections WHERE after BETWEEN ? AND ?)")
+        a += seen
+    if first_seen:
+        q.append("i.first BETWEEN ? AND ?")
+        a += first_seen
+    if review:
+        q.append("i.review=?")
+        a.append(review)
     return " AND ".join(q), a
 
 

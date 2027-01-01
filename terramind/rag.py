@@ -4,6 +4,7 @@ A question is first narrowed by place and time, then ranked twice (keywords with
 rankings are fused. The language model only sees what was retrieved, and every sentence it writes passes `grounding`."""
 from __future__ import annotations
 
+from collections import OrderedDict
 from datetime import date, datetime, timezone
 import hashlib
 import json
@@ -227,7 +228,7 @@ def _load() -> _Index:
     global _index
     with event_store._connect() as c:
         got = c.execute("SELECT value FROM tm_meta WHERE key='doc_rev'").fetchone()
-        rev, path = int(got[0]) if got else 0, str(event_store.DB_PATH)
+        rev, path = int(got[0]) if got else 0, str(event_store.db_path())
         with _lock:
             if _index.key == (path, rev):
                 return _index
@@ -341,7 +342,33 @@ SYSTEM = """You answer questions about changes on the ground, seen by satellites
 Write plain English."""
 
 
+_answers: OrderedDict[tuple, dict] = OrderedDict()      # finished AI answers; a changed record gives a new key
+KEEP_ANSWERS = 200
+
+
 def ask(q: str, *, k: int = 8, bbox=None, start=None, end=None, mode: str = "hybrid") -> dict:
+    """Questions about numbers are counted by the database. Everything else is answered by the language model from the best records."""
+    from . import questions
+
+    got = questions.answer(q, bbox=bbox, start=start, end=end)
+    if got is not None:
+        return {"question": q, "route": "database", "statistics": got, "answered": got["answered"], "message": None if got["answered"] else got["text"], "evidence": [], "observations": [], "predictions": [], "interpretations": [], "rejected": []}
+    ix = _load()
+    key = (*ix.key, " ".join(q.lower().split()), k, tuple(bbox or ()), start, end, mode, bool(ix.has.all()))
+    with _lock:
+        if key in _answers:
+            _answers.move_to_end(key)
+            return _answers[key] | {"cached": True}
+    out = _ask_model(q, k=k, bbox=bbox, start=start, end=end, mode=mode) | {"route": "evidence", "cached": False}
+    if out.get("model"):
+        with _lock:
+            _answers[key] = out
+            while len(_answers) > KEEP_ANSWERS:
+                _answers.popitem(last=False)
+    return out
+
+
+def _ask_model(q: str, *, k: int, bbox, start, end, mode: str) -> dict:
     r = retrieve(q, k, bbox=bbox, start=start, end=end, mode=mode)
     items = number([Evidence(KINDS[d["kind"]], f"{d['title']}. {d['text']}"[:800 if d["kind"] == "event" else 1500], d["source"], d["date_end"],
                              {"doc_id": d["doc_id"], "kind": d["kind"], "ref_id": d["ref_id"], "url": d["url"]}) for d in r["items"]])

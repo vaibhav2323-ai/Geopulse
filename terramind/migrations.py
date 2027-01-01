@@ -114,7 +114,26 @@ CREATE TABLE gp_suggestions (
 CREATE INDEX idx_gp_suggestions_open ON gp_suggestions(state, score DESC);
 """
 
-MIGRATIONS: list[tuple[int, str]] = [(3, V3), (4, V4), (5, V5), (6, V6)]
+V7 = """
+CREATE TABLE gp_projects (
+    project_id TEXT PRIMARY KEY, name TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', owner_id TEXT NOT NULL REFERENCES gp_users(user_id),
+    created_at TEXT NOT NULL, archived_at TEXT);
+CREATE TABLE gp_project_members (
+    project_id TEXT NOT NULL REFERENCES gp_projects(project_id) ON DELETE CASCADE, user_id TEXT NOT NULL REFERENCES gp_users(user_id) ON DELETE CASCADE,
+    role TEXT NOT NULL CHECK (role IN ('owner','editor','viewer')), added_by TEXT, added_at TEXT NOT NULL, PRIMARY KEY (project_id, user_id));
+CREATE INDEX idx_gp_project_members_user ON gp_project_members(user_id);
+CREATE TABLE gp_busy_projects (project_id TEXT PRIMARY KEY);
+CREATE TABLE gp_invites (
+    token_hash TEXT PRIMARY KEY, role TEXT NOT NULL CHECK (role IN ('admin','analyst','viewer')), shared_access INTEGER NOT NULL DEFAULT 1,
+    created_by TEXT NOT NULL, created_at TEXT NOT NULL, expires_at TEXT NOT NULL, used_by TEXT, used_at TEXT);
+CREATE TABLE gp_errors (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, request_id TEXT, method TEXT, path TEXT, kind TEXT NOT NULL, detail TEXT NOT NULL, username TEXT);
+ALTER TABLE gp_sessions ADD COLUMN project_id TEXT;
+ALTER TABLE gp_users ADD COLUMN shared_access INTEGER NOT NULL DEFAULT 1;
+CREATE INDEX idx_tm_events_area ON tm_events(affected_area_ha DESC, event_id);
+"""
+
+MIGRATIONS: list[tuple[int, str]] = [(3, V3), (4, V4), (5, V5), (6, V6), (7, V7)]
 LATEST = MIGRATIONS[-1][0]
 
 

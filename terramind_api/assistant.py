@@ -4,6 +4,7 @@ A step is only called done when its tool returned. Work in the background is cal
 Regular checks and very long analyses wait for a yes. Conversations belong to one user and nobody else can read them."""
 from __future__ import annotations
 
+import contextvars
 import json
 import logging
 import re
@@ -15,7 +16,7 @@ from typing import Any
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 
-from terramind import area_report, event_store, gazetteer, imagery, intelligence, llm, planner, rag, tiling
+from terramind import area_report, event_store, gazetteer, imagery, intelligence, llm, planner, questions, rag, tiling
 from terramind.geo import area_km2, bbox_to_polygon, roi_bounds
 
 from . import actions, auth, platform, schemas, storage
@@ -57,11 +58,11 @@ class Work:
 
     @property
     def can_edit(self) -> bool:
-        return self.user["role"] in ("analyst", "admin")
+        return bool(self.user.get("can_edit", self.user["role"] in ("analyst", "admin")))
 
     def need_edit(self) -> None:
         if not self.can_edit:
-            raise Problem("Your account can look at results but cannot start work. Ask an administrator for the analyst role.")
+            raise Problem("Your account can look at results but cannot start work in this project. Switch to your own project, or ask its owner for the editor role.")
 
     # ---------- place
 
@@ -306,6 +307,8 @@ class Work:
     def do_answer(self, s, a) -> dict[str, Any]:
         sel = self._selected() if s["where"] == "selected" else None
         r = rag.ask(self.text, bbox=sel["bbox"] if sel else None)
+        if st := r.get("statistics"):
+            return {"text": st["text"], "table": st["table"], "note": st["coverage"], "counted": True}
         n = sum(len(r[k]) for k in ("observations", "predictions", "interpretations"))
         return {"text": "" if r["answered"] else (r["message"] or "The stored evidence does not answer this."), "claims": {k: r[k] for k in ("observations", "interpretations", "predictions", "rejected", "evidence")} if n else None,
                 "evidence_only": None if n else [{"title": e["text"][:160], "source": e["source"], "ref": e["ref"]} for e in r["evidence"][:4]]}
@@ -402,6 +405,11 @@ def _reply(thread_id: str, mid: int, user: dict, ctx: dict, text: str, before: s
     try:
         w = Work(user, ctx, text)
         if steps is None:
+            counted = None if ctx.get("event_id") else questions.parse(text)
+            if counted and counted.intent not in ("summary", "largest", "recent"):       # the database counts: no need to wait for the AI model. Lists of events are shown on the map instead
+                named = counted.region or counted.unknown_place or counted.flt.get("bbox")
+                steps = [{"tool": "answer", "where": "selected" if ctx.get("area") and not named else "world"}]
+        if steps is None:
             sel = w._selected()
             ev = intelligence.describe(ctx["event_id"]) if ctx.get("event_id") else None
             p = planner.plan(text, area=(ctx.get("area") or {}).get("name") or (sel["name"] if sel and not ev else None), event=f"{ev['name']}, {ev['area_ha']} ha" if ev else None, before=before)
@@ -434,7 +442,8 @@ def _reply(thread_id: str, mid: int, user: dict, ctx: dict, text: str, before: s
 
 
 def _start(*a) -> None:
-    threading.Thread(target=_reply, args=a, daemon=True, name="assistant").start()
+    # The thread works in the same project as the request that started it.
+    threading.Thread(target=contextvars.copy_context().run, args=(_reply, *a), daemon=True, name="assistant").start()
 
 
 @router.post("/assistant/messages", status_code=202, tags=["assistant"])

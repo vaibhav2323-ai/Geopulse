@@ -25,6 +25,18 @@ def temp_db(tmp_path, monkeypatch):
     return event_store
 
 
+@pytest.fixture(autouse=True)
+def fresh_limits():
+    """Request limits count per process; a test must not use up those of the next one."""
+    import sys
+
+    yield
+    if "terramind_api.web" in sys.modules:
+        sys.modules["terramind_api.web"].LIMITER.clear()
+    if "terramind_api.auth" in sys.modules:
+        sys.modules["terramind_api.auth"]._LOCAL_PROJECT["id"] = None
+
+
 @pytest.fixture
 def akurdi():
     return dict(AKURDI)

@@ -31,7 +31,7 @@ class NoPicture(ValueError):
 
 
 def _dir() -> Path:
-    d = event_store.DB_PATH.parent / "pictures"
+    d = event_store.DB_PATH.parent / "pictures"   # satellite pictures are public data and shared by all projects
     d.mkdir(parents=True, exist_ok=True)
     return d
 
