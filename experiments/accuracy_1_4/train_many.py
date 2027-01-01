@@ -1,5 +1,5 @@
 """The change network with one to three images per side. Starts from a network of 1.1 (same training places), so that the 10 and 15 places stay unseen.
-usage: train_many.py START.pt OUT_FOLDER SEED STEPS THREADS"""
+usage: train_many.py START.pt OUT_FOLDER SEED STEPS THREADS LEARNING_RATE"""
 import json
 import sys
 import time
@@ -70,6 +70,7 @@ def f1_table(net, areas, mean, std, k=K):
 if __name__ == "__main__":
     start, out, seed, steps = sys.argv[1], Path(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
     torch.set_num_threads(int(sys.argv[5]))
+    lr = float(sys.argv[6])
     rng = np.random.default_rng(seed)
     torch.manual_seed(seed)
     ck = torch.load(start, weights_only=True)
@@ -88,7 +89,7 @@ if __name__ == "__main__":
         a = tr[k]
         H, W = a.shape
         if q not in cache:
-            if len(cache) > 400:
+            if len(cache) > 100:
                 cache.pop(next(iter(cache)))
             y = a.label(i, j)
             cache[q] = (y, np.argwhere(y))
@@ -116,8 +117,8 @@ if __name__ == "__main__":
             b, f, lab = f, b, lab * 0
         return (*stack(b), *stack(f), turn(lab), turn((a.V[i][sl] & a.V[j][sl]).astype("f4")))
 
-    opt = torch.optim.AdamW(net.parameters(), 6e-4, weight_decay=1e-3)
-    sch = torch.optim.lr_scheduler.OneCycleLR(opt, 6e-4, total_steps=steps, pct_start=0.1)
+    opt = torch.optim.AdamW(net.parameters(), lr, weight_decay=1e-3)
+    sch = torch.optim.lr_scheduler.OneCycleLR(opt, lr, total_steps=steps, pct_start=0.1)
     log, best, t0 = [{"step": 0, "one": f1_table(net, va, mean, std, 1), "three": f1_table(net, va, mean, std, 3)}], -1, time.time()
     print(log[-1], flush=True)
     for st in range(1, steps + 1):

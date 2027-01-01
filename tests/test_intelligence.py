@@ -187,5 +187,6 @@ def test_sentences_do_not_speak_of_evidence_numbers():
     items = number([Evidence(OBSERVATION, "5 changes lie on the same ground.", "s"), Evidence(OBSERVATION, "TM-AAAAAAAAAA: New construction, 3.00 ha.", "s", None, {"event_id": "TM-AAAAAAAAAA"})])
     say = lambda text, ids: [x["text"] for k in ("observations", "interpretations") for x in check_claims([{"text": text, "kind": "observation", "evidence": ids}], items)[k]]
     assert say("There are 5 changes on the same ground, as shown by E1.", ["E1"]) == ["There are 5 changes on the same ground."]
+    assert grounding.without_numbers_of_evidence("Built up, shown by TM-AB12CD34EF, TM-AB12CD34EF and TM-AB12CD34EF.", {}) == "Built up, shown by TM-AB12CD34EF."
     assert say("E1 shows that 5 changes lie on the same ground.", ["E1"]) == ["5 changes lie on the same ground."]
     assert say("The change E2 has an area of 3.00 ha.", ["E1"]) == ["The change TM-AAAAAAAAAA has an area of 3.00 ha."]

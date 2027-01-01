@@ -183,6 +183,7 @@ def without_numbers_of_evidence(text: str, by_id: dict[str, Evidence]) -> str:
     text = re.sub(rf",? (?:as|which is) (?:shown|noted|seen|stated|indicated|described|supported|mentioned) (?:by|in) {_E}\b", "", text)
     text = re.sub(rf"^(?:According to|Based on|As shown in|As noted in) {_E},? |^{_E} (?:shows?|states?|indicates?|says?|notes?|suggests?) that ", "", text)
     text = re.sub(r"\bE\d+\b", lambda m: str(e.ref.get("event_id") or "the evidence") if (e := by_id.get(m.group())) else m.group(), text)
+    text = re.sub(r"\b(TM-\w+)(?:(?:, and |,? and |, )\1\b)+", r"\1", text)         # several sources about the same change
     return text[:1].upper() + text[1:]
 
 
