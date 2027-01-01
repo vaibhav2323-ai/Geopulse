@@ -4,11 +4,11 @@ What was wrong in version 1.1.0, what was changed, what was run, and what was no
 
 ## 1. Issues found and fixed
 
-Found by using every page (33 addresses, 241 controls clicked) and calling 100 API operations with wrong and right input. All listed issues are fixed on the branch `professional-platform`.
+Found by using every page (33 addresses, 241 controls clicked) and calling 100 API operations with wrong and right input. Number 1 is improved and the others are fixed on the branch `professional-platform`.
 
 | # | Issue | Severity | Location | Cause | Fix |
 |---|---|---|---|---|---|
-| 1 | One construction site became many events: 89 % of sites were split | High | `terramind/event_engine.py` | One combined score was used to link, and growth over years lowered it | Distance limit per kind of change, with other methods selectable and the reason stored in words |
+| 1 | One construction site became many events: 89 % of sites were split | High | `terramind/event_engine.py` | One combined score was used to link, and growth over years lowered it | Distance limit per kind of change, reason stored in words, and a choice for whole building sites. Improved, not solved: see section 3 |
 | 2 | Number questions were not answered (0 of 5) | High | `terramind/rag.py` | The language model saw a few text passages, not the table | Counts, sums and rankings are computed by the database |
 | 3 | Every user saw all data | High | `terramind_api/auth.py`, storage | There was one common data store | Private projects, each with its own database file, checked on the server |
 | 4 | The name in the review history could be forged | High | `terramind_api/actions.py` | The name was taken from the request | The signed-in account is used |
@@ -22,9 +22,10 @@ Found by using every page (33 addresses, 241 controls clicked) and calling 100 A
 | 12 | Groups on the map were named after the wrong kind of change | Medium | `terramind/maptiles.py` | Named after the most important event, not the majority | Named after a kind only above 60 %, otherwise "mixed" |
 | 13 | No dashboard and no page for several projects | Medium | frontend | Missing | Overview, Projects and Administration pages |
 | 14 | No automatic checks, no readiness check | Medium | repository | Missing | `.github/workflows/checks.yml`, `/api/health/ready` |
-| 15 | Pages wider than the screen, cut tables | Low | advanced pages, Regions, Reports | Fixed widths | Tables scroll inside their frame |
-| 16 | Empty add-user form did nothing, step tabs looked clickable, history update gave no feedback | Low | `views/More.tsx`, `AdvancedAnalysis.tsx` | Missing states | Messages and disabled states |
-| 17 | The OpenStreetMap history button failed without a key | Low | `views/AdvancedTools.tsx` | The key was not checked first | Disabled, with the reason |
+| 15 | A forecast did not finish within 8 minutes while the AI model was working | High | `terramind/growth_prediction.py` | Both used every processor core and the forecast's threads waited for each other | The forecast uses half the cores, same result |
+| 16 | Pages wider than the screen, cut tables | Low | advanced pages, Regions, Reports | Fixed widths | Tables scroll inside their frame |
+| 17 | Empty add-user form did nothing, step tabs looked clickable, history update gave no feedback | Low | `views/More.tsx`, `AdvancedAnalysis.tsx` | Missing states | Messages and disabled states |
+| 18 | The OpenStreetMap history button failed without a key | Low | `views/AdvancedTools.tsx` | The key was not checked first | Disabled, with the reason |
 
 ## 2. Work per phase
 
@@ -55,11 +56,11 @@ Accuracy is the share of linking decisions that are right. "Split" means one rea
 | | **distance 5 m, new default** | 0.931 | 21.4 % | 7.4 % |
 | | outline comparison | 0.935 | 32.6 % | 5.0 % |
 | Sites, 25 development areas | as before | 0.551 | 80.3 % | 0.4 % |
-| | **new** | 0.697 | 46.5 % | 11.2 % |
+| | **"a whole building site" chosen** | 0.697 | 46.5 % | 11.2 % |
 | Sites, 20 held-out areas, run once after the settings were fixed | as before | 0.529 | 89.0 % | 0.1 % |
-| | **new** | 0.670 | 58.6 % | 11.3 % |
+| | **"a whole building site" chosen** | 0.670 | 58.6 % | 11.3 % |
 
-The gain on sites has a price: about one event in nine now joins more than one site. The held-out areas had been used in an earlier study, so they are not completely unseen. Details: [RESULTS.md](../../experiments/event_engine/RESULTS.md).
+For sites the better method has to be chosen when an analysis starts ("a whole building site"). The default treats each building as its own object. The gain on sites has a price: about one event in nine now joins more than one site. The held-out areas had been used in an earlier study, so they are not completely unseen. Details: [RESULTS.md](../../experiments/event_engine/RESULTS.md).
 
 ## 4. Before and after
 
@@ -99,6 +100,8 @@ On the same machine most pages are **not** faster, and four are 2 to 16 % slower
 | Ulwe (one run) | 86.9 s | 75.2 s |
 | Events found in both | 1,225 | 1,173 |
 | Report | 8.5 s | 10.2 s |
+| Forecast, learning step, AI model busy | not finished after 8 minutes | 17.4 s |
+| Forecast, learning step, AI model idle | 12.0 s | 19.4 s |
 | Number question | not answered | 9 to 14 ms |
 | Word question | 81.7 s | 31.0 s, the same again in 0.01 s |
 | Memory, start | 136 MB | 135 MB |
@@ -110,11 +113,12 @@ Analyses depend on the network and ran once each. Word questions depend on the p
 
 | Test | Result |
 |---|---|
-| Python tests | 291 pass, after one test was corrected and rerun. One of them copies data to a real PostgreSQL with PostGIS |
+| Python tests | 292 pass, after one test was corrected and rerun. One of them copies data to a real PostgreSQL with PostGIS |
 | Browser tests on artificial data | 33 of 33 pass |
 | Frontend unit tests, types, lint, build | 12 of 12 pass, no errors |
 | Use on real data: search, filters, download, notes, questions, invitation, roles, archive | all steps pass |
 | 36 pages at 1440, 820 and 390 pixels | no page errors, no unlabelled controls. Four pages were too wide, fixed and checked again |
+| GitHub checks on the uploaded branch: Python with PostGIS, web with browser tests, Docker | all three pass |
 | Docker: build, start, HTTPS with a local certificate, sign-in, job, restart, backup | passes |
 | PostGIS copy: 27 tables in 2.6 s | all counts and checksums equal, a planted change is detected |
 
@@ -122,7 +126,6 @@ Analyses depend on the network and ran once each. Word questions depend on the p
 
 - The public website. It was not reachable from the test machine and nothing was installed there.
 - A public address with a real certificate, and the image with the language model.
-- The checks on GitHub, until the branch is uploaded and they have run.
 - Background map pictures, which were blocked on the test machine. The pages say so when this happens.
 - Distance limits for vegetation, water and radar. There is no reference data for them.
 

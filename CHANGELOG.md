@@ -12,6 +12,7 @@
 - `/api/v1` addresses, `/api/health/ready`, request limits, compressed answers, `scripts/migrate_to_postgis.py`, automatic checks for GitHub.
 
 ### Changed
+- A forecast uses half the processor cores. Before, it could stall for minutes while the language model was working. The result is the same.
 - Detections are linked by a distance limit per kind of change. On the development areas this is a little more accurate and faster than before; for building sites, choose "a whole building site" ([results](experiments/event_engine/RESULTS.md)).
 - Names in the history of a change come from the account and can no longer be typed in.
 - On the map, a group of changes is coloured after a kind only if that kind is more than 60 % of it. Before, the single most important change gave the whole group its colour and name.

@@ -12,6 +12,7 @@ Every function takes a `cutoff` year and never touches a later map, so past-year
 real prediction."""
 from __future__ import annotations
 
+import os
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Any
@@ -128,6 +129,15 @@ class GrowthModel:
     samples: int
 
 
+def _half_the_cores():
+    """Limit the classifier to half the processor cores. Its threads wait for each other in a busy loop, so with every core
+    taken and the language model working beside it, a fit of seconds did not finish within minutes."""
+    import sklearn.ensemble  # noqa: F401  the limit only reaches libraries that are already loaded
+    from threadpoolctl import threadpool_limits
+
+    return threadpool_limits(max(1, (os.cpu_count() or 2) // 2), user_api="openmp")
+
+
 def train_growth(maps, built, cutoff: int, horizon: int, res: float, slope, *, max_samples: int = 200_000, seed: int = 0,
                  exclude: np.ndarray | None = None) -> GrowthModel:
     """Learn from every pair (start, start + horizon) that ends at or before the cutoff year."""
@@ -151,13 +161,15 @@ def train_growth(maps, built, cutoff: int, horizon: int, res: float, slope, *, m
     if Y.sum() < 50:
         raise ValueError("Too little past growth to learn from (fewer than 50 changed cells).")
     clf = HistGradientBoostingClassifier(max_iter=200, learning_rate=0.06, max_leaf_nodes=31, min_samples_leaf=100, l2_regularization=1.0, random_state=seed)
-    clf.fit(X, Y)
+    with _half_the_cores():
+        clf.fit(X, Y)
     return GrowthModel(clf, horizon, pairs, len(Y))
 
 
 def likelihood(model: GrowthModel, maps, built, year: int, res: float, slope) -> np.ndarray:
     f = features(maps, built, year, res, slope)
-    p = model.clf.predict_proba(f.reshape(-1, f.shape[-1]))[:, 1].reshape(built[year].shape)
+    with _half_the_cores():
+        p = model.clf.predict_proba(f.reshape(-1, f.shape[-1]))[:, 1].reshape(built[year].shape)
     return np.where(candidates(maps, built, year), p, np.nan).astype(np.float32)
 
 
