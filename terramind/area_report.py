@@ -20,7 +20,10 @@ LIMITS = ["Satellite images show that something changed. They do not show why.",
 
 
 def _d(iso: str | None) -> str:
-    return datetime.fromisoformat(iso[:10]).strftime("%-d %b %Y") if iso else "not known"
+    if not iso:
+        return "not known"
+    d = datetime.fromisoformat(iso[:10])
+    return f"{d.day} {d:%b %Y}"        # "%-d" does not exist on Windows
 
 
 def _n(v: float, digits: int = 0) -> str:
