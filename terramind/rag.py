@@ -353,7 +353,7 @@ ANSWER_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["
     "answered": {"type": "boolean"}}}
 SYSTEM = """You answer questions about changes on the ground, seen by satellites. Use only the numbered evidence. Rules:
 - Every claim is one short sentence and lists the evidence ids that contain its facts.
-- Copy numbers, dates and ids exactly from the evidence. Never calculate new numbers.
+- Copy numbers, dates and ids exactly from the evidence. Never calculate new numbers. Do not write evidence ids such as E4 in the text.
 - kind "observation": something the satellite evidence states. kind "interpretation": a possible explanation, worded with "may" or "could". kind "prediction": taken from prediction evidence.
 - Do not judge how strong or certain the evidence is. "Rose by 0.30" is a change, not a level.
 - Satellites see changes in colour, brightness or radar echo. They do not show causes, owners or intentions.
@@ -417,7 +417,7 @@ def _ask_model(q: str, *, k: int, bbox, start, end, mode: str, partial=None) -> 
         said, largest = intelligence.brief(u["bbox"], _families(q), u["start"], u["end"], losses=bool(re.search(r"\b(loss|lost|losing|disappear\w*|cleared|clearing|cut|fewer|vanish\w*)\b", q, re.I)))
         counted = [Evidence(OBSERVATION, x, "Counted in the GeoPulse database", None, {"kind": "counted"}) for x in said] + \
                   [Evidence(OBSERVATION, intelligence.sentence(e), f"Change {e['event_id']}", e["last"], {"kind": "event", "ref_id": e["event_id"], "event_id": e["event_id"]}) for e in largest]
-    found = [d for d in r["items"] if d["kind"] != "event"][:3] if counted else r["items"]
+    found = [d for d in r["items"] if d["kind"] not in ("event", "analysis")][:2] if counted else r["items"]
     items = number(counted + [Evidence(KINDS[d["kind"]], f"{d['title']}. {d['text']}"[:800 if d["kind"] == "event" else 700 if counted else 1500], d["source"], d["date_end"],
                                        {"doc_id": d["doc_id"], "kind": d["kind"], "ref_id": d["ref_id"], "url": d["url"]}) for d in found])
     base = {"question": q, "understood": r["understood"], "vector_search": r["vector_search"], "searched_documents": r["searched_documents"]}

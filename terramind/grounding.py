@@ -172,6 +172,17 @@ def whole_sentences(text: str) -> str:
     return text[:ends[-1]].rstrip(" ,;:") + ("" if text[ends[-1] - 1] in ".!?" else ".") if ends and cut else text + "."
 
 
+_E = r"E\d+(?:(?:,? and |, )E\d+)*"
+
+
+def without_numbers_of_evidence(text: str, by_id: dict[str, Evidence]) -> str:
+    """ "As shown by E4" says nothing to a reader, who sees the sources as marks behind the sentence. What is left gets the name of the change."""
+    text = re.sub(rf",? (?:as|which is) (?:shown|noted|seen|stated|indicated|described|supported|mentioned) (?:by|in) {_E}\b", "", text)
+    text = re.sub(rf"^(?:According to|Based on|As shown in|As noted in) {_E},? |^{_E} (?:shows?|states?|indicates?|says?|notes?|suggests?) that ", "", text)
+    text = re.sub(r"\bE\d+\b", lambda m: str(e.ref.get("event_id") or "the evidence") if (e := by_id.get(m.group())) else m.group(), text)
+    return text[:1].upper() + text[1:]
+
+
 def check_claims(claims: list[dict], items: list[Evidence]) -> dict[str, list[dict]]:
     """Sort raw model claims ({text, evidence, kind}) into observations, predictions, interpretations, methods and rejected."""
     by_id = {e.id: e for e in items}
@@ -181,7 +192,9 @@ def check_claims(claims: list[dict], items: list[Evidence]) -> dict[str, list[di
         text = " ".join(str(c.get("text", "")).split())
         cited = list(dict.fromkeys(str(i).strip("[] ") for i in c.get("evidence") or []))
         inline = re.findall(r"\bE\d+\b", text)
+        cited += [i for i in dict.fromkeys(inline) if i not in cited]
         text = re.sub(r"\s*[\[(](?:E\d+(?:\s*[,;–-]\s*|\s+and\s+)?)+[\])]", "", text).strip()
+        text = without_numbers_of_evidence(text, by_id)
         text = whole_sentences(text)
         if len(text) < 8 or text.lower() in seen:
             continue

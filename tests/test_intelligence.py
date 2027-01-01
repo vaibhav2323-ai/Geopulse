@@ -161,3 +161,31 @@ def test_search_index_follows_every_change(temp_db):
     assert set(get()) == {"b", "c"} and set(get(bbox=[0, 0, 3, 3])) == {"c"}   # records without a place are never filtered out
     assert rag.delete([d for d in rag.retrieve("valley", 1, mode="keyword", understand_question=False)["items"]][0]["doc_id"])
     assert get() == ["c"]
+
+
+def test_a_place_is_described_by_counted_sentences(temp_db):
+    from terramind import event_engine, intelligence, rag
+    from test_linking_methods import LAT, LON, det
+
+    for i, (x, cat, stays) in enumerate(((0, "vegetation_loss_signal", "yearly"), (300, "vegetation_loss_signal", "lasting"), (5, "new_construction_signal", None), (900, "vegetation_gain_signal", None))):
+        ev = event_engine.new_event(det(x, 0, 100, 100, cat=cat, day=f"202{i + 1}-02-01"), "R1", "Here", {"run_id": "RUN-1"})
+        temp_db.upsert_change_event(ev | ({"persistence": {"kind": stays, "text": "."}} if stays else {}))
+    box = [LON - 0.01, LAT - 0.01, LON + 0.02, LAT + 0.01]
+    said, largest = intelligence.brief(box, ["vegetation"], losses=True)
+    assert said[0] == "Counted in all stored changes of this place: Vegetation loss, 2 changes, 2.0 ha."
+    assert said[1].startswith("First seen per year: 2021: 1 change with 1.0 ha together; 2022: 1 change")
+    assert said[2] == "Compared with the same season in other years: 1 change: lasted; 1 change: part of the yearly cycle."
+    assert said[3].startswith("On the same ground or touching: 1 of the changes “Vegetation loss” meet “New construction”") and "not a cause" in said[3]
+    assert len(largest) == 2 and intelligence.sentence(largest[0]).startswith(largest[0]["event_id"] + ": Vegetation loss, 1.0")
+    assert intelligence.brief([0, 0, 1, 1]) == ([], [])
+    assert rag._families("Why did the forest disappear near the river?") == ["vegetation", "water"] and rag._families("What happened here?") is None
+
+
+def test_sentences_do_not_speak_of_evidence_numbers():
+    from terramind.grounding import OBSERVATION, Evidence, check_claims, number
+
+    items = number([Evidence(OBSERVATION, "5 changes lie on the same ground.", "s"), Evidence(OBSERVATION, "TM-AAAAAAAAAA: New construction, 3.00 ha.", "s", None, {"event_id": "TM-AAAAAAAAAA"})])
+    say = lambda text, ids: [x["text"] for k in ("observations", "interpretations") for x in check_claims([{"text": text, "kind": "observation", "evidence": ids}], items)[k]]
+    assert say("There are 5 changes on the same ground, as shown by E1.", ["E1"]) == ["There are 5 changes on the same ground."]
+    assert say("E1 shows that 5 changes lie on the same ground.", ["E1"]) == ["5 changes lie on the same ground."]
+    assert say("The change E2 has an area of 3.00 ha.", ["E1"]) == ["The change TM-AAAAAAAAAA has an area of 3.00 ha."]

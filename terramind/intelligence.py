@@ -234,7 +234,11 @@ def relations(event_id: str) -> list[dict]:
 
 # ---------------------------------------------------------------- what is known about a place, in a few sentences
 
-STAYS_TEXT = {"lasting": "lasted", "yearly": "are part of the yearly cycle", "returned": "went back to the old state", "new": "are too new to judge", "unclear": "stayed unclear"}
+STAYS_TEXT = {"lasting": "lasted", "yearly": "part of the yearly cycle", "returned": "went back to the old state", "new": "too new to judge", "unclear": "unclear"}
+
+
+def _n(n: int) -> str:
+    return f"{n} change{'s' * (n != 1)}"
 
 
 def brief(bbox=None, families: list[str] | None = None, start: str | None = None, end: str | None = None, *, losses: bool = False, events: int = 4) -> tuple[list[str], list[dict]]:
@@ -251,14 +255,14 @@ def brief(bbox=None, families: list[str] | None = None, start: str | None = None
         kinds = c.execute(f"SELECT i.category, COUNT(*) n, SUM(i.area) ha FROM gp_event_index i WHERE {sql} GROUP BY 1 ORDER BY ha DESC, 1", a).fetchall()
         if not kinds:
             return [], []
-        out.append("Counted in all stored changes of this place: " + "; ".join(f"{PLAIN.get(k['category'], k['category'])}, {k['n']} changes, {k['ha']:.1f} ha" for k in kinds[:6]) + ".")
+        out.append("Counted in all stored changes of this place: " + "; ".join(f"{PLAIN.get(k['category'], k['category'])}, {_n(k['n'])}, {k['ha']:.1f} ha" for k in kinds[:6]) + ".")
         years = c.execute(f"SELECT substr(i.first, 1, 4) y, COUNT(*) n, SUM(i.area) ha FROM gp_event_index i WHERE {sql} GROUP BY 1 ORDER BY 1", a).fetchall()
         if len(years) > 1:
-            out.append("First seen per year: " + "; ".join(f"{y['y']}: {y['n']} changes, {y['ha']:.1f} ha" for y in years) + ". A year begins with the first image after the change.")
+            out.append("First seen per year: " + "; ".join(f"{y['y']}: {_n(y['n'])} with {y['ha']:.1f} ha together" for y in years) + ". A year begins with the first image after the change.")
         stays = {r["stays"]: r["n"] for r in c.execute(f"SELECT i.stays, COUNT(*) n FROM gp_event_index i WHERE {sql} GROUP BY 1", a)}
         known = {k: stays[k] for k in STAYS_TEXT if stays.get(k)}
         if known:
-            out.append("Compared with the same season in other years: " + "; ".join(f"{n} changes {STAYS_TEXT[k]}" for k, n in known.items()) + (f"; {n} were not checked" if (n := sum(stays.values()) - sum(known.values())) else "") + ".")
+            out.append("Compared with the same season in other years: " + "; ".join(f"{_n(n)}: {STAYS_TEXT[k]}" for k, n in known.items()) + (f"; {n} were not checked" if (n := sum(stays.values()) - sum(known.values())) else "") + ".")
         both = c.execute(f"""SELECT i.category a, o.category b, COUNT(DISTINCT i.event_id) n FROM gp_event_index i JOIN gp_relations r ON r.a=i.event_id OR r.b=i.event_id
             JOIN gp_event_index o ON o.event_id = CASE WHEN r.a=i.event_id THEN r.b ELSE r.a END WHERE {sql} AND {other} AND r.kind IN ('same_place', 'followed_by') AND o.family!=i.family AND o.state!='resolved'
             GROUP BY 1, 2 ORDER BY n DESC, 1, 2 LIMIT 3""", [*a, *b]).fetchall()
