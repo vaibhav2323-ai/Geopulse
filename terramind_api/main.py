@@ -11,7 +11,6 @@ from __future__ import annotations
 from contextlib import asynccontextmanager
 from functools import wraps
 from datetime import date
-import io
 import json
 import logging
 import os

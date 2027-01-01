@@ -458,7 +458,7 @@ def _compare_places(p: Query) -> dict:
     if not any(r["n"] for r in rows):
         text += "No such change is stored in any of them."
     else:
-        text += f"{most['name']} has the most events" + (f", and also the largest share of changed ground." if dense is most else f", but {dense['name']} has the larger share of changed ground.")
+        text += f"{most['name']} has the most events" + (", and also the largest share of changed ground." if dense is most else f", but {dense['name']} has the larger share of changed ground.")
     if len({tuple(r["methods"]) for r in rows}) > 1:
         odd.append("they were analysed with different methods")
     if max(r["days"] for r in rows) > 1.25 * max(1, min(r["days"] for r in rows)):
