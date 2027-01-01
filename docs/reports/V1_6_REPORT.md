@@ -15,7 +15,7 @@ Branch `frontend-v1.6-intelligence-security`, made from `release-1.5` (`7cfdc4d`
 | Answers written by the AI model | Implemented but not fully tested | Checked with 127 questions. After the last rule changes only the runs without the model were repeated |
 | Investigation workspace | Completed and tested | |
 | Security work | Completed and tested | By the developers only. No independent test |
-| Docker image with exact package versions and fewer rights | Implemented but not fully tested | The image was not built here: no Docker in the container. The package list with its checksums resolves |
+| Docker image with exact package versions and fewer rights | Implemented but not fully tested | GitHub builds the image and starts it for every upload, and it answers. The whole set with HTTPS, worker and AI models was not started |
 | Lightweight, balanced and detailed mode | Completed and tested | |
 | Computer with 2 cores and 4 GB, without the AI model | Completed and tested | Simulated with limits for cores and memory, not on a real laptop |
 | The same computer with the AI model | Blocked | The model alone needs 6.2 GB. See below |
@@ -157,7 +157,8 @@ With 5,600 changes on the map and the processor slowed 4 times, one frame takes 
 | Browser tests against the real server with invented satellite images | 42 passed |
 | Frontend unit tests, types, lint | 15 passed, no findings |
 | Real satellite data | 2 areas of 18 km² over six years, and 3 small analyses |
-| Docker build, public server, more than one machine, real mail server | Not run |
+| The same server and browser tests and a Docker build on GitHub, commit `ea94053` | All passed |
+| The whole Docker set with HTTPS and AI models, public server, more than one machine, real mail server | Not run |
 
 ### Walk through the app (internal, no users)
 
@@ -188,5 +189,5 @@ Open http://localhost:8000. The server prints a code for the first account. Make
 ## 8. What to do next
 
 1. Let five city planners or property buyers try it, with the plan in [STAGING_AND_USER_TEST](../setup/STAGING_AND_USER_TEST.md).
-2. Build the Docker image on GitHub or a server and try it there, before any release.
+2. Start the whole Docker set on a private test server before any release.
 3. Order an independent security test before real customers put private areas into it.
