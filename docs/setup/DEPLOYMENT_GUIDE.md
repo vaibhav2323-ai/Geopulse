@@ -104,7 +104,7 @@ Move an existing installation:
 
 ```bash
 docker compose stop api worker backup                      # nobody writes during the move
-docker compose up -d db                                    # with COMPOSE_FILE as above
+docker compose up -d --wait db                             # with COMPOSE_FILE as above
 docker compose run --rm --no-deps worker python scripts/migrate_to_postgis.py --from /data/events.sqlite
 docker compose --profile public up -d --scale api=2 --scale worker=2
 ```

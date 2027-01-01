@@ -6,7 +6,7 @@ DIR=${BACKUP_DIR:-/data/backups}
 mkdir -p "$DIR"
 while true; do
   f="$DIR/geopulse_$(date -u +%Y%m%dT%H%M%SZ).dump"
-  if pg_dump --format=custom --file="$f.part" && pg_restore --list "$f.part" | grep -q "TABLE DATA geopulse tm_events"; then
+  if pg_dump --format=custom --file="$f.part" && [ "$(pg_restore --list "$f.part" | grep -c "TABLE DATA geopulse tm_events")" -gt 0 ]; then      # not grep -q: it closes the pipe early, which pipefail takes for a failure
     mv "$f.part" "$f"
     echo "Backup written: $f ($(du -h "$f" | cut -f1))"
     ls -1t "$DIR"/geopulse_*.dump | tail -n +$((${KEEP:-7} + 1)) | xargs -r rm --

@@ -16,16 +16,18 @@ many() { n=$(dc ps -aq "$1" 2>/dev/null | wc -l); echo "$1=$((n > 0 ? n : 1))"; 
 SCALE="--scale $(many api) --scale $(many worker)"          # as many servers and workers as run now
 PG=; case "${COMPOSE_FILE:-}" in *postgres*) PG=1 ;; esac
 
-backup() {      # prints the name of the new backup
-  if [ -n "$PG" ]; then dc exec -T -e EVERY_HOURS=0 backup bash /pg_backup.sh; else dc exec -T backup python scripts/backup.py; fi >&2
-  dc exec -T backup sh -c 'ls -1t /data/backups/geopulse_*.dump /data/backups/events_*.sqlite 2>/dev/null | head -n 1'
+backup() {      # prints the name of the new backup. Nothing is printed when it failed, so that an older one is never taken for it
+  local newest='ls -1t /data/backups/geopulse_*.dump /data/backups/events_*.sqlite 2>/dev/null | head -n 1' before after
+  before=$(dc exec -T backup sh -c "$newest")
+  if [ -n "$PG" ]; then dc exec -T -e EVERY_HOURS=0 backup bash /pg_backup.sh; else dc exec -T backup python scripts/backup.py; fi >&2 || return 1
+  after=$(dc exec -T backup sh -c "$newest"); [ "$after" != "$before" ] && echo "$after"
 }
 
 restore() {     # $1: backup of the main database; the private projects have theirs from the same minute
   say "Restoring the database from $1"
   halt
   if [ -n "$PG" ]; then
-    dc run --rm --no-deps --entrypoint bash backup -c "psql -qv ON_ERROR_STOP=1 -c 'DROP SCHEMA IF EXISTS geopulse CASCADE' && for s in \$(psql -Atc \"SELECT nspname FROM pg_namespace WHERE nspname LIKE 'geopulse\\_%'\"); do psql -qc \"DROP SCHEMA \\\"\$s\\\" CASCADE\"; done; pg_restore --no-owner --exit-on-error --clean --if-exists -d geopulse '$1'"
+    dc run --rm --no-deps --entrypoint bash backup -c "export PGOPTIONS='-c client_min_messages=warning'; psql -qv ON_ERROR_STOP=1 -c 'DROP SCHEMA IF EXISTS geopulse CASCADE' && for s in \$(psql -Atc \"SELECT nspname FROM pg_namespace WHERE nspname LIKE 'geopulse\\_%'\"); do psql -qc \"DROP SCHEMA \\\"\$s\\\" CASCADE\"; done; pg_restore --no-owner --exit-on-error --clean --if-exists -d geopulse '$1'"
   else
     dc run --rm --no-deps --entrypoint python backup -c "
 import shutil, sys
@@ -53,12 +55,14 @@ start() {       # the proxy and the backup read their files from this folder; wi
   if dc config --services | grep -qx web; then dc up -d --no-build --no-deps --force-recreate web; fi
 }
 
+address() { [ -n "${API_PORT:-}" ] && echo "127.0.0.1:$API_PORT" || dc port api 8000 2>/dev/null | head -n 1; }      # with several servers Docker chooses the port
+
 wait_ready() {
-  for _ in $(seq 60); do curl -fsS "http://127.0.0.1:${API_PORT:-8000}/api/health/ready" >/dev/null 2>&1 && return 0; sleep 3; done
+  for _ in $(seq 60); do curl -fsS "http://$(address)/api/health/ready" >/dev/null 2>&1 && return 0; sleep 3; done
   return 1
 }
 
-smoke() { GEOPULSE_SMOKE_PASSWORD="${GEOPULSE_SMOKE_PASSWORD:-$(sed -n 's/^GEOPULSE_ADMIN_PASSWORD=//p' .env)}" python3 scripts/smoke_test.py "http://127.0.0.1:${API_PORT:-8000}" --user "$(sed -n 's/^GEOPULSE_ADMIN_USER=//p' .env | grep . || echo admin)" ${SMOKE_ARGS:-}; }
+smoke() { GEOPULSE_SMOKE_PASSWORD="${GEOPULSE_SMOKE_PASSWORD:-$(sed -n 's/^GEOPULSE_ADMIN_PASSWORD=//p' .env)}" python3 scripts/smoke_test.py "http://$(address)" --user "$(sed -n 's/^GEOPULSE_ADMIN_USER=//p' .env | grep . || echo admin)" ${SMOKE_ARGS:-}; }
 
 go_back() {     # $1: 1 = also put the database back
   [ -d "$OLD" ] || stop_with "There is no earlier version beside this folder ($OLD)."
@@ -86,7 +90,7 @@ cp -p .env "$NEW/.env"; mkdir -p "$NEW/deploy/ca"; cp -p deploy/ca/* "$NEW/deplo
 if [ -z "${SKIP_BUILD:-}" ]; then (cd "$NEW" && dc build api); fi
 
 say "Backup"
-B=$(backup | tr -d '\r'); [ -n "$B" ] || stop_with "The backup failed. Nothing was changed."
+B=$(backup | tr -d '\r') || true; [ -n "$B" ] || stop_with "The backup failed. Nothing was changed."
 echo "$B"
 
 say "Switching"
