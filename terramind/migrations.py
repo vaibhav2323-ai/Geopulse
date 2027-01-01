@@ -248,7 +248,14 @@ V9 = """
 ALTER TABLE gp_event_index ADD COLUMN stays TEXT;
 """
 
-MIGRATIONS: list[tuple[int, str]] = [(3, V3), (4, V4), (5, V5), (6, V6), (7, V7), (8, V8), (9, V9)]
+# Version 10: the strength of the evidence (0 weak, 1 some, 2 strong) as sites.confidence counts it, so that the map can show weak changes as possible ones.
+# Empty means "not judged yet": sites.settle fills it after every change of an event or of a change on the same ground.
+V10 = """
+ALTER TABLE gp_event_index ADD COLUMN level INTEGER;
+CREATE INDEX idx_gp_event_index_unjudged ON gp_event_index(id) WHERE level IS NULL;
+"""
+
+MIGRATIONS: list[tuple[int, str]] = [(3, V3), (4, V4), (5, V5), (6, V6), (7, V7), (8, V8), (9, V9), (10, V10)]
 LATEST = MIGRATIONS[-1][0]
 
 

@@ -1,21 +1,24 @@
 """What each background job kind does (the queue itself is in jobs.py)."""
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 import json
 import logging
 import os
+import shutil
 import uuid
 
 import numpy as np
 
-from terramind import __version__, event_store, monitoring, rag, tiling
+from terramind import __version__, event_store, monitoring, rag, scan
 from terramind.geo import area_km2, roi_bounds
 from terramind.visualization import geotiff_bytes
 
 from . import storage
+from .errors import DiskFull
 
 log = logging.getLogger("terramind.handlers")
+MIN_FREE_GB = float(os.environ.get("GEOPULSE_MIN_FREE_GB", "2"))
 GROUP = {"spatial": "large area"}
 
 
@@ -98,22 +101,45 @@ def after_events(run_id: str, events: list[dict]) -> None:
 
 # ---------------------------------------------------------------- large areas
 
+def enough_disk() -> None:
+    """Stops a scan before it fills the disk, which would also stop the database."""
+    free = shutil.disk_usage(storage.base_dir()).free / 1e9
+    if free < MIN_FREE_GB:
+        raise DiskFull(f"Only {free:.1f} GB of disk space is free.")
+
+
+def keep_changes(job_id: str, run: dict, note: str | None = None) -> None:
+    """A part of a town scan keeps its changes, which are in the database, and a short record. Its maps and pictures would take hundreds of MB."""
+    p = run["params"]
+    storage.write_json(storage.run_dir(job_id) / "manifest.json", {"kind": "scan_part", "investigation_id": job_id, "run_id": run["run_id"], "roi_id": run["roi_id"], "software": f"GeoPulse {__version__}", "params": p, "note": note,
+                       "dates": [o.date for o in run.get("chosen") or []], "detections": len(run["detections"]), "events": [e["event_id"] for e in run["events"]]})
+    after_events(run["run_id"], run["events"])
+
+
 def large_area(runner, job_id: str, req: dict, progress):
     """Split the area into tiles and queue one normal investigation per tile; any worker can take a tile."""
     from .jobs import WAITING, new_investigation_id
 
-    plan = tiling.plan_tiles(req["geometry"], req["tile_km"])
+    base = req["analysis"] | ({"keep": req["keep"]} if req.get("keep") else {})
+    plan = scan.plan(req["geometry"], date.fromisoformat(base["start"][:10]), date.fromisoformat(base["end"][:10]), base.get("detectors") or ["index"], req["tile_km"])
     if not plan["tiles"]:
         raise ValueError("This area has no land inside it.")
+    enough_disk()
+    missing, whole = plan.pop("missing"), len(plan["tiles"])
+    plan.pop("missing_geometry")
+    if req.get("only_missing"):
+        if not missing:
+            return {"message": "Every part of this area was scanned before"}
+        plan["tiles"] = missing
+        plan |= {"skipped": whole - len(missing), "area_km2": round(sum(t["area_km2"] for t in missing), 1)}
     rd = storage.run_dir(job_id, create=True)
-    base = req["analysis"]
     kids = []
     for i, t in enumerate(plan["tiles"], 1):
         cid = new_investigation_id()
         kids.append({"investigation_id": cid, "row": t["row"], "col": t["col"], "area_km2": t["area_km2"], "geometry": t["geometry"]})
         event_store.create_job(cid, "investigation", base | {"geometry": t["geometry"], "roi_name": f"{req['roi_name']} · tile {i}/{len(plan['tiles'])}"[:120]}, parent_id=job_id)
     storage.write_json(rd / "large_area.json", {k: v for k, v in plan.items() if k != "tiles"} | {"children": kids, "request": {k: v for k, v in req.items() if k != "analysis"}, "analysis": base})
-    event_store.update_job(job_id, worker="children", progress=0.01, message=f"0 of {len(kids)} tiles done")
+    event_store.update_job(job_id, worker="children", progress=0.01, message=f"0 of {len(kids)} parts done")
     runner._wake.set()
     return WAITING
 
@@ -126,13 +152,13 @@ def large_area_progress(parent_id: str) -> None:
     ended = [k for k in kids if k["status"] not in ("queued", "running")]
     ok = [k for k in ended if k["status"] == "succeeded"]
     bad = len(ended) - len(ok)
-    msg = f"{len(ended)} of {len(kids)} tiles done" + (f", {bad} without a result" if bad else "")
+    msg = f"{len(ended)} of {len(kids)} parts done" + (f", {bad} without a result" if bad else "")
     if len(ended) < len(kids):
-        event_store.update_job(parent_id, progress=round(len(ended) / len(kids), 3), message=msg)
+        event_store.update_job(parent_id, progress=round(min(0.99, (len(ended) + sum(k["progress"] or 0 for k in kids if k["status"] == "running")) / len(kids)), 3), message=msg)
         return
     # A tile without a clear image is normal in a large area: the summary names every such tile and its reason.
     event_store.update_job(parent_id, status="succeeded" if ok else "failed", progress=1.0, message=msg, finished_at=_now(),
-                           error=None if ok else {"code": "processing_failed", "message": "No tile could be analysed.", "hint": "Open the tiles to see the reason for each.", "detail": msg})
+                           error=None if ok else {"code": "processing_failed", "message": "No part of the area could be scanned.", "hint": "Open the parts to see the reason for each.", "detail": msg})
 
 
 def large_area_summary(job_id: str) -> dict:

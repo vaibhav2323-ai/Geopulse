@@ -21,7 +21,7 @@ type Corners = [[number, number], [number, number], [number, number], [number, n
 type Props = {
   query: string; version: number; basemap: "map" | "satellite"; draw: DrawMode; onDrawn: (g: Geometry) => void; onEvent: (id: string) => void; onView: (v: View) => void; onEmpty: () => void;
   start: { lon: number; lat: number; zoom: number }; fit: Fit | null; area: Geometry | null; selected: { id: string; geometry: Geometry | null } | null;
-  pictures: MapPictures | null; swipe: Swipe; predictions: Prediction[]; boxes: { name: string; bbox: Bbox }[]; panel: boolean; hideEvents: boolean;
+  pictures: MapPictures | null; swipe: Swipe; predictions: Prediction[]; boxes: { name: string; bbox: Bbox }[]; /** The part of the chosen area that was not scanned. It is greyed, so that it does not look like ground without change. */ missing?: Geometry | null; panel: boolean; hideEvents: boolean;
   /** The numbered places. Null shows every change instead. */ sites: Site[] | null; hovered: string | null;
   /** The map stands alone, without search, tools and year bar on it. */ bare?: boolean;
 };
@@ -97,12 +97,16 @@ export default function ExploreMap(p: Props) {
       m.addSource("events", { type: "vector", tiles, minzoom: 0, maxzoom: 16 });
       m.addSource("area", { type: "geojson", data: none });
       m.addLayer({ id: "area-fill", type: "fill", source: "area", paint: { "fill-color": "#0e6178", "fill-opacity": 0.05 } });
+      m.addSource("missing", { type: "geojson", data: none });
+      m.addLayer({ id: "missing-fill", type: "fill", source: "missing", paint: { "fill-color": "#5b6673", "fill-opacity": 0.3 } });
+      m.addLayer({ id: "missing-line", type: "line", source: "missing", paint: { "line-color": "#5b6673", "line-width": 1, "line-dasharray": [3, 2] } });
       m.addLayer({ id: "area-halo", type: "line", source: "area", paint: { "line-color": "#fff", "line-width": 4.5 } });
       m.addLayer({ id: "area-line", type: "line", source: "area", paint: { "line-color": "#0e6178", "line-width": 2 } });
-      m.addLayer({ id: "outline-fill", type: "fill", source: "events", "source-layer": "outlines", minzoom: 13, paint: { "fill-color": color, "fill-opacity": 0.18 } });
+      m.addLayer({ id: "outline-fill", type: "fill", source: "events", "source-layer": "outlines", minzoom: 13, paint: { "fill-color": color, "fill-opacity": 0.14 } });
       m.addLayer({ id: "outline-line", type: "line", source: "events", "source-layer": "outlines", minzoom: 13, paint: { "line-color": color, "line-width": 1.2 } });
+      const weak = ["==", ["get", "level"], 0];      // a single change with weak evidence is a ring, as on the numbered places
       const r = ["interpolate", ["linear"], ["ln", ["max", 1, ["get", "n"]]], 0, 4.5, 3, 10, 7, 20] as unknown as maplibregl.ExpressionSpecification;
-      m.addLayer({ id: "dots", type: "circle", source: "events", "source-layer": "events", maxzoom: 14.5, paint: { "circle-color": color, "circle-radius": r, "circle-opacity": 0.88, "circle-stroke-color": "#fff", "circle-stroke-width": 1.4 } });
+      m.addLayer({ id: "dots", type: "circle", source: "events", "source-layer": "events", maxzoom: 14.5, paint: { "circle-color": ["case", weak, "#ffffff", color] as unknown as string, "circle-radius": r, "circle-opacity": 0.88, "circle-stroke-color": ["case", weak, color, "#ffffff"] as unknown as string, "circle-stroke-width": ["case", weak, 1.8, 1.4] as unknown as number } });
       m.addLayer({ id: "dots-n", type: "symbol", source: "events", "source-layer": "events", maxzoom: 14.5, filter: [">", ["get", "n"], 9] as FilterSpecification, layout: { "text-field": ["to-string", ["get", "n"]], "text-size": 11, "text-font": ["Inter", "Segoe UI", "Arial", "sans-serif"], "text-allow-overlap": true }, paint: { "text-color": "#fff" } });
       m.addSource("sites", { type: "geojson", data: none });
       m.addSource("site-pins", { type: "geojson", data: none });
@@ -131,12 +135,12 @@ export default function ExploreMap(p: Props) {
     m.on("move", () => { top.current?.jumpTo({ center: m.getCenter(), zoom: m.getZoom() }); setTip(null); });
     const hover = (e: MapLayerMouseEvent) => {
       if (now.current.draw !== "none") return;
-      const q = e.features?.[0]?.properties as { n?: number; family?: string; area?: number; priority?: number } | undefined;
+      const q = e.features?.[0]?.properties as { n?: number; family?: string; area?: number; priority?: number; level?: number } | undefined;
       if (!q) return;
       m.getCanvas().style.cursor = "pointer";
       const kind = FAMILIES.find((f) => f.key === q.family)?.label || "Change";
       const n = q.n ?? 1;
-      setTip({ x: e.point.x, y: e.point.y, text: n > 1 ? `${n} changes, ${q.family === "mixed" ? "of several kinds" : `mostly ${kind.toLowerCase()}`}. Click to zoom in.` : `${kind}${q.area ? `, ${Number(q.area).toFixed(1)} ha` : ""}${q.priority ? `, priority ${Math.round(q.priority)}` : ""}` });
+      setTip({ x: e.point.x, y: e.point.y, text: n > 1 ? `${n} changes, ${q.family === "mixed" ? "of several kinds" : `mostly ${kind.toLowerCase()}`}. Click to zoom in.` : `${kind}${q.area ? `, ${Number(q.area).toFixed(1)} ha` : ""}${q.priority ? `, priority ${Math.round(q.priority)}` : ""}${q.level === 0 ? ". Possible change, weak evidence" : ""}` });
     };
     m.on("mousemove", "pins", (e) => {
       if (now.current.draw !== "none") return;
@@ -229,6 +233,8 @@ export default function ExploreMap(p: Props) {
     m.setPaintProperty("pins-text", "text-opacity", quiet(1, 0));
     m.setPaintProperty("site-fill", "fill-opacity", dim ? 0.06 : (["case", ["get", "hot"], 0.4, 0.22] as unknown as number));
   }, [dim, ready]);
+  const gap = p.missing || null;
+  useEffect(() => { if (ready) (map.current?.getSource("missing") as GeoJSONSource).setData(fc(gap)); }, [gap, ready]);
   useEffect(() => { if (ready) (map.current?.getSource("area") as GeoJSONSource).setData(fc(p.area)); }, [p.area, ready]);
   useEffect(() => {
     if (!ready) return;

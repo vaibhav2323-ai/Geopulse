@@ -8,7 +8,7 @@ from fastapi import APIRouter, Query, Request, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, model_validator
 
-from terramind import accounts, imagery, intelligence, maptiles, memo, sites
+from terramind import accounts, imagery, intelligence, maptiles, memo, overview, sites
 
 from . import auth, schemas
 from .errors import ApiError
@@ -19,21 +19,21 @@ Family = Literal["building", "vegetation", "water", "radar", "other"]
 _DATE = r"^\d{4}-\d{2}-\d{2}$"
 
 
-def _filters(families: list[str] | None, start: str | None, end: str | None, min_priority: float | None, min_detectors: int | None, repeated: bool, run_id: str | None) -> dict:
-    f = {"families": sorted(families) if families else None, "start": start, "end": end, "min_priority": min_priority or None, "min_detectors": min_detectors if (min_detectors or 0) > 1 else None, "repeated": repeated or None, "run_id": run_id}
+def _filters(families: list[str] | None, start: str | None, end: str | None, min_priority: float | None, min_detectors: int | None, repeated: bool, run_id: str | None, sure: bool = False) -> dict:
+    f = {"families": sorted(families) if families else None, "start": start, "end": end, "min_priority": min_priority or None, "min_detectors": min_detectors if (min_detectors or 0) > 1 else None, "repeated": repeated or None, "run_id": run_id, "sure": sure or None}
     return {k: v for k, v in f.items() if v is not None}
 
 
 @router.get("/map/events/{z}/{x}/{y}", tags=["map"], response_class=Response)
 def event_tile(request: Request, z: int, x: int, y: int, family: list[Family] | None = Query(None), start: str | None = Query(None, pattern=_DATE), end: str | None = Query(None, pattern=_DATE),
-               min_priority: float | None = Query(None, ge=0, le=100), min_detectors: int | None = Query(None, ge=1, le=3), repeated: bool = False, run_id: str | None = Query(None, max_length=40)):
+               min_priority: float | None = Query(None, ge=0, le=100), min_detectors: int | None = Query(None, ge=1, le=3), repeated: bool = False, sure: bool = False, run_id: str | None = Query(None, max_length=40)):
     """Mapbox Vector Tile. Layer `events` holds points (`n` events each), layer `outlines` the shapes from zoom 13 on."""
     tag = f'"{maptiles.current_version()}"'
     head = {"ETag": tag, "Cache-Control": "private, no-cache"}   # the browser keeps the tile and asks whether it is still current
     if request.headers.get("if-none-match") == tag:
         return Response(status_code=304, headers=head)
     try:
-        data = maptiles.tile(z, x, y, **_filters(family, start, end, min_priority, min_detectors, repeated, run_id))
+        data = maptiles.tile(z, x, y, **_filters(family, start, end, min_priority, min_detectors, repeated, run_id, sure))
     except ValueError as exc:
         raise ApiError(404, "not_found", str(exc))
     return Response(data, media_type="application/vnd.mapbox-vector-tile", headers=head)
@@ -49,6 +49,7 @@ class Find(schemas.GeometryIn):
     min_priority: float | None = Field(default=None, ge=0, le=100)
     min_detectors: int | None = Field(default=None, ge=1, le=3)
     repeated: bool = False
+    sure: bool = False              # leave out changes with weak evidence
     run_id: str | None = Field(default=None, max_length=40)
     sort: Literal["priority", "largest", "first", "newest", "longest"] = "priority"
     limit: int = Field(default=20, ge=1, le=200)
@@ -70,8 +71,21 @@ def _where(body: Find) -> dict[str, Any]:
 def find(body: Find) -> dict[str, Any]:
     """Events within a distance, an outline or a box, in a period, by kind and rank, with totals and the count per year."""
     where = _where(body)
-    flt = _filters(body.families, body.start, body.end, body.min_priority, body.min_detectors, body.repeated, body.run_id)
+    flt = _filters(body.families, body.start, body.end, body.min_priority, body.min_detectors, body.repeated, body.run_id, body.sure)
     return intelligence.find(**where, sort=body.sort, limit=body.limit, **flt) | {"years": intelligence.timeline(**where, **flt)}
+
+
+class Overview(schemas.GeometryIn):
+    name: str = Field(default="this area", min_length=1, max_length=100)
+    start: str | None = Field(default=None, pattern=_DATE)
+    end: str | None = Field(default=None, pattern=_DATE)
+    families: list[Family] | None = None
+
+
+@router.post("/events/overview", tags=["events"])
+def area_overview(body: Overview) -> dict[str, Any]:
+    """What matters in an area: what changed, why it matters, how sure this is and what to do next. Counted from stored changes, without the AI model."""
+    return overview.build(_geometry(body), body.name.strip() or "this area", body.start, body.end, list(body.families or []) or None)
 
 
 class FindSites(Find):
@@ -81,7 +95,7 @@ class FindSites(Find):
 @router.post("/events/sites", tags=["events"])
 def find_sites(body: FindSites) -> dict[str, Any]:
     """The most important sites: nearby events read as one place, with a headline, the confidence and its reasons, and a hint what to do next."""
-    flt = _filters(body.families, body.start, body.end, body.min_priority, body.min_detectors, body.repeated, body.run_id)
+    flt = _filters(body.families, body.start, body.end, body.min_priority, body.min_detectors, body.repeated, body.run_id, body.sure)
     return sites.top(limit=body.limit, **_where(body), **flt)
 
 

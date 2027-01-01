@@ -10,7 +10,7 @@ from typing import Any, Callable
 
 import numpy as np
 
-from . import event_store, persistence
+from . import event_store, persistence, sites
 
 YEARS, MAX_IMAGES, CHUNK = 5, 72, 12
 CELL_M, MAX_CELLS = 20.0, 1000
@@ -98,6 +98,7 @@ def check_area(roi_id: str, *, years: int = YEARS, catalog: Any = None, today: d
             event_store.upsert_change_event(ev)
             out["events"] += 1
             out["kinds"][got["kind"]] = out["kinds"].get(got["kind"], 0) + 1
+        sites.settle()
     return out
 
 

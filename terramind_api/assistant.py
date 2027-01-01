@@ -177,7 +177,7 @@ class Work:
             return {"text": lead + f"{a['name']} has {a['km2']:,.0f} km². One server would need days for that at 10 m detail. Choose a district or a city, or draw a smaller area."}
         first = max(2017, s.get("from") or date.today().year - 5)
         if a["km2"] > ASK_ABOVE_KM2 and not yes:
-            n = max(2, round(a["km2"] / tiling.FULL_DETAIL_KM ** 2))
+            n = max(2, round(a["km2"] / tiling.SCAN_TILE_KM ** 2))
             return {"text": lead + f"The area has {a['km2']:,.0f} km², which means about {n} parts of 14 by 14 km that run in the background for a long time. Should I start?", "confirm": {**s, "tool": "analyse", "yes": True}, "status": "ask"}
         # the first year needs an image from before it to be compared with
         j = actions.start_changes(actions.Changes(name=a["name"][:100], geometry=a["geometry"], start=date(max(2017, first - 1), 1, 1), end=date(s["to"], 12, 31) if s.get("to") and s["to"] < date.today().year else None, kinds=s.get("kinds") or []), self.request)

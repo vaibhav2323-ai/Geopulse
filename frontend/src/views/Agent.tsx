@@ -75,7 +75,7 @@ function ReportView({ id }: { id: string }) {
       {r.status === "succeeded" && d.evidence && <>
         {!!d.plan?.length && <Section title="What the question needed"><ul className="space-y-1 text-[13.5px]">{d.plan.map((p) => <li key={p.need} className="flex gap-2"><span aria-hidden className={p.status === "covered" ? "text-ok" : "text-warn"}>{p.status === "covered" ? "✓" : "!"}</span>{p.need[0].toUpperCase() + p.need.slice(1)}<span className="text-muted">{p.status === "open" ? "not reached" : p.status}</span></li>)}</ul></Section>}
         <Section title="Findings" actions={d.main_event ? <LinkButton size="sm" href={`/event/?id=${d.main_event}`}>Open the main event</LinkButton> : undefined}>
-          {d.message && <div className="mb-3"><Note tone="warn">{d.message}{d.suggestion?.action === "analyse" && <> Choose the area on the <Link href="/">map</Link> and press “Find changes”{d.suggestion.kinds.length ? ` with ${d.suggestion.kinds.join(" and ")} selected` : ""}. Then ask again.</>}</Note></div>}
+          {d.message && <div className="mb-3"><Note tone="warn">{d.message}{d.suggestion?.action === "analyse" && <> Choose the area on the <Link href="/">map</Link> and press “Scan the whole area”{d.suggestion.kinds.length ? ` with ${d.suggestion.kinds.join(" and ")} chosen under Options` : ""}. Then ask again.</>}</Note></div>}
           {d.enough !== false && <><div className="mb-3"><Uncertainty level={d.uncertainty || "high"} reasons={d.reasons || []} /></div>
           <Claims data={d as ClaimSet} /></>}
           {!!d.not_available?.length && <div className="mt-3"><Note tone="warn">Not available for this report: {d.not_available.join("; ")}.</Note></div>}

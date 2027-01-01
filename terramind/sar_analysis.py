@@ -11,7 +11,6 @@ from typing import Any
 import numpy as np
 from scipy.ndimage import uniform_filter
 
-from .config import MAX_PATCHES
 from .mask_detections import detections_from_mask
 from .raster_analysis import Grid, roi_mask
 from .sar_service import SarCatalog, SarScene, composite
@@ -61,7 +60,7 @@ def _ref(scenes: list[SarScene]) -> dict[str, Any]:
 
 
 def detect(before: list[SarScene], after: list[SarScene], grid: Grid, roi_geometry: dict, *, threshold_db: float = DEFAULT_THRESHOLD_DB,
-           min_pixels: int = 8, max_detections: int = MAX_PATCHES, composites: dict | None = None, references: list[list[SarScene]] = ()) -> dict:
+           min_pixels: int = 8, max_detections: int | None = None, composites: dict | None = None, references: list[list[SarScene]] = ()) -> dict:
     """`references`: images of the same month as `after` from one or two years before the change. A patch that already looked like this in one of them is the season, the crop of that
     year or wet soil rather than a change, and gets the flag SEASON_FLAG. It is kept and only ranks lower, because the same check also misses a part of the real buildings:
     see experiments/accuracy_1_4/RESULTS.md."""

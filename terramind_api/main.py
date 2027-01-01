@@ -27,7 +27,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from terramind import EVENT_SCHEMA_VERSION, __version__, accounts, event_engine, event_store, memo, projects, vitals
+from terramind import EVENT_SCHEMA_VERSION, __version__, accounts, event_engine, event_store, memo, projects, sites, vitals
 from terramind import copernicus_service as cdse
 from terramind.config import PROJECT_ROOT, get_settings
 from terramind.event_engine import EventError
@@ -420,7 +420,10 @@ def _manifest(inv_id: str) -> dict:
         status = j["status"]
         msg = "Results are not ready yet." if status in ("queued", "running") else "This investigation has no results."
         raise ApiError(409 if status in ("queued", "running") else 404, "not_found", status, message=msg)
-    return storage.read_json(p)
+    m = storage.read_json(p)
+    if m.get("kind") == "scan_part":
+        raise ApiError(409, "scan_part", inv_id, message="This is one part of a town scan. It stores its changes only, which are on the map. Draw a small area and use “Detailed analysis” to get all maps and files.")
+    return m
 
 
 def _spectral(inv_id: str) -> dict:
@@ -652,7 +655,10 @@ def _one_at_a_time(fn):
     @wraps(fn)
     def run(*a, **k):
         with event_store.lock("linking"):
-            return fn(*a, **k)
+            try:
+                return fn(*a, **k)
+            finally:
+                sites.settle()
     return run
 
 

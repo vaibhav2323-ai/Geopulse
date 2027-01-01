@@ -40,6 +40,21 @@ class Grid:
     def resolution_m(self) -> float:
         return math.sqrt(self.pixel_area_m2)
 
+    @property
+    def km2(self) -> float:
+        return self.width * self.height * self.pixel_area_m2 / 1e6
+
+    def cells_of(self, polygon) -> tuple[tuple[slice, slice], np.ndarray]:
+        """The part of the grid around a polygon, and which of its cells lie inside. Much faster than a mask of the whole grid."""
+        from rasterio.features import geometry_mask
+        from rasterio.windows import from_bounds, transform as transform_of
+
+        w = from_bounds(*polygon.bounds, transform=self.transform)
+        r0, c0 = max(0, math.floor(w.row_off) - 1), max(0, math.floor(w.col_off) - 1)
+        r1, c1 = min(self.height, math.ceil(w.row_off + w.height) + 1), min(self.width, math.ceil(w.col_off + w.width) + 1)
+        part = (slice(r0, r1), slice(c0, c1))
+        return part, geometry_mask([polygon.__geo_interface__], out_shape=(r1 - r0, c1 - c0), transform=transform_of(((r0, r1), (c0, c1)), self.transform), invert=True)
+
     def bounds(self) -> tuple[float, float, float, float]:
         left, top = self.transform.c, self.transform.f
         return left, top + self.transform.e * self.height, left + self.transform.a * self.width, top

@@ -111,7 +111,7 @@ def index_event(conn, event: dict, w: dict | None = None, *, relate: bool = True
     if c:
         p, cat = profile(event), event["change_category"]
         pr = priority(parts(p["area"], p["dates"], p["detectors"], p["evidence"]), w or weights(conn), review=event["review_status"], water=p["open_water"])
-        conn.execute(f"INSERT INTO gp_event_index({', '.join(COLUMNS)}) VALUES ({','.join('?' * len(COLUMNS))}) ON CONFLICT(event_id) DO UPDATE SET {', '.join(f'{c}=excluded.{c}' for c in COLUMNS if c != 'event_id')}",
+        conn.execute(f"INSERT INTO gp_event_index({', '.join(COLUMNS)}) VALUES ({','.join('?' * len(COLUMNS))}) ON CONFLICT(event_id) DO UPDATE SET {', '.join(f'{c}=excluded.{c}' for c in COLUMNS if c != 'event_id')}, level=NULL",
                      (row[0], eid, cat, FAMILY.get(cat, "other"), event.get("roi_id"), event["lifecycle_state"], event["review_status"], *c, *mercator(*c), event.get("first_observed_at"), event.get("last_observed_at"),
                       p["area"], p["evidence"], p["dates"], p["span_days"], p["detectors"], p["episodes"], int(p["open_water"]), pr, _stays(event)))
         if relate:
@@ -171,6 +171,8 @@ def relate_event(conn, event: dict, keep: int = 12) -> None:
     eid, (w, s, e, n) = event["event_id"], event["bbox"]
     m = NEAR_M / 111_000
     mx = m / max(0.05, math.cos(math.radians((s + n) / 2)))
+    unjudge = "UPDATE gp_event_index SET level=NULL WHERE event_id IN (SELECT CASE WHEN a=? THEN b ELSE a END FROM gp_relations WHERE (a=? OR b=?) AND kind='same_place')"
+    conn.execute(unjudge, (eid,) * 3)       # changes on the same ground are evidence for each other, so theirs is counted again, too
     conn.execute("DELETE FROM gp_relations WHERE a=? OR b=?", (eid, eid))
     if event["lifecycle_state"] == "resolved":
         return
@@ -201,6 +203,7 @@ def relate_event(conn, event: dict, keep: int = 12) -> None:
         rows.append((a[3], b[3], "near", d, days, ov))
     near = sorted((r for r in rows if r[2] == "near"), key=lambda r: r[3])[:keep]
     conn.executemany("INSERT INTO gp_relations VALUES (?,?,?,?,?,?) ON CONFLICT(a, kind, b) DO UPDATE SET distance_m=excluded.distance_m, days=excluded.days, overlap=excluded.overlap", near + [r for r in rows if r[2] != "near"])
+    conn.execute(unjudge, (eid,) * 3)
 
 
 RELATION_TEXT = {"near": "nearby", "followed_by_out": "came after this one, touching it", "followed_by_in": "came before this one, touching it", "same_place": "same ground", "reversed_out": "later the opposite signal on the same ground",
@@ -321,13 +324,14 @@ def areas(conn) -> list[dict]:
 
 def row_out(r) -> dict:
     return {"event_id": r["event_id"], "category": r["category"], "label": SIGNAL_LABELS.get(r["category"], r["category"]), "name": PLAIN.get(r["category"], r["category"]), "roi_id": r["roi_id"], "family": r["family"], "lon": round(r["lon"], 5), "lat": round(r["lat"], 5), "first": r["first"], "last": r["last"],
-            "area_ha": round(r["area"], 2), "dates": r["dates"], "span_days": r["span_days"], "detectors": r["detectors"], "episodes": r["episodes"], "priority": r["priority"], "review": r["review"], "state": r["state"], "open_water": bool(r["open_water"]), "stays": r["stays"]}
+            "area_ha": round(r["area"], 2), "dates": r["dates"], "span_days": r["span_days"], "detectors": r["detectors"], "episodes": r["episodes"], "priority": r["priority"], "review": r["review"], "state": r["state"], "open_water": bool(r["open_water"]), "stays": r["stays"], "level": LEVELS[r["level"] or 0]}
 
 
+LEVELS = ("low", "medium", "high")        # strength of the evidence; `sites.confidence` counts it
 SORT = {"priority": "i.priority DESC, i.area DESC", "largest": "i.area DESC", "first": "i.first NULLS FIRST, i.priority DESC", "newest": "i.last DESC, i.priority DESC", "longest": "i.span_days DESC, i.dates DESC, i.area DESC", "latest_start": "i.first DESC NULLS LAST, i.id"}
 
 
-def where_sql(*, bbox=None, families=None, categories=None, start=None, end=None, min_priority=None, min_area=None, min_dates=None, min_detectors=None, repeated=False, run_id=None, roi_id=None, roi_ids=None, seen=None, first_seen=None, review=None, stays=None, event_ids=None, include_rejected=False) -> tuple[str, list]:
+def where_sql(*, bbox=None, families=None, categories=None, start=None, end=None, min_priority=None, min_area=None, min_dates=None, min_detectors=None, repeated=False, run_id=None, roi_id=None, roi_ids=None, seen=None, first_seen=None, review=None, stays=None, event_ids=None, sure=False, include_rejected=False) -> tuple[str, list]:
     """`seen`: a change was detected on an image of this period. `first_seen`: the event began in it. `start` and `end` only ask whether the life of the event touches the period."""
     q, a = ["i.state!='resolved'"], []
     if not include_rejected:
@@ -347,6 +351,8 @@ def where_sql(*, bbox=None, families=None, categories=None, start=None, end=None
             a.append(v)
     if repeated:
         q.append("i.episodes>1")
+    if sure:
+        q.append("i.level>=1")
     if roi_ids is not None:
         q.append("i.roi_id IN (SELECT value FROM json_each(?))")
         a.append(json.dumps(roi_ids))

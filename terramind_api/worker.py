@@ -11,7 +11,7 @@ import signal
 import threading
 import time
 
-from terramind import automation, event_store, lifecycle, llm, monitoring, projects, rag, vitals
+from terramind import automation, event_store, lifecycle, llm, monitoring, projects, rag, sites, vitals
 
 log = logging.getLogger("terramind.worker")
 logging.getLogger("fontTools").setLevel(logging.WARNING)
@@ -78,6 +78,7 @@ def index_loop(stop: threading.Event, every_s: float = 10) -> None:
                     if pid not in noted:
                         noted.add(pid)
                         rag.index_knowledge()   # method notes are searchable from the first question on
+                    sites.settle()          # after an update of GeoPulse, and for changes by other ways than an analysis
                     n += rag.embed_missing(limit=16) if not llm.writing() else 0
         except Exception:
             log.exception("The search index update failed once and goes on")

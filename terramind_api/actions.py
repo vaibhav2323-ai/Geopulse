@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 from datetime import date
 from typing import Any, Literal
@@ -10,7 +11,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse
 from pydantic import Field
 
-from terramind import event_store, tiling
+from terramind import event_store, intelligence, scan, tiling
 from terramind.config import get_settings
 from terramind.geo import area_km2
 
@@ -20,6 +21,7 @@ from .errors import ApiError
 router = APIRouter(prefix="/api")
 Kind = Literal["building", "vegetation", "water", "radar"]
 FIRST_YEAR = 2017
+MAX_SCAN_KM2 = float(os.environ.get("GEOPULSE_MAX_SCAN_KM2", "20000"))     # a part of 196 km² takes some minutes, so the map says how long a scan takes before it starts
 
 
 def analysis_settings(kinds: list[str], years: float) -> dict[str, Any]:
@@ -37,18 +39,44 @@ class Changes(schemas.GeometryIn):
     end: date | None = None
     kinds: list[Kind] = Field(default=[], max_length=4)
     place: Literal["building", "site"] = "building"      # what one event stands for; see event_engine.DISTANCE_LIMITS
+    only_missing: bool = False      # scan only the parts that were not scanned yet
+
+
+class ScanStatus(schemas.GeometryIn):
+    start: date
+    end: date | None = None
+    kinds: list[Kind] = Field(default=[], max_length=4)
+
+
+def _period(body) -> tuple[date, date]:
+    return max(body.start, date(FIRST_YEAR, 1, 1)), body.end or date.today()
+
+
+@router.post("/scan/status", tags=["actions"])
+def scan_status(body: ScanStatus) -> dict[str, Any]:
+    """How much of an area was scanned for a period, which part is missing, how long that takes, and whether a scan is at work."""
+    from .jobs import RUNNER
+
+    g, (start, end) = platform._geometry(body), _period(body)
+    job = scan.active(g)
+    if area_km2(g) > MAX_SCAN_KM2:
+        c = intelligence.coverage(g)
+        return {"share": c["share"], "seen_share": c["share"], "km2": round(area_km2(g), 1), "scanned_km2": None, "missing_km2": None, "parts": None, "missing_parts": None, "missing_geometry": None, "minutes": None, "complete": False,
+                "too_large": True, "max_km2": MAX_SCAN_KM2, "job": job and platform.job_out(job), "start": start, "end": end}
+    return scan.status(g, start, end, analysis_settings(list(body.kinds), (end - start).days / 365.25)["detectors"], RUNNER.workers) | {"too_large": False, "max_km2": MAX_SCAN_KM2, "job": job and platform.job_out(job), "start": start, "end": end}
 
 
 def start_changes(body: Changes, request: Request) -> dict[str, Any]:
-    end = body.end or date.today()
-    start = max(body.start, date(FIRST_YEAR, 1, 1))
+    start, end = _period(body)
     if (end - start).days < 60:
         raise ApiError(400, "invalid_input", "period", message="Choose a period of at least two months, starting in 2017 or later.")
     g = platform._geometry(body)
     km2 = area_km2(g)
+    if km2 > MAX_SCAN_KM2:
+        raise ApiError(400, "invalid_input", "area", message=f"This area has {km2:,.0f} km². One scan covers up to {MAX_SCAN_KM2:,.0f} km². Choose one town or district in it.")
     settings = analysis_settings(list(body.kinds), (end - start).days / 365.25) | {"start": start.isoformat(), "end": end.isoformat(), "association": {"place": body.place}}
-    if tiling.width_km(g) > tiling.FULL_DETAIL_KM or km2 > get_settings().max_roi_km2:       # 10 m detail is kept by splitting into tiles
-        j = platform.start_large(platform.LargeArea(name=body.name, geometry=g, tile_km=tiling.FULL_DETAIL_KM, analysis=settings), request)
+    if tiling.width_km(g) > tiling.SCAN_TILE_KM or km2 > get_settings().max_roi_km2:       # split into parts: 10 m detail, and little memory for any size of town
+        j = platform.start_large(platform.LargeArea(name=body.name, geometry=g, tile_km=tiling.SCAN_TILE_KM, keep="changes", analysis=settings, only_missing=body.only_missing), request)
         return {"job_id": j["job_id"], "kind": "large_area", "area_km2": round(km2, 1), "settings": settings, "url": f"/large-areas/?id={j['job_id']}"}
     from .main import create_investigation      # main includes this router, so it is only imported when needed
 

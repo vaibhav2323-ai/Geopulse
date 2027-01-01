@@ -80,4 +80,12 @@ def get_settings() -> Settings:
 
 
 # Patches kept per image pair and signal, largest first. A higher value shows more small patches and makes more events.
+# The limit grows with the area. A fixed one would hide most changes of a town, because its largest patches are fields.
 MAX_PATCHES = max(1, int(os.environ.get("GEOPULSE_MAX_PATCHES", "40")))
+# Marks of new buildings get more room, because they are small, many, and what most people look for.
+PATCHES_PER_KM2 = max(0.0, float(os.environ.get("GEOPULSE_PATCHES_PER_KM2", "1")))
+BUILDINGS_PER_KM2 = max(0.0, float(os.environ.get("GEOPULSE_BUILDINGS_PER_KM2", "8")))
+
+
+def patch_limit(km2: float, buildings: bool = False) -> int:
+    return max(MAX_PATCHES, round((BUILDINGS_PER_KM2 if buildings else PATCHES_PER_KM2) * km2))

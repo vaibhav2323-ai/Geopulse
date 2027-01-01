@@ -34,7 +34,7 @@ MEANS = {BUILD: "The building detector marks this as new. It misses most buildin
 METHOD = {"cnn": "building detector", "sar": "radar", "index": "colour change in optical images"}
 # How many of 10 marks touched a really new building, by the score of the network: 2,834 marks on the 15 test places (experiments/detection_1_3/reliability.json).
 SCORE_HITS = ((0.60, "about 6 of 10"), (0.45, "3 to 4 of 10"), (0.0, "only about 2 of 10"))
-LEVELS = ("low", "medium", "high")
+LEVELS = intelligence.LEVELS
 
 
 def _method(detector: str) -> str:
@@ -174,6 +174,26 @@ def confidence(lead: dict, story: dict[str, Any]) -> dict[str, Any]:
     return {"level": LEVELS[level], "for": why, "against": but, "methods": methods, "times": times, "seasonal": season and lead["review"] != "confirmed", "stays": stays}
 
 
+def settle(limit: int = 5000) -> int:
+    """Stores the level of evidence of every change that has none yet. Returns how many were judged."""
+    done = 0
+    with event_store._connect() as c:
+        if not c.execute("SELECT EXISTS(SELECT 1 FROM gp_event_index WHERE level IS NULL)").fetchone()[0]:
+            return 0
+        while done < limit:
+            c.begin_write()
+            rows = [intelligence.row_out(r) for r in c.execute("SELECT * FROM gp_event_index WHERE level IS NULL ORDER BY id LIMIT 500")]
+            partners, dets = _agreeing(c, rows) if rows else ({}, {})
+            c.executemany("UPDATE gp_event_index SET level=? WHERE event_id=?", [(LEVELS.index(confidence(e, tell(e, partners[e["event_id"]], dets))["level"]), e["event_id"]) for e in rows])
+            if rows:
+                c.execute("UPDATE tm_meta SET value=CAST(value AS INTEGER)+1 WHERE key='events_version'")
+            c.commit()
+            done += len(rows)
+            if len(rows) < 500:
+                break
+    return done
+
+
 def _headline(cat: str, conf: dict) -> str:
     if cat == BUILD:
         return "Likely new construction" if conf["level"] != "low" and "sar" in conf["methods"] else "Possible new construction"
@@ -255,8 +275,8 @@ def group(events: list[dict]) -> list[list[dict]]:
     return out
 
 
-def top(*, limit: int = 10, surest: bool = False, **where_) -> dict[str, Any]:
-    """The most important sites of a view or an area, best first, and what kinds of site there are in all. `surest`: the level of confidence counts before the importance."""
+def ranked(**where_) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """The stored changes of a view or an area, and the sites that they form, most important first."""
     found = intelligence.find(sort="priority", limit=MAX_EVENTS, **where_)
     groups = group(found["events"])
     with event_store._connect() as c:
@@ -265,27 +285,39 @@ def top(*, limit: int = 10, surest: bool = False, **where_) -> dict[str, Any]:
         partners, dets = _agreeing(c, leads)
         roi = _roi(c, [e["event_id"] for e in leads])
         newest = _newest(c, set(roi.values()))
-        sites = []
-        for g in groups:
-            e = g[0]
-            s = _card(e, partners[e["event_id"]], dets, newest.get(roi.get(e["event_id"])))
-            evidence = {"low": 0.0, "medium": 0.5, "high": 1.0}[s["confidence"]["level"]]
-            p = intelligence.parts(s["area_ha"], s["confidence"]["times"], len(s["confidence"]["methods"]), evidence)
-            s["score"] = intelligence.priority(p, w, review=e["review"], water=e["open_water"] or s["confidence"]["seasonal"])     # both look like change and often are none
-            s["events"], s["_ids"] = len(g), [m["event_id"] for m in g]
-            sites.append(s)
-        sites.sort(key=lambda s: (-LEVELS.index(s["confidence"]["level"]) if surest else 0, -s["score"]))
-        kinds: dict[str, dict] = {}
-        for s in sites:
-            k = kinds.setdefault(s["category"], {"category": s["category"], "family": s["family"], "name": PLAIN.get(s["category"], s["category"]), "sites": 0})
-            k["sites"] += 1
-        levels = {lv: sum(s["confidence"]["level"] == lv for s in sites) for lv in LEVELS}
-        best = sites[:limit]
+    sites = []
+    for g in groups:
+        e = g[0]
+        s = _card(e, partners[e["event_id"]], dets, newest.get(roi.get(e["event_id"])))
+        evidence = {"low": 0.0, "medium": 0.5, "high": 1.0}[s["confidence"]["level"]]
+        p = intelligence.parts(s["area_ha"], s["confidence"]["times"], len(s["confidence"]["methods"]), evidence)
+        s["score"] = intelligence.priority(p, w, review=e["review"], water=e["open_water"] or s["confidence"]["seasonal"])     # both look like change and often are none
+        s["events"], s["_ids"] = len(g), [m["event_id"] for m in g]
+        sites.append(s)
+    return found, sorted(sites, key=lambda s: -s["score"])
+
+
+def finish(best: list[dict]) -> list[dict]:
+    """Adds what only the shown sites need: rank, outline, ground and the nearest named place."""
+    out = []
+    with event_store._connect() as c:
         for n, s in enumerate(best, 1):
-            s["outline"], ha = _shown(c, s["_ids"])
-            s |= {"rank": n, "together_ha": round(ha, 2), "where": where(s["lon"], s["lat"])}
-            best[n - 1] = {k: v for k, v in s.items() if k != "_ids"}
-    return {"sites": best, "total_sites": len(sites), "total_events": found["total"], "partial": found["total"] > len(found["events"]), "kinds": sorted(kinds.values(), key=lambda k: -k["sites"]), "levels": levels}
+            outline, ha = _shown(c, s["_ids"])
+            out.append({k: v for k, v in s.items() if k != "_ids"} | {"outline": outline, "rank": n, "together_ha": round(ha, 2), "where": where(s["lon"], s["lat"])})
+    return out
+
+
+def top(*, limit: int = 10, surest: bool = False, **where_) -> dict[str, Any]:
+    """The most important sites of a view or an area, best first, and what kinds of site there are in all. `surest`: the level of confidence counts before the importance."""
+    found, sites = ranked(**where_)
+    if surest:
+        sites.sort(key=lambda s: -LEVELS.index(s["confidence"]["level"]))
+    kinds: dict[str, dict] = {}
+    for s in sites:
+        k = kinds.setdefault(s["category"], {"category": s["category"], "family": s["family"], "name": PLAIN.get(s["category"], s["category"]), "sites": 0})
+        k["sites"] += 1
+    levels = {lv: sum(s["confidence"]["level"] == lv for s in sites) for lv in LEVELS}
+    return {"sites": finish(sites[:limit]), "total_sites": len(sites), "total_events": found["total"], "partial": found["total"] > len(found["events"]), "kinds": sorted(kinds.values(), key=lambda k: -k["sites"]), "levels": levels}
 
 
 def of_event(event_id: str) -> dict[str, Any] | None:

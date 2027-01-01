@@ -203,7 +203,7 @@ def test_a_method_that_could_not_run_does_not_count_as_nothing_found(app):
         assert intelligence.coverage(big)["detectors"] == detectors
     assert "has not been analysed for this" in last(ask(app, "Show buildings", [{"tool": "show_changes", "where": "selected", "kinds": ["building"]}]))["text"]
     j = app.post("/api/actions/changes", json={"name": "Big", "geometry": big, "start": "2020-01-01", "kinds": ["building"]}).json()
-    assert tiling.width_km(big) > 14 and j["kind"] == "large_area" and event_store.get_job(j["job_id"])["params"]["tile_km"] == 14
+    assert tiling.width_km(big) > 14 and j["kind"] == "large_area" and event_store.get_job(j["job_id"])["params"]["tile_km"] == tiling.SCAN_TILE_KM == 7
     a = app.post("/api/large-areas", json={"name": "Big", "geometry": big, "tile_km": 20, "analysis": {"start": "2020-01-01", "end": "2024-01-01", "index": "ndvi", "detectors": ["cnn"]}}).json()
     assert 20_000 / event_store.get_job(a["job_id"])["params"]["analysis"]["max_grid_dimension"] < 15
 

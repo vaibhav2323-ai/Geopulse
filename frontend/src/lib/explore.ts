@@ -14,7 +14,7 @@ export const familyColor = (f: string) => FAMILIES.find((x) => x.key === f)?.col
 export type FoundEvent = {
   event_id: string; category: string; label: string; name: string; place: string | null; family: Family; lon: number; lat: number; first: string; last: string; area_ha: number; dates: number;
   span_days: number; detectors: number; episodes: number; priority: number; review: string; state: string; open_water: boolean;
-  distance_m?: number; one_site?: number | null; likeness?: number; relations?: { kind: string; text: string; days: number; overlap: number }[];
+  level?: Confidence["level"]; distance_m?: number; one_site?: number | null; likeness?: number; relations?: { kind: string; text: string; days: number; overlap: number }[];
 };
 export type YearCount = { year: number; events: number; by_category: Record<string, { events: number; area_ha: number }> };
 export const familyOf = (category: string): Family => (/construction|builtup/.test(category) ? "building" : /vegetation/.test(category) ? "vegetation" : /water/.test(category) ? "water" : /radar/.test(category) ? "radar" : "other");
@@ -40,12 +40,21 @@ export type Profile = FoundEvent & {
   priority_parts: { part: string; text: string; points: number; of: number }[]; rank_in_area: number | null; events_in_area: number; course: string;
   related: FoundEvent[]; similar: FoundEvent[]; reports: { report_id: string; title: string }[]; outline: Geometry;
 };
-export type Filters = { families: Family[]; from: number | null; to: number | null; minPriority: number; minDetectors: number; repeated: boolean };
-export const NO_FILTER: Filters = { families: [], from: null, to: null, minPriority: 0, minDetectors: 1, repeated: false };
+/** A place that the overview puts first, with the four answers a planner or a buyer needs. */
+export type LookAt = { event_id: string; rank: number; headline: string; category: string; family: Family; confidence: Confidence; where: string | null; what: string; why: string; sure: string; next: string; lon: number; lat: number; area_ha: number; review: string; events: number };
+export type AreaOverview = {
+  name: string; headline: string; said: string[]; look_first: LookAt[]; important: boolean; together: { text: string; why: string; event_ids: string[] }[];
+  counts: { changes: number; places: number; real: number; sure: number; possible: number; passing: number; partial: boolean }; sure: { level: Confidence["level"]; text: string };
+  checked: { share: number; seen_share: number; complete: boolean; missing_km2: number | null; minutes: number | null; text: string; since: number }; limits: string; next: { do: "look" | "scan" | "watch"; text: string; event_id?: string }[];
+};
+/** How much of an area was scanned for a period. */
+export type ScanStatus = { share: number; seen_share: number; km2: number; missing_km2: number | null; parts: number | null; missing_parts: number | null; missing_geometry: Geometry | null; minutes: number | null; complete: boolean; too_large: boolean; max_km2: number; job: { job_id: string; kind: string } | null };
+export type Filters = { families: Family[]; from: number | null; to: number | null; minPriority: number; minDetectors: number; repeated: boolean; /** Leaves out changes with weak evidence. */ sure: boolean };
+export const NO_FILTER: Filters = { families: [], from: null, to: null, minPriority: 0, minDetectors: 1, repeated: false, sure: false };
 
 export const filterBody = (f: Filters) => ({
   families: f.families.length ? f.families : undefined, start: f.from ? `${f.from}-01-01` : undefined, end: f.to ? `${f.to}-12-31` : undefined,
-  min_priority: f.minPriority || undefined, min_detectors: f.minDetectors > 1 ? f.minDetectors : undefined, repeated: f.repeated,
+  min_priority: f.minPriority || undefined, min_detectors: f.minDetectors > 1 ? f.minDetectors : undefined, repeated: f.repeated, sure: f.sure,
 });
 export function filterQuery(f: Filters): string {
   const q = new URLSearchParams();
@@ -53,6 +62,7 @@ export function filterQuery(f: Filters): string {
   b.families?.forEach((x) => q.append("family", x));
   for (const k of ["start", "end", "min_priority", "min_detectors"] as const) if (b[k]) q.set(k, String(b[k]));
   if (f.repeated) q.set("repeated", "true");
+  if (f.sure) q.set("sure", "true");
   return q.toString();
 }
 export const filterCount = (f: Filters) => (f.minPriority > 0 ? 1 : 0) + (f.minDetectors > 1 ? 1 : 0) + (f.repeated ? 1 : 0);

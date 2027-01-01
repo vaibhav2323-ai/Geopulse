@@ -1,5 +1,5 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { usePoll } from "@/lib/hooks";
 import { Button, ErrorPanel } from "./ui";
 import { api, ApiError } from "@/lib/api";
@@ -8,13 +8,18 @@ export type BgJob = { job_id: string; kind: string; status: string; progress: nu
 export const isActive = (s?: string) => s === "queued" || s === "running";
 
 /** Live progress of one background job; `onDone` fires once when it ends. */
-export default function JobProgress({ id, onDone, canCancel = true }: { id: string; onDone: (j: BgJob) => void; canCancel?: boolean }) {
+export default function JobProgress({ id, onDone, onStep, canCancel = true }: { id: string; onDone: (j: BgJob) => void; /** Called when one more part of the work is ready. */ onStep?: () => void; canCancel?: boolean }) {
   const { data: j, error, reload } = usePoll<BgJob>(`/api/jobs/${id}`, (d) => !d || isActive(d.status), 1500);
   const ended = j && !isActive(j.status) ? j.status : null;
   useEffect(() => {
     if (ended && j) onDone(j);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ended]);
+  const text = j?.message, last = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (text && last.current && last.current !== text && onStep) onStep();
+    last.current = text;
+  }, [text, onStep]);
   if (error) return <ErrorPanel error={error} onRetry={reload} compact />;
   if (!j) return null;
   if (j.status === "failed" || j.status === "interrupted") return <ErrorPanel compact error={new ApiError(500, { code: j.status, message: j.error?.message || j.message || "The job did not finish.", hint: j.error?.hint, detail: j.error?.detail })} />;

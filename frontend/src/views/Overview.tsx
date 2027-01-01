@@ -133,7 +133,7 @@ function First({ canEdit }: { canEdit: boolean }) {
   return (
     <div className="max-w-2xl"><PageHeader title="Overview" />
       <h2 className="text-[17px] font-semibold">This project is still empty</h2>
-      <p className="mt-1 text-[14px] text-ink-2">{canEdit ? "Choose a place on the map and press “Find changes”. GeoPulse reads the free Sentinel satellite images of that place and stores every change it finds here." : "Nobody has analysed an area in this project yet."}</p>
+      <p className="mt-1 text-[14px] text-ink-2">{canEdit ? "Choose a place on the map and press “Scan the whole area”. GeoPulse reads the free Sentinel satellite images of that place and stores every change it finds here." : "Nobody has analysed an area in this project yet."}</p>
       {canEdit && <div className="mt-4 flex flex-wrap gap-2"><LinkButton href="/" variant="primary">Choose a place on the map</LinkButton><LinkButton href="/new/">Set up an analysis step by step</LinkButton></div>}
     </div>
   );

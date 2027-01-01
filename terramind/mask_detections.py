@@ -6,10 +6,10 @@ from typing import Any
 import uuid
 
 import numpy as np
-from rasterio.features import geometry_mask, shapes, sieve
+from rasterio.features import shapes, sieve
 from shapely.geometry import shape as shp_shape
 
-from .config import MAX_PATCHES
+from .config import patch_limit
 from .geo import make_valid_geom, to_wgs84_geojson
 from .raster_analysis import Grid
 from .sensors import SIGNAL_LABELS
@@ -17,7 +17,7 @@ from .sensors import SIGNAL_LABELS
 
 def detections_from_mask(mask: np.ndarray, values: np.ndarray, grid: Grid, *, category: str, direction: str, detector: str,
                          index: str, threshold: float, before: dict, after: dict, score_fn, score_method: str,
-                         min_pixels: int = 6, max_detections: int = MAX_PATCHES, clear_before: float = 1.0, clear_after: float = 1.0,
+                         min_pixels: int = 6, max_detections: int | None = None, clear_before: float = 1.0, clear_after: float = 1.0,
                          flags: list[str] | None = None, extra: dict[str, Any] | None = None, marks: dict[str, np.ndarray] | None = None) -> list[dict]:
     """`marks`: flag -> cells it concerns; a patch gets the flag when this is half of its cells or more. `values` is the per-pixel strength (dB change, probability). `score_fn(mean_value, n_pixels)` returns 0..1."""
     m = mask.astype(np.uint8)
@@ -34,14 +34,14 @@ def detections_from_mask(mask: np.ndarray, values: np.ndarray, grid: Grid, *, ca
     polys.sort(key=lambda t: -t[0])
     epsg = grid.crs.to_epsg() or grid.crs.to_wkt()
     out = []
-    for n, p in polys[:max_detections]:
-        inside = geometry_mask([p.__geo_interface__], out_shape=mask.shape, transform=grid.transform, invert=True)
-        vals = values[inside & np.isfinite(values)]
+    for n, p in polys[:max_detections or patch_limit(grid.km2, index == "cnn")]:
+        part, inside = grid.cells_of(p)
+        vals = values[part][inside & np.isfinite(values[part])]
         mean = float(vals.mean()) if vals.size else 0.0
         fl = list(flags or [])
         if n < 3 * min_pixels:
             fl.append("small_relative_to_pixel_size")
-        fl += [k for k, cells in (marks or {}).items() if cells[inside].mean() >= 0.5]
+        fl += [k for k, cells in (marks or {}).items() if cells[part][inside].mean() >= 0.5]
         out.append({
             "detection_id": "DET-" + uuid.uuid4().hex[:10].upper(), "index": index, "detector": detector, "direction": direction,
             "change_category": category, "category_label": SIGNAL_LABELS.get(category, category),

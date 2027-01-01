@@ -12,7 +12,6 @@ from typing import Any
 
 import numpy as np
 
-from .config import MAX_PATCHES
 from .mask_detections import detections_from_mask
 from .models import Observation
 from .raster_analysis import Grid, clear_mask, read_reflectance, roi_mask
@@ -87,7 +86,7 @@ def stack_from_scene(scene: dict) -> tuple[np.ndarray, np.ndarray] | None:
 
 
 def detect(before: Observation, after: Observation, grid: Grid, profile: SensorProfile, roi_geometry: dict, *,
-           threshold: float | None = None, min_pixels: int = 4, max_detections: int = MAX_PATCHES, item_loader=None, stacks: dict | None = None) -> dict:
+           threshold: float | None = None, min_pixels: int = 4, max_detections: int | None = None, item_loader=None, stacks: dict | None = None) -> dict:
     """Score map and detections for one pair of observations."""
     if item_loader is None:
         from .stac_service import observation_to_item as item_loader  # noqa: N813

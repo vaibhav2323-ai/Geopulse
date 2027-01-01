@@ -129,8 +129,8 @@ class JobRunner:
             except Exception:
                 log.exception("Heartbeat failed")
 
-    def progress(self, job_id: str, scale: float = 0.9):
-        last, stop = {"t": 0.0}, self._stop
+    def progress(self, job_id: str, scale: float = 0.9, parent: str | None = None):
+        last, stop = {"t": 0.0, "told": 0.0}, self._stop
 
         def cb(message: str, fraction: float) -> None:
             frac = max(last["t"], round(min(max(fraction, 0.0), 1.0) * scale, 3))
@@ -140,6 +140,9 @@ class JobRunner:
             if stop.is_set():
                 raise Stopping(job_id)
             event_store.update_job(job_id, progress=frac, message=message)
+            if parent and time.time() - last["told"] > 3:       # the bar of the whole scan moves while a part is at work
+                last["told"] = time.time()
+                handlers.large_area_progress(parent)
         return cb
 
     def _execute(self, job: dict) -> None:
@@ -152,7 +155,7 @@ class JobRunner:
             self.active[job_id] = job.get("project_id")
         try:
             handler = HANDLERS[job["kind"]]
-            fields = handler(self, job_id, job["params"], self.progress(job_id, 0.9 if job["kind"] == "investigation" else 1.0))
+            fields = handler(self, job_id, job["params"], self.progress(job_id, 0.9 if job["kind"] == "investigation" else 1.0, job.get("parent_id")))
             if (event_store.get_job(job_id) or {}).get("status") == "cancelled":
                 raise JobCancelled(job_id)
             if fields is not WAITING:
@@ -214,6 +217,8 @@ def run_investigation_job(runner: "JobRunner", job_id: str, req: dict, progress)
         from .landcover_job import run_landcover
         out = run_landcover(job_id, req, progress=progress, catalog=runner.landcover_catalog, reader=runner.landcover_reader)
         return {"roi_id": out["roi_id"], "message": "Land-cover comparison complete"}
+    small = req.get("keep") == "changes"        # a part of a town scan
+    handlers.enough_disk()
     params = params_from_request(req)
     if req.get("auto_season") and not params.season_months and not req.get("search_id") and params.detectors != ["sar"]:
         progress("Finding the clearest months of the year here", 0.02)
@@ -224,6 +229,9 @@ def run_investigation_job(runner: "JobRunner", job_id: str, req: dict, progress)
         if errors:
             raise ValueError(" ".join(errors))
         run = run_radar_investigation(params, assoc_cfg=assoc, progress=progress, sar_catalog=runner.sar_catalog)
+        if small:
+            handlers.keep_changes(job_id, run)
+            return {"run_id": run["run_id"], "roi_id": run["roi_id"], "message": "Radar analysis complete"}
         return handlers.finish_radar(job_id, run)
     discovered = None
     if req.get("search_id"):
@@ -234,18 +242,24 @@ def run_investigation_job(runner: "JobRunner", job_id: str, req: dict, progress)
             raise SourceMismatchError("The catalogue search used a different data source.")
     try:
         run = run_investigation(params, discovered=discovered, selected_ids=req.get("selected_ids") or None, persist=True, assoc_cfg=assoc,
-                                progress=progress, item_loader=runner.item_loader, same_day_loader=runner.same_day_loader, sar_catalog=runner.sar_catalog)
+                                progress=progress, item_loader=runner.item_loader, same_day_loader=runner.same_day_loader, sar_catalog=runner.sar_catalog, light=small)
     except RuntimeError as exc:
         # Too cloudy for optical images: radar still answers when it was requested, and the result says so.
         if "sar" not in params.detectors or classify_exception(exc) not in ("insufficient_observations", "insufficient_clear_imagery"):
             raise
         run = run_radar_investigation(params, assoc_cfg=assoc, progress=progress, sar_catalog=runner.sar_catalog)
+        if small:
+            handlers.keep_changes(job_id, run, note=f"No usable optical images: {exc}")
+            return {"run_id": run["run_id"], "roi_id": run["roi_id"], "message": "Radar analysis complete"}
         return handlers.finish_radar(job_id, run, note=f"No usable optical images: {exc}")
     event_store.update_job(job_id, run_id=run["run_id"], roi_id=run["roi_id"], progress=0.92, message="Preparing results")
     origin = "test" if (runner.item_loader or runner.same_day_loader) else "live"
-    build_outputs(job_id, run, moderate_threshold=req.get("moderate_threshold"), palette=req.get("palette") or "", data_origin=origin,
-                  progress=lambda m, f: event_store.update_job(job_id, message=m, progress=f))
-    handlers.after_events(run["run_id"], run["events"])
+    if small:
+        handlers.keep_changes(job_id, run)
+    else:
+        build_outputs(job_id, run, moderate_threshold=req.get("moderate_threshold"), palette=req.get("palette") or "", data_origin=origin,
+                      progress=lambda m, f: event_store.update_job(job_id, message=m, progress=f))
+        handlers.after_events(run["run_id"], run["events"])
     if origin == "live":
         handlers.follow_with_area_check(run, (event_store.get_job(job_id) or {}).get("created_by"))
     return {"message": "Analysis complete"}

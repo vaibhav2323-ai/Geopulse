@@ -16,7 +16,7 @@ import numpy as np
 from rasterio.features import shapes, sieve
 from shapely.geometry import shape as shp_shape
 
-from .config import MAX_PATCHES
+from .config import patch_limit
 from .geo import make_valid_geom, to_wgs84_geojson
 from .models import Observation
 from .raster_analysis import Grid, compare_scenes, load_scene
@@ -189,7 +189,7 @@ def extract_detections(
     clear_before: float,
     clear_after: float,
     min_pixels: int = 6,
-    max_detections: int = MAX_PATCHES,
+    max_detections: int | None = None,
     season_gap_days: int = 60,
 ) -> list[dict]:
     """Vectorise loss/gain masks into candidate change polygons (WGS84 GeoJSON)."""
@@ -219,10 +219,8 @@ def extract_detections(
             detections.append({"_poly": poly, "n_pixels": n_pixels, "direction": direction})
     # Pixel statistics per polygon via rasterised labels would be exact; for the MVP we sample
     # the signed delta inside each polygon's pixel footprint using a burn-in mask.
-    from rasterio.features import geometry_mask
-
     detections.sort(key=lambda d: d["n_pixels"], reverse=True)
-    detections = detections[:max_detections]
+    detections = detections[:max_detections or patch_limit(grid.km2)]
     out = []
     flags_common = []
     if season_mismatch:
@@ -233,8 +231,8 @@ def extract_detections(
         flags_common.append("cross_platform_pair")
     for det in detections:
         poly = det.pop("_poly")
-        inside = geometry_mask([poly.__geo_interface__], out_shape=signed.shape, transform=grid.transform, invert=True)
-        vals = signed[inside & np.isfinite(signed)]
+        part, inside = grid.cells_of(poly)
+        vals = signed[part][inside & np.isfinite(signed[part])]
         mean_delta = float(np.mean(vals)) if vals.size else 0.0
         max_abs = float(np.max(np.abs(vals))) if vals.size else 0.0
         category = defn[det["direction"]]
@@ -273,7 +271,7 @@ def analyze_pairs(
     index: str = "ndvi",
     threshold: float = 0.2,
     min_pixels: int = 6,
-    max_detections_per_pair: int = 40,
+    max_detections_per_pair: int | None = None,
     keep_arrays: bool = True,
 ) -> list[dict]:
     """Compare each pair and extract detections. Arrays are kept for display if requested."""

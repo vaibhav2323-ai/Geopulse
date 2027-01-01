@@ -21,7 +21,7 @@ export function Pin({ site, size = 22 }: { site: Pick<Site, "family" | "confiden
 
 export default function Sites({ found, busy, area, filtered, limit, onMore, onSelect, onHover, onAll, onReset }: { found: SitesFound | null; busy: boolean; area: boolean; filtered: boolean; limit: number; onMore: () => void; onSelect: (s: Site) => void; onHover: (id: string | null) => void; onAll: () => void; onReset: () => void }) {
   if (!found) return <div className="px-4"><Loading label="Finding the most important places…" /></div>;
-  if (!found.sites.length) return <div className="border-t border-line px-4 py-6 text-[13.5px] text-ink-2"><p className="font-semibold text-ink">No changes {area ? "in this area" : "in this view"}</p><p className="mt-1">{filtered ? "Nothing matches the filters." : area ? "This area has not been analysed yet. Use “Find changes” above." : "Only analysed areas have changes. Search a place or draw an area, then look for changes there."}</p>{filtered && <Button size="sm" className="mt-3" onClick={onReset}>Remove filters</Button>}</div>;
+  if (!found.sites.length) return <div className="border-t border-line px-4 py-6 text-[13.5px] text-ink-2"><p className="font-semibold text-ink">No changes {area ? "in this area" : "in this view"}</p><p className="mt-1">{filtered ? "Nothing matches the filters." : area ? "This area has not been scanned yet, or nothing changed there. See above." : "Only analysed areas have changes. Search a place or draw an area, then look for changes there."}</p>{filtered && <Button size="sm" className="mt-3" onClick={onReset}>Remove filters</Button>}</div>;
   const n = found.sites.length, all = found.total_sites, sure = found.levels.high + found.levels.medium;
   return (
     <div className="border-t border-line">
@@ -73,7 +73,7 @@ function Card({ site: s, onSelect, onHover }: { site: Site; onSelect: () => void
 }
 
 /** Before and after next to each other. Pictures are read from the archive only when the card comes into sight. */
-function Thumbs({ id }: { id: string }) {
+export function Thumbs({ id }: { id: string }) {
   const box = useRef<HTMLSpanElement>(null);
   const [seen, setSeen] = useState(false);
   const [bad, setBad] = useState(false);

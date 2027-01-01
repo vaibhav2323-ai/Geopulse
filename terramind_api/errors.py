@@ -28,6 +28,7 @@ FRIENDLY = {
                              "Check the backend's internet connection and try again. Planetary Computer and Copernicus are free services that are occasionally unavailable."),
     "processing_failed": ("The analysis stopped because of an unexpected processing error.",
                           "Try it again. If it happens again, tell the administrator the time or the reference number."),
+    "disk_full": ("The server has too little free disk space, so the work was stopped to protect what is stored.", "Free some space, for example under Projects > Storage, then start it again. Everything that was finished is kept."),
     "database_away": ("The database did not answer.", "Nothing that was stored is lost. Try again in a few seconds."),
     "unsupported_provider": ("This data source is not supported for this action.", "Choose Sentinel-2 or Landsat."),
     "conflict": ("This action is not allowed in the event's current state.", "See the allowed next states in the event panel."),
@@ -44,8 +45,14 @@ FRIENDLY = {
 }
 
 
+class DiskFull(RuntimeError):
+    """Too little space is left to start more work."""
+
+
 def classify_exception(exc: BaseException) -> str:
     name = type(exc).__name__
+    if isinstance(exc, DiskFull) or isinstance(exc, OSError) and exc.errno == 28:
+        return "disk_full"
     if name == "ModelOffline":
         return "ai_offline"
     text = str(exc)

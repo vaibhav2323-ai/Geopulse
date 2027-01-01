@@ -81,6 +81,7 @@ export default function Explore() {
 
   // the numbered places. While one is open the list stays as it was, so that going back leads to the same list.
   const [mode, setMode] = useState<"top" | "all">("top");
+  const [missing, setMissing] = useState<Geometry | null>(null);      // the part of the chosen area that nobody scanned
   const [many, setMany] = useState(10);
   const [sites, setSites] = useState<SitesFound | null>(null);
   const [sitesBusy, setSitesBusy] = useState(false);
@@ -106,6 +107,7 @@ export default function Explore() {
     setHovered(null);
     window.history.replaceState(null, "", id ? `?event=${id}` : window.location.pathname);
   }, []);
+  const refresh = useCallback(() => setVersion((v) => v + 1), []);
   const openEvent = (id: string) => { if (!event) back.current = view; select(id); };
   const closeEvent = () => {
     select(null);
@@ -119,7 +121,9 @@ export default function Explore() {
     try {
       const i = await api<GeometryInfo>("/api/geometry/validate", { method: "POST", json: g });
       setArea({ name, geometry: i.geometry, bbox: i.bbox, km2: i.area_km2, country });
-      select(null); setOpen(true); setBoxes([]); zoomTo(i.bbox);
+      // an area starts with everything that changed there. Filters of an earlier look would hide changes without a word.
+      setFilters(NO_FILTER); setMode("all");
+      select(null); setOpen(true); setTab("changes"); setBoxes([]); zoomTo(i.bbox);
     } catch (e) { setError(e as ApiError); }
   };
   // on the first visit the map opens where changes are stored
@@ -171,13 +175,14 @@ export default function Explore() {
   return (
     <div className="relative h-[calc(100dvh-52px)] w-full overflow-hidden md:h-dvh">
       <ExploreMap query={query} version={version} basemap={basemap} draw={draw} onDrawn={onDrawn} onEvent={openEvent} onView={onView} onEmpty={() => setTool("none")} start={start} fit={fit} area={area?.geometry || null} selected={event}
-        pictures={pictures} swipe={swipe} predictions={predictions} boxes={boxes} panel={open} hideEvents={hideEvents} sites={mode === "top" ? sites?.sites || NO_SITES : null} hovered={hovered} />
+        pictures={pictures} swipe={swipe} predictions={predictions} boxes={boxes} missing={area ? missing : null} panel={open} hideEvents={hideEvents} sites={mode === "top" ? sites?.sites || NO_SITES : null} hovered={hovered} />
 
       {/* search, kinds and tools */}
       <div className="pointer-events-none absolute inset-x-3 top-3 z-30 flex flex-col gap-2 md:right-auto md:w-[430px]">
         <div className="pointer-events-auto rounded-[6px] border border-line-strong bg-white shadow-[0_1px_4px_rgba(22,33,46,.12)]"><PlaceSearch hideLabel label="Search any place on Earth" placeholder="Search a city, village, country or coordinates" onPick={onPlace} /></div>
         <div className="pointer-events-auto flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] md:flex-wrap [&>*]:shrink-0">
           <Segmented label="How many changes to show" value={mode} onChange={setMode} options={[{ key: "top", label: `Top ${many}` }, { key: "all", label: "All changes" }]} />
+          <Tab2 on={filters.sure} set={() => setFilters((v) => ({ ...v, sure: !v.sure }))} title="Possible changes have weak evidence. They are drawn as rings.">Hide possible ones</Tab2>
           {FAMILIES.map((f) => { const on = filters.families.length === 0 || filters.families.includes(f.key); return (
             <button key={f.key} aria-pressed={filters.families.includes(f.key)} onClick={() => toggle(f.key)} className={`inline-flex items-center gap-1.5 rounded-full border bg-white px-2.5 py-1 text-[12.5px] ${filters.families.includes(f.key) ? "border-ink font-semibold text-ink" : "border-line-strong text-ink-2 hover:border-ink"}`}><span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: on ? f.color : "transparent", boxShadow: `inset 0 0 0 1.5px ${f.color}` }} />{f.label}</button>); })}
           <Tab on={tool === "filters"} set={() => setTool(tool === "filters" ? "none" : "filters")}>Filters{active ? ` (${active})` : ""}</Tab>
@@ -219,7 +224,7 @@ export default function Explore() {
               onMapPictures={(p) => { setPictures(p ? { ...p, from: "event" } : null); setSwipe("swipe"); if (p) zoomTo(p.frame.bbox); }}
               onLoaded={(id, geometry, bbox) => { setEvent((v) => (v?.id === id ? { id, geometry } : v)); if (bbox && !inside(view, bbox)) zoomTo(grow(bbox)); }} />
               : <>
-                {area && <AreaPanel key={`${area.bbox}`} area={area} found={found} onRename={(name) => setArea({ ...area, name })} onClear={() => setArea(null)} onChanged={() => setVersion((v) => v + 1)} onCompare={() => setTool("dates")} />}
+                {area && <AreaPanel key={`${area.bbox}`} area={area} version={version} onRename={(name) => setArea({ ...area, name })} onClear={() => { setArea(null); setMode("top"); }} onChanged={refresh} onCompare={() => setTool("dates")} onMissing={setMissing} onSelect={openEvent} />}
                 {mode === "top" && <Sites found={sites} busy={sitesBusy} area={!!area} filtered={!!query} limit={many} onMore={() => setMany((n) => n + 10)} onSelect={(s: Site) => openEvent(s.event_id)} onHover={setHovered} onAll={() => setMode("all")} onReset={() => setFilters(NO_FILTER)} />}
                 {!area && !query && <section className="border-b border-line px-4 pb-1 pt-3"><h2 className="text-[15px] font-semibold">Worth a look</h2><Suggestions limit={3} onLook={(s) => {
                   if (s.action.event_id) return select(s.action.event_id);
@@ -245,6 +250,9 @@ const inside = (v: View | null, b: Bbox) => !!v && v.zoom > 12.5 && b[0] > v.bbo
 function Tab({ on, set, children }: { on: boolean; set: () => void; children: React.ReactNode }) {
   return <button aria-expanded={on} onClick={set} className={`rounded-full border px-2.5 py-1 text-[12.5px] ${on ? "border-accent bg-accent text-white" : "border-line-strong bg-white text-ink-2 hover:border-ink"}`}>{children}</button>;
 }
+function Tab2({ on, set, title, children }: { on: boolean; set: () => void; title: string; children: React.ReactNode }) {
+  return <button aria-pressed={on} title={title} onClick={set} className={`rounded-full border bg-white px-2.5 py-1 text-[12.5px] ${on ? "border-ink font-semibold text-ink" : "border-line-strong text-ink-2 hover:border-ink"}`}>{children}</button>;
+}
 function Draw({ label, on, set, children }: { label: string; on: boolean; set: () => void; children: React.ReactNode }) {
   return <button aria-label={label} title={label} aria-pressed={on} onClick={set} className={`flex h-9 w-9 items-center justify-center border-b border-line last:border-b-0 ${on ? "bg-accent text-white" : "text-ink hover:bg-wash"}`}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden>{children}</svg></button>;
 }
@@ -252,18 +260,18 @@ const Box = ({ children }: { children: React.ReactNode }) => <div className="poi
 
 function List({ found, busy, area, filtered, onSelect, onReset }: { found: Found | null; busy: boolean; area: boolean; filtered: boolean; onSelect: (id: string) => void; onReset: () => void }) {
   if (!found) return <div className="px-4"><Loading label="Loading changes…" /></div>;
-  if (!found.total) return <div className="border-t border-line px-4 py-6 text-[13.5px] text-ink-2"><p className="font-semibold text-ink">No changes {area ? "in this area" : "in this view"}</p><p className="mt-1">{filtered ? "Nothing matches the filters." : area ? "This area has not been analysed yet. Use “Find changes” above." : "Only analysed areas have changes. Search a place or draw an area, then look for changes there."}</p>{filtered && <Button size="sm" className="mt-3" onClick={onReset}>Remove filters</Button>}</div>;
+  if (!found.total) return <div className="border-t border-line px-4 py-6 text-[13.5px] text-ink-2"><p className="font-semibold text-ink">No changes {area ? "in this area" : "in this view"}</p><p className="mt-1">{filtered ? "Nothing matches the filters." : area ? "This area has not been scanned yet, or nothing changed there. See above." : "Only analysed areas have changes. Search a place or draw an area, then look for changes there."}</p>{filtered && <Button size="sm" className="mt-3" onClick={onReset}>Remove filters</Button>}</div>;
   return (
     <div className={area ? "border-t border-line" : ""}>
       <div className="px-4 pb-2 pt-3">
         <h2 className="text-[15px] font-semibold">{fmtInt(found.total)} change{found.total === 1 ? "" : "s"} {area ? "in this area" : "in this view"}{busy && <span className="caption ml-2 font-normal">updating…</span>}</h2>
-        <p className="caption">{fmt(found.area_ha, 0)} ha in total, {fmtDate(found.first)} to {fmtDate(found.last)}. The most important come first.</p>
+        <p className="caption">{fmtDate(found.first)} to {fmtDate(found.last)}. The most important come first. Rings on the map, and the word “possible” here, mark weak evidence.</p>
       </div>
       <ul className="pb-4">
         {found.events.map((e) => (
           <li key={e.event_id}><button onClick={() => onSelect(e.event_id)} className="grid w-full grid-cols-[10px_1fr_auto] items-baseline gap-2.5 border-t border-line px-4 py-2.5 text-left hover:bg-wash">
             <span aria-hidden className="h-2.5 w-2.5 self-start rounded-full mt-[5px]" style={{ background: familyColor(e.family) }} />
-            <span className="min-w-0"><span className="block truncate text-[13.5px] font-medium">{e.name}</span><span className="caption block">{e.place && `${e.place}, `}{fmt(e.area_ha, e.area_ha < 10 ? 1 : 0)} ha, {e.dates > 1 ? `seen over ${span(e.span_days)}` : fmtDate(e.first)}{e.episodes > 1 ? ", repeated" : ""}{e.review !== "pending" ? `, ${e.review.replace(/_/g, " ")}` : ""}</span></span>
+            <span className="min-w-0"><span className="block truncate text-[13.5px] font-medium">{e.name}</span><span className="caption block">{e.place && `${e.place}, `}{fmt(e.area_ha, e.area_ha < 10 ? 1 : 0)} ha, {e.dates > 1 ? `seen over ${span(e.span_days)}` : fmtDate(e.first)}{e.level === "low" ? ", possible" : ""}{e.episodes > 1 ? ", repeated" : ""}{e.review !== "pending" ? `, ${e.review.replace(/_/g, " ")}` : ""}</span></span>
             <span className="num text-[13px] text-ink-2" title="Priority from 0 to 100">{Math.round(e.priority)}</span>
           </button></li>))}
       </ul>

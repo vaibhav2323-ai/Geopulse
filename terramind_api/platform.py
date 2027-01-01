@@ -211,6 +211,8 @@ class TilePlan(schemas.GeometryIn):
 class LargeArea(TilePlan):
     name: str = Field(min_length=1, max_length=100)
     analysis: dict[str, Any]
+    keep: Literal["all", "changes"] = "all"     # "changes": the parts store their changes only, without maps, pictures and reports of their own
+    only_missing: bool = False      # leave out the parts that were scanned before for the same period and methods
 
 
 @router.post("/large-areas/plan", tags=["places"])
@@ -235,7 +237,7 @@ def start_large(body: LargeArea, request: Request):
         if a.max_grid_dimension > 2000:
             raise ApiError(400, "invalid_input", "tile_km", message="Building detection needs tiles of 28 km or less. Choose smaller tiles.")
     analysis = a.model_dump(mode="json", exclude={"geometry", "bbox", "search_id", "selected_ids"})
-    jid = _submit("large_area", "AREA", {"roi_name": body.name, "geometry": g, "tile_km": body.tile_km, "analysis": analysis}, auth.current(request))
+    jid = _submit("large_area", "AREA", {"roi_name": body.name, "geometry": g, "tile_km": body.tile_km, "analysis": analysis} | ({"keep": body.keep} if body.keep != "all" else {}) | ({"only_missing": True} if body.only_missing else {}), auth.current(request))
     return job_out(_job(jid))
 
 

@@ -15,12 +15,13 @@ import uuid
 import numpy as np
 
 from . import __version__
-from . import event_store, persistence
+from . import event_store, persistence, sites
 from .detectors import DETECTORS, run_cnn, run_sar, update_series
 from .forecasting import forecast_event
 from .learned_change import stack_from_scene
 from .change_analysis import analyze_pairs, build_pairs, load_sequence, time_series_table
 from .event_engine import AssociationConfig, config_dict, process_detections
+from .config import patch_limit
 from .geo import area_km2, roi_bounds
 from .raster_analysis import make_grid
 from .sensors import get_profile
@@ -203,6 +204,7 @@ def run_investigation(
     item_loader=None,
     same_day_loader=None,
     sar_catalog=None,
+    light: bool = False,            # no pictures of each pair, for callers that only store the changes
 ) -> dict[str, Any]:
     errors = validate(params)
     if errors:
@@ -240,13 +242,13 @@ def run_investigation(
         configure_gdal()
     ahead = _RadarAhead([o.date for o in chosen], grid, params.geometry, sar_catalog, params.pair_mode == "first_last") if "sar" in params.detectors else None
     try:
-        return _analyse(params, profile, run_id, say, found, chosen, grid, indices, ahead, load_progress, item_loader, same_day_loader, persist, assoc_cfg)
+        return _analyse(params, profile, run_id, say, found, chosen, grid, indices, ahead, load_progress, item_loader, same_day_loader, persist, assoc_cfg, light)
     finally:
         if ahead:
             ahead.close()
 
 
-def _analyse(params, profile, run_id, say, found, chosen, grid, indices, ahead, load_progress, item_loader, same_day_loader, persist, assoc_cfg) -> dict[str, Any]:
+def _analyse(params, profile, run_id, say, found, chosen, grid, indices, ahead, load_progress, item_loader, same_day_loader, persist, assoc_cfg, light=False) -> dict[str, Any]:
     """Load the chosen images, run every detector and store the events."""
     all_obs = found["observations"]
     loaded = load_sequence(chosen, grid, profile, indices, params.geometry, min_clear_fraction=params.min_clear_fraction,
@@ -260,7 +262,7 @@ def _analyse(params, profile, run_id, say, found, chosen, grid, indices, ahead, 
     say("Comparing observations", 0.85)
     pairs = build_pairs(usable, params.pair_mode)
     pair_results = analyze_pairs(pairs, loaded["scenes"], grid, index=params.index, threshold=params.threshold,
-                                 min_pixels=params.min_pixels)
+                                 min_pixels=params.min_pixels, keep_arrays=not light)
     detections = [d for p in pair_results for d in p.get("detections", [])] if "index" in params.detectors else []
     learned = radar = None
     if "cnn" in params.detectors:
@@ -339,10 +341,11 @@ def _linked(ctx: dict, detections: list[dict], layers: dict, radar: dict | None,
         for ev in touched:
             event_store.upsert_change_event(ev)
         event_store.save_run(ctx["run_id"], roi_id, params.to_dict(), [o.summary() for o in ctx["chosen"]], {
-            **summary, "detections": len(detections), "events_created": len(assoc["created"]),
+            **summary, "patches_kept": patch_limit(grid.km2), "detections": len(detections), "events_created": len(assoc["created"]),
             "events_updated": len(assoc["updated"]), "detections_linked": len(assoc["linked"]),
             "merges": len(assoc["merges"]), "demerges": len(assoc["demerges"])})
         event_store.mark_roi_checked(roi_id, latest)
+        sites.settle()
     return {"roi_id": roi_id, "association": assoc, "events": touched}
 
 

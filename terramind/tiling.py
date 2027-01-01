@@ -4,6 +4,7 @@ from __future__ import annotations
 from functools import lru_cache
 import json
 import math
+import os
 from pathlib import Path
 
 from shapely.geometry import box, mapping, shape
@@ -16,6 +17,7 @@ DATA = Path(__file__).parent / "data"
 MAX_TILES = 400
 FULL_DETAIL_KM = 14.0      # widest area that one analysis reads at 10 m per cell with FULL_DETAIL_CELLS
 FULL_DETAIL_CELLS = 1400
+SCAN_TILE_KM = min(FULL_DETAIL_KM, max(4.0, float(os.environ.get("GEOPULSE_SCAN_TILE_KM", "7"))))      # parts of a town scan. Memory grows with the square of this width, not with the size of the town
 
 
 def width_km(geometry: dict) -> float:
