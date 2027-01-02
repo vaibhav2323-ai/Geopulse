@@ -161,6 +161,41 @@ def large_area_progress(parent_id: str) -> None:
                            error=None if ok else {"code": "processing_failed", "message": "No part of the area could be scanned.", "hint": "Open the parts to see the reason for each.", "detail": msg})
 
 
+def scan_progress(job: dict) -> dict | None:
+    """Where a scan stands, counted from the stored parts, so it is the same after a restart. The time left comes from measured parts only."""
+    from datetime import datetime
+
+    kids = event_store.child_jobs(job["job_id"])
+    if not kids:
+        return None
+    n = {s: sum(k["status"] == s for k in kids) for s in ("succeeded", "running", "queued", "failed", "interrupted", "cancelled")}
+    km2 = {k["job_id"]: area_km2(k["params"]["geometry"]) if k["params"].get("geometry") else 0.0 for k in kids}
+    at = lambda s: datetime.fromisoformat(s)
+    done = sorted((k for k in kids if k["status"] == "succeeded" and k["started_at"] and k["finished_at"]), key=lambda k: k["finished_at"])
+    took = [(at(k["finished_at"]) - at(k["started_at"])).total_seconds() for k in done]
+    running = [k for k in kids if k["status"] == "running"]
+    rate, source = None, None
+    if done and (ground := sum(km2[k["job_id"]] for k in done[-8:])) > 0:
+        rate, source = sum(took[-8:]) / ground, "this scan"
+    else:
+        rate = scan.seconds_per_km2(job["params"].get("analysis", {}).get("detectors") or ["index"], default=None)
+        source = "earlier scans" if rate else None
+    left = None
+    if rate and job["status"] in ("queued", "running"):
+        open_km2 = sum(km2[k["job_id"]] * (1 - (k["progress"] or 0) if k["status"] == "running" else 1) for k in kids if k["status"] in ("queued", "running"))
+        side = max(1, len(running))      # parts that really are at work now, not the number that was configured
+        left = round(open_km2 * rate / side)
+    share = sum(km2[k["job_id"]] * (1 if k["status"] not in ("queued", "running") else (k["progress"] or 0) if k["status"] == "running" else 0) for k in kids) / max(sum(km2.values()), 1e-9)
+    ends = [k["finished_at"] for k in kids if k["finished_at"]]
+    begins = [k["started_at"] for k in kids if k["started_at"]]
+    until = job["finished_at"] or _now()
+    return {"total": len(kids), "completed": n["succeeded"], "running": n["running"], "waiting": n["queued"], "failed": n["failed"] + n["interrupted"], "cancelled": n["cancelled"],
+            "retrying": sum(k["status"] == "queued" and (k["attempts"] or 0) > 0 for k in kids), "percent": round(100 * min(1.0, share), 1),
+            "stages": [{"part": kids.index(k) + 1, "stage": k["message"], "percent": round(100 * (k["progress"] or 0)), "started_at": k["started_at"]} for k in running],
+            "updated_at": max([job["updated_at"], *(k["updated_at"] for k in kids if k["updated_at"]), *ends]), "elapsed_s": round(max(0.0, (at(until) - at(min(begins))).total_seconds())) if begins else 0,
+            "seconds_left": left, "estimate_from": source, "seconds_per_part": round(sum(took) / len(took), 1) if took else None}
+
+
 def large_area_summary(job_id: str) -> dict:
     d = storage.read_json(storage.run_dir(job_id) / "large_area.json")
     jobs = {k["job_id"]: k for k in event_store.child_jobs(job_id)}

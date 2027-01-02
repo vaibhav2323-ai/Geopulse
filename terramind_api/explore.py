@@ -139,13 +139,13 @@ def event_images(event_id: str, sensor: Sensor | None = None) -> dict[str, Any]:
 
 
 @router.get("/events/{event_id}/image", tags=["events"], response_class=Response)
-def event_image(event_id: str, sensor: Sensor, date: str = Query(pattern=_DATE)):
+def event_image(event_id: str, sensor: Sensor, date: str = Query(pattern=_DATE), small: bool = False):
     def make():
         d = imagery.for_event(event_id, sensor)
         items = next((i["items"] for i in d["images"] if i["date"] == date), None)
         if items is None:
             raise imagery.NoPicture("This event was not looked at on this date.")
-        return imagery.draw(items, d["frame"], sensor)
+        return imagery.draw(items, imagery.small(d["frame"]) if small else d["frame"], sensor)
 
     return _jpeg(_picture(make))
 

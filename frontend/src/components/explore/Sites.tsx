@@ -91,7 +91,7 @@ export function Thumbs({ id }: { id: string }) {
     <span ref={box} className="mt-2 grid grid-cols-2 gap-[3px]">
       {[a, b].map((i, n) => <span key={n} className="relative block h-[104px] overflow-hidden rounded-[5px] bg-[#dfe4e8]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {i && <img src={apiUrl(`/api/events/${id}/image?sensor=${data!.sensor}&date=${i.date}`)} alt={`${n ? "After" : "Before"}, ${fmtDate(i.date)}`} className="h-full w-full object-cover" onError={() => setBad(true)} />}
+        {i && <img src={apiUrl(`/api/events/${id}/image?sensor=${data!.sensor}&date=${i.date}&small=true`)} alt={`${n ? "After" : "Before"}, ${fmtDate(i.date)}`} className="h-full w-full object-cover" onError={() => setBad(true)} />}
         {i && <Outline geometry={data!.geometry} bbox={data!.frame.bbox} />}
         {i && <span className="absolute bottom-1 left-1 rounded-[2px] bg-ink/85 px-1 text-[12px] leading-4 text-white">{n ? "After" : "Before"}, {fmtDate(i.date)}</span>}
       </span>)}

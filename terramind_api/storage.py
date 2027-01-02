@@ -68,7 +68,7 @@ def run_dir(investigation_id: str, create: bool = False) -> Path:
 
 def write_json(path: Path, obj) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp = path.with_suffix(f"{path.suffix}.{os.getpid()}-{threading.get_ident()}.tmp")       # two workers may write the same file
     tmp.write_text(json.dumps(obj, default=str, indent=1), encoding="utf-8")
     tmp.replace(path)
 

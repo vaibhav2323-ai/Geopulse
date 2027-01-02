@@ -278,7 +278,23 @@ def list_large(limit: int = Query(50, ge=1, le=200)):
 def get_large(job_id: str):
     j = _job(job_id, "large_area")
     ready = (storage.run_dir(job_id) / "large_area.json").exists()
-    return job_out(j) | {"geometry": j["params"]["geometry"], "detail": handlers.large_area_summary(job_id) if ready else None}
+    return job_out(j) | {"geometry": j["params"]["geometry"], "scan": handlers.scan_progress(j), "detail": handlers.large_area_summary(job_id) if ready else None}
+
+
+@router.post("/large-areas/{job_id}/retry", status_code=202, tags=["places"])
+def retry_large(job_id: str, request: Request):
+    """Runs only the parts that ended without a result. Finished parts and their pictures on disk are used again."""
+    j, me = _job(job_id, "large_area"), auth.current(request)
+    if j["status"] in ("queued", "running"):
+        raise ApiError(409, "conflict", j["status"], message="This scan is still at work. Failed parts can be tried again when it has ended.")
+    check_quota(me)
+    n = event_store.retry_children(job_id)
+    if not n:
+        raise ApiError(409, "conflict", "nothing to retry", message="Every part of this scan already has a result.")
+    accounts.audit(me["username"], "scan_retried", job_id)
+    RUNNER.submit(job_id, {})
+    j = _job(job_id)
+    return job_out(j) | {"scan": handlers.scan_progress(j), "retried": n}
 
 
 # ============================================================================ prediction for upcoming years
@@ -713,7 +729,8 @@ def jobs(kind: str | None = None, limit: int = Query(50, ge=1, le=200), offset: 
 
 @router.get("/jobs/{job_id}", tags=["system"])
 def job(job_id: str):
-    return job_out(_job(job_id))
+    j = _job(job_id)
+    return job_out(j) | ({"scan": handlers.scan_progress(j)} if j["kind"] == "large_area" else {})
 
 
 @router.post("/jobs/{job_id}/cancel", tags=["system"])

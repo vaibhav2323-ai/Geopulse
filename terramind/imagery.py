@@ -16,7 +16,11 @@ import numpy as np
 
 from . import event_store
 
-MIN_SIDE_M, MAX_SIDE_M, MAX_PX = 1_200.0, 60_000.0, 720
+MIN_SIDE_M, MAX_SIDE_M = 1_200.0, 60_000.0
+# A picture never has fewer pixels than the satellite took (10 m each), up to 24 km. Small frames are enlarged once, here, by a whole number of times and with a good filter.
+# Before, a place of 1.2 km became a file of 240 pixels, which the browser and the report then stretched a second time.
+NATIVE_M, MIN_PX, MAX_PX, THUMB_PX = 10.0, 960, 2400, 480
+JPEG = {"quality": 93, "subsampling": 0, "optimize": True}      # full colour resolution: thin roofs and roads keep their colour
 SEARCH_DAYS = 45
 RADAR_DB = (-20.0, 2.0)
 MB = 1024 * 1024
@@ -59,8 +63,18 @@ def frame(bbox, pad: float = 1.0) -> dict[str, Any]:
     cx, cy, h = (x0 + x1) / 2, (y0 + y1) / 2, side / k / 2
     box = [round(v, 1) for v in (cx - h, cy - h, cx + h, cy + h)]
     (w, s), (e, n) = _lonlat(box[0], box[1]), _lonlat(box[2], box[3])
-    return {"box": box, "px": int(min(MAX_PX, max(240, side / 5))), "side_km": round(side / 1000, 2), "bbox": [round(v, 6) for v in (w, s, e, n)],
+    return {"box": box, "px": _pixels(side), "side_km": round(side / 1000, 2), "native_m": NATIVE_M, "native_px": round(side / NATIVE_M), "bbox": [round(v, 6) for v in (w, s, e, n)],
             "coordinates": [[w, n], [e, n], [e, s], [w, s]]}
+
+
+def _pixels(side_m: float) -> int:
+    native = side_m / NATIVE_M
+    return round(min(MAX_PX, native * max(1, math.ceil(MIN_PX / native))))
+
+
+def small(fr: dict[str, Any]) -> dict[str, Any]:
+    """The same frame for a small picture in a list."""
+    return fr | {"px": min(THUMB_PX, fr["px"])}
 
 
 def _grid(fr: dict[str, Any]):
@@ -115,6 +129,8 @@ def _optical(item_ids: list[str], grid) -> np.ndarray:
     from .raster_analysis import read_band
 
     out = np.zeros((grid.height, grid.width, 4), np.uint8)
+    ground = grid.resolution_m * math.cos(math.radians(grid.wgs84_bounds()[1]))
+    how = Resampling.average if ground > 1.3 * NATIVE_M else Resampling.cubic       # a view wider than the file has pixels shows the mean of the ground, not every second point
     for item_id in item_ids:
         item = optical_item(item_id)
         if "visual" in item.assets:      # true colour of the provider: the same brightness scale for every date
@@ -123,7 +139,7 @@ def _optical(item_ids: list[str], grid) -> np.ndarray:
             from rasterio.vrt import WarpedVRT
 
             with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_MAX_RETRY="4", GDAL_HTTP_RETRY_DELAY="2"):
-                with rasterio.open(href) as src, WarpedVRT(src, crs=grid.crs, transform=grid.transform, width=grid.width, height=grid.height, resampling=Resampling.cubic, src_nodata=0, nodata=0) as vrt:
+                with rasterio.open(href) as src, WarpedVRT(src, crs=grid.crs, transform=grid.transform, width=grid.width, height=grid.height, resampling=how, src_nodata=0, nodata=0) as vrt:
                     rgb = np.moveaxis(vrt.read([1, 2, 3]), 0, -1)
         else:
             rgb = np.dstack([np.clip(np.nan_to_num(read_band(item.assets[b].href, grid)) / 3000 * 255, 0, 255).astype(np.uint8) for b in ("red", "green", "blue")])
@@ -178,7 +194,7 @@ def draw(item_ids: list[str], fr: dict[str, Any], sensor: str) -> Path:
 
             rgb = np.where(rgba[..., 3:] > 0, rgba[..., :3], 232).astype(np.uint8)
             tmp = path.with_suffix(f".{threading.get_ident()}.tmp")
-            Image.fromarray(rgb).save(tmp, "JPEG", quality=88)
+            Image.fromarray(rgb).save(tmp, "JPEG", **JPEG)
             tmp.replace(path)
             _forget_old()
             return path

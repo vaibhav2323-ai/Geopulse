@@ -64,8 +64,8 @@ def plan(geometry: dict, start: date, end: date, detectors: list[str], tile_km: 
                 "missing_geometry": _to_plain(mapping(gap)) if missing and gap is not None and not gap.is_empty else None}
 
 
-def seconds_per_km2(detectors: list[str]) -> float:
-    """Measured on the last scans of this server with the same methods."""
+def seconds_per_km2(detectors: list[str], default: float | None = SECONDS_PER_KM2) -> float | None:
+    """Measured on the last scans of this server with the same methods. `default` is the answer when there are none."""
     from datetime import datetime
 
     with event_store._connect() as c:
@@ -76,7 +76,7 @@ def seconds_per_km2(detectors: list[str]) -> float:
         km2 = area_km2(p["geometry"]) if p.get("geometry") else 0
         if km2 >= 15 and set(p.get("detectors") or ["index"]) == set(detectors):
             took.append((datetime.fromisoformat(r["finished_at"]) - datetime.fromisoformat(r["started_at"])).total_seconds() / km2)
-    return median(took[:8]) if took else SECONDS_PER_KM2
+    return median(took[:8]) if took else default
 
 
 def active(geometry: dict) -> dict | None:

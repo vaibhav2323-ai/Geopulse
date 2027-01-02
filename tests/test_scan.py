@@ -123,3 +123,52 @@ def test_a_scan_stops_before_the_disk_is_full(api, monkeypatch):
         handlers.enough_disk()
     monkeypatch.setattr(handlers.shutil, "disk_usage", lambda p: N(free=9e9))
     handlers.enough_disk()
+
+
+def _scan_of_four(api):
+    from terramind_api import handlers, storage
+
+    parts = tiling.plan_tiles(TOWN, 12)["tiles"][:4]
+    event_store.create_job("AREA-P", "large_area", {"roi_name": "Town", "geometry": TOWN, "analysis": {"detectors": DETS}}, created_by="local")
+    event_store.update_job("AREA-P", status="running", worker="children")
+    for i, t in enumerate(parts):
+        event_store.create_job(f"INV-P{i}", "investigation", {"geometry": t["geometry"], "roi_name": f"Town {i}", "detectors": DETS}, parent_id="AREA-P")
+    return handlers
+
+
+def _set(i, **f):
+    with event_store._connect() as c:
+        c.execute(f"UPDATE tm_jobs SET {', '.join(k + '=?' for k in f)} WHERE job_id=?", (*f.values(), f"INV-P{i}"))
+
+
+def test_progress_counts_parts_and_measures_the_time_left(api):
+    handlers = _scan_of_four(api)
+    s = handlers.scan_progress(event_store.get_job("AREA-P"))
+    assert (s["total"], s["waiting"], s["percent"]) == (4, 4, 0) and s["seconds_left"] is None and s["estimate_from"] is None     # nothing measured, so nothing is promised
+    _set(0, status="succeeded", started_at="2026-01-01T10:00:00+00:00", finished_at="2026-01-01T10:01:00+00:00")
+    _set(1, status="running", progress=0.5, started_at="2026-01-01T10:01:00+00:00", message="Radar images")
+    _set(2, status="failed", finished_at="2026-01-01T10:02:00+00:00")
+    s = handlers.scan_progress(event_store.get_job("AREA-P"))
+    assert (s["completed"], s["running"], s["waiting"], s["failed"]) == (1, 1, 1, 1) and s["estimate_from"] == "this scan" and s["seconds_per_part"] == 60
+    assert 75 <= s["seconds_left"] <= 105 and 55 < s["percent"] < 70 and s["stages"] == [{"part": 2, "stage": "Radar images", "percent": 50, "started_at": "2026-01-01T10:01:00+00:00"}]
+
+
+def test_only_the_failed_parts_run_again(api):
+    handlers = _scan_of_four(api)
+    assert api.post("/api/large-areas/AREA-P/retry").status_code == 409        # still at work
+    for i in range(4):
+        _set(i, status="failed" if i == 2 else "succeeded", finished_at="2026-01-01T10:02:00+00:00", error_json='{"code": "source_unavailable"}' if i == 2 else None)
+    handlers.large_area_progress("AREA-P")
+    assert event_store.get_job("AREA-P")["status"] == "succeeded"
+    from terramind_api.jobs import RUNNER
+    sent, RUNNER.submit = [], lambda j, r: sent.append(j)
+    try:
+        r = api.post("/api/large-areas/AREA-P/retry")
+    finally:
+        del RUNNER.submit
+    assert r.status_code == 202 and r.json()["retried"] == 1 and sent == ["AREA-P"]
+    assert [k["status"] for k in event_store.child_jobs("AREA-P")] == ["succeeded", "succeeded", "queued", "succeeded"]
+    assert api.get("/api/jobs/AREA-P").json()["scan"]["waiting"] == 1
+    _set(2, status="succeeded", finished_at="2026-01-01T10:05:00+00:00")
+    handlers.large_area_progress("AREA-P")
+    assert api.post("/api/large-areas/AREA-P/retry").status_code == 409 and event_store.get_job("AREA-P")["status"] == "succeeded"

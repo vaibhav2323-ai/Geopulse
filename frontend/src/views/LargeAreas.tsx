@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import AreaChooser, { Area } from "@/components/AreaChooser";
 import DetectorChoice, { Detector } from "@/components/DetectorChoice";
 import { BgJob, isActive } from "@/components/JobProgress";
+import ScanProgress from "@/components/ScanProgress";
 import Map from "@/components/Map";
 import { Button, ErrorPanel, Facts, Field, LinkButton, Loading, Note, PageHeader, Section, Status } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
@@ -92,6 +93,7 @@ function View({ id }: { id: string }) {
     <div className="space-y-4">
       <PageHeader title={j.name || "Large area"} description={j.message} actions={<><Status value={j.status} />{isActive(j.status) && canEdit && <Button size="sm" onClick={() => api(`/api/jobs/${id}/cancel`, { method: "POST" }).then(reload)}>Cancel</Button>}<LinkButton size="sm" href="/large-areas/">All large areas</LinkButton></>} />
       {j.error && <ErrorPanel error={new ApiError(500, { code: "failed", message: j.error.message, hint: j.error.hint, detail: j.error.detail })} compact />}
+      {j.scan && <Section title="Progress"><ScanProgress id={id} scan={j.scan} active={isActive(j.status)} canRetry={canEdit} onRetry={reload} /></Section>}
       {!d ? <Loading label="Planning the tiles…" /> : <>
         <Section title="Tiles" description="Click a finished tile to open its result.">
           <Map height={460} roi={j.geometry} vectors={tiles ? [{ id: "tiles", data: tiles, colorProp: "colour", fill: true, width: 1.2 }] : []} onFeatureClick={(_l, p) => { const t = d.children[Number((p as { id: number }).id)]; if (t) router.push(`/investigation/?id=${t.investigation_id}`); }} ariaLabel="Tile status map" />
