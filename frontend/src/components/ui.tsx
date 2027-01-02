@@ -169,11 +169,13 @@ const STATUS_DOT: Record<string, string> = {
 };
 
 /** Status shown as a small dot + text label (never colour alone). */
+const STATUS_WORD: Record<string, string> = { succeeded: "finished", queued: "waiting", interrupted: "stopped by a restart", pending: "not checked" };
+
 export function Status({ value, label }: { value: string; label?: string }) {
   return (
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[14px]">
       <span aria-hidden className={`inline-block h-2 w-2 rounded-full ${STATUS_DOT[value] || "bg-muted"}`} />
-      {label || value.replace(/_/g, " ")}
+      {label || STATUS_WORD[value] || value.replace(/_/g, " ")}
     </span>
   );
 }

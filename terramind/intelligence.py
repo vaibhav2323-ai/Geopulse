@@ -331,7 +331,7 @@ def row_out(r) -> dict:
 
 
 LEVELS = ("low", "medium", "high")        # strength of the evidence; `sites.confidence` counts it
-SORT = {"priority": "i.priority DESC, i.area DESC", "largest": "i.area DESC", "first": "i.first NULLS FIRST, i.priority DESC", "newest": "i.last DESC, i.priority DESC", "longest": "i.span_days DESC, i.dates DESC, i.area DESC", "latest_start": "i.first DESC NULLS LAST, i.id"}
+SORT = {"supported": "(CASE WHEN COALESCE(i.level, 0)>=1 THEN 1 ELSE 0 END) DESC, i.priority DESC, i.area DESC", "priority": "i.priority DESC, i.area DESC", "largest": "i.area DESC", "first": "i.first NULLS FIRST, i.priority DESC", "newest": "i.last DESC, i.priority DESC", "longest": "i.span_days DESC, i.dates DESC, i.area DESC", "latest_start": "i.first DESC NULLS LAST, i.id"}
 
 
 def where_sql(*, bbox=None, families=None, categories=None, start=None, end=None, min_priority=None, min_area=None, min_dates=None, min_detectors=None, repeated=False, run_id=None, roi_id=None, roi_ids=None, seen=None, first_seen=None, review=None, stays=None, event_ids=None, sure=False, weak=False, include_rejected=False) -> tuple[str, list]:
@@ -430,10 +430,10 @@ def timeline(*, families: list[str] | None = None, bbox=None, geometry: dict | N
         sql, a = where_sql(bbox=bbox, families=families, **flt)
         src = f"(SELECT i.event_id FROM gp_event_index i WHERE {sql})"
     cats = [c for c, f in FAMILY.items() if not families or f in families]
-    q = f"FROM gp_detections d WHERE d.event_id IN {src} AND d.category IN ({','.join('?' * len(cats))})"
-    with event_store._connect() as c:
-        rows = c.execute(f"SELECT substr(d.after, 1, 4) y, d.category, COUNT(DISTINCT d.event_id) events, SUM(d.area) ha {q} GROUP BY 1, 2 ORDER BY 1", (*a, *cats)).fetchall()
-        years = {r[0]: r[1] for r in c.execute(f"SELECT substr(d.after, 1, 4) y, COUNT(DISTINCT d.event_id) {q} GROUP BY 1 ORDER BY 1", (*a, *cats))}
+    with event_store._connect() as c:       # the detections are looked up once and counted twice: by kind, and together
+        got = c.execute(f"WITH x AS MATERIALIZED (SELECT substr(d.after, 1, 4) y, d.category, d.event_id, d.area FROM gp_detections d WHERE d.event_id IN {src} AND d.category IN ({','.join('?' * len(cats))})) "
+                        "SELECT y, category, COUNT(DISTINCT event_id) events, SUM(area) ha FROM x GROUP BY 1, 2 UNION ALL SELECT y, '' AS category, COUNT(DISTINCT event_id), 0 FROM x GROUP BY 1 ORDER BY 1, 2", (*a, *cats)).fetchall()
+    rows, years = [r for r in got if r["category"]], {r["y"]: r["events"] for r in got if not r["category"]}
     return [{"year": int(y), "events": n, "by_category": {r["category"]: {"events": r["events"], "area_ha": round(r["ha"], 2)} for r in rows if r["y"] == y}} for y, n in years.items()]
 
 

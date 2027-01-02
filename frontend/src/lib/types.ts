@@ -87,6 +87,7 @@ export type EventSummary = {
   first_observed_at: string | null; last_observed_at: string | null; onset_window: { after: string; before: string; note: string } | null;
   affected_area_ha: number | null; lifecycle_state: string; review_status: string; evidence_score: number | null;
   supporting_detections: number | null; supporting_observation_dates: number | null; uncertainty_flags: string[]; detectors?: string[]; forecast_status?: string | null; explained?: boolean;
+  name?: string; level?: "low" | "medium" | "high" | null; assigned_to?: string | null; dismissed?: boolean;
   association_ambiguity: boolean; centroid: Geometry | null; bbox: Bbox | null; updated_at: string | null;
 };
 export type Period = { period: number; from: string; to: string; decrease_ha?: number; increase_ha?: number; changed_pct?: number; comparable_ha?: number; error?: string };

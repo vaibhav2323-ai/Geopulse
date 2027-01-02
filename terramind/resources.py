@@ -16,9 +16,10 @@ import threading
 from typing import Any
 
 # parts of a scan at the same time, radar images and optical bands read at the same time over all parts, processor threads of the building network (0 = all)
+# Reading waits for the network and needs little memory: with 3 and 4 readers a scan on 2 cores took 159 s, with 8 and 8 it took 120 s, at the same peak memory. 12 and 12 were not faster (docs/reports/V1_9_REPORT.md).
 PROFILES: dict[str, dict[str, int]] = {
-    "low": {"workers": 1, "radar_readers": 3, "image_readers": 4, "cnn_threads": 2},
-    "balanced": {"workers": 2, "radar_readers": 6, "image_readers": 8, "cnn_threads": 0},
+    "low": {"workers": 1, "radar_readers": 8, "image_readers": 8, "cnn_threads": 2},
+    "balanced": {"workers": 2, "radar_readers": 12, "image_readers": 16, "cnn_threads": 0},
     "fast": {"workers": 3, "radar_readers": 12, "image_readers": 16, "cnn_threads": 0},
 }
 NEEDS = {"workers": "TERRAMIND_JOB_WORKERS", "radar_readers": "GEOPULSE_RADAR_READERS", "image_readers": "GEOPULSE_IMAGE_READERS", "cnn_threads": "GEOPULSE_CNN_THREADS"}

@@ -286,6 +286,13 @@ def in_box(column: str, bbox) -> tuple[str, list]:
     return f"{column} IN (SELECT id FROM tm_events_rtree WHERE max_lon>=? AND min_lon<=? AND max_lat>=? AND min_lat<=?)", [w, e, s, n]
 
 
+def json_parts(column: str, paths: list[str]) -> str:
+    """The named parts of a JSON column as one JSON list ("a" or "a.b"), taken out by the database. Large outlines stay there."""
+    if postgres():
+        return "CAST(jsonb_build_array(" + ", ".join(f"CAST({column} AS jsonb) #> '{{{p.replace('.', ',')}}}'" for p in paths) + ") AS text)"
+    return f"json_extract({column}, " + ", ".join(f"'$.{p}'" for p in paths) + ")"
+
+
 def days_between(a: str, b: str) -> str:
     """Days from date column a to date column b."""
     return f"(CAST({b} AS date)-CAST({a} AS date))" if postgres() else f"(julianday({b})-julianday({a}))"

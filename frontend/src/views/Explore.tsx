@@ -137,9 +137,13 @@ export default function Explore() {
     const a = takeOver();        // an area handed over by another page
     if (a) { const t = setTimeout(() => pickArea(a.name, { geometry: a.geometry })); return () => clearTimeout(t); }
     if (!first || params.get("event")) return;
-    api<Found>("/api/events/find", { method: "POST", json: { limit: 1 } }).then((f) => {
-      const e = f.events[0];
-      if (e) zoomTo([e.lon - 0.05, e.lat - 0.035, e.lon + 0.05, e.lat + 0.035]);
+    api<{ items: { events: number; bbox: Bbox }[] }>("/api/areas").then(async ({ items }) => {
+      const most = items.filter((x) => x.events > 0).sort((x, y) => y.events - x.events)[0];
+      if (!most) return;
+      const [w, s, e, n] = most.bbox;
+      if (Math.max(e - w, n - s) < 0.6) return zoomTo(most.bbox);       // the whole scanned area, not the surroundings of a single change
+      const top = (await api<Found>("/api/events/find", { method: "POST", json: { limit: 1, sure: true, bbox: most.bbox } })).events[0];
+      zoomTo(top ? [top.lon - 0.05, top.lat - 0.035, top.lon + 0.05, top.lat + 0.035] : most.bbox);
     }).catch(() => undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

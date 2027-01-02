@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Map, { DrawMode } from "./Map";
 import PlaceSearch from "./PlaceSearch";
 import { Button, ErrorPanel, Field, Note, Segmented } from "./ui";
@@ -24,8 +24,17 @@ export default function AreaChooser({ value, onChange, maxKm2, height = 380, sca
   };
   const known = useApi<{ items: { name: string; events: number }[] }>(scanned ? "/api/areas" : null).data?.items || [];
   const pick = async (name: string) => { if (!name) return; try { await take(name, { geometry: (await api<{ geometry: Geometry }>(`/api/areas?name=${encodeURIComponent(name)}`)).geometry }); } catch (e) { setError(e as ApiError); } };
+  const settled = useRef(false);
+  useEffect(() => {        // with a single scanned area there is nothing to choose, so it stands there at once
+    if (settled.current || value || known.length !== 1) return;
+    settled.current = true;
+    const only = known[0].name;
+    queueMicrotask(() => pick(only));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [known.length, value]);
   useEffect(() => {
     const a = takeOver();       // an area chosen on the map
+    if (a) settled.current = true;
     if (a) queueMicrotask(() => take(a.name, { geometry: a.geometry }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

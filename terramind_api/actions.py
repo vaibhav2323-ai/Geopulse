@@ -106,6 +106,22 @@ class EventReportIn(BaseModel):
     ai: bool = False
 
 
+def _report(rid: str, jid: str) -> dict[str, Any]:
+    return {"job_id": jid, "report_id": rid, "url": f"/api/area-reports/{rid}/report.html"}
+
+
+def _in_progress(user: dict[str, Any], what: dict[str, Any]) -> dict[str, Any] | None:
+    """The same report, ordered by the same person, that is still being made. A second click then leads to it and does not make another one."""
+    want = json.loads(json.dumps(what, default=str))
+    with event_store._connect() as c:
+        rows = c.execute("SELECT job_id, params_json FROM tm_jobs WHERE kind='area_report' AND status IN ('queued','running') AND created_by=? ORDER BY created_at DESC LIMIT 50", (user["username"],)).fetchall()
+    for r in rows:
+        p = json.loads(r["params_json"])
+        if p.get("report_id") and all(p.get(k) == v for k, v in want.items()):
+            return _report(p["report_id"], r["job_id"]) | {"already_running": True}
+    return None
+
+
 @router.post("/actions/report", status_code=202, tags=["actions"])
 def area_report(body: ReportIn, request: Request) -> dict[str, Any]:
     """A report on an area as a web page, PDF and data file, made from stored records and real pictures."""
@@ -115,10 +131,12 @@ def area_report(body: ReportIn, request: Request) -> dict[str, Any]:
 
     g, u, jid = platform._geometry(body), auth.current(request), "ARPT-" + uuid.uuid4().hex[:10].upper()
     title = "area report" if body.type == "short" else research_report.TITLES[body.type].lower()
+    what = {"roi_name": body.name, "geometry": g, "start": body.start and body.start.isoformat(), "end": body.end and body.end.isoformat(), "families": list(body.kinds) or None, "type": body.type, "ai": body.ai}
+    if same := _in_progress(u, what):
+        return same
     rid = handlers.new_report("area", f"{body.name}: {title}", f"Report on {body.name}", jid, u["username"])
-    platform._submit("area_report", "ARPT", {"roi_name": body.name, "geometry": g, "start": body.start and body.start.isoformat(), "end": body.end and body.end.isoformat(), "families": list(body.kinds) or None, "report_id": rid,
-                                             "type": body.type, "ai": body.ai}, u, jid)
-    return {"job_id": jid, "report_id": rid, "url": f"/api/area-reports/{rid}/report.html"}
+    platform._submit("area_report", "ARPT", what | {"report_id": rid}, u, jid)
+    return _report(rid, jid)
 
 
 @router.post("/events/{event_id}/report", status_code=202, tags=["actions"])
@@ -132,9 +150,12 @@ def event_report(event_id: str, body: EventReportIn, request: Request) -> dict[s
     if not ev:
         raise ApiError(404, "not_found", event_id, message="This change does not exist.")
     u, jid = auth.current(request), "ARPT-" + uuid.uuid4().hex[:10].upper()
+    what = {"roi_name": f"Change {event_id}", "geometry": ev["geometry"], "start": None, "end": None, "families": None, "type": "event", "event_id": event_id, "ai": body.ai}
+    if same := _in_progress(u, what):
+        return same
     rid = handlers.new_report("area", f"Change {event_id}: investigation report", f"Report on change {event_id}", jid, u["username"])
-    platform._submit("area_report", "ARPT", {"roi_name": f"Change {event_id}", "geometry": ev["geometry"], "start": None, "end": None, "families": None, "report_id": rid, "type": "event", "event_id": event_id, "ai": body.ai}, u, jid)
-    return {"job_id": jid, "report_id": rid, "url": f"/api/area-reports/{rid}/report.html"}
+    platform._submit("area_report", "ARPT", what | {"report_id": rid}, u, jid)
+    return _report(rid, jid)
 
 
 @router.get("/area-reports", tags=["actions"])

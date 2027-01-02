@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.9.0
+
+Not released. Same design, database version (12) and detection methods as 1.8. Measurements and open points: [report](docs/reports/V1_9_REPORT.md).
+
+### Added
+- Reports: chapters on data quality and on what to check next.
+- Changes: order by importance and a column for the evidence. Analyses: whole scans with their progress.
+- Menu in groups that can be made narrow.
+
+### Changed
+- Many requests at the same time, downloads, System health and places on a wide map are faster.
+- The profiles `low` and `balanced` read more pieces at the same time and are faster, with the same results.
+- The assistant puts well supported changes first and finds the right explanation more often.
+- The map opens on the whole scanned area. Forms offer the scanned areas.
+
+### Fixed
+- The same report could be made twice at the same time.
+- Empty pages in the PDF reports.
+
+
 ## 1.8.0
 
 Not released. The pages are those of 1.5, improved in place. The database version (12), the addresses and the detection methods stay as they are. Measurements and open points: [report](docs/reports/V1_8_REPORT.md).

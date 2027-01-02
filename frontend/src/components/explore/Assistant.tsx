@@ -22,7 +22,7 @@ type Thread = { thread_id: string; title: string; messages: Message[]; busy: boo
 
 const KEY = "geopulse.chat";
 const IDEAS_AREA = ["Show building changes here since 2020", "Which part changed most?", "Compare this area with 2021", "Predict growth for the next 3 years", "Make a report"];
-const IDEAS = ["Show building changes in Jammu since 2020", "Which areas are growing fastest?", "Show satellite pictures of Dubai from 2018 and 2026"];
+const IDEAS = ["What are the most important changes?", "Which areas are growing fastest?", "Show satellite pictures of Dubai from 2018 and 2026"];
 const MARK: Record<Step["status"], { sign: string; tone: string; word: string }> = {
   waiting: { sign: "○", tone: "text-muted", word: "waiting" }, working: { sign: "…", tone: "text-accent", word: "working" }, running: { sign: "…", tone: "text-accent", word: "running in the background" },
   done: { sign: "✓", tone: "text-ok", word: "done" }, ask: { sign: "?", tone: "text-warn", word: "waits for your answer" }, stopped: { sign: "–", tone: "text-muted", word: "not done" }, failed: { sign: "!", tone: "text-bad", word: "failed" },

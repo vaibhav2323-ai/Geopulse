@@ -7,6 +7,7 @@ from __future__ import annotations
 from collections import OrderedDict
 from contextlib import nullcontext
 from datetime import date, datetime, timedelta, timezone
+from functools import lru_cache
 import hashlib
 import json
 import logging
@@ -337,6 +338,7 @@ def retrieve(q: str, k: int = 8, *, bbox=None, start=None, end=None, mode: str =
             except llm.ModelOffline:
                 vec_state = "embedding model offline, keyword search only" if ix.has.any() else "no stored vectors yet, keyword search only"
         score: dict[int, float] = {}
+        asked: set[int] = set()
         close: list[int] = []
         if u["near"]:   # the question names a point: nearer records rank higher
             lon, lat, _ = u["near"]
@@ -349,9 +351,14 @@ def retrieve(q: str, k: int = 8, *, bbox=None, start=None, end=None, mode: str =
         if facts:
             inside, row = set(allowed.tolist()), {r["ref_id"]: r["rowid"] for r in c.execute("SELECT rowid, ref_id FROM gp_documents WHERE kind='event' AND ref_id IN (SELECT value FROM json_each(?))", (db.as_list(facts),))}
             named = [row[i] for i in facts if row.get(i) in inside]
-        for ranking in (kw, vec, close, named):
+        for ranking, counts in ((kw, 1.0), (vec, 1.0), (close, 1.0), (named, FACTS)):
             for r, d in enumerate(ranking):
-                score[d] = score.get(d, 0.0) + 1.0 / (60 + r)
+                score[d] = score.get(d, 0.0) + counts / (60 + r)
+        if understand_question and not kinds and not u["bbox"] and not u["event_ids"] or kinds and "method" in kinds:
+            for r, i in enumerate(_notes(q)):
+                for x in c.execute("SELECT rowid FROM gp_documents WHERE kind='method' AND ref_id=?", (i,)):
+                    score[x[0]] = score.get(x[0], 0.0) + 0.9 - r / 100
+                    asked.add(x[0])
         if u["event_ids"]:  # an event named in the question always comes first
             inside = set(allowed.tolist())
             for r in c.execute(f"SELECT rowid FROM gp_documents WHERE kind='event' AND ref_id IN ({','.join('?' * len(u['event_ids']))})", u["event_ids"]):
@@ -359,7 +366,7 @@ def retrieve(q: str, k: int = 8, *, bbox=None, start=None, end=None, mode: str =
                     score[r[0]] = score.get(r[0], 0.0) + 1.0
         best = sorted(score, key=lambda d: -score[d])[:max(60, 4 * k)]
         got = {r["rowid"]: dict(r) for r in c.execute(f"SELECT rowid, doc_id, kind, ref_id, title, text, source, url, date_start, date_end FROM gp_documents WHERE rowid IN ({','.join('?' * len(best))})", best)}
-    items, weak, same, shapes, sure = [], 0, 0, [], {*close, *named}
+    items, weak, same, shapes, sure = [], 0, 0, [], {*close, *named, *asked}
     content = [w for w in words if w not in _ASKING]
     for d in best:
         if d not in got:   # a record deleted a moment ago is left out
@@ -390,6 +397,7 @@ def retrieve(q: str, k: int = 8, *, bbox=None, start=None, end=None, mode: str =
             "diagnostics": {"words": len(kw), "meaning": len(vec), "place": len(close), "facts": len(named), "left_out_weak": weak, "left_out_same": same, "ms": round((time.perf_counter() - began) * 1000, 1)}}
 
 
+FACTS = 4.0         # a change that the database confirms to fit counts more than one that shares words with the question; measured with tests/eval/retrieval_real.py
 MIN_SHARE, MIN_MEANING = 0.4, 0.45      # measured with tests/eval/retrieval.py
 
 
@@ -405,14 +413,32 @@ def _shape(text: str) -> set[str]:
     return set(re.findall(r"[^\W\d_]{3,}", text.lower()))
 
 
+@lru_cache(maxsize=1)
+def _asked_as() -> list[tuple[str, re.Pattern]]:
+    return [(k["id"], re.compile(k["asked_as"])) for k in json.loads(KNOWLEDGE.read_text(encoding="utf-8")) if k.get("asked_as")]
+
+
+def _notes(q: str) -> list[str]:
+    """Method notes that explain what the question asks about, also when it uses none of their words ("can I trust this?" is about the evidence score)."""
+    low = q.lower()
+    return [i for i, p in _asked_as() if p.search(low)][:3]
+
+
+_MATTERS = re.compile(r"\b(most|important|significant|major|main|biggest|largest|top|strongest|notable|relevant|priority)\b", re.I)
+
+
 def _facts(q: str, u: dict) -> tuple[list[str], set[str] | None]:
     """(changes that fit the named kind, place and dates, strongest first; all fitting changes when a kind is named). The database decides, not the words of a record."""
     from . import dialog, intelligence
 
     flt = next((flt for p, flt, _ in dialog._KINDS if re.search(rf"\b(?:{p})\b", q.lower())), None)
+    if flt is None and not _notes(q):
+        rest = [w for w in re.findall(r"[^\W_]{2,}", q.lower()) if w not in _STOP and w not in _ASKING and w not in (u["place"] or "").lower()]
+        if _MATTERS.search(q) and re.search(r"\bchang|\bhappen|\bplace|\barea|\bdevelop", q.lower()) or not rest and "chang" in q.lower():        # "what changed most?" names no kind, and the words of a record say nothing about importance
+            return [e["event_id"] for e in intelligence.find(bbox=u["bbox"], start=u["start"], end=u["end"], sort="supported", limit=60)["events"]], None
     if flt is None or not (u["bbox"] or u["start"]) and re.match(r"\W*(how|why|what (is|are|does|do|happens)|which (index|satellite|method|detector)|is|are|does|do)\b", q.lower()) and not re.search(r"\b(changed|largest|biggest|latest)\b", q.lower()):        # a question about the method names kinds of change, too
         return [], None
-    got = intelligence.find(bbox=u["bbox"], start=u["start"], end=u["end"], limit=1_000_000, **flt)["events"]
+    got = intelligence.find(bbox=u["bbox"], start=u["start"], end=u["end"], sort="supported", limit=1_000_000, **flt)["events"]
     ids = [e["event_id"] for e in got]
     return ids[:60], set(ids)
 

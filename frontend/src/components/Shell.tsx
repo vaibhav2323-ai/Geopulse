@@ -1,7 +1,7 @@
 "use client";
 import Link from "@/components/Link";
 import { usePathname, useRouter } from "next/navigation";
-import { ReactNode, useEffect, useRef, useState } from "react";
+import { Fragment, ReactNode, useEffect, useRef, useState } from "react";
 import { api, apiBase } from "@/lib/api";
 import { AuthGate, useAuth } from "@/lib/auth";
 import { useApi } from "@/lib/hooks";
@@ -10,16 +10,16 @@ import { openProject, ProjectList } from "@/lib/projects";
 
 type NavItem = { href: string; label: string };
 
-type MainItem = NavItem & { icon: ReactNode; also?: string[]; phone?: boolean };
+type MainItem = NavItem & { icon: ReactNode; also?: string[]; phone?: boolean; /** The heading above this entry when the menu is wide. */ group?: string };
 const MAIN_NAV: MainItem[] = [
-  { href: "/overview/", label: "Overview", phone: true, icon: <><rect x="3.5" y="3.5" width="7" height="9" rx="1" /><rect x="13.5" y="3.5" width="7" height="5" rx="1" /><rect x="13.5" y="11.5" width="7" height="9" rx="1" /><rect x="3.5" y="15.5" width="7" height="5" rx="1" /></> },
+  { href: "/overview/", group: "Explore", label: "Overview", phone: true, icon: <><rect x="3.5" y="3.5" width="7" height="9" rx="1" /><rect x="13.5" y="3.5" width="7" height="5" rx="1" /><rect x="13.5" y="11.5" width="7" height="9" rx="1" /><rect x="3.5" y="15.5" width="7" height="5" rx="1" /></> },
   { href: "/", label: "Map", phone: true, icon: <path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20Z M9 4v13.5 M15 6.5V20" /> },
   { href: "/events/", label: "Changes", phone: true, also: ["/event/"], icon: <><path d="M9 6h11M9 12h11M9 18h11" /><circle cx="4.5" cy="6" r="1.2" /><circle cx="4.5" cy="12" r="1.2" /><circle cx="4.5" cy="18" r="1.2" /></> },
   { href: "/compare/", label: "Compare", icon: <><rect x="3.5" y="4.5" width="17" height="15" rx="1.5" /><path d="M12 2.5v19 M6.5 12h2.5 M15 12h2.5" /></> },
-  { href: "/investigations/", label: "Analyses", phone: true, also: ["/investigation/", "/new/", "/large-areas/", "/regions/"], icon: <><path d="M12 3 21 8l-9 5-9-5Z" /><path d="M3 12.5 12 17.5l9-5" /><path d="M3 17 12 22l9-5" /></> },
+  { href: "/investigations/", group: "Analyse", label: "Analyses", phone: true, also: ["/investigation/", "/new/", "/large-areas/", "/regions/"], icon: <><path d="M12 3 21 8l-9 5-9-5Z" /><path d="M3 12.5 12 17.5l9-5" /><path d="M3 17 12 22l9-5" /></> },
   { href: "/predictions/", label: "Forecasts", icon: <path d="M3 19 9 12l4 3.5L21 6 M15.5 6H21v5.5" /> },
   { href: "/monitoring/", label: "Monitoring", phone: true, icon: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3.5 2" /></> },
-  { href: "/ask/", label: "Ask", icon: <path d="M4 4.5h16v11.5H11L6.5 20v-4H4Z M8 9h8 M8 12h5" /> },
+  { href: "/ask/", group: "Understand", label: "Ask", icon: <path d="M4 4.5h16v11.5H11L6.5 20v-4H4Z M8 9h8 M8 12h5" /> },
   { href: "/agent/", label: "Investigate", icon: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></> },
   { href: "/reports/", label: "Reports", icon: <path d="M6 3h8.5L19 7.5V21H6Z M14 3v5h5 M9 13h7 M9 17h5" /> },
   { href: "/more/", label: "More", phone: true, also: ["/help/", "/system/", "/settings/", "/account/", "/projects/", "/admin/", "/advanced/"], icon: <><circle cx="5" cy="12" r="1.6" fill="currentColor" /><circle cx="12" cy="12" r="1.6" fill="currentColor" /><circle cx="19" cy="12" r="1.6" fill="currentColor" /></> },
@@ -148,7 +148,9 @@ function Frame({ children }: { children: ReactNode }) {
   const here = (i: MainItem) => (i.href === "/" ? pathname === "/" : [i.href, ...(i.also || [])].some((h) => pathname.startsWith(h)));
   const advanced = pathname.startsWith("/advanced");
   const map = pathname === "/";
-  const wide = !map && !advanced;       // the map and the advanced tools need the width themselves
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => { queueMicrotask(() => setNarrow(localStorage.getItem("gp-menu") === "narrow")); }, []);
+  const roomy = !map && !advanced, wide = roomy && !narrow;       // the map and the advanced tools need the width themselves
   const phoneOnly = MAIN_NAV.some((i) => !i.phone && here(i));      // on a phone these pages are reached through "More"
   useEffect(() => setMode(advanced ? "advanced" : "guided"), [advanced]);
   const isActive = (href: string) => pathname.startsWith(href) && !(href === "/advanced/" && pathname !== "/advanced/");
@@ -165,14 +167,16 @@ function Frame({ children }: { children: ReactNode }) {
           <div className={`hidden ${wide ? "md:block xl:hidden" : "md:block"}`}><ProjectSwitch wide={false} data={projects} /></div>
           {wide && <div className="hidden xl:block"><ProjectSwitch wide data={projects} /></div>}
           <nav className={`main-nav flex min-h-0 w-full flex-1 flex-row justify-around md:flex-col md:justify-start md:gap-0.5 md:overflow-y-auto md:px-1.5 ${wide ? "wide" : ""}`} aria-label="Main">
-            {MAIN_NAV.map((i) => { const on = here(i) || (i.href === "/more/" && phoneOnly); return (
-              <Link key={i.href} href={i.href} title={i.label} aria-current={here(i) ? "page" : undefined} className={`relative min-w-0 flex-col items-center gap-0.5 rounded-[8px] px-1 py-1.5 text-[12.5px] no-underline ${i.phone ? "flex" : "hidden md:flex"} ${wide ? "xl:flex-row xl:gap-2.5 xl:px-2.5 xl:py-[7px] xl:text-[14.5px]" : ""} ${here(i) ? "font-semibold text-accent-strong md:bg-accent-wash" : on ? "text-ink-2 max-md:font-semibold max-md:text-accent-strong" : "text-ink-2 hover:bg-wash hover:text-ink"}`}>
+            {MAIN_NAV.map((i) => { const on = here(i) || (i.href === "/more/" && phoneOnly); return (<Fragment key={i.href}>
+              {i.group && wide && <span className="nav-group kicker hidden px-2.5" aria-hidden>{i.group}</span>}
+              <Link href={i.href} title={i.label} aria-current={here(i) ? "page" : undefined} className={`relative min-w-0 flex-col items-center gap-0.5 rounded-[8px] px-1 py-1.5 text-[12.5px] no-underline ${i.phone ? "flex" : "hidden md:flex"} ${wide ? "xl:flex-row xl:gap-2.5 xl:px-2.5 xl:py-[7px] xl:text-[14.5px]" : ""} ${here(i) ? "font-semibold text-accent-strong md:bg-accent-wash" : on ? "text-ink-2 max-md:font-semibold max-md:text-accent-strong" : "text-ink-2 hover:bg-wash hover:text-ink"}`}>
                 <svg className="shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" aria-hidden>{i.icon}</svg>
                 <span className="nav-label">{i.label}</span>
                 {i.href === "/monitoring/" && unread > 0 && <span className={`num absolute right-2 top-0.5 rounded-full bg-accent px-1.5 text-[12px] font-semibold leading-4 text-white ${wide ? "xl:top-2.5" : ""}`} aria-label={`${unread} unread alerts`}>{unread}</span>}
-              </Link>); })}
+              </Link></Fragment>); })}
           </nav>
           <div className={`hidden flex-col items-center gap-1 border-t border-line px-1 py-2 text-[12.5px] md:flex ${wide ? "xl:items-start xl:px-4 xl:text-[13.5px]" : ""}`}>
+            {roomy && <button className="hidden items-center gap-1.5 text-ink-2 hover:text-ink xl:inline-flex" aria-expanded={wide} title={wide ? "Make the menu narrow" : "Make the menu wide"} onClick={() => { localStorage.setItem("gp-menu", wide ? "narrow" : "wide"); setNarrow(wide); }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{wide ? <path d="M14 6l-6 6 6 6 M19 5v14" /> : <path d="M10 6l6 6-6 6 M5 5v14" />}</svg>{wide ? "Narrow menu" : "Wide"}</button>}
             <BackendStatus />
             {state?.auth_enabled && state.user && <><Link href="/account/" title={`${state.user.username}, ${state.user.role}`} className="max-w-full truncate text-ink-2 no-underline hover:text-ink">{state.user.username}</Link><button className="text-accent" onClick={signOut}>Sign out</button></>}
           </div>
@@ -187,7 +191,7 @@ function Frame({ children }: { children: ReactNode }) {
         </aside>
       )}
       <div className="min-w-0 flex-1">
-        <main id="main" className={map ? "" : "mx-auto max-w-[1360px] px-5 py-5 max-md:min-h-[calc(100dvh-52px)] lg:px-8"}>{children}</main>
+        <main id="main" className={map ? "" : "mx-auto max-w-[1480px] px-5 py-5 max-md:min-h-[calc(100dvh-52px)] lg:px-8"}>{children}</main>
       </div>
     </div>
   );

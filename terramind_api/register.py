@@ -13,13 +13,14 @@ from terramind import analytics, db, event_store, memo, projects, sites
 from terramind.intelligence import FAMILY, LEVELS, PLAIN
 
 from . import auth
-from .results import event_summary
+from .results import SUMMARY_PARTS, summary_of_parts
 
 router = APIRouter(prefix="/api")
 Family = Literal["building", "vegetation", "water", "radar", "other"]
 _DATE = r"^\d{4}-\d{2}-\d{2}$"
-Sort = Literal["newest", "oldest", "largest", "smallest", "priority", "evidence", "updated"]
+Sort = Literal["newest", "oldest", "largest", "smallest", "priority", "evidence", "updated", "important"]
 ORDER = {"newest": "t.last_observed_at DESC", "oldest": "t.first_observed_at NULLS FIRST", "largest": "t.affected_area_ha DESC", "smallest": "t.affected_area_ha NULLS FIRST", "priority": "i.priority DESC",
+         "important": "(CASE WHEN COALESCE(i.level, 0)>=1 THEN 1 ELSE 0 END) DESC, i.priority DESC, i.area DESC",        # supported changes first: a large patch with weak evidence is not important
          "evidence": "t.evidence_score DESC", "updated": "t.updated_at DESC"}
 Level = Literal["low", "medium", "high", "sure"]
 Show = Literal["assigned", "dismissed"]
@@ -72,22 +73,24 @@ def list_events(request: Request, q: str | None = Query(None, max_length=100), r
                 min_area: float | None = Query(None, ge=0), max_area: float | None = Query(None, ge=0), sort: Sort = "newest", page: int = Query(1, ge=1, le=1_000_000), page_size: int = Query(25, ge=1, le=500)) -> dict[str, Any]:
     w, a = _where(q=q, region=region, roi_id=roi_id, state=state, category=category, family=family, review_status=review_status, run_id=run_id, include_resolved=include_resolved, include_rejected=include_rejected, level=level, show=show, person=auth.current(request)["username"], start=start, end=end, min_area=min_area, max_area=max_area)
     with event_store._connect() as c:
-        join = " LEFT JOIN gp_event_index i ON i.id=t.rowid" if sort == "priority" else ""
-        rows = c.execute(f"SELECT t.doc_json, t.event_id FROM tm_events t{join} WHERE {w} ORDER BY {ORDER[sort]}, t.event_id LIMIT ? OFFSET ?", (*a, page_size, (page - 1) * page_size)).fetchall()
+        join = " LEFT JOIN gp_event_index i ON i.id=t.rowid" if sort in ("priority", "important") else ""
+        rows = c.execute(f"SELECT {db.json_parts("t.doc_json", SUMMARY_PARTS)} parts, t.event_id FROM tm_events t{join} WHERE {w} ORDER BY {ORDER[sort]}, t.event_id LIMIT ? OFFSET ?", (*a, page_size, (page - 1) * page_size)).fetchall()
         n, ha = c.execute(f"SELECT COUNT(*), COALESCE(SUM(t.affected_area_ha), 0) FROM tm_events t WHERE {w}", a).fetchone()
         ids = [r["event_id"] for r in rows]
         judged = {r["event_id"]: r["level"] for r in c.execute("SELECT event_id, level FROM gp_event_index WHERE event_id IN (SELECT value FROM json_each(?))", (json.dumps(ids),))}
         flags = {r["event_id"]: r for r in c.execute("SELECT event_id, assigned_to, dismissed_at FROM gp_event_flags WHERE event_id IN (SELECT value FROM json_each(?))", (json.dumps(ids),))}
-    more = lambda i: {"level": None if judged.get(i) is None else LEVELS[judged[i]], "assigned_to": flags[i]["assigned_to"] if i in flags else None, "dismissed": bool(i in flags and flags[i]["dismissed_at"])}
-    return {"items": [event_summary(json.loads(r[0])) | more(r["event_id"]) for r in rows], "total": n, "page": page, "page_size": page_size, "area_ha": round(ha, 2)}
+    more = lambda i, e: {"name": PLAIN.get(e["change_category"], e["category_label"]), "level": None if judged.get(i) is None else LEVELS[judged[i]], "assigned_to": flags[i]["assigned_to"] if i in flags else None, "dismissed": bool(i in flags and flags[i]["dismissed_at"])}
+    return {"items": [(e := summary_of_parts(r["parts"])) | more(r["event_id"], e) for r in rows], "total": n, "page": page, "page_size": page_size, "area_ha": round(ha, 2)}
 
 
 def _docs(w: str, a: list, history: bool = False) -> Iterator[dict]:
-    """Reads in steps, so that a download of any size needs little memory."""
-    last = ("9999", "")
-    while True:
+    """The order is noted first and the documents are then read in steps, so that a download of any size needs little memory and no step sorts again."""
+    with event_store._connect() as c:
+        ids = [r[0] for r in c.execute(f"SELECT t.event_id FROM tm_events t WHERE {w} ORDER BY COALESCE(t.last_observed_at, '') DESC, t.event_id DESC", a).fetchall()]
+    for i in range(0, len(ids), 250):
         with event_store._connect() as c:
-            rows = c.execute(f"SELECT t.last_observed_at d, t.event_id, t.doc_json FROM tm_events t WHERE {w} AND (COALESCE(t.last_observed_at, ''), t.event_id) < (?, ?) ORDER BY COALESCE(t.last_observed_at, '') DESC, t.event_id DESC LIMIT 500", (*a, *last)).fetchall()
+            got = {r["event_id"]: r for r in c.execute("SELECT event_id, doc_json FROM tm_events WHERE event_id IN (SELECT value FROM json_each(?))", (json.dumps(ids[i:i + 250]),)).fetchall()}
+        rows = [got[x] for x in ids[i:i + 250] if x in got]     # one that was removed meanwhile is left out
         past: dict[str, list] = {}
         if history and rows:
             with event_store._connect() as c:
@@ -98,9 +101,6 @@ def _docs(w: str, a: list, history: bool = False) -> Iterator[dict]:
             if history:
                 d["history"] = past.get(r["event_id"], [])
             yield d
-        if len(rows) < 500:
-            return
-        last = (rows[-1]["d"] or "", rows[-1]["event_id"])
 
 
 COLUMNS = ["event_id", "area", "kind", "category", "first_observed", "last_observed", "changed_after", "changed_before", "area_ha", "evidence_score", "dates_seen", "review", "state", "longitude", "latitude"]

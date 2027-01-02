@@ -1,4 +1,4 @@
-# Architecture (version 1.8.0)
+# Architecture (version 1.9.0)
 
 GeoPulse finds change on the ground in satellite images anywhere in the world, keeps each change as an event with its evidence, and explains, forecasts and watches it. One database, one job queue and one web app serve all functions.
 

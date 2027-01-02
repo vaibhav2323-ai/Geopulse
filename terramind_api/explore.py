@@ -74,7 +74,7 @@ def find(body: Find) -> dict[str, Any]:
     """Events within a distance, an outline or a box, in a period, by kind and rank, with totals and the count per year."""
     where = _where(body)
     flt = _filters(body.families, body.start, body.end, body.min_priority, body.min_detectors, body.repeated, body.run_id, body.sure)
-    return intelligence.find(**where, sort=body.sort, limit=body.limit, **flt) | {"years": intelligence.timeline(**where, **flt)}
+    return memo.remember("find", (body.model_dump_json(),), lambda: intelligence.find(**where, sort=body.sort, limit=body.limit, **flt) | {"years": intelligence.timeline(**where, **flt)})
 
 
 class Overview(schemas.GeometryIn):
@@ -98,7 +98,7 @@ class FindSites(Find):
 def find_sites(body: FindSites) -> dict[str, Any]:
     """The most important sites: nearby events read as one place, with a headline, the confidence and its reasons, and a hint what to do next."""
     flt = _filters(body.families, body.start, body.end, body.min_priority, body.min_detectors, body.repeated, body.run_id, body.sure)
-    return sites.top(limit=body.limit, **_where(body), **flt)
+    return memo.remember("sites", (body.model_dump_json(),), lambda: sites.top(limit=body.limit, **_where(body), **flt))
 
 
 @router.get("/events/{event_id}/profile", tags=["events"])

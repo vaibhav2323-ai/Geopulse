@@ -4,7 +4,7 @@ import { useState } from "react";
 import AreaChooser, { Area } from "@/components/AreaChooser";
 import Suggestions from "@/components/Suggestions";
 import DetectorChoice, { Detector } from "@/components/DetectorChoice";
-import { Button, ErrorPanel, Facts, Field, Loading, Note, PageHeader, Section, Status, Tabs } from "@/components/ui";
+import { Empty, Button, ErrorPanel, Facts, Field, Loading, Note, PageHeader, Section, Status, Tabs } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 import { useCanEdit } from "@/lib/auth";
 import { fmt, fmtDate, fmtDateTime, humanize } from "@/lib/format";
@@ -41,7 +41,7 @@ export default function Monitoring() {
       <ErrorPanel error={list.error} onRetry={list.reload} compact />
       {tab === "areas" && (!list.data ? <Loading /> : (
         <Section title="Monitored areas" description={s?.alive ? `The scheduler is running.${s.next_check_at ? ` Next check: ${fmtDateTime(s.next_check_at)}.` : ""}` : undefined}>
-          {list.data.items.length === 0 ? <p className="caption">No area is monitored yet.</p> : <div className="space-y-3">{list.data.items.map((m) => <MonitorRow key={m.monitor_id} m={m} canEdit={canEdit} onChange={list.reload} />)}</div>}
+          {list.data.items.length === 0 ? <Empty title="No area is monitored yet" action={canEdit && !adding ? <Button variant="primary" onClick={() => setAdding(true)}>Choose an area to watch</Button> : undefined}>GeoPulse then checks for new images by itself and tells you when something changes.</Empty> : <div className="space-y-3">{list.data.items.map((m) => <MonitorRow key={m.monitor_id} m={m} canEdit={canEdit} onChange={list.reload} />)}</div>}
         </Section>
       ))}
       {tab === "suggestions" && <Section title="Worth a look" description="GeoPulse compares the stored numbers of all analysed areas and lists what stands out. Nothing starts by itself."><Suggestions limit={30} /></Section>}
@@ -74,7 +74,7 @@ function NewMonitor({ onDone }: { onDone: () => void }) {
   return (
     <Section title="Monitor a new area">
       <div className="space-y-4">
-        <AreaChooser value={area} onChange={setArea} maxKm2={2500} height={320} />
+        <AreaChooser value={area} onChange={setArea} maxKm2={2500} height={320} scanned />
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           <Field label="How often to check" help="Sentinel-2 passes about every 5 days, so checking more often than daily rarely helps.">
             <select className="input" value={interval} onChange={(e) => setInterval_(+e.target.value)}>{EVERY.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Field>
@@ -86,7 +86,7 @@ function NewMonitor({ onDone }: { onDone: () => void }) {
         </div>
         <DetectorChoice value={det} onChange={setDet} />
         <RuleFields rules={rules} onChange={setRules} />
-        <Button variant="primary" onClick={save} disabled={busy || !area || area.info.area_km2 > 2500}>{busy ? "Saving…" : "Start monitoring"}</Button>
+        <div className="flex flex-wrap items-center gap-3"><Button variant="primary" onClick={save} disabled={busy || !area || area.info.area_km2 > 2500}>{busy ? "Saving…" : "Start monitoring"}</Button>{!area && <span className="caption" role="status">Choose an area first.</span>}</div>
         <ErrorPanel error={err} compact />
       </div>
     </Section>

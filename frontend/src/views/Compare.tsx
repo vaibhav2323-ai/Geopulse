@@ -35,6 +35,8 @@ export default function Compare() {
   const title = name || (ev.data ? ev.data.category_label.replace(/ \(.*\)$/, "") : "");
   const go = (next: Record<string, string>) => { const q = new URLSearchParams([...params.entries()].filter(([k]) => !(k in next))); Object.entries(next).forEach(([k, v]) => v && q.set(k, v)); router.replace(`/compare/?${q}`, { scroll: false }); };
   const pick = (n: string, x: Bbox) => go({ name: n, bbox: text(x), event: "" });
+  const only = areas.data?.items.length === 1 ? areas.data.items[0] : null;
+  useEffect(() => { if (only && !id && !b) pick(only.name, only.bbox); }, [only?.name, id, b]); // eslint-disable-line react-hooks/exhaustive-deps
   const q = (d: string) => (box && from < to ? `bbox=${text(box)}&date=${d}` : null);
   const A = useApi<Near>(q(from) && `/api/map/picture?${q(from)}`), B = useApi<Near>(q(to) && `/api/map/picture?${q(to)}`);
   const ready = A.data && B.data && !A.loading && !B.loading, same = ready && A.data!.image.date === B.data!.image.date;

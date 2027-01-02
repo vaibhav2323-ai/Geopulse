@@ -242,7 +242,7 @@ def problems(ms: list[dict], work: dict[str, list[dict]], waiting: dict[str, Any
         out.append({"level": level, "source": source, "text": text})
 
     alive = [m for m in ms if m["alive"]]
-    if not database_ok:
+    if database_ok is False:        # None: the first check has not finished yet
         add("bad", "application", "The check of the database found damage. Stop the server and restore the last backup.")
     if database and (database["waiting"] or database["open"] > 0.85 * database["most"]):
         add("warn", "application", f"PostgreSQL has {database['open']} of {database['most']} connections open, and {database['waiting']} request(s) of this server wait for one. Lower GEOPULSE_DATABASE_POOL or raise max_connections.")

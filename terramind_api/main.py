@@ -17,6 +17,7 @@ import os
 import threading
 from pathlib import Path
 import re
+import sys
 import time
 import uuid
 
@@ -70,6 +71,7 @@ async def lifespan(app: FastAPI):
         code = accounts.bootstrap(storage.base_dir())
         if code:
             log.warning("No account exists yet. Open the app and create the first admin with this setup code: %s", code)
+    sys.setswitchinterval(0.0005)       # a request that reads many rows waits for the interpreter after every row; with the usual 5 ms, two such requests together took a minute instead of a second
     stop = threading.Event()
     if RUNNER.embedded:
         projects.for_busy(event_store.recover_stale_jobs)

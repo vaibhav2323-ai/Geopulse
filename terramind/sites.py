@@ -269,11 +269,18 @@ def group(events: list[dict]) -> list[list[dict]]:
     y, r = lat * 110_900, np.sqrt(np.array([e["area_ha"] for e in events]) * 10_000 / np.pi)
     lon = np.array([e["lon"] for e in events])
     free, out = np.ones(len(events), bool), []
+    # The tree gives the few changes that can be close enough, with a little room, and the exact rule below then decides. Testing all pairs took most of the time.
+    from scipy.spatial import cKDTree
+
+    k = 111_320 * math.cos(math.radians(float(np.abs(lat).max())))       # the smallest metres per degree of longitude in the set, so that no neighbour is missed
+    tree = cKDTree(np.column_stack([lon * k, y]))
+    near = tree.query_ball_point(np.column_stack([lon * k, y]), (REACH_M + np.minimum(r, 500.0)) * 1.001 + 1, return_sorted=True)
     for i, e in enumerate(events):
         if not free[i]:
             continue
-        d = np.hypot((lon - lon[i]) * 111_320 * math.cos(math.radians(e["lat"])), y - y[i])
-        take = np.flatnonzero(free & (d <= REACH_M + min(r[i], 500.0)))
+        at = np.asarray(near[i])
+        d = np.hypot((lon[at] - lon[i]) * 111_320 * math.cos(math.radians(e["lat"])), y[at] - y[i])
+        take = at[free[at] & (d <= REACH_M + min(r[i], 500.0))]
         free[take] = False
         free[i] = False
         out.append([e, *(events[j] for j in take if j != i)])

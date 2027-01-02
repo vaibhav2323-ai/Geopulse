@@ -15,9 +15,10 @@ from datetime import date, datetime, timezone
 import html
 import json
 import math
+import re
 from typing import Any, Callable
 
-from . import __version__, area_report, event_store, evidence, imagery, insights, intelligence, overview, report_figures as F, sites
+from . import __version__, area_report, data_quality, event_store, evidence, imagery, insights, intelligence, overview, report_figures as F, sites
 from .geo import area_km2, roi_bounds
 from .grounding import CONTEXT, OBSERVATION, Evidence, check_claims, number
 
@@ -29,6 +30,7 @@ NAME = {"building": "Construction", "vegetation": "Vegetation", "water": "Water"
 METHOD = {"index": "Spectral index", "cnn": "Building network", "sar": "Radar"}
 BUCKET = {"high": "strong evidence", "medium": "some evidence", "low": "weak evidence", "passing": "season, temporary or water's edge"}
 INDEX = {"ndvi": "NDVI for green plants (Tucker 1979)", "mndwi": "MNDWI for open water (Xu 2006)", "ndbi": "NDBI for built-up or bare ground (Zha and others 2003)"}
+DATE = re.compile(r"\b20\d\d-\d\d-\d\d\b")
 GRID = 5                    # cells along the longer side of the study area
 # most patches that a scan keeps for each image pair, method and part of about 38 km² (workflow.py, sar_analysis.py)
 CAPS = "40 for a spectral index, 80 for radar and 8 per km² for the building network"
@@ -130,7 +132,10 @@ def collect(kind: str, name: str, geometry: dict, start: str | None = None, end:
         except Exception:  # noqa: BLE001      # an outside archive: the report goes on and says so
             d["landcover_problem"] = "The yearly land-cover maps could not be read when this report was made."
     if kind == "event":
-        return d | _event_facts(event_id)
+        d |= _event_facts(event_id)
+        d["quality"] = data_quality.of(event_store.get_change_event(event_id)["geometry"], [event_id], [*(d["coverage"]["detectors"] or []), *(x["method"] for x in d["detections"])])
+        d["next_steps"] = data_quality.next_steps(d)
+        return d
     found, places = sites.ranked(geometry=geometry, families=families, start=start, end=end)
     places.sort(key=lambda s: -overview.importance(s))
     lat = sum(roi_bounds(geometry)[1::2]) / 2
@@ -179,6 +184,9 @@ def collect(kind: str, name: str, geometry: dict, start: str | None = None, end:
             if r and r.get("status") == "ok" and r.get("horizons"):
                 d["prediction"] = {"job_id": j["job_id"], "history": r["history"], "horizons": r["horizons"]}
                 break
+    d["confirm_first"] = [{k: s[k] for k in ("event_id", "area_ha", "lon", "lat")} for s in sorted((s for s in groups["high"] if s["review"] != "confirmed"), key=lambda s: -s["area_ha"])[:3]]
+    d["quality"] = data_quality.of(geometry, [x["event_id"] for x in found["events"]], d["coverage"]["detectors"])
+    d["next_steps"] = data_quality.next_steps(d)
     d["facts"] = facts(d)
     return d
 
@@ -305,9 +313,9 @@ table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.45;margin
 th{font-weight:600;border-bottom:1.5px solid #7c8794}.r{text-align:right;white-space:nowrap}.nb{white-space:nowrap}.whole,.read{break-inside:avoid}.tab{margin:16px 0 22px;overflow-x:auto}.cap{margin:0 0 7px}
 .key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:#3c4857;margin:8px 0 0}.key i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px}
 .ev{margin:0 0 30px;break-inside:avoid}.meta{font-size:13.5px;color:#3c4857}.none{background:#eef0f2;padding:60px 14px;text-align:center;font-size:13px;border-radius:4px}.ref li{margin-bottom:8px}.code{font-size:12px;overflow-wrap:anywhere}
-@media print{body{padding:0;font-size:9.8pt;line-height:1.5;max-width:none}h2{font-size:16pt;margin:0 0 10pt;break-before:page}h2.run{break-before:auto;margin-top:22pt}h3{font-size:12pt}h4{font-size:10.5pt}
+@media print{body{padding:0;font-size:9.8pt;line-height:1.5;max-width:none}h2{font-size:16pt;margin:22pt 0 10pt}h3{font-size:12pt}h4{font-size:10.5pt}
 .cover{height:297mm;padding:34mm 24mm 24mm;border:0;border-left:9mm solid #0e6178;break-after:page}.cover h1{font-size:27pt;margin:52mm 0 4mm}.cover .what{font-size:15pt;margin-bottom:22mm}.cover dl{font-size:10pt;grid-template-columns:38mm 1fr}
-.toc a::after{content:leader(".") target-counter(attr(href),page)}table,.key,.meta{font-size:8.6pt}figcaption,.cap,.pair p{font-size:8.6pt}.narrow{max-width:128mm}.narrow.two{max-width:91mm}.two .stack p{margin:0 0 2px;font-weight:600}.two .stack>div+div{margin-top:3mm}.ev{margin-bottom:7mm}.ev figure{margin:5px 0}.ev .pair{max-width:148mm;margin-inline:auto}.code{font-size:7.6pt}a{color:inherit;text-decoration:none}}"""
+.toc a::after{content:leader(".") target-counter(attr(href),page)}table,.key,.meta{font-size:8.6pt}figcaption,.cap,.pair p{font-size:8.6pt}.narrow{max-width:128mm}.narrow.two{max-width:97mm}.two .stack p{margin:0 0 2px;font-weight:600}.two .stack>div+div{margin-top:3mm}.ev{margin-bottom:7mm}.ev figure{margin:5px 0}.ev .pair{max-width:148mm;margin-inline:auto}.code{font-size:7.6pt}a{color:inherit;text-decoration:none}}"""
 
 REFERENCES = {
     "s2": "European Space Agency. Copernicus Sentinel-2 Level-2A surface reflectance, 10 m and 20 m bands. Read from the Registry of Open Data on AWS as cloud-optimised GeoTIFF.",
@@ -508,6 +516,22 @@ def _time_part(P: Page, d: dict[str, Any]) -> None:
         P.read(f"For {_n(unclear)} of {_n(d['places'])} places the images are too few to say whether the change stayed. More dates of the same season would settle this. Until then, lasting and temporary change cannot be told apart for most places.")
 
 
+def _quality_part(P: Page, d: dict[str, Any]) -> None:
+    q = d["quality"]
+    s, pct = q["searched"], lambda v: "not recorded" if v is None else f"{v:.0f} %"
+    if s.get("catalogue_count") and s.get("processed"):
+        P.p(f"The image catalogue listed {_n(s['catalogue_count'])} scenes for the analysed parts and period. {_n(s['processed'])} of them were read, chosen for few clouds and the same season. A scene counts once for every part of the area.")
+    if q["images"]:
+        P.table("Optical images behind the results. The clear part is measured on the ground that was analysed, not on the whole scene.", ["Date", "Satellite", "Clouds in the scene", "Clear part, average", "Clear part, worst tile"],
+                [[_d(i["date"]), ", ".join(i["satellites"]), pct(i["scene_cloud_pct"]), pct(i["clear_pct"]), pct(i["clear_pct_worst"])] for i in q["images"][:30]], (2, 3, 4))
+    if q["left_out"]:
+        P.p("Images that were opened but not used: " + "; ".join(f"{_d(x['date'])}, {x['why']}" for x in q["left_out"][:8]) + ".")
+    if q["cautions"]:
+        P.table(f"Cautions that the software noted on {'this change' if d['kind'] == 'event' else f'the {_n(q["changes"])} changes'}. One change can carry several.", ["Caution", *([] if d["kind"] == "event" else ["Changes", "Share"]), "What it means"],
+                [[c["name"], *([] if d["kind"] == "event" else [_n(c["changes"]), f"{100 * c['changes'] / max(q['changes'], 1):.0f} %"]), c["means"]] for c in q["cautions"]], () if d["kind"] == "event" else (1, 2))
+    P.read(*[DATE.sub(lambda m: _d(m[0]), t) for t in q["reading"]])
+
+
 def _check_part(P: Page, d: dict[str, Any]) -> None:
     if d["check_first"]:
         P.h3("Places that need a human check")
@@ -683,9 +707,9 @@ def render(d: dict[str, Any], say: Callable[[str, float], None] = lambda m, f: N
         ["Copernicus Sentinel-2 Level-2A", "Spectral indices, building network, pictures", "10 m, some bands 20 m", f"{len(dates)} analysed dates, {_d(dates[0])} to {_d(dates[-1])}" if dates else "none"],
         *([["Copernicus Sentinel-1 GRD", "Radar change", "10 m pixels, about 20 m detail", "nearest passes of the same orbit"]] if "sar" in (c["detectors"] or []) or ev and any(x["method"] == "sar" for x in d["detections"]) else []),
         *([["Impact Observatory annual land cover", "Context and river beds", "10 m", f"{d['landcover'][0]['year']} to {d['landcover'][-1]['year']}"]] if d["landcover"] else [])])
-    if dates:
-        P.p("Analysed optical images: " + ", ".join(_d(x) for x in dates) + ".")
     P.p("No data were simulated or filled in. " + (d["landcover_problem"] or ""))
+    P.h2("Data quality", run_on=True)
+    _quality_part(P, d)
     P.h2("Methodology", run_on=True)
     _methods(P, d)
     P.h2("Results")
@@ -739,6 +763,9 @@ def render(d: dict[str, Any], say: Callable[[str, float], None] = lambda m, f: N
     P.ul(_limits(d))
     P.h2("Conclusions", run_on=True)
     P.ul(_conclusions(d))
+    if d.get("next_steps"):
+        P.h2("Recommendations for further investigation", run_on=True)
+        P.table("What would make these results surer, most useful first", ["Step", "Reason in the data"], [[DATE.sub(lambda m: _d(m[0]), f"{n}. {x['what']}"), DATE.sub(lambda m: _d(m[0]), x["why"])] for n, x in enumerate(d["next_steps"], 1)])
     P.h2("References")
     P.parts.append('<ol class="ref">' + "".join(f"<li>{e(x)}</li>" for x in REFERENCES.values()) + "</ol>")
     P.h2("Appendix: records behind this report", run_on=True)

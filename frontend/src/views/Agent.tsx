@@ -46,8 +46,8 @@ function Start() {
       {canEdit && <Section title={eventId ? `Investigate event ${eventId}` : "New investigation"}>
         <div className="space-y-4">
           <Field label="Question"><textarea className="input" rows={2} value={q} maxLength={500} onChange={(e) => setQ(e.target.value)} /></Field>
-          {!eventId && <AreaChooser value={area} onChange={setArea} height={320} />}
-          <Button variant="primary" onClick={start} disabled={busy || q.trim().length < 5 || (!eventId && !area)}>{busy ? "Starting…" : "Start investigation"}</Button>
+          {!eventId && <AreaChooser value={area} onChange={setArea} height={320} scanned />}
+          <div className="flex flex-wrap items-center gap-3"><Button variant="primary" onClick={start} disabled={busy || q.trim().length < 5 || (!eventId && !area)}>{busy ? "Starting…" : "Start investigation"}</Button>{!eventId && !area && <span className="caption" role="status">Choose an area first.</span>}</div>
           <ErrorPanel error={err} compact />
         </div>
       </Section>}

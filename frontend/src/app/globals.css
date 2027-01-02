@@ -121,3 +121,9 @@ details > summary::-webkit-details-marker { color: var(--color-muted); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* headings in the wide menu, where there is room for them */
+@media (min-width: 1280px) and (min-height: 700px) {
+  .nav-group { display: block; margin: 14px 0 3px; }
+  .nav-group:first-child { margin-top: 4px; }
+}

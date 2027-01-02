@@ -19,7 +19,7 @@ DOCS = ROOT / "docs"
 
 
 def glossary(data: dict) -> str:
-    lines = ["# GeoPulse glossary (version 1.8.0)", "",
+    lines = ["# GeoPulse glossary (version 1.9.0)", "",
              "Generated from `frontend/src/lib/help.ts`: the same definitions appear in the interface tooltips (ⓘ) and on the "
              "Help page. Every entry describes what the code computes; *Source* names the function.", ""]
     for key, e in sorted(data["help"].items(), key=lambda kv: kv[1]["term"].lower()):

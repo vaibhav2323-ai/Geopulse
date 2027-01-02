@@ -53,7 +53,7 @@ function Detail({ ev, pro, pics, meta, advanced, onUpdate, reload }: { ev: Chang
         kicker={ev.event_id}
         title={site?.headline || ev.category_label?.replace(/ \(.*\)$/, "") || "Change"}
         description={<>{site?.where || ev.roi_name}. First seen {fmtDate(ev.first_observed_at)}, last seen {fmtDate(ev.last_observed_at)}.</>}
-        actions={<div className="flex flex-wrap items-center gap-3">{advanced && <Status value={ev.lifecycle_state} label={`Lifecycle: ${humanize(ev.lifecycle_state)}`} />}<Status value={ev.review_status} label={`Review: ${humanize(ev.review_status)}`} /><LinkButton size="sm" href={`/?event=${ev.event_id}`}>Show on the map</LinkButton><LinkButton size="sm" href={apiUrl(`/api/events/${ev.event_id}`)} target="_blank">Data (JSON)</LinkButton></div>}
+        actions={<div className="flex flex-wrap items-center gap-3">{advanced && <Status value={ev.lifecycle_state} label={`Lifecycle: ${humanize(ev.lifecycle_state)}`} />}<Status value={ev.review_status} label={`Review: ${ev.review_status === "pending" ? "not checked" : humanize(ev.review_status).toLowerCase()}`} /><LinkButton size="sm" href={`/?event=${ev.event_id}`}>Show on the map</LinkButton><LinkButton size="sm" href={apiUrl(`/api/events/${ev.event_id}`)} target="_blank">Data (JSON)</LinkButton></div>}
       />
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-4">

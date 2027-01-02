@@ -19,13 +19,14 @@ type Answer = ClaimSet & { overview?: AreaOverview; route?: "database" | "eviden
 type Asked = { report_id: string; question: string; status: string; job_id: string; created_at: string; doc: Partial<Answer>; job: { message: string | null } | null };
 type Doc = { doc_id: string; title: string; text: string; source: string; url: string | null; date_start: string | null; date_end: string | null; added_by: string | null };
 
-const IDEAS = ["What changed in Jammu since 2021?", "Where are new buildings in Jammu?", "How many changes are there per area?", "What were the largest construction changes during the last three years?"];
+const ideas = (place?: string) => [...(place ? [`What changed in ${place}?`, `Where are new buildings in ${place}?`, `Which places lost vegetation in ${place}?`] : []), "What are the most important changes?", "How many changes are there per area?", "Can I trust these results?"];
 
 /** Every question has its own address, so an answer stays when you leave the page, go back or reload. */
 export default function Ask() {
   const id = useSearchParams().get("id");
   const router = useRouter();
   const history = useApi<{ items: { report_id: string; question: string; status: string; created_at: string }[] }>("/api/ask/history");
+  const known = useApi<{ items: { name: string }[] }>("/api/areas").data?.items[0]?.name.split(",")[0];
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<ApiError | null>(null);
@@ -47,7 +48,7 @@ export default function Ask() {
             <textarea className="input" rows={2} maxLength={500} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(q); } }} />
           </Field>
           <Button variant="primary" type="submit" disabled={busy || q.trim().length < 3}>{busy ? "Sending…" : "Ask"}</Button>
-          {!id && !busy && <p className="flex flex-wrap gap-x-4 gap-y-1 text-[14px]"><span className="text-muted">For example</span>{IDEAS.map((x) => <button key={x} type="button" className="text-left text-accent" onClick={() => { setQ(x); ask(x); }}>{x}</button>)}</p>}
+          {!id && !busy && <p className="flex flex-wrap gap-x-4 gap-y-1 text-[14px]"><span className="text-muted">For example</span>{ideas(known).map((x) => <button key={x} type="button" className="text-left text-accent" onClick={() => { setQ(x); ask(x); }}>{x}</button>)}</p>}
         </form>
         {err && <div className="mt-3"><ErrorPanel error={err} compact /></div>}
       </Section>

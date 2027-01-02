@@ -16,7 +16,7 @@ from .intelligence import where_sql
 
 _KIND_WORDS = [  # the more exact wording first
     (r"vegetation (loss(es)?|lost|decreas\w*|decline)|(loss of|lost) (vegetation|forest|trees|green\w*)|deforest\w*|forest loss|tree (loss|cover loss)|(vegetation|forest|trees?|green\w*) (was |were |is |has been |have been )?(lost|disappear\w*|vanish\w*|cleared|cut)|(vegetation|forest|trees?) (did )?(disappear|vanish)", {"categories": ["vegetation_loss_signal"]}, "vegetation loss"),
-    (r"vegetation (gain|increas\w*|growth)|regrowth|greening", {"categories": ["vegetation_gain_signal"]}, "vegetation gain"),
+    (r"vegetation (gain|increas\w*|growth)|regrow\w*|greening|(plants?|trees?|forests?|vegetation|green\w*) (that |which )?(grew|grow\w*|came|come|return\w*)( back| again)?|more (plants?|trees?|green\w*|vegetation)", {"categories": ["vegetation_gain_signal"]}, "vegetation gain"),
     (r"(less|loss of|decreas\w* (in|of)|shrinking) water|water (loss|decreas\w*)", {"categories": ["water_decrease_signal"]}, "less water"),
     (r"(more|new|increas\w* (in|of)) water|water (gain|increas\w*)|flood\w*", {"categories": ["water_increase_signal"]}, "more water"),
     (r"new constructions?", {"categories": ["new_construction_signal"]}, "new construction"),

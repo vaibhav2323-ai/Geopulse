@@ -6,6 +6,7 @@ import json
 import math
 import os
 import shutil
+import threading
 import time
 from typing import Any, Literal
 
@@ -765,6 +766,32 @@ def _scheduler() -> dict:
     return {"last_heartbeat": r[0] if r else None, "alive": age is not None and age < 180, "next_check_at": nxt}
 
 
+_checks: dict[str, dict[str, Any]] = {}
+CHECK_SECONDS = 1800
+
+
+def _database_ok(path: str) -> bool | None:
+    """Result of the last file check. It reads the whole file, which takes seconds on a large database, so it runs beside the requests and nobody waits for it.
+    None: the first check has not finished yet."""
+    got = _checks.setdefault(path, {"ok": None, "at": 0.0, "busy": False})
+    if not got["busy"] and time.time() - got["at"] > CHECK_SECONDS:
+        got["busy"] = True
+        pid = event_store.PROJECT.get()
+
+        def check():
+            try:
+                with projects.use(pid), event_store._connect() as c:
+                    got["ok"] = c.healthy()
+            except Exception:
+                got["ok"] = False
+            finally:
+                got["at"], got["busy"] = time.time(), False
+        t = threading.Thread(target=check, name="geopulse-database-check", daemon=True)
+        t.start()
+        t.join(0.15)        # a small database is checked within this time
+    return got["ok"]
+
+
 @router.get("/system/status", tags=["system"])
 def system_status():
     """Live state of every part. Each value is measured, not assumed: the file check of the database at most every five minutes, the rest now."""
@@ -772,7 +799,7 @@ def system_status():
 
     t, week_ago = time.perf_counter(), datetime.fromtimestamp(time.time() - 7 * 86400, timezone.utc).isoformat(timespec="seconds")
     with event_store._connect() as c:
-        ok = memo.remember("database check", (str(event_store.db_path()),), lambda: c.healthy(), seconds=300, depends=False)
+        ok = _database_ok(str(event_store.db_path()))
         version = c.execute("SELECT value FROM tm_meta WHERE key='db_schema_version'").fetchone()[0]
         events = c.execute("SELECT COUNT(*) FROM tm_events").fetchone()[0]
         perf = c.execute("SELECT kind, COUNT(*) n, COUNT(*) FILTER (WHERE status='failed') failed, AVG(" + db.seconds_between('created_at', 'finished_at') + ") s FROM tm_jobs "

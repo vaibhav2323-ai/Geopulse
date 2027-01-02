@@ -95,7 +95,7 @@ test("prototype flow: guided investigation from saved area to results, events an
 test("change events register and event detail", async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto("/events/");
-  await expect(page.locator("table.data").getByText("Vegetation-loss signal").first()).toBeVisible();
+  await expect(page.locator("table.data").getByText("Vegetation loss").first()).toBeVisible();
   await shot(page, "13_events");
   await page.locator("table.data tbody tr").first().click();
   await page.waitForURL(/\/event\/\?id=TM-/);
@@ -407,4 +407,13 @@ test("a research report is made from the Reports page", async ({ page }) => {
   const doc = await page.request.get((await open.getAttribute("href"))!);
   expect(await doc.text()).toContain("Temporal Change Analysis");
   expect(errors).toEqual([]);
+});
+
+test("the menu can be made narrow and stays so, and a scanned area is offered where one is needed", async ({ page }) => {
+  await page.goto("/predictions/");
+  await expect(page.getByLabel("Scanned area")).toBeVisible();
+  const menu = page.locator("aside").first(), wide = (await menu.boundingBox())!.width;
+  await page.getByRole("button", { name: "Narrow menu" }).click();
+  await page.reload();
+  await expect.poll(async () => (await menu.boundingBox())!.width).toBeLessThan(wide - 100);
 });

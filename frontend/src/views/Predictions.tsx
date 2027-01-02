@@ -43,11 +43,11 @@ function Start() {
       <PageHeader title="Forecasts" description="How much built-up land, trees, crops, water and bare ground an area may have in the coming years, and where building is most likely. GeoPulse learns from yearly land-cover maps since 2017." />
       {canEdit && <Section title="New forecast">
         <div className="space-y-4">
-          <AreaChooser value={area} onChange={setArea} maxKm2={5000} />
+          <AreaChooser value={area} onChange={setArea} maxKm2={5000} scanned />
           <fieldset><legend className="label mb-1.5">Years ahead</legend><div className="flex flex-wrap gap-3 text-[14.5px]">
             {[1, 2, 3, 5, 10].map((y) => <label key={y} className="inline-flex items-center gap-1.5"><input type="checkbox" checked={years.includes(y)} disabled={years.length === 1 && years.includes(y)} onChange={() => setYears(years.includes(y) ? years.filter((v) => v !== y) : [...years, y].sort((a, b) => a - b))} />{y}</label>)}
           </div><p className="caption mt-1">The method was checked against past years for up to 3 years ahead. Longer horizons are less certain and marked as untested.</p></fieldset>
-          <Button variant="primary" disabled={busy || !area || area.info.area_km2 > 5000} onClick={start}>{busy ? "Starting…" : "Predict"}</Button>
+          <div className="flex flex-wrap items-center gap-3"><Button variant="primary" disabled={busy || !area || area.info.area_km2 > 5000} onClick={start}>{busy ? "Starting…" : "Predict"}</Button>{!area && <span className="caption" role="status">Choose an area first.</span>}</div>
           <ErrorPanel error={err} compact />
         </div>
       </Section>}

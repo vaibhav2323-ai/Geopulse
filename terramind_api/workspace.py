@@ -144,7 +144,7 @@ def outlines(bbox: str = Query(max_length=80), start: str | None = Query(None, p
     sql, a = intelligence.where_sql(bbox=(w, s, e, n), start=start, end=end)
     with event_store._connect() as c:
         total = c.execute(f"SELECT COUNT(*) FROM gp_event_index i WHERE {sql}", a).fetchone()[0]
-        rows = c.execute(f"SELECT i.event_id, i.family, i.category, i.area, i.level, i.first, i.last, t.geometry_geojson g FROM gp_event_index i JOIN tm_events t ON t.rowid=i.id WHERE {sql} ORDER BY i.priority DESC, i.id LIMIT ?", (*a, limit)).fetchall()
+        rows = c.execute(f"SELECT i.event_id, i.family, i.category, i.area, i.level, i.first, i.last, t.geometry_geojson g FROM gp_event_index i JOIN tm_events t ON t.rowid=i.id WHERE {sql} ORDER BY {intelligence.SORT['supported']}, i.id LIMIT ?", (*a, limit)).fetchall()
     return {"total": total, "items": [{"event_id": r["event_id"], "family": r["family"], "name": intelligence.PLAIN.get(r["category"], r["category"]), "area_ha": r["area"], "level": None if r["level"] is None else intelligence.LEVELS[r["level"]], "first": r["first"], "last": r["last"],
                                        "geometry": mapping(shape(json.loads(r["g"])).simplify(0.00011))} for r in rows]}
 

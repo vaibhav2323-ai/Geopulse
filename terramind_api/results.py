@@ -110,6 +110,17 @@ def _csv(rows: list[dict]) -> str:
     return buf.getvalue()
 
 
+# What `event_summary` reads. A list row needs a hundredth of the document of a large event.
+SUMMARY_PARTS = ["event_id", "roi_id", "roi_name", "change_category", "category_label", "index", "first_observed_at", "last_observed_at", "onset_window", "affected_area_ha", "lifecycle_state", "review_status",
+                 "confidence", "uncertainty", "centroid", "bbox", "updated_at", "forecast.status", "explanation"]
+
+
+def summary_of_parts(text: str) -> dict:
+    """`event_summary` of a row read with db.json_parts(..., SUMMARY_PARTS)."""
+    d = dict(zip(SUMMARY_PARTS, json.loads(text)))
+    return event_summary(d | {"forecast": {"status": d.pop("forecast.status")}})
+
+
 def event_summary(e: dict) -> dict:
     conf = e.get("confidence") or {}
     return {
