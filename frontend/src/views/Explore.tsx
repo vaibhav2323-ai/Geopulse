@@ -202,7 +202,7 @@ export default function Explore() {
   const predictions = pred?.layers || [];
 
   const canFull = typeof document !== "undefined" && document.fullscreenEnabled;
-  const layers = <LayerList sites={mode === "top" ? sites : null} found={found} filters={filters} toggle={toggle} basemap={ground} setBasemap={setBasemap} hideEvents={hideEvents} setHideEvents={setHideEvents} pred={pred} setPred={(p) => { setPred(p); if (p) setPictures(null); }} zoomTo={zoomTo} unscanned={!!area && !!missing}
+  const layers = <LayerList sites={mode === "top" && !event ? sites : null} found={found} filters={filters} toggle={toggle} basemap={ground} setBasemap={setBasemap} hideEvents={hideEvents} setHideEvents={setHideEvents} pred={pred} setPred={(p) => { setPred(p); if (p) setPictures(null); }} zoomTo={zoomTo} unscanned={!!area && !!missing}
     top={<><Segmented label="How many changes to show" value={mode} onChange={setMode} options={[{ key: "top", label: `Top ${many}` }, { key: "all", label: "All changes" }]} /><button aria-pressed={filters.sure} title="Possible changes have weak evidence. They are drawn as rings." onClick={() => setFilters((v) => ({ ...v, sure: !v.sure }))} className={`${toolClass(filters.sure)} -ml-0.5`}>Hide possible ones</button></>} />;
   return (
     <div ref={whole} className={`flex w-full flex-col overflow-hidden bg-paper ${full ? "h-dvh" : "h-[calc(100dvh-100px)] md:h-[calc(100dvh-48px)]"}`}>
