@@ -126,7 +126,7 @@ def test_a_scan_stops_before_the_disk_is_full(api, monkeypatch):
 
 
 def _scan_of_four(api):
-    from terramind_api import handlers, storage
+    from terramind_api import handlers
 
     parts = tiling.plan_tiles(TOWN, 12)["tiles"][:4]
     event_store.create_job("AREA-P", "large_area", {"roi_name": "Town", "geometry": TOWN, "analysis": {"detectors": DETS}}, created_by="local")

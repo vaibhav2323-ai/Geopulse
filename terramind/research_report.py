@@ -551,7 +551,7 @@ def _landcover_part(P: Page, d: dict[str, Any], only: tuple[str, ...] | None = N
     P.figure(F.line_chart([(c, tint.get(c.lower(), F.MUTED), [(f"{y['year']}-07-01", y["classes"].get(c, 0.0)) for y in ys]) for c in names], "Share of land-cover classes per year", y_name="Share of the ground, %", y_range=(0, F._top(max(y["classes"].get(c, 0) for y in ys for c in names))), digits=0),
              "Share of the main land-cover classes per year. Source: Impact Observatory annual maps from Sentinel-2. They are the output of a model and change a little from year to year by themselves.")
     a, z = ys[0], ys[-1]
-    P.table(f"Land-cover share in the first and last mapped year", ["Class", str(a["year"]), str(z["year"]), "Difference"], [[c, f"{a['classes'].get(c, 0):.1f} %", f"{z['classes'].get(c, 0):.1f} %", f"{z['classes'].get(c, 0) - a['classes'].get(c, 0):+.1f} points"] for c in names], (1, 2, 3))
+    P.table("Land-cover share in the first and last mapped year", ["Class", str(a["year"]), str(z["year"]), "Difference"], [[c, f"{a['classes'].get(c, 0):.1f} %", f"{z['classes'].get(c, 0):.1f} %", f"{z['classes'].get(c, 0) - a['classes'].get(c, 0):+.1f} points"] for c in names], (1, 2, 3))
 
 
 def _prediction_part(P: Page, d: dict[str, Any]) -> None:
