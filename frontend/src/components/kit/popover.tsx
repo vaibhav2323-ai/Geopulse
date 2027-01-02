@@ -13,13 +13,13 @@ export const PopoverBody = ({ className, sideOffset = 6, ...rest }: ComponentPro
 );
 
 /** A button with a small window under it. Closes with Escape, with a click beside it and when something in it was chosen. */
-export function Pop({ label, button, children, className = "", body = "", wide, align = "end", open, onOpenChange }: { label: string; button: ReactNode; children: ReactNode | ((close: () => void) => ReactNode); className?: string; body?: string; wide?: boolean; align?: "start" | "center" | "end"; open?: boolean; onOpenChange?: (o: boolean) => void }) {
+export function Pop({ label, button, children, className = "", body = "", wide, align = "end", open, onOpenChange }: { label: string; button: ReactNode; children: ReactNode | ((close: () => void) => ReactNode); className?: string; /** classes of the window, with its width */ body?: string; wide?: boolean; align?: "start" | "center" | "end"; open?: boolean; onOpenChange?: (o: boolean) => void }) {
   const [own, setOwn] = useState(false);
   const on = open ?? own, set = onOpenChange ?? setOwn;
   return (
     <P.Root open={on} onOpenChange={set}>
       <P.Trigger aria-label={label} title={label} className={className}>{button}</P.Trigger>
-      <PopoverBody align={align} aria-label={label} className={cn(wide ? "w-[360px]" : "w-64", body)}>{typeof children === "function" ? children(() => set(false)) : children}</PopoverBody>
+      <PopoverBody align={align} aria-label={label} className={body || (wide ? "w-[360px]" : "w-64")}>{typeof children === "function" ? children(() => set(false)) : children}</PopoverBody>
     </P.Root>
   );
 }
