@@ -38,7 +38,7 @@ export default function Regions() {
     <div>
       <PageHeader title="Compare regions" description="The newest result of every area, and those that can fairly be compared, side by side." />
       {data.regions.length === 0 && <Empty title="No analysis has finished yet" action={<Link href="/new/">Start an analysis</Link>} />}
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 min-[1800px]:grid-cols-2">
         {data.regions.map((r) => (
           <Section key={r.name} title={r.name} description={`${r.investigations} finished ${r.investigations === 1 ? "analysis" : "analyses"}`}>
             <div className="overflow-x-auto"><table className="data">

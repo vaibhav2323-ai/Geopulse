@@ -8,8 +8,8 @@ import { setMode, useCurrentInvestigation } from "@/lib/mode";
 import { ADVANCED_NAV, inMenu, NAV, NavItem, Page } from "@/lib/nav";
 import { apply, setRail, useRail, useRoomy } from "@/lib/prefs";
 import { openProject, ProjectList } from "@/lib/projects";
-import { Tips } from "./kit/tip";
 import Topbar, { useActivity } from "./Topbar";
+import { Mark } from "./Mark";
 
 export { ADVANCED_NAV };
 
@@ -42,10 +42,9 @@ function ProjectSwitch({ small, data, bar }: { small?: boolean; data: ProjectLis
 }
 
 /** The sign of GeoPulse: a piece of ground, and the beat of its changes across it. */
-const Mark = () => <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden fill="none" className="shrink-0 text-ink" strokeLinecap="round" strokeLinejoin="round"><path d="M13 2.5 23.5 8.2v9.6L13 23.5 2.5 17.8V8.2Z" stroke="currentColor" strokeWidth="1.6" /><path d="M2.8 13h5.7l2.3-4.3 4 8.6 2.4-4.3h6" stroke="#f06418" strokeWidth="1.9" /></svg>;
 
 export default function Shell({ children }: { children: ReactNode }) {
-  return <AuthGate><Tips><Frame>{children}</Frame></Tips></AuthGate>;
+  return <AuthGate><Frame>{children}</Frame></AuthGate>;
 }
 
 function Frame({ children }: { children: ReactNode }) {

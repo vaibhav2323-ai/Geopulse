@@ -111,6 +111,7 @@ a:hover { color: var(--color-accent-strong); }
 @layer components {
 .panel { background: var(--color-paper); border: 1px solid var(--color-line); border-radius: var(--radius-lg); min-width: 0; }
 .label { font-size: var(--text-note); font-weight: 600; color: var(--color-ink-2); }
+.label.block { margin-bottom: 5px; }
 .caption { font-size: var(--text-note); color: var(--color-muted); }
 .kicker { font-size: var(--text-note); color: var(--color-muted); font-weight: 500; }
 .pop { background: var(--color-raised); border: 1px solid var(--color-line-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-pop); }
@@ -151,6 +152,7 @@ details > summary::-webkit-details-marker { color: var(--color-muted); }
 /* The menu in a short window: closer rows first, then icons without words. A scrollbar would take the width the words need. */
 .main-nav { scrollbar-width: none; }
 .main-nav::-webkit-scrollbar { display: none; }
+@media (min-width: 768px) and (max-height: 800px) { .main-nav a { min-height: 36px; } .main-nav .nav-group { padding-top: 8px; } }
 @media (min-width: 768px) and (max-height: 767px) { .main-nav a { min-height: 34px; } .main-nav .nav-group { padding-top: 6px; } }
 @media (min-width: 768px) and (max-height: 620px) { .main-nav .nav-group { padding-top: 2px; } .main-nav .nav-group-name { display: none; } .main-nav a { min-height: 27px; } }
 @media print { aside, .topbar, .no-print { display: none !important; } body { background: #fff; } }

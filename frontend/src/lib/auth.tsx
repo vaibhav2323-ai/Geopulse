@@ -33,6 +33,6 @@ export function AuthGate({ children }: { children: ReactNode }) {
   }, [refresh]);
   if (error && !state) return <div className="mx-auto max-w-xl p-8"><ErrorPanel error={error} onRetry={refresh} /></div>;
   if (!state) return <div className="p-8"><Loading label="Connecting…" /></div>;
-  if (state.auth_enabled && !state.user) return <SignIn setup={state.setup_needed} open={state.registration === "open"} onDone={refresh} />;
+  if (state.auth_enabled && !state.user) return <SignIn setup={state.setup_needed} open={state.registration === "open"} onDone={() => window.location.reload() /* nothing that was asked for without the sign-in is used after it */} />;
   return <AuthContext.Provider value={{ state, refresh, signOut }}>{children}</AuthContext.Provider>;
 }

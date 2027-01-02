@@ -1,4 +1,5 @@
 "use client";
+import { Mark } from "@/components/Mark";
 import { useEffect, useState } from "react";
 import { Button, ErrorPanel, Field } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
@@ -39,7 +40,7 @@ export default function SignIn({ setup, open, onDone }: { setup: boolean; open: 
     <main className="flex min-h-screen items-center justify-center p-5">
       <form onSubmit={submit} className="panel w-full max-w-sm space-y-4 p-6">
         <div>
-          <svg className="mb-3" width="34" height="34" viewBox="0 0 24 24" aria-hidden fill="none" stroke="var(--color-accent)" strokeWidth="1.6"><rect x="2" y="2" width="20" height="20" rx="4" /><path d="M2 15 8 10l5 3 9-7" /><circle cx="13" cy="13" r="1.8" fill="var(--color-accent)" stroke="none" /></svg>
+          <div className="mb-4"><Mark /></div>
           <h1 className="text-head font-semibold">{setup ? "Create the first administrator" : register ? "Create your account" : "Sign in to GeoPulse"}</h1>
           <p className="mt-1 text-data text-ink-2">{setup ? "The setup code is in the server log and in the file setup_code.txt in the data folder." : register ? (invite ? "You were invited to GeoPulse. Choose a name and a password." : "You get a private project of your own.") : open ? "Changes on the ground, found in satellite images." : "No account yet? Ask an administrator for an invitation link."}</p>
         </div>

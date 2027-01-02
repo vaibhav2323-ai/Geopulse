@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.7.0
+
+Not released. Only the web pages changed. The server, its data, the database version (12), the addresses and all results are those of 1.6.0.
+
+### Added
+- **Overview as a workspace**: numbers in groups, map and review table side by side, sorting, filters for kind and year, the chosen change with pictures, measures and meaning below, research insights.
+- **Map as a workspace**: layers with counts at the left, tools for measuring, timeline with the years, status bar with position and scale, weak evidence dashed.
+- Before and after pictures in high resolution (Esri Wayback) in every change, with date and source where Esri gives them.
+
+### Changed
+- Larger text and more space on every page, a wider menu with groups and icons, one palette in which each kind of change has a colour and a shape.
+- The page of a change has three columns: pictures, measures, meaning.
+- One part of a large scan explains that it has no maps of its own instead of showing an error.
+
+
 ## 1.6.0
 
 Not released. Details, measurements and open points: [engineering report](docs/reports/V1_6_REPORT.md).

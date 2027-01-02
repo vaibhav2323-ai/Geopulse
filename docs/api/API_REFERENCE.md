@@ -1,4 +1,4 @@
-# GeoPulse API reference (version 1.6.0)
+# GeoPulse API reference (version 1.7.0)
 
 Generated from the FastAPI OpenAPI schema (`python scripts/generate_reference_docs.py`). The live, interactive version is served by the backend at **`/api/docs`** (Swagger UI) and the raw schema at `/api/openapi.json`.
 

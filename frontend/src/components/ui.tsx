@@ -104,6 +104,8 @@ export function Explain({ title = "What does this mean?", children, open = false
 export function ErrorPanel({ error, onRetry, compact }: { error: ApiError | Error | null; onRetry?: () => void; compact?: boolean }) {
   if (!error) return null;
   const e = error as ApiError;
+  // One part of a large scan keeps its changes only. That is how it works, not a fault, and trying again cannot help
+  if (e.code === "scan_part") return <Empty title="This is one part of a large scan" action={<><LinkButton href="/" variant="primary">Open the map</LinkButton><LinkButton href="/new/">New analysis</LinkButton></>}>{e.message.replace("This is one part of a town scan. It stores", "It stores")}</Empty>;
   return (
     <div role="alert" className={`rounded-md border border-bad/30 bg-bad-wash ${compact ? "p-2.5" : "p-4"} text-data`}>
       <div className="font-semibold text-bad">{e.message}</div>

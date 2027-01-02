@@ -1,4 +1,4 @@
-# Security (version 1.6.0)
+# Security (version 1.7.0)
 
 | Topic | What is in place |
 |---|---|

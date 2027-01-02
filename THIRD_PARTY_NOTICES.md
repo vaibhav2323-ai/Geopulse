@@ -10,6 +10,7 @@ GeoPulse uses the data, models and software below. Each stays under its own term
 | `terramind/data/land_50m.geojson` | [Natural Earth](https://www.naturalearthdata.com/), through world-atlas 2.0.2 | public domain |
 | `terramind/data/us_nga_egm96_15.tif` | EGM96 geoid of the US National Geospatial-Intelligence Agency, from [PROJ-data](https://github.com/OSGeo/PROJ-data) | public domain |
 | `terramind/models_store/*.onnx`, `link_model.json` | Trained by the project on [SpaceNet 7](https://arxiv.org/abs/2102.04420) labels (CC BY-SA 4.0) and Sentinel-2 images | see [LICENSING.md](docs/LICENSING.md) |
+| `frontend/public/fonts/instrument-sans.woff2` | [Instrument Sans](https://github.com/Instrument/instrument-sans), Latin characters only | SIL Open Font License 1.1, text beside the file |
 | Result files, figures and maps in `experiments/` and `docs/` | Derived from SpaceNet 7 labels, IARPA SMART annotations and Copernicus Sentinel data | sources named here |
 | Screenshots | Contain modified Copernicus Sentinel data 2018 to 2026 and Impact Observatory/Esri land cover (CC BY 4.0) | sources named here |
 

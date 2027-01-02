@@ -42,9 +42,9 @@ export default function PlaceSearch({ onPick, label = "Search any place on Earth
   };
   return (
     <div className="relative">
-      <label htmlFor={id} className={hideLabel ? "sr-only" : "label block leading-[21px]"}>{label}</label>
+      <label htmlFor={id} className={hideLabel ? "sr-only" : "label block"}>{label}</label>
       <input
-        id={id} className={`input ${hideLabel ? "!py-2" : "mt-1"}`} type="search" value={q} placeholder={placeholder} autoComplete="off" role="combobox" aria-expanded={!!items?.length} aria-controls={`${id}-list`}
+        id={id} className={`input ${hideLabel ? "!py-2" : ""}`} type="search" value={q} placeholder={placeholder} autoComplete="off" role="combobox" aria-expanded={!!items?.length} aria-controls={`${id}-list`}
         onChange={(e) => { setQ(e.target.value); if (e.target.value.trim().length < 2) setItems(null); }}
         onKeyDown={(e) => {
           if (!items?.length) return;
