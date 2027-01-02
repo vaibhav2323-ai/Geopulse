@@ -8,6 +8,7 @@ import { setMode, useCurrentInvestigation } from "@/lib/mode";
 import { ADVANCED_NAV, inMenu, NAV, NavItem, Page } from "@/lib/nav";
 import { apply, setRail, useRail } from "@/lib/prefs";
 import { openProject, ProjectList } from "@/lib/projects";
+import { Tips } from "./kit/tip";
 import Topbar, { useActivity } from "./Topbar";
 
 export { ADVANCED_NAV };
@@ -41,7 +42,7 @@ function ProjectSwitch({ small, data, bar }: { small?: boolean; data: ProjectLis
 }
 
 export default function Shell({ children }: { children: ReactNode }) {
-  return <AuthGate><Frame>{children}</Frame></AuthGate>;
+  return <AuthGate><Tips><Frame>{children}</Frame></Tips></AuthGate>;
 }
 
 function Frame({ children }: { children: ReactNode }) {
@@ -67,7 +68,7 @@ function Frame({ children }: { children: ReactNode }) {
   const entry = (i: Page) => { const on = inMenu(i, pathname), n = wait[i.href]; return (
     <Link key={i.href} href={i.href} title={i.label} aria-current={on ? "page" : undefined} className={`relative flex items-center gap-2.5 rounded-[5px] py-[6px] no-underline ${small ? "justify-center px-1" : "justify-center px-1 min-[1100px]:justify-start min-[1100px]:px-2.5"} ${on ? "bg-rail-2 font-semibold text-white" : "text-rail-text hover:bg-rail-2/60 hover:text-white"}`}>
       {on && <span aria-hidden className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-[#5cbad2]" />}
-      <svg className="shrink-0" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round" aria-hidden>{i.icon}</svg>
+      {i.icon && <i.icon aria-hidden className="size-[18px] shrink-0" strokeWidth={1.75} />}
       <span className={`nav-label flex-1 truncate text-[13.5px] ${small ? "sr-only" : "max-[1099px]:sr-only"}`}>{i.label}</span>
       {n && <span className={`num rounded-full bg-[#5cbad2] px-1.5 text-[10.5px] font-semibold leading-4 text-[#06212a] ${small ? "absolute right-0 top-0" : "max-[1099px]:absolute max-[1099px]:right-0 max-[1099px]:top-0"}`} aria-label={`${n[0]} ${n[1]}`}>{n[0]}</span>}
     </Link>); };
@@ -96,7 +97,7 @@ function Frame({ children }: { children: ReactNode }) {
         </div>
       </div>
       <nav aria-label="Main, short" className="fixed inset-x-0 bottom-0 z-40 flex h-[52px] border-t border-line bg-paper md:hidden">
-        {NAV.flatMap((g) => g.items).filter((i) => i.phone).map((i) => { const on = i.href === "/more/" ? phoneMore : inMenu(i, pathname); return <Link key={i.href} href={i.href} aria-current={on ? "page" : undefined} className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] no-underline ${on ? "font-semibold text-accent-strong" : "text-ink-2"}`}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round" aria-hidden>{i.icon}</svg>{i.label}</Link>; })}
+        {NAV.flatMap((g) => g.items).filter((i) => i.phone).map((i) => { const on = i.href === "/more/" ? phoneMore : inMenu(i, pathname); return <Link key={i.href} href={i.href} aria-current={on ? "page" : undefined} className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] no-underline ${on ? "font-semibold text-accent-strong" : "text-ink-2"}`}>{i.icon && <i.icon aria-hidden className="size-5" strokeWidth={1.75} />}{i.label}</Link>; })}
       </nav>
     </div>
   );

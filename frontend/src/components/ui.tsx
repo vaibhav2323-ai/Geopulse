@@ -1,6 +1,8 @@
 "use client";
 import Link from "@/components/Link";
-import { cloneElement, createContext, isValidElement, ReactNode, useContext, useId, useState } from "react";
+import { cloneElement, createContext, isValidElement, ReactNode, useContext, useId } from "react";
+import { Info as InfoIcon } from "lucide-react";
+import { Pop } from "@/components/kit/popover";
 import { ApiError } from "@/lib/api";
 import { HELP } from "@/lib/help";
 
@@ -74,36 +76,18 @@ export function Section({ title, description, children, actions, id, className =
   );
 }
 
-/** Small "i" button that explains a term from lib/help.ts. Click or focus to open; Escape closes. */
+/** Small "i" button that explains a term from lib/help.ts. Click or Enter to open; Escape closes. */
 export function Info({ term, text }: { term?: string; text?: string }) {
-  const [open, setOpen] = useState(false);
-  const id = useId();
   const entry = term ? HELP[term] : undefined;
   const body = text || entry?.short;
   if (!body) return null;
   return (
-    <span className="relative inline-block align-middle">
-      <button
-        type="button"
-        aria-label={`What is ${entry?.term || "this"}?`}
-        aria-expanded={open}
-        aria-describedby={open ? id : undefined}
-        onClick={() => setOpen((o) => !o)}
-        onBlur={() => setOpen(false)}
-        onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
-        className="ml-1 inline-flex h-[15px] w-[15px] items-center justify-center rounded-full border border-line-strong text-[10px] font-semibold leading-none text-muted hover:border-accent hover:text-accent"
-      >
-        i
-      </button>
-      {open && (
-        <span role="tooltip" id={id} className="absolute left-0 top-5 z-50 w-72 rounded-[6px] border border-line-strong bg-raised p-2.5 text-left text-[12.5px] font-normal normal-case leading-snug tracking-normal text-ink shadow-md">
-          {entry?.term && <span className="mb-1 block font-semibold">{entry.term}</span>}
-          {body}
-          {entry?.formula && <span className="mt-1.5 block font-mono text-[11.5px] text-ink-2">{entry.formula}</span>}
-          {entry?.unit && <span className="mt-1 block text-muted">Unit: {entry.unit}</span>}
-        </span>
-      )}
-    </span>
+    <Pop label={`What is ${entry?.term || "this"}?`} align="start" className="ml-1 inline-flex size-4 items-center justify-center align-[-3px] text-muted hover:text-accent" button={<InfoIcon aria-hidden className="size-3.5" />} body="w-72 p-3 text-left text-[12.5px] font-normal leading-snug text-ink">
+      {entry?.term && <span className="mb-1 block font-semibold">{entry.term}</span>}
+      {body}
+      {entry?.formula && <span className="mt-1.5 block font-mono text-[11.5px] text-ink-2">{entry.formula}</span>}
+      {entry?.unit && <span className="mt-1 block text-muted">Unit: {entry.unit}</span>}
+    </Pop>
   );
 }
 

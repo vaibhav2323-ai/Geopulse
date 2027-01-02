@@ -26,6 +26,8 @@
   --color-bad: #b42318;
   --color-bad-wash: #fcebe9;
   --color-shade: #13202b;        /* labels on pictures, always dark */
+  --color-tip: #13202b;
+  --color-on-tip: #ffffff;
   --color-rail: #10242d;         /* navigation, dark in both themes */
   --color-rail-2: #1b3540;
   --color-rail-text: #b9c9d0;
@@ -56,6 +58,8 @@
   --color-warn-wash: #352913;
   --color-bad: #f28b80;
   --color-bad-wash: #3b1c1a;
+  --color-tip: #e7edf1;
+  --color-on-tip: #0e161c;
   --color-rail: #0a1217;
   --color-rail-2: #17303a;
   --shadow-pop: 0 6px 24px rgb(0 0 0 / .5);
