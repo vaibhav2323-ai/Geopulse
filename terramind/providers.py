@@ -46,7 +46,7 @@ class Provider:
     strict: bool = True
 
 
-# Limits read on 2 January 2027, see docs/AI_PROVIDERS.md for the sources. They change, so they can all be set on the server.
+# Limits read on 2 January 2027, see docs/setup/AI_PROVIDERS.md for the sources. They change, so they can all be set on the server.
 PROVIDERS = {
     "groq": Provider("Groq", "https://api.groq.com/openai/v1", ("openai/gpt-oss-120b", "openai/gpt-oss-20b"), 10, 100, 8_000, False, {"reasoning_effort": "low", "include_reasoning": False, "seed": 7}),
     "gemini": Provider("Google Gemini", "https://generativelanguage.googleapis.com/v1beta/openai", ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite"), 15, 500, 250_000, True, {}, strict=False),

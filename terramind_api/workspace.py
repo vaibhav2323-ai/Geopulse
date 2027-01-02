@@ -121,8 +121,14 @@ def search(q: str = Query(min_length=1, max_length=100), limit: int = Query(5, g
 
 
 @router.get("/areas", tags=["places"])
-def areas() -> dict[str, Any]:
-    """Names of the scanned areas, for lists to choose from. The tiles of a large area count as one."""
+def areas(name: str | None = Query(default=None, max_length=200)) -> dict[str, Any]:
+    """Names of the scanned areas, for lists to choose from. The tiles of a large area count as one. With `name`, that area with its exact outline."""
+    if name:
+        with event_store._connect() as c:
+            a = next((a for a in intelligence.areas(c) if a["name"] == name), None)
+        if not a:
+            raise ApiError(404, "not_found", name, message="There is no scanned area with this name.")
+        return {"name": a["name"], "geometry": a["geometry"]}
     return {"items": [{k: r[k] for k in ("name", "events", "bbox")} for r in memo.remember("search areas", (), analytics.regions)]}
 
 

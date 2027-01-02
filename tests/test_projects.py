@@ -221,3 +221,26 @@ def test_a_long_ai_job_does_not_hold_up_an_analysis(temp_db, monkeypatch):
     finally:
         let_go.set()
         r.stop()
+
+
+def test_reports_of_a_private_project_stay_in_it(secured):  # noqa: F811
+    from terramind import projects
+    from terramind_api import handlers, storage
+
+    _setup(secured)
+    ann, bob = client_for(secured, "ann"), client_for(secured, "bob", "analyst")
+    pid = own_project(ann)
+    eid = put_event(pid)
+    with projects.use(pid):
+        rid = handlers.new_report("area", "Secret place: study", "q", "ARPT-SECRET", "ann")
+        out = storage.run_dir("ARPT-SECRET", create=True) / "exports"
+        out.mkdir(exist_ok=True)
+        (out / "report.html").write_text("secret report")
+    r = ann.get(f"/api/area-reports/{rid}/report.html")
+    assert r.text == "secret report" and "default-src 'none'" in r.headers["content-security-policy"]
+    for person in (bob, secured):
+        assert person.get(f"/api/area-reports/{rid}/report.html").status_code == 404
+        assert "Secret" not in person.get("/api/area-reports").text
+        assert person.post(f"/api/events/{eid}/report", json={}).status_code == 404
+        assert person.get("/api/areas", params={"name": "Secret place"}).status_code == 404
+    assert ann.get("/api/areas", params={"name": "Secret place"}).json()["geometry"]["type"] == "Polygon"

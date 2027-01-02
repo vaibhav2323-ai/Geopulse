@@ -1,4 +1,8 @@
 "use client";
+import { useState } from "react";
+import AreaChooser, { Area } from "@/components/AreaChooser";
+import ReportMaker from "@/components/ReportMaker";
+import { useCanEdit } from "@/lib/auth";
 import { Empty, ErrorPanel, LinkButton, Loading, PageHeader, Section, Status } from "@/components/ui";
 import { apiUrl } from "@/lib/api";
 import { EXPORT_INFO } from "@/lib/exports";
@@ -9,18 +13,23 @@ import type { Job, Page } from "@/lib/types";
 type AreaReport = { report_id: string; title: string; status: string; created_by: string | null; created_at: string; summary?: string[]; files?: string[]; error?: { message?: string } | string };
 
 export default function Reports() {
+  const canEdit = useCanEdit();
+  const [area, setArea] = useState<Area | null>(null);
   const areas = useApi<AreaReport[]>("/api/area-reports");
   const { data, error, loading, reload } = useApi<Page<Job>>("/api/investigations?page_size=50");
   const done = data?.items.filter((j) => j.status === "succeeded" && j.results_available) || [];
   return (
     <div>
       <PageHeader title="Reports" description="Reports on an area, full results of single analyses, and exports of all stored changes." />
+      {canEdit && <div className="mb-4"><Section title="New report" description="A report on a scanned area, as a web page and a PDF. For one change, open it on the map and make the report there.">
+        <AreaChooser value={area} onChange={setArea} height={300} scanned />
+        <div className="mt-4"><ReportMaker name={area?.name} geometry={area?.geometry} onDone={areas.reload} /></div></Section></div>}
       <ErrorPanel error={error} onRetry={reload} />
       {loading && <Loading />}
       <div className="space-y-4">
-        <Section title="Area reports" description="Changes, satellite pictures and yearly figures of one area. Choose an area on the map and press “Make a report”, or ask the assistant.">
+        <Section title="Your reports" description="Each one is kept as a web page, a PDF and a data file with every number.">
           <ErrorPanel error={areas.error} onRetry={areas.reload} compact />
-          {areas.data?.length === 0 && <Empty title="No area reports yet">Open the map, choose an area and press “Make a report”.</Empty>}
+          {areas.data?.length === 0 && <Empty title="No reports yet">Choose an area above, or ask the assistant on the map for a report.</Empty>}
           {!!areas.data?.length && <ul>{areas.data.map((r) => (
             <li key={r.report_id} className="flex flex-wrap items-start justify-between gap-x-6 gap-y-1 border-b border-line py-2.5 last:border-0">
               <div className="min-w-0 max-w-[620px]"><p className="font-medium">{r.title}</p><p className="text-[14px] text-ink-2">{r.summary?.[0]}</p><p className="caption">{fmtDate(r.created_at)}{r.created_by ? `, ${r.created_by}` : ""}</p></div>

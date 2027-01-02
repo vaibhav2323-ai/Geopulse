@@ -103,7 +103,7 @@ def overview(*, region: str | None = None, families: tuple[str, ...] = (), start
     return {"totals": t | {"new_in_last_year": new, "year_from": year_ago, "areas": len(shown)}, "categories": categories(**flt), "spots": spots(**flt), "years": intelligence.timeline(**{k: v for k, v in flt.items() if k not in ("start", "end")}), "regions": shown[:12],
             "areas": [{"name": a["name"], "events": a["events"], "bbox": a["bbox"]} for a in areas],
             "recent": intelligence.find(sort="newest", limit=8, min_priority=20, **flt)["events"] or intelligence.find(sort="newest", limit=8, **flt)["events"],
-            "important": intelligence.find(sort="priority", limit=5, **flt)["events"],
+            "important": ((best := intelligence.find(sort="priority", limit=5, **{**flt, "sure": True})["events"]) + [e for e in intelligence.find(sort="priority", limit=10, **flt)["events"] if e["event_id"] not in {b["event_id"] for b in best}])[:5],        # a large patch with weak evidence does not come first
             "monitoring": {"areas": m["n"], "active": m["active"] or 0, "failing": m["failing"] or 0, "next_check_at": m["next"], "last_check_at": m["last"], "alerts": alerts},
             "analyses": {"finished": n_jobs.get("succeeded", 0), "open": n_jobs.get("open", 0), "failed": n_jobs.get("failed", 0), "latest": [job(r) for r in jobs if r["kind"] != "prediction"][:6]},
             "predictions": {"finished": n_pred, "latest": [job(r) for r in jobs if r["kind"] == "prediction"][:4]}, "reports": {"total": n_reports, "latest": reports}, "note": OVERLAP_NOTE}

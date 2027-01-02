@@ -12,7 +12,6 @@ from __future__ import annotations
 
 from datetime import date, datetime, timezone
 import ctypes
-import gc
 import logging
 import os
 import socket
@@ -200,13 +199,7 @@ def few_heaps() -> None:
             pass
 
 
-def release_memory() -> None:
-    """Gives the memory of finished image work back to the system. Without this the C library keeps several GB for later use."""
-    gc.collect()
-    try:
-        ctypes.CDLL("libc.so.6").malloc_trim(0)
-    except (OSError, AttributeError):   # not a glibc system
-        pass
+release_memory = resources.give_back_memory      # after each job. Without this the C library keeps several GB for later use
 
 
 WAITING = object()   # a handler returns this when child jobs will finish the job later

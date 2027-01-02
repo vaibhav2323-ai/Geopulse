@@ -1,4 +1,4 @@
-# Limitations (version 1.7.0)
+# Limitations (version 1.8.0)
 
 ## What is tested and what is not
 

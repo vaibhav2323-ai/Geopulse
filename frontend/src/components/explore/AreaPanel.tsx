@@ -2,8 +2,9 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import JobProgress from "@/components/JobProgress";
+import ReportMaker from "@/components/ReportMaker";
 import { Button, ErrorPanel, FlatSections, Loading, Note, Section } from "@/components/ui";
-import { api, ApiError, apiUrl } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import { useCanEdit } from "@/lib/auth";
 import { AreaOverview, FAMILIES, Family, handOver, PickedArea, ScanStatus } from "@/lib/explore";
 import { fmt } from "@/lib/format";
@@ -29,7 +30,6 @@ export default function AreaPanel({ area, version, onRename, onClear, onChanged,
   const [done, setDone] = useState(false);
   const [err, setErr] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
-  const [rep, setRep] = useState<{ job_id: string; report_id: string; ready: boolean } | null>(null);
   const name = area.name.trim() || "Area";
   const key = JSON.stringify({ geometry: area.geometry, start: `${since}-01-01`, kinds });
   useEffect(() => {
@@ -47,10 +47,6 @@ export default function AreaPanel({ area, version, onRename, onClear, onChanged,
     // the name alone changes nothing that is worth asking again for while somebody types
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [area.geometry, version]);
-  const report = async () => {
-    setErr(null);
-    try { setRep({ ...(await api<{ job_id: string; report_id: string }>("/api/actions/report", { method: "POST", json: { name, geometry: area.geometry } })), ready: false }); } catch (e) { setErr(e as ApiError); }
-  };
   const start = async (onlyMissing: boolean) => {
     setBusy(true); setErr(null); setDone(false);
     try { setJob((await api<{ job_id: string }>("/api/actions/changes", { method: "POST", json: { name, geometry: area.geometry, start: `${since}-01-01`, kinds, place, only_missing: onlyMissing } })).job_id); } catch (e) { setErr(e as ApiError); } finally { setBusy(false); }
@@ -89,11 +85,10 @@ export default function AreaPanel({ area, version, onRename, onClear, onChanged,
       <Section title="More for this area">
         <div className="flex flex-wrap gap-2">
           <Button size="sm" onClick={onCompare}>Compare two dates</Button>
-          {canEdit && <><Button size="sm" disabled={!answer?.counts.changes || (!!rep && !rep.ready)} title={answer?.counts.changes ? undefined : "A report needs stored changes. Scan the area first."} onClick={report}>Make a report</Button><Button size="sm" onClick={() => go("/agent/")}>Investigate</Button><Button size="sm" onClick={() => go("/predictions/")}>Predict growth</Button><Button size="sm" onClick={() => go("/monitoring/")}>Check it regularly</Button><Button size="sm" onClick={() => go("/new/")}>Detailed analysis</Button></>}
+          {canEdit && <><Button size="sm" onClick={() => go("/agent/")}>Investigate</Button><Button size="sm" onClick={() => go("/predictions/")}>Predict growth</Button><Button size="sm" onClick={() => go("/monitoring/")}>Check it regularly</Button><Button size="sm" onClick={() => go("/new/")}>Detailed analysis</Button></>}
         </div>
-        {rep && !rep.ready && <div className="mt-3"><JobProgress id={rep.job_id} onDone={(j) => setRep(j.status === "succeeded" ? { ...rep, ready: true } : null)} /></div>}
-        {rep?.ready && <p className="mt-3 text-[14px]" role="status">The report is ready. <a href={apiUrl(`/api/area-reports/${rep.report_id}/report.html`)} target="_blank" rel="noreferrer">Open it</a> or <a href={apiUrl(`/api/area-reports/${rep.report_id}/report.pdf?download=true`)}>download the PDF</a>.</p>}
       </Section>
+      {canEdit && <Section title="Make a report"><ReportMaker name={name} geometry={area.geometry} blocked={answer && !answer.counts.changes ? "A report needs stored changes. Scan the area first." : undefined} /></Section>}
     </FlatSections.Provider>
   );
 }

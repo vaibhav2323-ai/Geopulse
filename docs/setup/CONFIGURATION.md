@@ -9,6 +9,11 @@ Nothing is required for a first test on your own computer. For a server, set at 
 | `GEOPULSE_ADMIN_USER`, `GEOPULSE_ADMIN_PASSWORD` | `admin`, empty | First account. With an empty password the server log shows a one-time setup code. |
 | `GEOPULSE_DOMAIN`, `GEOPULSE_PUBLIC_URL` | `localhost`, `http://localhost:8000` | Domain for the certificate, address used in alerts |
 | `TERRAMIND_JOB_WORKERS` | 1 | Analyses at the same time. AI investigations and explanations have one more slot of their own, so they never hold up an analysis |
+| `GEOPULSE_PROFILE` | auto | `low`, `balanced` or `fast`: how much runs at the same time. It never changes what is found |
+| `GEOPULSE_RADAR_READERS`, `GEOPULSE_IMAGE_READERS`, `GEOPULSE_CNN_THREADS` | from the profile | Set one value of the profile by hand |
+| `GEOPULSE_CACHE_GB`, `GEOPULSE_CACHE_DIR` | 4, `archive` in the data folder | Store for pieces of satellite images, so that nothing is downloaded twice. 0 switches it off |
+| `GEOPULSE_AI_PROVIDER`, `GEOPULSE_AI_KEY` or `GEOPULSE_AI_KEY_FILE` | empty | Free AI service: `groq`, `gemini`, `openrouter` or `custom`. See [AI_PROVIDERS.md](AI_PROVIDERS.md) |
+| `GEOPULSE_AI_MODEL`, `GEOPULSE_AI_URL`, `GEOPULSE_AI_RPM`, `GEOPULSE_AI_RPD`, `GEOPULSE_AI_TPM`, `GEOPULSE_AI_TIMEOUT`, `GEOPULSE_AI_CACHE_DAYS`, `GEOPULSE_AI_PRIVATE_PROJECTS` | from the provider; 45; 7; `local` when the service may learn from data | Models, address (https only), limits, seconds to wait, days an answer is kept, and whether private projects may use the service |
 | `GEOPULSE_SCHEDULER_SECONDS` | 30 | How often due monitoring checks are looked for |
 | `GEOPULSE_MAX_PATCHES` | 40 | Smallest number of detections kept per image pair and signal |
 | `GEOPULSE_PATCHES_PER_KM2`, `GEOPULSE_BUILDINGS_PER_KM2` | 1, 8 | More detections are kept in larger areas. The second number is for marks of the building network |

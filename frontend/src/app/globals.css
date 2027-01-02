@@ -107,7 +107,7 @@ details > summary::-webkit-details-marker { color: var(--color-muted); }
   .main-nav a { padding-top: 3px; padding-bottom: 3px; }
 }
 @media (min-width: 768px) and (max-height: 620px) {
-  .main-nav a { padding-top: 5px; padding-bottom: 5px; }
+  .main-nav a { padding-top: 4px; padding-bottom: 4px; }
   .main-nav a:not(:focus-visible) .nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @media (min-width: 1280px) and (max-height: 620px) {

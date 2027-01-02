@@ -403,17 +403,29 @@ def area_report(runner, job_id: str, req: dict, progress) -> dict:
         p = storage.run_dir(pid) / "manifest.json"
         return storage.read_json(p) if p.exists() else None
     progress("Collecting the stored results", 0.05)
-    d = R.collect(req["roi_name"], req["geometry"], req.get("start"), req.get("end"), req.get("families"), prediction=prediction_result)
-    page = R.render(d, say=progress)
+    kind = req.get("type") or "short"
+    if kind == "short":
+        d = R.collect(req["roi_name"], req["geometry"], req.get("start"), req.get("end"), req.get("families"), prediction=prediction_result)
+        page, data = R.render(d, say=progress), R.to_json(d)
+        summary = {"summary": d["summary"], "total": d["total"], "area_ha": d["area_ha"], "events": [e["event_id"] for e in d["events"]]}
+    else:
+        from terramind import research_report as Q
+
+        d = Q.collect(kind, req["roi_name"], req["geometry"], req.get("start"), req.get("end"), req.get("families"), event_id=req.get("event_id"), prediction=prediction_result)
+        if req.get("ai"):
+            progress("The AI model writes the discussion", 0.1)
+            d["ai"] = Q.discuss(d)
+        page, data = Q.render(d, say=progress, discussion=d.get("ai")), Q.to_json(d)
+        summary = {"summary": d["facts"], "total": d.get("events_found", 1), "area_ha": d["ground_ha"]["supported"] if d.get("places") else d.get("measured_ha"), "type": kind, "events": [req["event_id"]] if kind == "event" else [x["event_id"] for x in d.get("important", [])]}
     progress("Making the PDF", 0.92)
     out = storage.run_dir(job_id, create=True) / "exports"
     out.mkdir(exist_ok=True)
     (out / "report.html").write_text(page, encoding="utf-8")
-    (out / "report.json").write_text(R.to_json(d), encoding="utf-8")
+    (out / "report.json").write_text(data, encoding="utf-8")
     pdf = R.pdf(page)
     if pdf:
         (out / "report.pdf").write_bytes(pdf)
-    save_report(req["report_id"], status="succeeded", doc={"summary": d["summary"], "total": d["total"], "area_ha": d["area_ha"], "files": sorted(f.name for f in out.iterdir()), "events": [e["event_id"] for e in d["events"]]})
+    save_report(req["report_id"], status="succeeded", doc=summary | {"files": sorted(f.name for f in out.iterdir())})
     return {"message": "Report ready"}
 
 

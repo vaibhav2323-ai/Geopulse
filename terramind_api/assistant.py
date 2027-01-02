@@ -11,12 +11,12 @@ import re
 import threading
 import uuid
 from datetime import date, datetime, timezone
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 
-from terramind import accounts, analytics, area_report, dialog, event_engine, event_store, gazetteer, imagery, intelligence, llm, overview, planner, questions, rag, replies, scan, smalltalk, tiling
+from terramind import accounts, analytics, area_report, dialog, event_engine, event_store, gazetteer, imagery, intelligence, llm, overview, planner, questions, rag, replies, research_report, scan, smalltalk, tiling
 from terramind import insights as _insights
 from terramind.geo import area_km2, bbox_to_polygon, roi_bounds
 
@@ -31,6 +31,7 @@ LABELS_START = {"analyse", "predict", "monitor", "investigate", "report", "decid
 KIND_WORDS = {"building": "building", "vegetation": "vegetation", "water": "water", "radar": "radar"}
 ASK_ABOVE_KM2, REFUSE_ABOVE_KM2 = 400.0, actions.MAX_SCAN_KM2
 MAX_OPEN = 3
+_TIME = re.compile(r"\b((?:19|20)\d\d|all (?:the )?(?:years|time)|ever|(?:last|past|recent) (?:\w+ )?(?:year|month|week)s?|since|before|until)\b", re.I)
 _EVERYWHERE = re.compile(r"\b(everywhere|worldwide|world|overall|all (?:analy[sz]ed |scanned )?(?:areas|places|regions|cities)|(?:which|what) (?:areas|cities|regions|towns|districts)|(?:per|by|each|every) (?:area|city|region))\b", re.I)
 
 
@@ -44,6 +45,16 @@ def _now() -> str:
 
 def _d(iso: str | None) -> str:
     return area_report._d(iso)
+
+
+def _report_kind(text: str) -> str:
+    """Which of the research reports the words of a request mean. A request without such words gets the one on the whole study area."""
+    low = text.lower()
+    for kind, words in (("environment", r"\b(environment\w*|vegetation|plants?|trees?|green|forest|water|ecolog\w*)\b"), ("urban", r"\b(urban|cit(?:y|ies) growth|construction|buildings?|built|development|infrastructure)\b"),
+                        ("temporal", r"\b(temporal|over time|time ?line|history|years?|trend\w*|seasonal)\b")):
+        if re.search(words, low):
+            return kind
+    return "area"
 
 
 def _count(n: int, one: str, many: str | None = None) -> str:
@@ -78,7 +89,7 @@ class Work:
         if s["where"] == "named":
             a = self._named(s["place"])
         elif s["where"] == "selected":
-            a = self._selected()
+            a = self._selected(wide=bool(s.get("wide")))
         else:
             return None
         if a and s.get("km"):
@@ -103,8 +114,9 @@ class Work:
         others = [i["label"] for i in items[1:] if i["name"].lower() == p["name"].lower() and i["label"] != p["label"]][:2]
         return self._area(p["name"], (full or p).get("geometry") or bbox_to_polygon(*p["bbox"]), label=p["label"], others=others)
 
-    def _selected(self) -> dict[str, Any] | None:
-        if self.ctx.get("event_id"):
+    def _selected(self, wide: bool = False) -> dict[str, Any] | None:
+        """The open change, else the chosen area, else the part on the map. `wide` skips the change, for a question about several changes."""
+        if self.ctx.get("event_id") and not (wide and (self.ctx.get("area") or _town(self.ctx.get("view")))):
             ev = event_store.get_change_event(self.ctx["event_id"], with_history=False)
             if ev:
                 w, s, e, n = ev["bbox"]
@@ -153,7 +165,10 @@ class Work:
             self.ctx["area"], self.ctx["event_id"] = {"name": a["name"], "geometry": a["geometry"]}, None
         if not s.get("kinds") and self.ctx.get("kinds") and re.search(r"\b(them|these|those|they|it)\b", self.text.lower()) and s["tool"] in ("compare_years", "rank_places", "show_changes", "report"):
             s["kinds"] = self.ctx["kinds"]          # "compare them with 2022" means the changes shown before
+        years = None if a and a.get("event_id") and s["tool"] in ("overview", "report") else self._chosen_years(s)
         r = getattr(self, "do_" + s["tool"])(s, a)
+        if years and r.get("status") != "ask":
+            r["note"] = " ".join(filter(None, [r.get("note"), f"This covers {years}, as chosen on the timeline."]))
         if s["tool"] in ("show_changes", "rank_places", "compare_years"):
             self.ctx["kinds"] = s.get("kinds") or []
         if a:
@@ -161,6 +176,17 @@ class Work:
             if a.get("others"):
                 r["text"] += f" I took {a['label']}. There is also {' and '.join(a['others'])}."
         return r
+
+    def _chosen_years(self, s: dict) -> str | None:
+        """Fills in the years of the timeline, unless the request names a time itself. Returns them in words."""
+        y = self.ctx.get("years")
+        if not y or s["tool"] not in ("show_changes", "overview", "rank_places", "report", "count") or any(s.get(k) for k in ("from", "to", "start", "end", "new")) or _TIME.search(self.text):
+            return None
+        if s["tool"] == "count":
+            s["start"], s["end"] = f"{y[0]}-01-01", f"{y[1]}-12-31"
+        else:
+            s["from"], s["to"] = y
+        return str(y[0]) if y[0] == y[1] else f"{y[0]} to {y[1]}"
 
     def do_show_changes(self, s, a) -> dict[str, Any]:
         if a and a.get("event_id"):
@@ -178,6 +204,11 @@ class Work:
             f["sure" if s["grade"] == "likely" else "weak"] = True
         known_area = self._region(s, a)
         r = intelligence.find(geometry=None, roi_ids=known_area["roi_ids"], sort=s.get("sort") or "priority", limit=12, **f) if known_area else intelligence.find(geometry=a["geometry"] if a else None, sort=s.get("sort") or "priority", limit=12, **f)
+        sure = None
+        if not s.get("grade") and not s.get("sort") and r["total"]:        # the well supported ones first, so that a large weak patch is not called the most important
+            best = intelligence.find(geometry=a["geometry"] if a and not known_area else None, sort="priority", limit=12, **({"roi_ids": known_area["roi_ids"]} if known_area else {}), **f, sure=True)
+            sure, first = best["total"], {e["event_id"] for e in best["events"]}
+            r["events"] = (best["events"] + [e for e in r["events"] if e["event_id"] not in first])[:12]
         self.ctx["events"] = [e["event_id"] for e in r["events"]]
         where = f"in {a['name']}" if a else "in all analysed areas"
         when = f" from {s['from']} to {s['to']}" if s.get("from") and s.get("to") and s["from"] != s["to"] else f" in {s['from']}" if s.get("from") else f" until {s['to']}" if s.get("to") else ""
@@ -187,8 +218,9 @@ class Work:
         known = not cov or (cov["share"] >= 0.5 and (not s.get("from") or any(y >= s["from"] for y in cov["years"])) and self._method_used(s, cov))
         if r["total"]:
             big = r["events"][0]
+            graded = f" {sure:,} of them {'has' if sure == 1 else 'have'} strong or some evidence." if sure is not None else ""
             order = {"largest": "The largest", "first": "The first", "newest": "The latest", "longest": "The longest"}.get(s.get("sort"), "The most important")
-            out["text"] = f"I found {_count(r['total'], 'stored ' + self.words(s))} {where}{when}, {area_report._ha(r['area_ha'])} in total. {order} is {big['name'][0].lower() + big['name'][1:]} of {area_report._ha(big['area_ha'])}, first seen {_d(big['first'])}."
+            out["text"] = f"I found {_count(r['total'], 'stored ' + self.words(s))} {where}{when}, {area_report._ha(r['area_ha'])} in total.{graded} {order} is {big['name'][0].lower() + big['name'][1:]} of {area_report._ha(big['area_ha'])}, first seen {_d(big['first'])}."
             out["sources"] = [{"label": f"All {r['total']:,} as a list", "link": replies.register_link({"families": s.get("kinds"), "categories": s.get("categories"), "review": s.get("review"), "seen": (f"{s['from']}-01-01" if s.get("from") else None, f"{s['to']}-12-31" if s.get("to") else None)}, known_area["name"] if known_area else None)}] if known_area or not a else []
             if cov and cov["share"] < 0.95:
                 out["text"] += f" Only {max(1, round(cov['share'] * 100))} % of this area has been analysed so far."
@@ -426,9 +458,12 @@ class Work:
     def do_report(self, s, a) -> dict[str, Any]:
         a = self.must(a, "describe")
         self.need_edit()
+        if a.get("event_id"):
+            r = actions.event_report(a["event_id"], actions.EventReportIn(), self.request)
+            return {"text": "I am making the investigation report on this change. It is ready in a minute or two, as a web page and a PDF.", "job_id": r["job_id"], "report_id": r["report_id"], "status": "running"}
         f = self.flt(s)
-        r = actions.area_report(actions.ReportIn(name=a["name"][:100], geometry=a["geometry"], start=f["start"], end=f["end"], kinds=s.get("kinds") or []), self.request)
-        return {"text": f"I am making the report on {a['name']}.", "job_id": r["job_id"], "report_id": r["report_id"], "status": "running"}
+        r = actions.area_report(actions.ReportIn(name=a["name"][:100], geometry=a["geometry"], start=f["start"], end=f["end"], kinds=s.get("kinds") or [], type=(kind := _report_kind(self.text))), self.request)
+        return {"text": f"I am making the report on {a['name']}: {research_report.TITLES[kind].lower()}. It is ready in a minute or two, as a web page and a PDF.", "job_id": r["job_id"], "report_id": r["report_id"], "status": "running"}
 
     def do_answer(self, s, a) -> dict[str, Any]:
         # a question about change means the place on the map, unless it names another place or asks about all of them
@@ -516,6 +551,7 @@ class Say(BaseModel):
     area_name: str | None = Field(default=None, max_length=100)
     event_id: str | None = Field(default=None, max_length=40)
     view: list[float] | None = Field(default=None, min_length=4, max_length=4)
+    years: list[Annotated[int, Field(ge=2016, le=2100)]] | None = Field(default=None, min_length=2, max_length=2)        # the years chosen on the timeline
 
 
 class Confirm(BaseModel):
@@ -544,6 +580,37 @@ class Stopped(Exception):
 def _town(view: list[float] | None) -> bool:
     """The map shows a town or less, so "here" has a meaning."""
     return bool(view) and view[2] - view[0] < 1
+
+
+def _analyst(text: str, ctx: dict) -> tuple[str, list[dict]] | None:
+    """Questions of a person who studies the chosen place: the sentence before the answer, and the steps. They need no model, because each has one exact meaning in the stored data."""
+    low = re.sub(r"[^a-z ]+", " ", text.lower())
+    has = lambda pat: re.search(rf"\b(?:{pat})\b", low) is not None
+    here = bool(ctx.get("area")) or _town(ctx.get("view"))
+    if not (here or ctx.get("event_id")) or len(low.split()) > 14 or re.search(r"\d|\b(?:in|near|around|of) [A-Z]", text):
+        return None
+    event, many = ctx.get("event_id"), has("changes|places|findings|events|ones|sites")
+    if event and not many and has("what (?:has )?(?:changed|happened)(?: here| at this place)?|what is this(?: change)?") and len(low.split()) <= 6:
+        return "", [{"tool": "event", "where": "world", "event_id": event, "asked": "what"}]
+    if has("simple|simpler|plain|easy") and has("explain|say|tell|english|words|language|terms"):
+        return "", [{"tool": "overview", "where": "selected"}]
+    if not event and has("is|are|was") and has("definitely|certainly|really|surely") and has("construction|building|buildings|built|new"):
+        return ("No, this cannot be called definite. Satellites show that the ground changed, and a building mark is a sign and not a proof. "
+                "These are the likely building changes with the best evidence here. Open one and ask again to see what speaks for it and against it."), [{"tool": "show_changes", "where": "selected", "kinds": ["building"], "grade": "likely"}]
+    if not here:
+        return None
+    wide = {"where": "selected", "wide": True}
+    kinds = [k for k, pat in (("building", "building|buildings|construction|built"), ("vegetation", "vegetation|plants|trees|green|forest"), ("water", "water|lake|lakes|river")) if has(pat)]
+    kinds = {"kinds": kinds} if kinds else {}
+    if has("need|needs|require|requires|should") and has("verif[a-z]*|checking|checked|a check|human check|review|reviewed|confirmed|confirmation"):
+        return "These are the largest changes with weak evidence. A wrong one among them distorts the result the most, so check them first.", [{"tool": "show_changes", "sort": "largest", "grade": "weak", **wide, **kinds}]
+    if has("strongest|best|most") and has("evidence|proof|certain|reliable|sure"):
+        return None if event else ("These changes have the best evidence. They were seen by two methods, or in more than one period.", [{"tool": "show_changes", "grade": "likely", **wide, **kinds}])
+    if has("most (?:important|significant|relevant|serious)|(?:main|key|biggest|important) (?:change|changes)") and (many or not event or has("which")):
+        return "The places to look at first are chosen by the kind of change, its evidence and its size, as on the map.", [{"tool": "overview", **wide, **kinds}]
+    if has("(?:main|key|important) (?:findings|results|points)|summary|summari[sz]e"):
+        return "", [{"tool": "overview", **wide}]
+    return None
 
 
 def _at_once(text: str, ctx: dict) -> tuple[str | None, list[dict] | None]:
@@ -617,6 +684,9 @@ def _reply(thread_id: str, mid: int, user: dict, ctx: dict, text: str, before: s
         _save(mid, status, say, doc)
     try:
         w = Work(user, ctx, text)
+        if steps is None and (known := _analyst(text, ctx)):
+            doc["lead"], steps = known
+            ctx["just"] = None
         if steps is None:
             r = _route(text, ctx)
             if not (r and r.kind in ("event", "follow_up", "outside")):       # "what is this" with an open change, and "and in Mysuru?", are no small talk
@@ -714,7 +784,7 @@ def say(body: Say, request: Request) -> dict[str, Any]:
             tid, ctx = "CHAT-" + uuid.uuid4().hex[:12].upper(), {}
             c.execute("INSERT INTO gp_threads(thread_id, username, title, created_at, updated_at) VALUES (?,?,?,?,?)", (tid, user["username"], text[:80], now, now))
         prev = c.execute("SELECT text FROM gp_messages WHERE thread_id=? AND role='user' ORDER BY id DESC LIMIT 1", (tid,)).fetchone()
-        ctx |= {"event_id": body.event_id, "view": body.view}
+        ctx |= {"event_id": body.event_id, "view": body.view, "years": sorted(body.years) if body.years else None}
         if body.area:
             ctx["area"] = {"name": (body.area_name or "the selected area").strip(), "geometry": platform._geometry(body.area)}
         c.execute("INSERT INTO gp_messages(thread_id, role, text, status, created_at) VALUES (?,?,?,?,?)", (tid, "user", text, "done", now))

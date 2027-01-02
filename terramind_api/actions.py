@@ -9,9 +9,9 @@ from typing import Any, Literal
 
 from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse
-from pydantic import Field
+from pydantic import BaseModel, Field
 
-from terramind import event_store, intelligence, scan, tiling
+from terramind import event_store, intelligence, research_report, scan, tiling
 from terramind.config import get_settings
 from terramind.geo import area_km2
 
@@ -98,6 +98,12 @@ class ReportIn(schemas.GeometryIn):
     start: date | None = None
     end: date | None = None
     kinds: list[Kind] = Field(default=[], max_length=4)
+    type: Literal["short", "area", "temporal", "environment", "urban"] = "short"       # "short": the two-page area report of earlier versions
+    ai: bool = False                # adds a marked discussion by the language model, checked against the counted results
+
+
+class EventReportIn(BaseModel):
+    ai: bool = False
 
 
 @router.post("/actions/report", status_code=202, tags=["actions"])
@@ -108,8 +114,26 @@ def area_report(body: ReportIn, request: Request) -> dict[str, Any]:
     from . import handlers
 
     g, u, jid = platform._geometry(body), auth.current(request), "ARPT-" + uuid.uuid4().hex[:10].upper()
-    rid = handlers.new_report("area", f"{body.name}: area report", f"Report on {body.name}", jid, u["username"])
-    platform._submit("area_report", "ARPT", {"roi_name": body.name, "geometry": g, "start": body.start and body.start.isoformat(), "end": body.end and body.end.isoformat(), "families": list(body.kinds) or None, "report_id": rid}, u, jid)
+    title = "area report" if body.type == "short" else research_report.TITLES[body.type].lower()
+    rid = handlers.new_report("area", f"{body.name}: {title}", f"Report on {body.name}", jid, u["username"])
+    platform._submit("area_report", "ARPT", {"roi_name": body.name, "geometry": g, "start": body.start and body.start.isoformat(), "end": body.end and body.end.isoformat(), "families": list(body.kinds) or None, "report_id": rid,
+                                             "type": body.type, "ai": body.ai}, u, jid)
+    return {"job_id": jid, "report_id": rid, "url": f"/api/area-reports/{rid}/report.html"}
+
+
+@router.post("/events/{event_id}/report", status_code=202, tags=["actions"])
+def event_report(event_id: str, body: EventReportIn, request: Request) -> dict[str, Any]:
+    """An investigation report on one change, with its pictures, measurements and doubts."""
+    import uuid
+
+    from . import handlers
+
+    ev = event_store.get_change_event(event_id)
+    if not ev:
+        raise ApiError(404, "not_found", event_id, message="This change does not exist.")
+    u, jid = auth.current(request), "ARPT-" + uuid.uuid4().hex[:10].upper()
+    rid = handlers.new_report("area", f"Change {event_id}: investigation report", f"Report on change {event_id}", jid, u["username"])
+    platform._submit("area_report", "ARPT", {"roi_name": f"Change {event_id}", "geometry": ev["geometry"], "start": None, "end": None, "families": None, "report_id": rid, "type": "event", "event_id": event_id, "ai": body.ai}, u, jid)
     return {"job_id": jid, "report_id": rid, "url": f"/api/area-reports/{rid}/report.html"}
 
 

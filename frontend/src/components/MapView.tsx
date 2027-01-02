@@ -45,11 +45,13 @@ const STYLE: maplibregl.StyleSpecification = {
       attribution: "© OpenStreetMap contributors" },
     imagery: { type: "raster", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 19,
       attribution: "Reference imagery © Esri, Maxar, Earthstar Geographics (date unknown, display only)" },
+    names: { type: "raster", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 19 },
   },
   layers: [
     { id: "bg", type: "background", paint: { "background-color": "#eef0f2" } },
     { id: "osm", type: "raster", source: "osm", paint: { "raster-saturation": -0.6, "raster-opacity": 0.85 } },
     { id: "imagery", type: "raster", source: "imagery", layout: { visibility: "none" } },
+    { id: "names", type: "raster", source: "names", layout: { visibility: "none" } },
   ],
 };
 
@@ -151,6 +153,7 @@ export default function MapView({ height = 480, bbox, roi, overlays = [], vector
     if (!m || !ready) return;
     m.setLayoutProperty("osm", "visibility", basemap === "osm" ? "visible" : "none");
     m.setLayoutProperty("imagery", "visibility", basemap === "imagery" ? "visible" : "none");
+    m.setLayoutProperty("names", "visibility", basemap === "imagery" ? "visible" : "none");
   }, [basemap, ready]);
 
   // fit

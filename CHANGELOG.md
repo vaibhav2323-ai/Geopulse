@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.8.0
+
+Not released. The pages are those of 1.5, improved in place. The database version (12), the addresses and the detection methods stay as they are. Measurements and open points: [report](docs/reports/V1_8_REPORT.md).
+
+### Added
+- **Five research reports** as a web page, PDF and data file: study area, one change, changes over time, environment, urban development. Made on the map, on the Reports page or by asking the assistant. The short report of before is still there.
+- **Free AI service** as a choice of the operator: Groq, Gemini, OpenRouter or another one with the same protocol. The AI on the server takes over when the service cannot answer. Nothing changes without a key. [Setup](docs/setup/AI_PROVIDERS.md).
+- **Scan progress** per part: waiting, running, finished and failed parts, stage, last sign of life and time left from measured speed. Failed parts can be tried again, and a stopped scan goes on where it was.
+- **Profiles** `low`, `balanced` and `fast` for small and large computers.
+- The assistant knows the chosen place, the open change and the years of the timeline, and answers the common questions of a study without the AI model.
+
+### Changed
+- Scans read each piece of a satellite image once and keep it, so parts of a scan and later scans do not download it again.
+- Before and after pictures are read at the full detail of the source and are not compressed twice. The comparison has zoom, full window, dates and source.
+- Map with satellite background, one row of tools, a year bar with the kinds of change, and a change panel with pictures, evidence, history and meaning.
+- Lists of important changes start with those that have strong or some evidence.
+
+### Fixed
+- Two analyses at the same time could write the same temporary file and fail.
+
+
 ## 1.7.0
 
 Not released. Only the web pages changed. The server, its data, the database version (12), the addresses and all results are those of 1.6.0.

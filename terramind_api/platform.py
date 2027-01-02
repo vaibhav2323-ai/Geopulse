@@ -499,6 +499,13 @@ def explain(event_id: str, request: Request):
     return job_out(_job(_submit("explain", "EXPL", {"event_id": event_id, "roi_name": f"Explain {event_id}"}, auth.current(request))))
 
 
+@router.get("/ai/status", tags=["ai"])
+def ai_status() -> dict[str, Any]:
+    """Whether a language model answers, and whether it runs here or at an outside service. Says nothing about keys."""
+    s = llm.status()["language"]
+    return {"language": {"ready": s["ready"], "model": s["model"], "hosted": {"provider": s["hosted"]["provider"], "may_learn_from_data": s["hosted"]["may_learn_from_data"]} if (s.get("hosted") or {}).get("ready") else None}}
+
+
 @router.post("/events/{event_id}/forecast", status_code=202, tags=["prediction"])
 def event_forecast(event_id: str, request: Request):
     """Read the monthly images of the last four years for this event and calculate its forecast again."""

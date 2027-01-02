@@ -5,6 +5,7 @@ import { Course, Pictures } from "./EventPictures";
 import { Button, ErrorPanel, Facts, FlatSections, LinkButton, Loading, Section} from "@/components/ui";
 import { api, ApiError, apiUrl } from "@/lib/api";
 import { useCanEdit } from "@/lib/auth";
+import ReportMaker from "@/components/ReportMaker";
 import Icon from "@/components/Icon";
 import { ConfidenceMark, Methods, Pin, ReviewTag } from "./Sites";
 import { began, familyColor, FoundEvent, MapPictures, Profile, Site, SiteCard, span } from "@/lib/explore";
@@ -21,6 +22,7 @@ export default function EventPanel({ id, nav, site, onReviewed, onClose, onSelec
   const ev = useApi<ChangeEvent>(`/api/events/${id}`);
   const pro = useApi<Profile>(`/api/events/${id}/profile`);
   const e = ev.data?.event_id === id ? ev.data : null, p = pro.data?.event_id === id ? pro.data : null;
+  const canEdit = useCanEdit();
   const loaded = e && p ? e.event_id : null;
   useEffect(() => {
     if (e && p) onLoaded(e.event_id, p.outline, e.bbox);
@@ -70,6 +72,7 @@ export default function EventPanel({ id, nav, site, onReviewed, onClose, onSelec
       </Section>
       <Related title="Connected changes" items={p.related} onSelect={onSelect} text={(x) => [relation(x), x.distance_m ? `${Math.round(x.distance_m)} m away` : "touching"].filter(Boolean).join(", ")} empty="No other change was found within 500 m." />
       <Related title="Similar changes" items={p.similar} onSelect={onSelect} text={(x) => `${x.place ? `${x.place}, ` : ""}${fmt(x.area_ha, 1)} ha, ${fmtDate(x.first)}`} empty="No similar change is stored yet." />
+      {canEdit && <Section title="Report on this change" description="Pictures, measurements, evidence, doubts and other explanations, as a web page and a PDF."><ReportMaker eventId={id} /></Section>}
       {p.reports.length > 0 && <Section title="Reports about this change"><ul className="space-y-1 text-[14px]">{p.reports.map((r) => <li key={r.report_id}><a href={`/agent/?id=${r.report_id}`}>{r.title}</a></li>)}</ul></Section>}
       <Section><div className="flex flex-wrap gap-2"><LinkButton size="sm" href={`/event/?id=${id}`}>Full record</LinkButton><LinkButton size="sm" href={`/agent/?event=${id}`}>Investigate with the agent</LinkButton><LinkButton size="sm" href={apiUrl(`/api/events/${id}`)} target="_blank">Data (JSON)</LinkButton></div></Section>
     </FlatSections.Provider>

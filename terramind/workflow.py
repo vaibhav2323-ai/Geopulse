@@ -17,7 +17,7 @@ import uuid
 import numpy as np
 
 from . import __version__
-from . import blockstore, event_store, persistence, riverbed, sites
+from . import blockstore, event_store, persistence, resources, riverbed, sites
 from .detectors import DETECTORS, run_cnn, run_sar, update_series
 from .forecasting import forecast_event
 from .learned_change import stack_from_scene
@@ -155,16 +155,17 @@ class _RadarAhead:
     """Reads the radar images while the optical images are still loading: both mostly wait for the archive.
 
     It assumes that every chosen date will be usable. If some turn out too cloudy, `result` runs the radar part again for the
-    dates that are left and only reads what is missing, so the outcome is the same as running it afterwards."""
+    dates that are left and only reads what is missing, so the outcome is the same as running it afterwards.
+    `later` does run it afterwards: on a computer with little memory the radar images and the building network should not be in memory together."""
 
-    def __init__(self, dates: list[str], grid: Any, geometry: dict, catalog: Any, first_last: bool):
+    def __init__(self, dates: list[str], grid: Any, geometry: dict, catalog: Any, first_last: bool, later: bool = False):
         from .sar_service import shared_catalog
 
         self.args, self.first_last = (grid, geometry), first_last
         self.catalog, self.composites = catalog or shared_catalog(), {}
         self.dates, self.message, self.stop = list(dates), "Finding Sentinel-1 radar scenes", False
         self.pool = ThreadPoolExecutor(1)
-        self.job = self.pool.submit(self._run, self.dates, self._note)
+        self.job = None if later else self.pool.submit(self._run, self.dates, self._note)
 
     def _note(self, message: str) -> None:
         if self.stop:
@@ -175,6 +176,9 @@ class _RadarAhead:
         return run_sar(dates, *self.args, catalog=self.catalog, first_last=self.first_last, say=say, composites=self.composites)
 
     def result(self, dates: list[str], say: Callable[[str], None]) -> dict:
+        if self.job is None:
+            resources.give_back_memory()
+            return self._run(dates, say)
         while True:
             say(self.message)       # also raises here when the job was cancelled
             try:
@@ -242,7 +246,7 @@ def run_investigation(
         from .copernicus_service import configure_gdal
 
         configure_gdal()
-    ahead = _RadarAhead([o.date for o in chosen], grid, params.geometry, sar_catalog, params.pair_mode == "first_last") if "sar" in params.detectors else None
+    ahead = _RadarAhead([o.date for o in chosen], grid, params.geometry, sar_catalog, params.pair_mode == "first_last", later=resources.small()) if "sar" in params.detectors else None
     if item_loader is None and blockstore.enabled():      # the yearly maps for the river-bed check arrive while the images load
         threading.Thread(target=riverbed.warm, args=(grid, params.geometry), daemon=True).start()
     try:
@@ -278,6 +282,7 @@ def _analyse(params, profile, run_id, say, found, chosen, grid, indices, ahead, 
             if stack is not None:
                 stacks[o.item_id] = stack
         learned = run_cnn(pairs, grid, profile, params.geometry, item_loader=item_loader, say=lambda m: say(m, 0.87), stacks=stacks)
+        stacks.clear()       # the largest arrays of a part, not needed any more
         detections += [d for p in learned["pairs"] for d in p["detections"]]
     if "sar" in params.detectors:
         radar = ahead.result([o.date for o in usable], lambda m: say(m, 0.9))

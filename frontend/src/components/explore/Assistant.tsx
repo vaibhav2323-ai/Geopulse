@@ -28,7 +28,7 @@ const MARK: Record<Step["status"], { sign: string; tone: string; word: string }>
   done: { sign: "✓", tone: "text-ok", word: "done" }, ask: { sign: "?", tone: "text-warn", word: "waits for your answer" }, stopped: { sign: "–", tone: "text-muted", word: "not done" }, failed: { sign: "!", tone: "text-bad", word: "failed" },
 };
 
-export default function Assistant({ area, eventId, view, onWish, onEvent, onChanged }: { area: PickedArea | null; eventId: string | null; view: Bbox | null; onWish: (w: MapWish) => void; onEvent: (id: string) => void; onChanged: () => void }) {
+export default function Assistant({ area, eventId, years, view, onWish, onEvent, onChanged }: { years?: [number, number] | null; area: PickedArea | null; eventId: string | null; view: Bbox | null; onWish: (w: MapWish) => void; onEvent: (id: string) => void; onChanged: () => void }) {
   const [thread, setThread] = useState<Thread | null>(null);
   const [text, setText] = useState("");
   const [err, setErr] = useState<ApiError | null>(null);
@@ -74,7 +74,7 @@ export default function Assistant({ area, eventId, view, onWish, onEvent, onChan
     if (m && open >= 0 && /^(yes|yes please|y|ok|okay|sure|no|n|nope)[.!]?$/i.test(s)) { setText(""); answer(m.id, open, !/^n/i.test(s)); return; }        // typed instead of pressed
     setErr(null); setSending(s); setText("");
     try {
-      const r = await api<{ thread_id: string }>("/api/assistant/messages", { method: "POST", json: { text: s, thread_id: thread?.thread_id, area: area ? { geometry: area.geometry } : undefined, area_name: area?.name, event_id: eventId, view } });
+      const r = await api<{ thread_id: string }>("/api/assistant/messages", { method: "POST", json: { text: s, thread_id: thread?.thread_id, area: area ? { geometry: area.geometry } : undefined, area_name: area?.name, event_id: eventId, view, years } });
       await load(r.thread_id);
     } catch (e) { setErr(e as ApiError); setText(s); } finally { setSending(null); }
   };

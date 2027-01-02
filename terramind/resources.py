@@ -8,6 +8,8 @@ the same images are read at the same resolution, and only the number of things d
 from __future__ import annotations
 
 from contextlib import contextmanager
+import ctypes
+import gc
 import os
 from pathlib import Path
 import threading
@@ -62,6 +64,20 @@ def current() -> dict[str, Any]:
         except (KeyError, ValueError):
             pass
     return out
+
+
+def small() -> bool:
+    """A computer with little memory: the steps of a part follow each other, and do not overlap."""
+    return current()["profile"] == "low"
+
+
+def give_back_memory() -> None:
+    """Hands freed memory back to the system. Python and the image libraries otherwise keep the most they ever needed."""
+    gc.collect()
+    try:
+        ctypes.CDLL(None).malloc_trim(0)
+    except (AttributeError, OSError, TypeError):        # only Linux with glibc has it
+        pass
 
 
 class _Gate:

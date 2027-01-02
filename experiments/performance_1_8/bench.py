@@ -53,7 +53,7 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     a.out = os.path.abspath(a.out)
-    data = Path(a.data or tempfile.mkdtemp(prefix="gpbench-"))
+    data = Path(a.data or tempfile.mkdtemp(prefix="gpbench-")).resolve()
     data.mkdir(parents=True, exist_ok=True)
     os.environ.update(TERRAMIND_DATA_DIR=str(data), TERRAMIND_DB_PATH=str(data / "events.sqlite"), GEOPULSE_AUTH="off", TERRAMIND_JOB_WORKERS=a.workers, GEOPULSE_LLM_URL="http://127.0.0.1:9",
                       GEOPULSE_EMBED_URL="http://127.0.0.1:9", GEOPULSE_ONLINE_GEOCODER="0", GEOPULSE_AREA_CHECK="0", MALLOC_ARENA_MAX="2")
@@ -105,9 +105,13 @@ def main() -> None:
         event_store.create_job(parent, "large_area", {"roi_name": "bench", "geometry": g, "tile_km": tiling.SCAN_TILE_KM, "analysis": base, "keep": "changes", "only_missing": True})
     proc, peak, cpu0, net0, stop = psutil.Process(), [0], psutil.Process().cpu_times(), net_bytes(), threading.Event()
 
+    memory: list[tuple[float, int]] = []
+
     def sample():
         while not stop.wait(0.2):
-            peak[0] = max(peak[0], proc.memory_info().rss)
+            rss = proc.memory_info().rss
+            peak[0] = max(peak[0], rss)
+            memory.append((time.time() - t0, rss))
     threading.Thread(target=sample, daemon=True).start()
     first_change, jobs.RUNNER.embedded = None, True
     jobs.RUNNER.start()
@@ -133,6 +137,9 @@ def main() -> None:
            "cpu_s": round(c1.user + c1.system - cpu0.user - cpu0.system, 1), "peak_rss_mb": round(peak[0] / 2**20), "downloaded_mb": round((net_bytes() - net0) / 1e6, 1),
            "stages": {k: {"calls": len(v), "sum_s": round(sum(y - x for x, y in v), 1), "wall_s": round(union_s(v), 1)} for k, v in spans.items()},
            "events": len(events), "categories": dict(Counter(ev["change_category"] for ev in events)), "detections": dets, "data_mb": round(sum(f.stat().st_size for f in data.rglob("*") if f.is_file()) / 1e6, 1)}
+    # highest memory while each stage was running. Stages overlap, so a high value does not prove that the stage itself needs it.
+    out["peak_rss_mb_during"] = {k: round(max((m for t, m in memory if any(x <= t <= y for x, y in v)), default=0) / 2**20) for k, v in spans.items()}
+    out["memory_mb_every_2s"] = [round(m / 2**20) for _, m in memory[::10]]
     out["cpu_pct_of_machine"] = round(100 * out["cpu_s"] / total / os.cpu_count(), 1)
     try:
         from terramind import blockstore

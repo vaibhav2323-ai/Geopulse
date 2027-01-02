@@ -11,7 +11,7 @@ import type { Page } from "@/lib/types";
 type Sys = {
   version: string; uptime_s: number; database: { ok: boolean; schema_version: number; events: number; check_ms: number }; disk: { free_gb: number; used_pct: number }; jobs: Record<string, number>;
   job_times_7d: { kind: string; finished: number; failed: number; mean_seconds: number }[]; workers: { name: string; heartbeat_at: string; running: number }[]; embedded_worker: boolean;
-  scheduler: { last_heartbeat: string | null; alive: boolean; next_check_at: string | null }; ai_models: Record<string, { ready: boolean; model: string | null }>; cnn_weights: string[];
+  scheduler: { last_heartbeat: string | null; alive: boolean; next_check_at: string | null }; ai_models: Record<string, { ready: boolean; model: string | null; local?: { ready: boolean; model: string | null }; hosted?: { provider: string; ready: boolean; problem: string | null; models?: string[]; used_today?: { requests: number; tokens?: number }; limits?: { requests_per_day: number }; may_learn_from_data?: boolean } }>; cnn_weights: string[];
   search_index: { documents: Record<string, number>; without_vector: number }; requests: { total: number; server_errors: number; median_ms: number | null; p95_ms: number | null };
 };
 
@@ -100,6 +100,7 @@ export default function SystemHealth() {
   if (error && !s) return <ErrorPanel error={error} />;
   if (!s) return <Loading label="Measuring…" />;
   const up = s.uptime_s > 86400 ? `${Math.floor(s.uptime_s / 86400)} days` : s.uptime_s > 3600 ? `${Math.floor(s.uptime_s / 3600)} hours` : `${Math.floor(s.uptime_s / 60)} minutes`;
+  const { hosted, local = s.ai_models.language } = s.ai_models.language || { hosted: undefined };
   const ok = (b: boolean, yes: string, no: string) => <Status value={b ? "ready" : "failed"} label={b ? yes : no} />;
   return (
     <div className="space-y-4">
@@ -110,7 +111,8 @@ export default function SystemHealth() {
         <Section title="Parts"><Facts cols={1} rows={[
           { label: "Database", value: ok(s.database.ok, "Healthy", "Damaged"), hint: `schema ${s.database.schema_version}, ${fmtInt(s.database.events)} events, checked in ${s.database.check_ms} ms` },
           { label: "Scheduler", value: ok(s.scheduler.alive, "Running", "Not running"), hint: s.scheduler.next_check_at ? `next check ${fmtDateTime(s.scheduler.next_check_at)}` : "no area is monitored" },
-          { label: "Language model", value: ok(s.ai_models.language?.ready, "Ready", "Not reachable"), hint: s.ai_models.language?.model || "explanations, questions and the agent are off" },
+          ...(hosted ? [{ label: "AI service", value: ok(hosted.ready, `${hosted.provider} ready`, `${hosted.provider} paused`), hint: [hosted.problem, hosted.used_today && hosted.limits && `${fmtInt(hosted.used_today.requests)} of ${fmtInt(hosted.limits.requests_per_day)} requests used today`, hosted.models?.[0], hosted.may_learn_from_data && "may learn from what is sent"].filter(Boolean).join(", ") }] : []),
+          { label: hosted ? "AI on this server" : "Language model", value: ok(local?.ready, "Ready", "Not reachable"), hint: local?.model || (hosted ? "takes over only when it runs" : "") || "explanations, questions and the agent are off" },
           { label: "Search model", value: ok(s.ai_models.embedding?.ready, "Ready", "Not reachable"), hint: s.ai_models.embedding?.model || "search uses keywords only" },
           { label: "Change network", value: ok(s.cnn_weights.length > 0, `${s.cnn_weights.length} networks installed`, "Not installed") },
           { label: "Disk", value: `${fmt(s.disk.free_gb, 0)} GB free (${fmt(s.disk.used_pct, 0)} % used)` },

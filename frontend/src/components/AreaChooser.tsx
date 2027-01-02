@@ -5,13 +5,14 @@ import PlaceSearch from "./PlaceSearch";
 import { Button, ErrorPanel, Field, Note, Segmented } from "./ui";
 import { api, ApiError } from "@/lib/api";
 import { takeOver } from "@/lib/explore";
-import { fmt } from "@/lib/format";
+import { fmt, fmtInt } from "@/lib/format";
+import { useApi } from "@/lib/hooks";
 import type { Bbox, Geometry, GeometryInfo } from "@/lib/types";
 
 export type Area = { name: string; geometry: Geometry; info: GeometryInfo };
 
 /** Compact area selection: search a place, draw on the map, or both. Warnings about size are left to the calling page. */
-export default function AreaChooser({ value, onChange, maxKm2, height = 380 }: { value: Area | null; onChange: (a: Area | null) => void; maxKm2?: number; height?: number }) {
+export default function AreaChooser({ value, onChange, maxKm2, height = 380, scanned }: { value: Area | null; onChange: (a: Area | null) => void; maxKm2?: number; height?: number; /** Offer the areas that hold results already. */ scanned?: boolean }) {
   const [draw, setDraw] = useState<DrawMode>("none");
   const [error, setError] = useState<ApiError | null>(null);
   const take = async (name: string, g: { geometry?: Geometry; bbox?: Bbox }) => {
@@ -21,6 +22,8 @@ export default function AreaChooser({ value, onChange, maxKm2, height = 380 }: {
       onChange({ name, geometry: info.geometry, info });
     } catch (e) { setError(e as ApiError); }
   };
+  const known = useApi<{ items: { name: string; events: number }[] }>(scanned ? "/api/areas" : null).data?.items || [];
+  const pick = async (name: string) => { if (!name) return; try { await take(name, { geometry: (await api<{ geometry: Geometry }>(`/api/areas?name=${encodeURIComponent(name)}`)).geometry }); } catch (e) { setError(e as ApiError); } };
   useEffect(() => {
     const a = takeOver();       // an area chosen on the map
     if (a) queueMicrotask(() => take(a.name, { geometry: a.geometry }));
@@ -29,6 +32,7 @@ export default function AreaChooser({ value, onChange, maxKm2, height = 380 }: {
   return (
     <div className="grid gap-4 lg:grid-cols-[300px_1fr]">
       <div className="space-y-3">
+        {known.length > 0 && <Field label="Scanned area"><select className="input" value={known.some((k) => k.name === value?.name) ? value!.name : ""} onChange={(e) => pick(e.target.value)}><option value="">Choose one…</option>{known.map((k) => <option key={k.name} value={k.name}>{k.name} ({fmtInt(k.events)} changes)</option>)}</select></Field>}
         <PlaceSearch onPick={(p) => take(p.label.split(",")[0].slice(0, 100), p.geometry ? { geometry: p.geometry } : { bbox: p.bbox })} />
         <div><div className="label mb-1">Or draw it on the map</div>
           <Segmented label="Drawing" value={draw} onChange={setDraw} options={[{ key: "none", label: "Off" }, { key: "rectangle", label: "Rectangle" }, { key: "polygon", label: "Polygon" }]} />
@@ -40,7 +44,7 @@ export default function AreaChooser({ value, onChange, maxKm2, height = 380 }: {
         </>}
         <ErrorPanel error={error} compact />
       </div>
-      <Map height={height} roi={value?.geometry} bbox={value?.info.bbox} drawMode={draw} onDrawn={(g) => { setDraw("none"); take(value?.name || "Drawn area", { geometry: g }); }} ariaLabel="Choose an area" />
+      <Map basemap="imagery" height={height} roi={value?.geometry} bbox={value?.info.bbox} drawMode={draw} onDrawn={(g) => { setDraw("none"); take(value?.name || "Drawn area", { geometry: g }); }} ariaLabel="Choose an area" />
     </div>
   );
 }

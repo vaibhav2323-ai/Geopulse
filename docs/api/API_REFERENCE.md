@@ -634,6 +634,7 @@ Event Image
 | `event_id` | path | string | yes |  |
 | `sensor` | query | string | yes |  |
 | `date` | query | string | yes |  |
+| `small` | query | boolean | no | Default `False`. |
 
 Responses: `200`, `422`
 
@@ -655,9 +656,13 @@ Responses: `200`, `422`
 
 ### `GET /api/areas`
 
-Names of the scanned areas, for lists to choose from. The tiles of a large area count as one.
+Names of the scanned areas, for lists to choose from. The tiles of a large area count as one. With `name`, that area with its exact outline.
 
-Responses: `200`
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `name` | query | string | null | no |  |
+
+Responses: `200`, `422`
 
 ### `GET /api/places/search`
 
@@ -726,6 +731,16 @@ Get Large
 | `job_id` | path | string | yes |  |
 
 Responses: `200`, `422`
+
+### `POST /api/large-areas/{job_id}/retry`
+
+Runs only the parts that ended without a result. Finished parts and their pictures on disk are used again.
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `job_id` | path | string | yes |  |
+
+Responses: `202`, `422`
 
 ## Map
 
@@ -1311,6 +1326,12 @@ Queue an explanation; it is stored on the event (`explanation`).
 
 Responses: `202`, `422`
 
+### `GET /api/ai/status`
+
+Whether a language model answers, and whether it runs here or at an outside service. Says nothing about keys.
+
+Responses: `200`
+
 ### `POST /api/ask`
 
 Answer a question from stored evidence, with sources (retrieval-augmented generation).
@@ -1481,6 +1502,18 @@ Request body (application/json): `ReportIn`
 
 Responses: `202`, `422`
 
+### `POST /api/events/{event_id}/report`
+
+An investigation report on one change, with its pictures, measurements and doubts.
+
+| Parameter | In | Type | Required | Notes |
+|---|---|---|---|---|
+| `event_id` | path | string | yes |  |
+
+Request body (application/json): `EventReportIn`
+
+Responses: `202`, `422`
+
 ### `GET /api/area-reports`
 
 Area Reports
@@ -1646,6 +1679,12 @@ Responses: `200`, `422`
 | `review_status` | string | null | no |  |  |
 | `note` | string | null | no |  |  |
 | `hypothesis` | string | null | no |  |  |
+
+### EventReportIn
+
+| Field | Type | Required | Default / limits | Notes |
+|---|---|---|---|---|
+| `ai` | boolean | no | `false` |  |
 
 ### Find
 
@@ -1924,6 +1963,8 @@ Either a GeoJSON geometry/Feature/FeatureCollection (WGS84) or a bounding box [w
 | `start` | string | null | no |  |  |
 | `end` | string | null | no |  |  |
 | `kinds` | array of string | no | `[]` |  |
+| `type` | string | no | `"short"` |  |
+| `ai` | boolean | no | `false` |  |
 
 ### RoiCreate
 
@@ -1966,6 +2007,7 @@ When a check sends an alert and what else it starts. Priority runs from 0 to 100
 | `area_name` | string | null | no |  |  |
 | `event_id` | string | null | no |  |  |
 | `view` | array of number | null | no |  |  |
+| `years` | array of integer | null | no |  |  |
 
 ### ScanStatus
 

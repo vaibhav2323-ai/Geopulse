@@ -19,14 +19,14 @@ function collectErrors(page: Page) {
 test("start page shows the map, the search box and the stored changes", async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto("/");
-  await expect(page.getByPlaceholder(/Search a city/)).toBeVisible();
+  await expect(page.getByPlaceholder("Search a place or coordinates")).toBeVisible();
   await expect(page.getByRole("link", { name: "Analyses" })).toBeVisible();
   await expect(page.getByText(/change(s)? in this view/).first()).toBeVisible({ timeout: 15_000 });
   await page.getByRole("radio", { name: "All changes" }).click();
   await expect(page.getByRole("heading", { name: /change(s)? in this view/ })).toBeVisible();
   await page.getByRole("radio", { name: "Top 10" }).click();
   await page.locator("aside ol > li button").first().click();
-  await expect(page.getByText("Next:")).toBeVisible();
+  await expect(page.getByText("Next step.")).toBeVisible();
   await page.getByText("Back to the list").click();
   await shot(page, "01_home");
   expect(errors).toEqual([]);
@@ -37,7 +37,7 @@ test("a chosen area tells what was scanned, gives the short answer and shows eve
   const found = (await (await page.request.get("/api/events?page_size=1")).json()) as { items: { centroid: { coordinates: [number, number] } }[] };
   const [lon, lat] = found.items[0].centroid.coordinates;
   await page.goto("/");
-  await page.getByPlaceholder(/Search a city/).fill(`${lat}, ${lon}`);
+  await page.getByPlaceholder("Search a place or coordinates").fill(`${lat}, ${lon}`);
   await page.getByRole("option").first().click();
   await expect(page.getByText(/scanned/).first()).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("button", { name: /Scan the (whole area|rest)|Scan again/ })).toBeVisible();
@@ -237,7 +237,7 @@ test("the menu fits into a short window", async ({ page }) => {
   for (const [width, height] of [[1100, 760], [1100, 620], [1100, 480], [1440, 620]]) {
     await page.setViewportSize({ width, height });
     await page.goto("/");
-    await expect(page.getByPlaceholder(/Search a city/)).toBeVisible();
+    await expect(page.getByPlaceholder("Search a place or coordinates")).toBeVisible();
     const r = await page.locator("nav.main-nav").evaluate((n) => ({ bar: (n as HTMLElement).offsetWidth - n.clientWidth, hidden: n.scrollHeight - n.clientHeight,
       cut: [...n.querySelectorAll<HTMLElement>(".nav-label")].filter((e) => getComputedStyle(e).position !== "absolute" && e.getBoundingClientRect().right > n.getBoundingClientRect().right).length }));
     expect(r, `${width} x ${height}`).toEqual({ bar: 0, hidden: 0, cut: 0 });
@@ -393,4 +393,18 @@ test("regions page lists finished results and only compares like with like", asy
   await expect(page.getByText(/Regions are listed alphabetically, not ranked/)).toBeVisible();
   await expect(page.getByText("test data").first()).toBeVisible();
   await shot(page, "14_regions");
+});
+
+test("a research report is made from the Reports page", async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto("/reports/");
+  const areas = (await (await page.request.get("/api/areas")).json()) as { items: { name: string }[] };
+  await page.getByLabel("Scanned area").selectOption(areas.items[0].name);
+  await page.getByRole("radio", { name: /Changes over time/ }).click();
+  await page.getByRole("button", { name: "Make the report" }).click();
+  const open = page.getByRole("link", { name: "Open it" });
+  await expect(open).toBeVisible({ timeout: 90_000 });
+  const doc = await page.request.get((await open.getAttribute("href"))!);
+  expect(await doc.text()).toContain("Temporal Change Analysis");
+  expect(errors).toEqual([]);
 });
