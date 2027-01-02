@@ -61,28 +61,28 @@ export default function AreaPanel({ area, version, onRename, onClear, onChanged,
   return (
     <FlatSections.Provider value={true}>
       <div className="px-4 pb-3 pt-3">
-        <div className="flex items-center justify-between"><span className="kicker">Selected area</span><button className="text-[13px] text-accent" onClick={onClear}>Clear</button></div>
-        <input aria-label="Name of the area" className="mt-1 w-full rounded-[3px] border border-transparent bg-transparent text-[17px] font-semibold hover:border-line-strong" value={area.name} maxLength={100} onChange={(e) => onRename(e.target.value)} />
-        <p className="num text-[13px] text-ink-2">{fmt(area.km2, area.km2 < 100 ? 1 : 0)} km²{s && !s.too_large && <>, {s.complete ? "all of it scanned" : s.share > 0 ? `${s.share < 0.01 ? "less than 1" : Math.min(99, Math.round(100 * s.share))} % scanned` : s.seen_share > 0 ? "scanned only in part" : "not scanned yet"}</>}</p>
+        <div className="flex items-center justify-between"><span className="kicker">Selected area</span><button className="text-note text-accent" onClick={onClear}>Clear</button></div>
+        <input aria-label="Name of the area" className="mt-1 w-full rounded-sm border border-transparent bg-transparent text-lead font-semibold hover:border-line-strong" value={area.name} maxLength={100} onChange={(e) => onRename(e.target.value)} />
+        <p className="num text-note text-ink-2">{fmt(area.km2, area.km2 < 100 ? 1 : 0)} km²{s && !s.too_large && <>, {s.complete ? "all of it scanned" : s.share > 0 ? `${s.share < 0.01 ? "less than 1" : Math.min(99, Math.round(100 * s.share))} % scanned` : s.seen_share > 0 ? "scanned only in part" : "not scanned yet"}</>}</p>
         {s && !s.too_large && <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line" role="img" aria-label={`${Math.round(100 * s.share)} % of the area is scanned`}><div className="h-full bg-ok" style={{ width: `${100 * s.share}%` }} /></div>}
       </div>
       {canEdit && <Section title={job ? "The scan is running" : s?.complete ? "This area is scanned" : some ? "Scan the rest" : "Scan this area"}>
         {job ? <JobProgress id={job} onStep={step} onDone={(j) => { setJob(null); if (j.status === "succeeded") setDone(true); onChanged(); }} /> : !s ? <Loading label="Checking what was scanned…" /> : s.too_large ? <Note tone="warn">This area is too large for one scan. One scan covers up to {fmt(s.max_km2, 0)} km². Choose one town or district in it.</Note> : <>
-          {!s.complete && <p className="text-[13.5px]">{some ? <>The grey part of the map was not scanned{s.share > 0 ? "" : " in full"} for this period: {fmt(s.missing_km2 || 0, 0)} km². </> : "Nobody has looked at this area for this period. "}The scan goes piece by piece ({s.missing_parts} {s.missing_parts === 1 ? "piece" : "pieces"}, {howLong(s.minutes || 1)} on this server) and shows every change it finds on the map.</p>}
-          {s.complete && <p className="text-[13.5px]">Every part was scanned for this period. Scan it again only if you want other years or other kinds of change.</p>}
+          {!s.complete && <p className="text-data">{some ? <>The grey part of the map was not scanned{s.share > 0 ? "" : " in full"} for this period: {fmt(s.missing_km2 || 0, 0)} km². </> : "Nobody has looked at this area for this period. "}The scan goes piece by piece ({s.missing_parts} {s.missing_parts === 1 ? "piece" : "pieces"}, {howLong(s.minutes || 1)} on this server) and shows every change it finds on the map.</p>}
+          {s.complete && <p className="text-data">Every part was scanned for this period. Scan it again only if you want other years or other kinds of change.</p>}
           {long && !s.complete && <div className="mt-2"><Note tone="warn">This takes long. A smaller area, for example one town, is ready sooner.</Note></div>}
           <div className="mt-2.5 flex flex-wrap items-center gap-2">
             {!s.complete && <Button variant="primary" size="sm" disabled={busy || !kinds.length} onClick={() => start(true)}>{busy ? "Starting…" : s.share > 0 ? "Scan the rest" : "Scan the whole area"}</Button>}
             {s.complete && <Button size="sm" disabled={busy || !kinds.length} onClick={() => start(false)}>{busy ? "Starting…" : "Scan again"}</Button>}
           </div>
-          <details className="mt-2.5 text-[13px]"><summary className="text-accent">Options</summary>
-            <div className="mt-2 flex flex-wrap gap-1.5">{FAMILIES.map((f) => { const on = kinds.includes(f.key); return <button key={f.key} aria-pressed={on} onClick={() => setKinds(on ? kinds.filter((k) => k !== f.key) : [...kinds, f.key])} className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[12.5px] ${on ? "border-ink bg-paper text-ink" : "border-line-strong text-muted"}`}><span aria-hidden className="h-2 w-2 rounded-full" style={{ background: on ? f.color : "transparent", boxShadow: `inset 0 0 0 1.5px ${f.color}` }} />{f.label}</button>; })}</div>
+          <details className="mt-2.5 text-note"><summary className="text-accent">Options</summary>
+            <div className="mt-2 flex flex-wrap gap-1.5">{FAMILIES.map((f) => { const on = kinds.includes(f.key); return <button key={f.key} aria-pressed={on} onClick={() => setKinds(on ? kinds.filter((k) => k !== f.key) : [...kinds, f.key])} className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-note ${on ? "border-ink bg-paper text-ink" : "border-line-strong text-muted"}`}><span aria-hidden className="h-2 w-2 rounded-full" style={{ background: on ? f.color : "transparent", boxShadow: `inset 0 0 0 1.5px ${f.color}` }} />{f.label}</button>; })}</div>
             <label className="mt-2 flex items-center gap-2">Since<select className="input !w-auto !py-1" value={since} onChange={(e) => setSince(+e.target.value)}>{Array.from({ length: new Date().getUTCFullYear() - 2017 + 1 }, (_, i) => 2017 + i).map((y) => <option key={y}>{y}</option>)}</select></label>
             <label className="mt-2 flex items-center gap-2">One change is<select className="input !w-auto !py-1" value={place} onChange={(e) => setPlace(e.target.value as typeof place)}><option value="building">one building or field</option><option value="site">a whole building site</option></select></label>
             <p className="caption mt-2">Compares one clear image per year from the clearest season here.</p>
           </details>
         </>}
-        {done && <p className="mt-2 text-[13px] text-ok" role="status">The scan is finished. Every change it found is on the map.</p>}
+        {done && <p className="mt-2 text-note text-ok" role="status">The scan is finished. Every change it found is on the map.</p>}
         <div className="mt-2"><ErrorPanel error={err} compact /></div>
       </Section>}
       {answer && (answer.counts.changes > 0 || !canEdit) && <Section title="Short answer"><AreaAnswer o={answer} onSelect={onSelect} /></Section>}
@@ -92,7 +92,7 @@ export default function AreaPanel({ area, version, onRename, onClear, onChanged,
           {canEdit && <><Button size="sm" disabled={!answer?.counts.changes || (!!rep && !rep.ready)} title={answer?.counts.changes ? undefined : "A report needs stored changes. Scan the area first."} onClick={report}>Make a report</Button><Button size="sm" onClick={() => go("/agent/")}>Investigate</Button><Button size="sm" onClick={() => go("/predictions/")}>Predict growth</Button><Button size="sm" onClick={() => go("/monitoring/")}>Check it regularly</Button><Button size="sm" onClick={() => go("/new/")}>Detailed analysis</Button></>}
         </div>
         {rep && !rep.ready && <div className="mt-3"><JobProgress id={rep.job_id} onDone={(j) => setRep(j.status === "succeeded" ? { ...rep, ready: true } : null)} /></div>}
-        {rep?.ready && <p className="mt-3 text-[13px]" role="status">The report is ready. <a href={apiUrl(`/api/area-reports/${rep.report_id}/report.html`)} target="_blank" rel="noreferrer">Open it</a> or <a href={apiUrl(`/api/area-reports/${rep.report_id}/report.pdf?download=true`)}>download the PDF</a>.</p>}
+        {rep?.ready && <p className="mt-3 text-note" role="status">The report is ready. <a href={apiUrl(`/api/area-reports/${rep.report_id}/report.html`)} target="_blank" rel="noreferrer">Open it</a> or <a href={apiUrl(`/api/area-reports/${rep.report_id}/report.pdf?download=true`)}>download the PDF</a>.</p>}
       </Section>
     </FlatSections.Provider>
   );

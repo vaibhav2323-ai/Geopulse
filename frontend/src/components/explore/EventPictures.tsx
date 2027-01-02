@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Outline from "./Outline";
 import PictureCompare from "./PictureCompare";
-import SharpPictures from "./SharpPictures";
+import SharpPictures, { platformName, Sources } from "./SharpPictures";
 import { Button, ErrorPanel, Info, Loading, Section, Segmented } from "@/components/ui";
 import { type ApiError, apiUrl } from "@/lib/api";
 import { EventImages, MapPictures } from "@/lib/explore";
@@ -30,23 +30,24 @@ export function Pictures({ id, onMapPictures, shown = false, first, choose = fal
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
   return (
-    <div className={choose ? "mx-auto max-w-[max(340px,calc(100dvh-300px))]" : ""}>
+    <div >
       <div className="mb-2 flex items-center justify-between gap-2">
         <Segmented label="Kind of picture" value={want || data?.sensor || "optical"} onChange={(v) => setWant(v)} options={[{ key: "optical", label: "Optical" }, { key: "radar", label: "Radar" }]} />
         {both && onMapPictures && <Button size="sm" variant="ghost" onClick={() => onMapPictures(shown ? null : { frame: data.frame, before: { url: url(a), date: a }, after: { url: url(b), date: b }, label })}>{shown ? "Remove from map" : "Show on the map"}</Button>}
       </div>
       <ErrorPanel error={error} compact />
-      {loading && <div className={`flex aspect-square items-center justify-center rounded-[4px] bg-wash ${choose ? "mt-[42px]" : ""}`}><Loading label={want ? "Looking for clear images near these dates…" : "Loading the dates…"} /></div>}
+      {loading && <div className={`flex aspect-square items-center justify-center rounded-md bg-wash ${choose ? "mt-[42px]" : ""}`}><Loading label={want ? "Looking for clear images near these dates…" : "Loading the dates…"} /></div>}
       {!loading && both && <>
         <PictureCompare before={{ url: url(a), date: a }} after={{ url: url(b), date: b }} label={label} choose={choose}>{outline && <Outline geometry={data.geometry} bbox={data.frame.bbox} />}</PictureCompare>
         <div className="mt-2 grid grid-cols-2 gap-2">
           <DateSelect label="Earlier" dates={dates.filter((d) => d < b)} value={a} onChange={(v) => setPick({ a: v, b })} />
           <DateSelect label="Later" dates={dates.filter((d) => d > a)} value={b} onChange={(v) => setPick({ a, b: v })} />
         </div>
-        <label className="mt-2 flex items-center gap-2 text-[12.5px]"><input type="checkbox" checked={outline} onChange={(e) => setOutline(e.target.checked)} />Show the edge of the change</label>
+        <Sources rows={[a, b].map((d) => data.images.find((x) => x.date === d)!).map((x) => ({ date: fmtDate(x.date), source: platformName(x.platform, data.sensor), detail: x.cloud_pct === null || x.cloud_pct === undefined ? "10 m per pixel" : `10 m per pixel, ${fmt(x.cloud_pct, 0)} % cloud` }))} />
+        <label className="mt-3 flex items-center gap-2 text-data"><input type="checkbox" checked={outline} onChange={(e) => setOutline(e.target.checked)} />Show the edge of the change</label>
         <p className="caption mt-1.5">{data.frame.side_km} km wide, {data.sensor === "radar" ? "Sentinel-1 radar. Bright means a rough or built surface." : "Sentinel-2 true colour, 10 m per pixel, so small things look blurred."}</p>
       </>}
-      {!loading && data?.sharp && data.geometry && <SharpPictures bbox={edges(data.geometry)} geometry={data.geometry} began={dates[0]} last={dates[dates.length - 1]} />}
+      {!loading && data?.sharp && data.geometry && <SharpPictures bbox={edges(data.geometry)} geometry={data.geometry} began={dates[0]} last={dates[dates.length - 1]} start={choose} />}
       {!loading && data?.note && <p className="caption mt-1.5">{data.note}</p>}
       {!loading && data && !both && !data.note && <p className="caption">Only one image date is stored for this sensor.</p>}
     </div>
@@ -59,7 +60,7 @@ const edges = (g: Geometry): Bbox => {
 };
 
 function DateSelect({ label, dates, value, onChange }: { label: string; dates: string[]; value: string; onChange: (v: string) => void }) {
-  return <label className="text-[12px] text-ink-2">{label}<select className="input mt-0.5 !py-1 !text-[13px]" value={value} onChange={(e) => onChange(e.target.value)}>{dates.map((d) => <option key={d} value={d}>{fmtDate(d)}</option>)}</select></label>;
+  return <label className="text-note text-ink-2">{label}<select className="input mt-0.5 " value={value} onChange={(e) => onChange(e.target.value)}>{dates.map((d) => <option key={d} value={d}>{fmtDate(d)}</option>)}</select></label>;
 }
 
 /** When the change was seen, by which method, and how large each time. */
@@ -79,9 +80,9 @@ export function Course({ ev }: { ev: ChangeEvent }) {
   return (
     <Section title={<>History of this place<Info text="Each line is one comparison of two images in which the change was seen. The bar is the largest patch found on that date." /></>}>
       <ol className="space-y-2">
-        {shown.map((r) => <li key={r.date} className="grid grid-cols-[88px_1fr] items-baseline gap-2 text-[13px]"><span className="num">{fmtDate(r.date)}</span><span><span className="flex items-center gap-2"><span className="h-1.5 rounded-[1px] bg-accent" style={{ width: `${Math.max(2, 60 * Math.sqrt(r.ha / top))}%` }} /><span className="num whitespace-nowrap text-[12.5px]">{fmt(r.ha, r.ha < 10 ? 1 : 0)} ha</span></span><span className="caption">{[...r.methods].join(", ")}, compared with {fmtDate(r.before)}</span></span></li>)}
+        {shown.map((r) => <li key={r.date} className="grid grid-cols-[104px_1fr] items-baseline gap-2 text-note"><span className="num">{fmtDate(r.date)}</span><span><span className="flex items-center gap-2"><span className="h-1.5 rounded-[1px] bg-accent" style={{ width: `${Math.max(2, 60 * Math.sqrt(r.ha / top))}%` }} /><span className="num whitespace-nowrap text-note">{fmt(r.ha, r.ha < 10 ? 1 : 0)} ha</span></span><span className="caption">{[...r.methods].join(", ")}, compared with {fmtDate(r.before)}</span></span></li>)}
       </ol>
-      {rows.length > 6 && <button className="mt-2 text-[12.5px] text-accent" onClick={() => setAll(!all)}>{all ? "Show the latest only" : `Show all ${rows.length} dates`}</button>}
+      {rows.length > 6 && <button className="mt-2 text-note text-accent" onClick={() => setAll(!all)}>{all ? "Show the latest only" : `Show all ${rows.length} dates`}</button>}
     </Section>
   );
 }

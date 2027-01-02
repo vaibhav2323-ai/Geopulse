@@ -26,7 +26,7 @@ export default function JobProgress({ id, onDone, onStep, canCancel = true }: { 
   if (!isActive(j.status)) return null;
   return (
     <div className="max-w-2xl" role="status">
-      <div className="mb-1 flex justify-between gap-3 text-[13px]"><span>{j.status === "queued" ? "Waiting for a free worker" : j.message}</span><span className="num text-muted">{Math.round(j.progress * 100)} %</span></div>
+      <div className="mb-1 flex justify-between gap-3 text-note"><span>{j.status === "queued" ? "Waiting for a free worker" : j.message}</span><span className="num text-muted">{Math.round(j.progress * 100)} %</span></div>
       <div className="h-2 overflow-hidden rounded-full bg-line"><div className="h-full bg-accent transition-all" style={{ width: `${Math.max(3, j.progress * 100)}%` }} /></div>
       <div className="mt-2 flex items-center justify-between">
         <span className="caption">You can leave this page. The work goes on in the background.</span>

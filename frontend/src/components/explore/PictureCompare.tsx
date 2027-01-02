@@ -6,7 +6,7 @@ import { fmtDate } from "@/lib/format";
 export type How = "slider" | "beside" | "fade" | "before" | "after";
 type Pic = { url: string; date: string };
 const HOW: { key: How; label: string }[] = [{ key: "slider", label: "Slider" }, { key: "beside", label: "Side by side" }, { key: "fade", label: "Fade" }];
-const Tag = ({ d, right }: { d: string; right?: boolean }) => <span className={`absolute top-2 rounded-[4px] bg-shade/85 px-2 py-1 text-[13px] text-white ${right ? "right-2" : "left-2"}`}>{fmtDate(d)}</span>;
+const Tag = ({ d, right }: { d: string; right?: boolean }) => <span className={`absolute top-2 rounded-md bg-shade/90 px-3 py-1.5 text-data font-semibold text-white ${right ? "right-2" : "left-2"}`}>{fmtDate(d)}</span>;
 
 /** Earlier and later picture of the same ground: with a divider, side by side, or fading over. Both come from the server on one grid, `children` (the outlines) lies over them.
  *  `how` fixes the way from outside, for pages with more choices. `ratio`: width by height of the pictures. */
@@ -27,8 +27,8 @@ export default function PictureCompare({ before, after, label, children, how, ra
   const img = (p: Pic, style?: React.CSSProperties) => (
     // eslint-disable-next-line @next/next/no-img-element
     <img key={p.url} src={p.url} alt={`${label}, ${p.date}`} draggable={false} className={`absolute inset-0 h-full w-full select-none object-cover ${ready[p.url] === "bad" ? "invisible" : ""}`} style={style} onLoad={() => mark(p.url, "ok")} onError={() => mark(p.url, "bad")} />);
-  const note = (waiting || bad) && <span className="absolute inset-x-0 bottom-3 mx-auto w-fit max-w-[85%] rounded-[3px] bg-paper/95 px-2.5 py-1 text-center text-[12.5px] text-ink-2" role="status">{bad ? "This picture could not be read. Choose another date." : "Reading the satellite archive…"}</span>;
-  const frame = "relative w-full overflow-hidden rounded-[4px] bg-line", shape = { aspectRatio: ratio }, good = !waiting && !bad;
+  const note = (waiting || bad) && <span className="absolute inset-x-0 bottom-3 mx-auto w-fit max-w-[85%] rounded-sm bg-paper/95 px-2.5 py-1 text-center text-note text-ink-2" role="status">{bad ? "This picture could not be read. Choose another date." : "Reading the satellite archive…"}</span>;
+  const frame = "relative w-full overflow-hidden rounded-md bg-line", shape = { aspectRatio: ratio }, good = !waiting && !bad;
   const pictures = way === "beside" ? (
     <div className="grid grid-cols-2 gap-1.5">{[before, after].map((p) => <figure key={p.url} className={frame} style={shape}>{img(p)}{good && children}<Tag d={p.date} />{p === before && note}</figure>)}</div>
   ) : way === "before" || way === "after" ? (
@@ -42,7 +42,7 @@ export default function PictureCompare({ before, after, label, children, how, ra
       onKeyDown={(e) => { if (e.key === "ArrowLeft") setAt((v) => Math.max(0, v - 5)); if (e.key === "ArrowRight") setAt((v) => Math.min(100, v + 5)); }}>
       {img(after)}{img(before, { clipPath: `inset(0 ${100 - at}% 0 0)` })}
       {good && children}
-      {good && <div aria-hidden className="absolute inset-y-0 w-[2px] -translate-x-1/2 bg-white shadow-[0_0_0_1px_rgba(22,33,46,.3)]" style={{ left: `${at}%` }}><span className="absolute left-1/2 top-1/2 flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[13px] text-[#13202b] shadow-[0_0_0_1px_rgba(22,33,46,.35)]">⇔</span></div>}
+      {good && <div aria-hidden className="absolute inset-y-0 w-[2px] -translate-x-1/2 bg-white shadow-[0_0_0_1px_rgba(22,33,46,.3)]" style={{ left: `${at}%` }}><span className="absolute left-1/2 top-1/2 flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-note text-[#13202b] shadow-[0_0_0_1px_rgba(22,33,46,.35)]">⇔</span></div>}
       <Tag d={before.date} /><Tag d={after.date} right />{note}
     </div>
   );

@@ -21,7 +21,7 @@ export function InvestigationPicker() {
   const { data } = useApi<Page<Job>>("/api/investigations?page_size=100");
   const done = data?.items.filter((j) => j.status === "succeeded") || [];
   return (
-    <label className="flex w-full min-w-0 flex-wrap items-center gap-2 text-[13px] sm:w-auto">
+    <label className="flex w-full min-w-0 flex-wrap items-center gap-2 text-note sm:w-auto">
       <span className="label">Analysis</span>
       <select
         className="input sm:!w-[340px]"

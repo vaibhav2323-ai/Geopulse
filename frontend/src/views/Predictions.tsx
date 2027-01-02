@@ -50,7 +50,7 @@ function Start() {
       {canEdit && (adding || handed || list.data?.length === 0) && <Section title="New forecast">
         <div className="space-y-4">
           <AreaChooser value={area} onChange={setArea} maxKm2={5000} />
-          <fieldset><legend className="label mb-1.5">Years ahead</legend><div className="flex flex-wrap gap-3 text-[13.5px]">
+          <fieldset><legend className="label mb-1.5">Years ahead</legend><div className="flex flex-wrap gap-3 text-data">
             {[1, 2, 3, 5, 10].map((y) => <label key={y} className="inline-flex items-center gap-1.5"><input type="checkbox" checked={years.includes(y)} disabled={years.length === 1 && years.includes(y)} onChange={() => setYears(years.includes(y) ? years.filter((v) => v !== y) : [...years, y].sort((a, b) => a - b))} />{y}</label>)}
           </div><p className="caption mt-1">The method was checked against past years for up to 3 years ahead. Longer horizons are less certain and marked as untested.</p></fieldset>
           <Button variant="primary" disabled={busy || !area || area.info.area_km2 > 5000} onClick={start}>{busy ? "Starting…" : "Calculate the forecast"}</Button>
@@ -68,8 +68,8 @@ function Row({ j }: { j: BgJob & { outlook: Outlook | null } }) {
   const o = j.outlook, more = o?.to_ha !== undefined ? o.to_ha - o.from_ha! : null;
   return (
     <li className="grid gap-x-6 gap-y-1 px-4 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
-      <div><h2 className="text-[14.5px] font-semibold"><Link href={`/predictions/?id=${j.job_id}`} className="text-ink no-underline hover:text-accent">{j.name}</Link></h2><p className="caption">{o?.area_km2 != null && `${fmt(o.area_km2, 0)} km², `}made {fmtDateTime(j.created_at)}</p></div>
-      <div className="text-[13.5px]">{more !== null && o ? <><p>Built-up land may {more >= 0 ? "grow" : "shrink"} from <strong className="num font-semibold">{fmtInt(o.from_ha)} ha</strong> ({o.from_year}) to about <strong className="num font-semibold">{fmtInt(o.to_ha)} ha</strong> by {o.to_year}.</p><p className="caption">80 % range {fmtInt(o.low_ha)} to {fmtInt(o.high_ha)} ha{o.tested ? "" : ". This far ahead the method is untested"}</p></>
+      <div><h2 className="text-data font-semibold"><Link href={`/predictions/?id=${j.job_id}`} className="text-ink no-underline hover:text-accent">{j.name}</Link></h2><p className="caption">{o?.area_km2 != null && `${fmt(o.area_km2, 0)} km², `}made {fmtDateTime(j.created_at)}</p></div>
+      <div className="text-data">{more !== null && o ? <><p>Built-up land may {more >= 0 ? "grow" : "shrink"} from <strong className="num font-semibold">{fmtInt(o.from_ha)} ha</strong> ({o.from_year}) to about <strong className="num font-semibold">{fmtInt(o.to_ha)} ha</strong> by {o.to_year}.</p><p className="caption">80 % range {fmtInt(o.low_ha)} to {fmtInt(o.high_ha)} ha{o.tested ? "" : ". This far ahead the method is untested"}</p></>
         : isActive(j.status) ? <div className="space-y-1.5"><p className="flex justify-between gap-3"><span>{j.message}</span><span className="num">{Math.round(j.progress * 100)} %</span></p><Bar share={j.progress} /></div>
           : o?.reason ? <p className="text-ink-2">No forecast is possible here: {o.reason}.</p> : <p><Status value={j.status} /> <span className="text-ink-2">{j.error?.message}</span></p>}</div>
     </li>
@@ -96,8 +96,8 @@ function View({ id }: { id: string }) {
     <div className="space-y-4">
       {head}
       <section className="panel p-4">
-        <p className="max-w-3xl text-[16px] leading-relaxed">Built-up land may {end.change_ha >= 0 ? "grow" : "shrink"} from <strong className="num font-semibold">{fmtInt(last.built_ha)} ha</strong> in {last.year} to about <strong className="num font-semibold">{fmtInt(end.built_ha)} ha</strong> by {end.year}{end.sectors[0]?.new_ha > 0 && <>, most of it in the {end.sectors[0].sector.toLowerCase()}</>}.</p>
-        <p className="mt-1 max-w-3xl text-[13.5px] text-ink-2">In 8 of 10 cases the true value should lie between {fmtInt(end.low_ha)} and {fmtInt(end.high_ha)} ha. {end.tested_horizon ? "The method was checked on past years this far ahead." : `More than three years ahead is untested, so read ${end.year} as a direction only.`}</p>
+        <p className="max-w-3xl text-lead leading-relaxed">Built-up land may {end.change_ha >= 0 ? "grow" : "shrink"} from <strong className="num font-semibold">{fmtInt(last.built_ha)} ha</strong> in {last.year} to about <strong className="num font-semibold">{fmtInt(end.built_ha)} ha</strong> by {end.year}{end.sectors[0]?.new_ha > 0 && <>, most of it in the {end.sectors[0].sector.toLowerCase()}</>}.</p>
+        <p className="mt-1 max-w-3xl text-data text-ink-2">In 8 of 10 cases the true value should lie between {fmtInt(end.low_ha)} and {fmtInt(end.high_ha)} ha. {end.tested_horizon ? "The method was checked on past years this far ahead." : `More than three years ahead is untested, so read ${end.year} as a direction only.`}</p>
       </section>
       <Section title="Built-up land over time" description={`Observed until ${last.year} on yearly land-cover maps. After that, the model.`}>
         <ForecastChart name="Built-up land" unit="ha" digits={last.built_ha < 100 ? 1 : 0} history={r.history.map((y) => ({ x: String(y.year), value: y.built_ha }))} forecast={r.horizons.map((y) => ({ x: String(y.year), value: y.built_ha, low: y.low_ha, high: y.high_ha }))} />
@@ -109,10 +109,10 @@ function View({ id }: { id: string }) {
       <Section title={`Where growth is most likely by ${h.year}`} actions={<Segmented label="Year" value={String(i)} onChange={(v) => setI(+v)} options={r.horizons.map((y, k) => ({ key: String(k), label: String(y.year) }))} />}>
         <div className="grid gap-4 xl:grid-cols-[1.7fr_1fr]">
           {moving ? <Map height={480} bbox={r.roi.bbox} roi={r.roi.geometry} overlays={[{ id: "built", url: apiUrl(p.layer_base_url + r.layers.built_now.file), coordinates: r.layers.built_now.coordinates, opacity: 0.55 }, { id: "pred", url: apiUrl(p.layer_base_url + layer.file), coordinates: layer.coordinates, opacity: 0.9 }]} ariaLabel="Forecast map" />
-            : <div className="relative"><StaticMap className="h-[480px] rounded-[4px] border border-line" pad={10} bbox={r.roi.bbox} shapes={[{ geometry: r.roi.geometry }]} images={[{ url: apiUrl(p.layer_base_url + r.layers.built_now.file), coordinates: r.layers.built_now.coordinates, opacity: 0.55 }, { url: apiUrl(p.layer_base_url + layer.file), coordinates: layer.coordinates, opacity: 0.9 }]} label={`Forecast map for ${h.year}`} /><Button size="sm" className="absolute right-2 top-2" onClick={() => setMoving(true)}>Move and zoom</Button></div>}
+            : <div className="relative"><StaticMap className="h-[480px] rounded-md border border-line" pad={10} bbox={r.roi.bbox} shapes={[{ geometry: r.roi.geometry }]} images={[{ url: apiUrl(p.layer_base_url + r.layers.built_now.file), coordinates: r.layers.built_now.coordinates, opacity: 0.55 }, { url: apiUrl(p.layer_base_url + layer.file), coordinates: layer.coordinates, opacity: 0.9 }]} label={`Forecast map for ${h.year}`} /><Button size="sm" className="absolute right-2 top-2" onClick={() => setMoving(true)}>Move and zoom</Button></div>}
           <div className="space-y-4">
             <Segmented label="Map layer" value={kind} onChange={setKind} options={[{ key: "likelihood", label: "Likelihood" }, { key: "new_built", label: "Most likely new land" }]} />
-            {kind === "likelihood" ? <div className="flex items-center gap-2 text-[12px] text-ink-2"><span>less likely</span><span className="h-2.5 w-36 rounded-[2px] border border-line" style={{ background: "linear-gradient(90deg,rgba(255,255,204,0),rgba(255,237,160,.5),rgb(253,141,60),rgb(177,0,38))" }} /><span>more likely</span></div>
+            {kind === "likelihood" ? <div className="flex items-center gap-2 text-note text-ink-2"><span>less likely</span><span className="h-2.5 w-36 rounded-[2px] border border-line" style={{ background: "linear-gradient(90deg,rgba(255,255,204,0),rgba(255,237,160,.5),rgb(253,141,60),rgb(177,0,38))" }} /><span>more likely</span></div>
               : <p className="caption">The cells with the highest likelihood that add up to the forecast amount.</p>}
             <p className="caption"><span className="mr-1.5 inline-block h-3 w-3 rounded-[2px] align-[-2px]" style={{ background: "rgba(70,70,80,.6)" }} />built-up in {last.year}</p>
             <table className="data"><thead><tr><th>Part of the area</th><th className="!text-right">New by {h.year} (ha)</th></tr></thead><tbody>{h.sectors.slice(0, 5).map((s) => <tr key={s.sector}><td>{s.sector}</td><td className="num text-right">{fmt(s.new_ha, 1)}</td></tr>)}</tbody></table>
@@ -121,8 +121,8 @@ function View({ id }: { id: string }) {
         </div>
       </Section>
       {r.cover && <CoverOutlook c={r.cover} />}
-      <Section title="How far you can trust this"><ul className="list-disc space-y-1 pl-5 text-[13.5px] text-ink-2">{r.limits.map((l) => <li key={l}>{l}</li>)}</ul><p className="caption mt-2">Source: {r.source}</p></Section>
-      <Section title="Downloads"><ul className="space-y-1 text-[13.5px]">{r.exports.map((e) => <li key={e.key}><a href={apiUrl(p.export_base_url + e.file)} download>{e.file}</a> <span className="caption">{fmt(e.bytes / 1024, 0)} KB</span></li>)}</ul></Section>
+      <Section title="How far you can trust this"><ul className="list-disc space-y-1 pl-5 text-data text-ink-2">{r.limits.map((l) => <li key={l}>{l}</li>)}</ul><p className="caption mt-2">Source: {r.source}</p></Section>
+      <Section title="Downloads"><ul className="space-y-1 text-data">{r.exports.map((e) => <li key={e.key}><a href={apiUrl(p.export_base_url + e.file)} download>{e.file}</a> <span className="caption">{fmt(e.bytes / 1024, 0)} KB</span></li>)}</ul></Section>
     </div>
   );
 }
@@ -141,10 +141,10 @@ function CoverOutlook({ c }: { c: Cover }) {
         <div>
           <div className="mb-3 overflow-x-auto"><Segmented label="Land cover" value={String(k)} onChange={(v) => setK(+v)} options={c.classes.map((y, i) => ({ key: String(i), label: cap(y.cover) }))} /></div>
           <ForecastChart name={cap(x.cover)} unit="ha" digits={big ? 0 : 1} history={x.history.map((y) => ({ x: String(y.year), value: y.ha }))} forecast={x.horizons.map((y) => ({ x: String(y.year), value: y.ha, low: y.low_ha, high: y.high_ha }))} />
-          <p className={`mt-2 text-[13px] ${x.trend ? "text-ink-2" : "text-warn"}`}>{x.basis}{x.horizons.some((y) => !y.tested_horizon) && " More than three years ahead is untested."}</p>
+          <p className={`mt-2 text-note ${x.trend ? "text-ink-2" : "text-warn"}`}>{x.basis}{x.horizons.some((y) => !y.tested_horizon) && " More than three years ahead is untested."}</p>
         </div>
         <div>
-          <p className="mb-1 text-[13px] font-semibold">What became what, {c.turned_from} to {c.turned_to} (observed)</p>
+          <p className="mb-1 text-note font-semibold">What became what, {c.turned_from} to {c.turned_to} (observed)</p>
           <table className="data"><thead><tr><th>Before</th><th>After</th><th className="text-right">Area (ha)</th></tr></thead><tbody>{c.turned.map((t) => <tr key={t.from + t.to}><td>{cap(t.from)}</td><td>{cap(t.to)}</td><td className="num text-right">{fmt(t.ha, 1)}</td></tr>)}</tbody></table>
           <p className="caption mt-2">Part of this is noise between the yearly maps, above all between grass, crops and trees.</p>
         </div>

@@ -11,7 +11,7 @@ const ROLE = { viewer: "Standard user", analyst: "Analyst", admin: "Administrato
 export default function Account() {
   const { state, signOut } = useAuth();
   if (!state?.auth_enabled || !state.user) return <div><PageHeader title="Account" /><Note>Sign-in is switched off on this server, so there are no accounts to manage.</Note></div>;
-  return <div className="max-w-3xl space-y-4"><PageHeader title="Account" description={`${state.user.username}, ${ROLE[state.user.role]}`} actions={<Button onClick={signOut}>Sign out</Button>} /><Password /><Devices />{state.user.role === "admin" && <Section title="Administration"><p className="mb-3 text-[13.5px]">People, invitations, projects and the security log have their own page.</p><LinkButton href="/admin/">Open administration</LinkButton></Section>}</div>;
+  return <div className="max-w-3xl space-y-4"><PageHeader title="Account" description={`${state.user.username}, ${ROLE[state.user.role]}`} actions={<Button onClick={signOut}>Sign out</Button>} /><Password /><Devices />{state.user.role === "admin" && <Section title="Administration"><p className="mb-3 text-data">People, invitations, projects and the security log have their own page.</p><LinkButton href="/admin/">Open administration</LinkButton></Section>}</div>;
 }
 
 type SignIn = { id: string; created_at: string; last_seen_at: string | null; device: string | null; this_one: boolean };
@@ -30,9 +30,9 @@ function Devices() {
   return (
     <Section title="Where you are signed in" description="End a sign-in that you do not know, and change your password." actions={others > 0 ? <Button size="sm" onClick={() => { setErr(null); api<{ ended: number }>("/api/auth/sign-out-elsewhere", { method: "POST" }).then((r) => { setMsg(`${r.ended} other sign-in${r.ended === 1 ? "" : "s"} ended.`); reload(); }).catch(setErr); }}>Sign out everywhere else</Button> : undefined}>
       <ErrorPanel error={error || err} compact />{!data && !error && <Loading />}
-      <ul className="divide-y divide-line">{data?.map((x) => <li key={x.id} className="flex flex-wrap items-center justify-between gap-3 py-2 text-[13.5px]"><span><span className="font-medium" title={x.device || undefined}>{device(x.device)}</span>{x.this_one && <span className="ml-2 rounded-[3px] bg-accent-wash px-1.5 py-0.5 text-[11.5px] font-medium text-accent-strong">this device</span>}<span className="caption block">Signed in {fmtDateTime(x.created_at)}{x.last_seen_at && `, last used ${fmtDateTime(x.last_seen_at)}`}</span></span>
+      <ul className="divide-y divide-line">{data?.map((x) => <li key={x.id} className="flex flex-wrap items-center justify-between gap-3 py-2 text-data"><span><span className="font-medium" title={x.device || undefined}>{device(x.device)}</span>{x.this_one && <span className="ml-2 rounded-sm bg-accent-wash px-1.5 py-0.5 text-mini font-medium text-accent-strong">this device</span>}<span className="caption block">Signed in {fmtDateTime(x.created_at)}{x.last_seen_at && `, last used ${fmtDateTime(x.last_seen_at)}`}</span></span>
         {!x.this_one && <Button size="sm" variant="ghost" onClick={() => { setErr(null); setMsg(""); api(`/api/auth/sessions/${x.id}`, { method: "DELETE" }).then(reload).catch(setErr); }}>End</Button>}</li>)}</ul>
-      {msg && <p role="status" className="mt-2 text-[13px] text-ok">{msg}</p>}
+      {msg && <p role="status" className="mt-2 text-note text-ok">{msg}</p>}
     </Section>
   );
 }
@@ -50,6 +50,6 @@ function Password() {
     <Section title="Change password"><form onSubmit={save} className="grid max-w-2xl items-end gap-3 md:grid-cols-[1fr_1fr_auto]">
       <Field label="Current password"><input className="input" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} required /></Field>
       <Field label="New password (at least 10 characters)"><input className="input" type="password" autoComplete="new-password" minLength={10} value={next} onChange={(e) => setNext(e.target.value)} required /></Field>
-      <Button type="submit">Change</Button></form>{msg && <p className="mt-2 text-[13px] text-ok" role="status">{msg}</p>}<ErrorPanel error={err} compact /></Section>
+      <Button type="submit">Change</Button></form>{msg && <p className="mt-2 text-note text-ok" role="status">{msg}</p>}<ErrorPanel error={err} compact /></Section>
   );
 }

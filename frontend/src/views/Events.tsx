@@ -1,4 +1,5 @@
 "use client";
+import { KindSign } from "@/components/workspace";
 import Link from "@/components/Link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -6,7 +7,7 @@ import { Button, Empty, ErrorPanel, Explain, Info, LinkButton, Loading, PageHead
 import { Steps } from "@/components/Insight";
 import { api, ApiError, apiUrl } from "@/lib/api";
 import { useCanEdit } from "@/lib/auth";
-import { FAMILIES, familyColor, familyOf, kindOf } from "@/lib/explore";
+import { FAMILIES, familyOf, kindOf } from "@/lib/explore";
 import { fmt, fmtDate, fmtInt, humanize } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
 import type { EventSummary, Meta, Page } from "@/lib/types";
@@ -72,12 +73,12 @@ export default function Events({ advanced = false }: { advanced?: boolean }) {
         description="Every change that was found, in one list. Open one to see its pictures, history and evidence."
         actions={<><span className="caption">Download this list:</span><LinkButton size="sm" href={download("csv")}>Table (CSV)</LinkButton><LinkButton size="sm" href={download("geojson")}>Map data (GeoJSON)</LinkButton><LinkButton size="sm" href={download("json")}>With history (JSON)</LinkButton></>} />
 
-      <nav aria-label="Ready-made lists" className="-mt-1 mb-3 flex gap-5 overflow-x-auto border-b border-line text-[13.5px] [scrollbar-width:none]">{SETS.map((x) => <button key={x.key} aria-current={set === x.key || undefined} onClick={() => go({ review: "", view: "", ...x.is })} className={`-mb-px whitespace-nowrap border-b-2 pb-2 ${set === x.key ? "border-accent font-semibold text-ink" : "border-transparent text-ink-2 hover:text-accent"}`}>{x.label}</button>)}</nav>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
+      <nav aria-label="Ready-made lists" className="-mt-1 mb-3 flex gap-6 overflow-x-auto border-b border-line text-body [scrollbar-width:none]">{SETS.map((x) => <button key={x.key} aria-current={set === x.key || undefined} onClick={() => go({ review: "", view: "", ...x.is })} className={`-mb-px whitespace-nowrap border-b-2 pb-2.5 ${set === x.key ? "border-accent font-semibold text-ink" : "border-transparent text-ink-2 hover:text-accent"}`}>{x.label}</button>)}</nav>
+      <div className="mb-4 flex flex-wrap items-center gap-2.5">
         <input type="search" className="input !w-full sm:!w-72" aria-label="Search the changes" placeholder="Search by number, area or kind" value={q} maxLength={100} onChange={(e) => setQ(e.target.value)} />
-        {FAMILIES.map((f) => <button key={f.key} aria-pressed={families.includes(f.key)} onClick={() => flip(f.key)} className={`inline-flex items-center gap-1.5 rounded-full border bg-paper px-3 py-1 text-[13px] ${families.includes(f.key) ? "border-ink font-semibold" : "border-line-strong text-ink-2 hover:border-ink"}`}><span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: f.color }} />{f.label}</button>)}
-        <button className="rounded-full border border-line-strong bg-paper px-3 py-1 text-[13px] text-ink-2 hover:border-ink" aria-expanded={more} onClick={() => setMore(!more)}>{more ? "Hide filters" : "More filters"}{extra ? ` (${extra})` : ""}</button>
-        {(narrowed || q) && <button className="text-[13px] text-accent" onClick={() => { setQ(""); router.replace(here, { scroll: false }); }}>Clear all filters</button>}
+        {FAMILIES.map((f) => <button key={f.key} aria-pressed={families.includes(f.key)} onClick={() => flip(f.key)} className={`inline-flex items-center h-[42px] gap-2 rounded-md border px-3.5 text-data ${families.includes(f.key) ? "border-accent bg-accent-wash font-medium text-ink" : "border-line-strong text-ink-2 hover:border-muted hover:text-ink"}`}><KindSign family={f.key} />{f.label}</button>)}
+        <button className="h-[42px] rounded-md border border-line-strong px-3.5 text-data text-ink-2 hover:border-muted hover:text-ink" aria-expanded={more} onClick={() => setMore(!more)}>{more ? "Hide filters" : "More filters"}{extra ? ` (${extra})` : ""}</button>
+        {(narrowed || q) && <button className="text-note text-accent" onClick={() => { setQ(""); router.replace(here, { scroll: false }); }}>Clear all filters</button>}
       </div>
       {(more || extra > 0) && <div className="panel mb-4 grid grid-cols-2 gap-3 p-3.5 md:grid-cols-4 xl:grid-cols-7">
         <Pick label="Area" value={c.region} onChange={(region) => go({ region, roi: "" })} options={(places.data?.items || []).map((a) => [a.name, a.name])} all="All areas" />
@@ -98,21 +99,21 @@ export default function Events({ advanced = false }: { advanced?: boolean }) {
       {data && data.total > 0 && (
         <section className={`panel ${loading ? "opacity-60" : ""}`}>
           <div className="flex min-h-[50px] flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2">
-            <h2 className="text-[15px] font-semibold">{PLAIN_COUNT(data.total)}, {fmt(data.area_ha, 1)} ha added up</h2>
-            {on.length > 0 && <div className="flex flex-wrap items-center gap-2 text-[13px]" role="group" aria-label="Decide about the marked changes"><span>{on.length} marked:</span><Button size="sm" disabled={busy} onClick={() => markAll("confirmed")}>Real</Button><Button size="sm" disabled={busy} onClick={() => markAll("rejected")}>Not real</Button><Button size="sm" disabled={busy} onClick={() => markAll("needs_more_evidence")}>Not sure</Button></div>}
+            <h2 className="text-body font-semibold">{PLAIN_COUNT(data.total)}, {fmt(data.area_ha, 1)} ha added up</h2>
+            {on.length > 0 && <div className="flex flex-wrap items-center gap-2 text-note" role="group" aria-label="Decide about the marked changes"><span>{on.length} marked:</span><Button size="sm" disabled={busy} onClick={() => markAll("confirmed")}>Real</Button><Button size="sm" disabled={busy} onClick={() => markAll("rejected")}>Not real</Button><Button size="sm" disabled={busy} onClick={() => markAll("needs_more_evidence")}>Not sure</Button></div>}
           </div>
           {err && <div className="p-3"><ErrorPanel error={err} compact /></div>}
           <div className="overflow-x-auto"><table className="data">
             <thead><tr>{canEdit && <th className="w-8"><input type="checkbox" aria-label="Mark all on this page" checked={on.length === data.items.length} onChange={(e) => setPicked(e.target.checked ? data.items.map((x) => x.event_id) : [])} /></th>}<th>Change</th><th className="max-md:hidden">Area</th><Head sort={c.sort} go={go} up="largest" down="smallest" right>Size (ha)</Head><Head sort={c.sort} go={go} up="oldest">First seen</Head><Head sort={c.sort} go={go} up="newest">Last seen</Head><Head sort={c.sort} go={go} up="evidence">Evidence</Head><th className="!text-right max-lg:hidden">Dates <Info text="On how many image dates the change was seen. More dates make it more certain." /></th><th>Checked</th>{advanced && <th>Lifecycle</th>}<th><span className="sr-only">Open</span></th></tr></thead>
             <tbody>{data.items.map((e) => <tr key={e.event_id} className="clickable" onClick={() => router.push(detail(e.event_id))}>
               {canEdit && <td onClick={(x) => x.stopPropagation()}><input type="checkbox" aria-label={`Mark ${e.event_id}`} checked={picked.includes(e.event_id)} onChange={(x) => setPicked(x.target.checked ? [...picked, e.event_id] : picked.filter((i) => i !== e.event_id))} /></td>}
-              <td className="min-w-[210px]"><span className="flex gap-2"><span aria-hidden className="mt-[6px] h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: familyColor(familyOf(e.change_category)) }} /><span><Link href={detail(e.event_id)} prefetch={false} onClick={(x) => x.stopPropagation()} className="font-medium">{kindOf(e.change_category, e.category_label)}</Link><span className="caption num block">{e.event_id}<span className="md:hidden">, {e.roi_name}</span></span></span></span></td>
+              <td className="min-w-[210px]"><span className="flex gap-2"><KindSign family={familyOf(e.change_category)} className="mt-[6px]" /><span><Link href={detail(e.event_id)} prefetch={false} onClick={(x) => x.stopPropagation()} className="font-medium">{kindOf(e.change_category, e.category_label)}</Link><span className="caption num block">{e.event_id}<span className="md:hidden">, {e.roi_name}</span></span></span></span></td>
               <td className="max-md:hidden">{e.roi_name}</td><td className="num text-right">{fmt(e.affected_area_ha, 2)}</td><td className="whitespace-nowrap">{fmtDate(e.first_observed_at)}</td><td className="whitespace-nowrap">{fmtDate(e.last_observed_at)}</td>
               <td className="whitespace-nowrap">{e.level ? <span className="inline-flex items-center gap-1.5"><Steps n={e.level === "high" ? 3 : e.level === "medium" ? 2 : 1} />{{ low: "weak", medium: "some", high: "strong" }[e.level]}</span> : ""}</td>
               <td className="num text-right max-lg:hidden">{e.supporting_observation_dates}</td><td className="whitespace-nowrap"><span className={e.review_status === "confirmed" ? "font-medium text-ok" : e.review_status === "pending" ? "text-muted" : ""}>{WORD[e.review_status] || humanize(e.review_status)}</span>{e.assigned_to && <span className="caption block">given to {e.assigned_to}</span>}{e.dismissed && <span className="caption block">put aside</span>}</td>{advanced && <td><Status value={e.lifecycle_state} /></td>}
-              <td><Link href={`/?event=${e.event_id}`} prefetch={false} onClick={(x) => x.stopPropagation()} className="whitespace-nowrap text-[12.5px] no-underline">On the map</Link></td>
+              <td><Link href={`/?event=${e.event_id}`} prefetch={false} onClick={(x) => x.stopPropagation()} className="whitespace-nowrap text-note no-underline">On the map</Link></td>
             </tr>)}</tbody></table></div>
-          <div className="flex flex-wrap items-center gap-2 border-t border-line px-4 py-2.5 text-[13px]">
+          <div className="flex flex-wrap items-center gap-2 border-t border-line px-4 py-2.5 text-note">
             <Button size="sm" disabled={page <= 1} onClick={() => go({}, page - 1)}>Previous</Button>
             <span className="text-muted">Page {fmtInt(page)} of {fmtInt(pages)}</span>
             <Button size="sm" disabled={page >= pages} onClick={() => go({}, page + 1)}>Next</Button>

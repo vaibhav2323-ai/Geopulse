@@ -38,7 +38,7 @@ export default function Projects() {
       <ul className="panel divide-y divide-line">{data?.items.map((p) => { const on = p.project_id === data.active; return (
         <li key={p.project_id} className="p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0"><h2 className="text-[15px] font-semibold">{p.name}{on && <span className="ml-2 rounded-[3px] bg-accent-wash px-1.5 py-0.5 text-[11.5px] font-medium text-accent-strong">open now</span>}</h2><p className="text-[13px] text-ink-2">{p.description}</p><Size id={p.project_id} /><p className="caption">{p.private ? `Private, you are ${p.role === "viewer" ? "a viewer" : p.role === "editor" ? "an editor" : "an owner"}` : `Shared, you can ${p.can_edit ? "look and change" : "look"}`}</p></div>
+            <div className="min-w-0"><h2 className="text-body font-semibold">{p.name}{on && <span className="ml-2 rounded-sm bg-accent-wash px-1.5 py-0.5 text-mini font-medium text-accent-strong">open now</span>}</h2><p className="text-note text-ink-2">{p.description}</p><Size id={p.project_id} /><p className="caption">{p.private ? `Private, you are ${p.role === "viewer" ? "a viewer" : p.role === "editor" ? "an editor" : "an owner"}` : `Shared, you can ${p.can_edit ? "look and change" : "look"}`}</p></div>
             <div className="flex gap-2">{(p.private || p.can_edit) && <Button size="sm" aria-expanded={open === p.project_id} onClick={() => setOpen(open === p.project_id ? null : p.project_id)}>{!p.private ? "Areas and storage" : p.role === "owner" ? "Members and settings" : "Members"}</Button>}{!on && <Button size="sm" variant="primary" onClick={() => openProject(p.project_id).catch(setErr)}>Open</Button>}</div>
           </div>
           {open === p.project_id && <div className="mt-4 space-y-5 border-t border-line pt-4">
@@ -49,7 +49,7 @@ export default function Projects() {
         </li>); })}</ul>
       {!form && <ErrorPanel error={err} compact />}
       {!!closed.data?.items.length && <ClosedProjects list={closed.data} onChanged={both} />}
-      {data?.items.length === 0 && <p className="text-[14px] text-ink-2">You are not a member of any project yet. Create one, or ask the owner of a project to add you.</p>}
+      {data?.items.length === 0 && <p className="text-data text-ink-2">You are not a member of any project yet. Create one, or ask the owner of a project to add you.</p>}
     </div>
   );
 }
@@ -77,7 +77,7 @@ function Manage({ id, me, onChanged }: { id: string; me: string; onChanged: () =
         <Field label="Name"><input className="input" value={edit.name} maxLength={80} required onChange={(e) => setEdit({ ...edit, name: e.target.value })} /></Field><Field label="What it is for"><input className="input" value={edit.description} maxLength={500} onChange={(e) => setEdit({ ...edit, description: e.target.value })} /></Field><Button type="submit">Save</Button></form>
         : <div className="flex flex-wrap items-center gap-2"><Button size="sm" onClick={() => setEdit({ name: p.name, description: p.description })}>Rename</Button>
           {sure === null ? <><Button size="sm" onClick={() => setSure("archive")}>Archive</Button><Button size="sm" variant="danger" onClick={() => setSure("delete")}>Delete</Button></>
-            : <span className="flex flex-wrap items-center gap-2 text-[13px]">{sure === "archive" ? "Nobody can open the project until you restore it, and its monitoring stops. Nothing is removed." : "The project goes to the trash. You can restore it for 30 days; then its data is removed."}
+            : <span className="flex flex-wrap items-center gap-2 text-note">{sure === "archive" ? "Nobody can open the project until you restore it, and its monitoring stops. Nothing is removed." : "The project goes to the trash. You can restore it for 30 days; then its data is removed."}
               <Button size="sm" variant={sure === "delete" ? "danger" : "primary"} onClick={() => act(sure === "archive" ? `/api/projects/${id}/archive` : `/api/projects/${id}`, { method: sure === "archive" ? "POST" : "DELETE" }, () => setSure(null), false)}>{sure === "archive" ? "Yes, archive it" : "Yes, move it to the trash"}</Button><Button size="sm" onClick={() => setSure(null)}>Keep it</Button></span>}</div>)}
       <ErrorPanel error={err} compact />
     </div>
@@ -124,20 +124,20 @@ function Areas({ from, others }: { from: Project; others: Project[] }) {
     } catch (e) { setErr(e as ApiError); } finally { setBusy(false); }
   };
   return (
-    <div><h3 className="mb-1 text-[13.5px] font-semibold">Areas</h3>
+    <div><h3 className="mb-1 text-data font-semibold">Areas</h3>
       <ErrorPanel error={error} compact />{!data && !error && <Loading />}
       {data?.length === 0 && <p className="caption">This project has no area yet.</p>}
       {!!data?.length && <div className="max-h-72 overflow-auto"><table className="data"><thead><tr><th>Area</th><th className="!text-right">Analyses</th><th className="!text-right">Changes</th><th /></tr></thead><tbody>
         {data.map((a) => <tr key={a.roi_id}><td>{a.name}</td><td className="num text-right">{fmtInt(a.analyses)}</td><td className="num text-right">{fmtInt(a.events)}</td><td className="text-right">{others.length > 0 && <Button size="sm" variant="ghost" aria-label={`Copy or move ${a.name}`} onClick={() => { setErr(null); setMsg(""); setPick({ area: a, to: others[0].project_id, move: false }); }}>Copy or move</Button>}</td></tr>)}</tbody></table></div>}
       {!!data?.length && others.length === 0 && <p className="caption">To copy an area, you need a second project that you can edit.</p>}
-      {pick && <div className="mt-3 rounded-[4px] border border-line p-3">
-        <p className="mb-2 text-[13.5px] font-semibold">{pick.area.name}</p>
+      {pick && <div className="mt-3 rounded-md border border-line p-3">
+        <p className="mb-2 text-data font-semibold">{pick.area.name}</p>
         <div className="flex flex-wrap items-end gap-3">
           <Field label="To"><select className="input" value={pick.to} onChange={(e) => setPick({ ...pick, to: e.target.value })}>{others.map((o) => <option key={o.project_id} value={o.project_id}>{o.name}</option>)}</select></Field>
           <Field label="What happens here"><select className="input" value={pick.move ? "move" : "copy"} onChange={(e) => setPick({ ...pick, move: e.target.value === "move" })}><option value="copy">Keep it here too (copy)</option>{from.role === "owner" && <option value="move">Take it out of this project (move)</option>}</select></Field>
           <Button size="sm" variant="primary" disabled={busy} onClick={send}>{busy ? "Working…" : pick.move ? "Move area" : "Copy area"}</Button><Button size="sm" disabled={busy} onClick={() => setPick(null)}>Cancel</Button></div>
         <p className="caption mt-2">Analyses, changes, their history, connections and reports go along. Monitoring does not: switch it on again in the other project.</p></div>}
-      {msg && <p role="status" className="mt-2 text-[13px] text-ok">{msg}</p>}<ErrorPanel error={err} compact />
+      {msg && <p role="status" className="mt-2 text-note text-ok">{msg}</p>}<ErrorPanel error={err} compact />
     </div>
   );
 }
@@ -148,7 +148,7 @@ function Size({ id }: { id: string }) {
   if (!u) return null;
   const n = u.counts, part = (k: string, one: string, many: string) => (n[k] ? `${fmtInt(n[k])} ${n[k] === 1 ? one : many}` : "");
   const list = [part("areas", "area", "areas"), part("events", "change", "changes"), part("analyses", "analysis", "analyses"), part("monitors", "monitored area", "monitored areas"), part("reports", "report", "reports")].filter(Boolean);
-  return <p className="num mt-1 text-[13px]">{list.length ? list.join(", ") : "Nothing stored yet"}<span className="caption">, {fmtBytes(u.files_bytes + u.database_bytes)}</span></p>;
+  return <p className="num mt-1 text-note">{list.length ? list.join(", ") : "Nothing stored yet"}<span className="caption">, {fmtBytes(u.files_bytes + u.database_bytes)}</span></p>;
 }
 
 const KIND: Record<string, string> = { investigation: "Analyses", report: "Reports", landcover: "Land cover maps", "no record": "Without a record" };
@@ -159,8 +159,8 @@ function Storage({ p }: { p: Project }) {
   const [err, setErr] = useState<ApiError | null>(null);
   const save = (files: boolean) => { setBusy(true); setErr(null); apiDownload(`/api/projects/${p.project_id}/export?files=${files}`, { method: "POST" }, `GeoPulse-${p.name}.zip`).catch(setErr).finally(() => setBusy(false)); };
   return (
-    <div><h3 className="mb-1 text-[13.5px] font-semibold">Storage</h3><ErrorPanel error={error} compact />
-      {u && <p className="text-[13.5px]">{fmtBytes(u.files_bytes + u.database_bytes)} in total: {fmtBytes(u.database_bytes)} records{Object.entries(u.by_kind).map(([k, n]) => `, ${fmtBytes(n)} ${(KIND[k] || humanize(k)).toLowerCase()}`).join("")}.{Object.keys(u.by_person).length > 1 && ` By person: ${Object.entries(u.by_person).map(([k, n]) => `${k} ${fmtBytes(n)}`).join(", ")}.`}</p>}
+    <div><h3 className="mb-1 text-data font-semibold">Storage</h3><ErrorPanel error={error} compact />
+      {u && <p className="text-data">{fmtBytes(u.files_bytes + u.database_bytes)} in total: {fmtBytes(u.database_bytes)} records{Object.entries(u.by_kind).map(([k, n]) => `, ${fmtBytes(n)} ${(KIND[k] || humanize(k)).toLowerCase()}`).join("")}.{Object.keys(u.by_person).length > 1 && ` By person: ${Object.entries(u.by_person).map(([k, n]) => `${k} ${fmtBytes(n)}`).join(", ")}.`}</p>}
       {p.can_edit && <div className="mt-2 flex flex-wrap items-center gap-2"><Button size="sm" disabled={busy} onClick={() => save(true)}>{busy ? "Preparing the file…" : "Export everything"}</Button><Button size="sm" variant="ghost" disabled={busy} onClick={() => save(false)}>Export records without pictures</Button></div>}
       <ErrorPanel error={err} compact />
     </div>

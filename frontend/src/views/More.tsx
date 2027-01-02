@@ -13,10 +13,10 @@ export default function More() {
     <div>
       <PageHeader title="All tools" description="Every page of GeoPulse. The search at the top of the page finds them too." />
       <div className="grid gap-x-10 gap-y-7 md:grid-cols-2">
-        {groups.map((g) => <section key={g.title}><h2 className="kicker mb-1.5">{g.title}</h2><ul className="border-t border-line">{g.items.map((i) => <li key={i.href} className="border-b border-line"><Link href={i.href} prefetch={false} className="block py-2.5 no-underline hover:bg-paper"><span className="text-[14px] font-semibold text-ink">{i.label}</span><span className="block text-[13px] text-ink-2">{i.hint}</span></Link></li>)}</ul></section>)}
-        <section className="md:col-span-2"><h2 className="kicker mb-1.5">Advanced tools</h2><div className="grid gap-x-8 gap-y-3 border-t border-line pt-3 sm:grid-cols-2 lg:grid-cols-4">{ADVANCED_NAV.map((g) => <div key={g.group}><h3 className="text-[13px] font-semibold">{g.group}</h3><ul className="mt-1 space-y-1 text-[13.5px]">{g.items.map((i) => <li key={i.href}><Link href={i.href} prefetch={false} className="no-underline hover:underline">{i.label}</Link></li>)}</ul></div>)}</div></section>
+        {groups.map((g) => <section key={g.title}><h2 className="kicker mb-1.5">{g.title}</h2><ul className="border-t border-line">{g.items.map((i) => <li key={i.href} className="border-b border-line"><Link href={i.href} prefetch={false} className="block py-2.5 no-underline hover:bg-paper"><span className="text-data font-semibold text-ink">{i.label}</span><span className="block text-note text-ink-2">{i.hint}</span></Link></li>)}</ul></section>)}
+        <section className="md:col-span-2"><h2 className="kicker mb-1.5">Advanced tools</h2><div className="grid gap-x-8 gap-y-3 border-t border-line pt-3 sm:grid-cols-2 lg:grid-cols-4">{ADVANCED_NAV.map((g) => <div key={g.group}><h3 className="text-note font-semibold">{g.group}</h3><ul className="mt-1 space-y-1 text-data">{g.items.map((i) => <li key={i.href}><Link href={i.href} prefetch={false} className="no-underline hover:underline">{i.label}</Link></li>)}</ul></div>)}</div></section>
       </div>
-      {state?.auth_enabled && <button className="mt-6 text-[14px] text-accent md:hidden" onClick={signOut}>Sign out</button>}
+      {state?.auth_enabled && <button className="mt-6 text-data text-accent md:hidden" onClick={signOut}>Sign out</button>}
     </div>
   );
 }

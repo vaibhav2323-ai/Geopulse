@@ -40,13 +40,13 @@ export default function AreaChooser({ value, onChange, maxKm2, height = 380 }: {
           {draw !== "none" && <p className="caption mt-1">{draw === "rectangle" ? "Click two opposite corners." : "Click each corner and double-click to finish."}</p>}</div>
         {value && <>
           <Field label="Name of the area"><input className="input" value={value.name} maxLength={100} onChange={(e) => onChange({ ...value, name: e.target.value })} /></Field>
-          <p className="text-[13px]">{fmt(value.info.area_km2, value.info.area_km2 < 100 ? 2 : 0)} km² <Button size="sm" variant="ghost" onClick={() => onChange(null)}>Clear</Button></p>
+          <p className="text-note">{fmt(value.info.area_km2, value.info.area_km2 < 100 ? 2 : 0)} km² <Button size="sm" variant="ghost" onClick={() => onChange(null)}>Clear</Button></p>
           {maxKm2 && value.info.area_km2 > maxKm2 && <Note tone="warn">This is larger than the {fmt(maxKm2, 0)} km² limit here. Draw a smaller area.</Note>}
         </>}
         <ErrorPanel error={error} compact />
       </div>
-      {draw === "none" ? (value ? <div style={{ height }}><StaticMap className="h-full rounded-[4px] border border-line" label={`Outline of ${value.name}`} bbox={value.info.bbox as Bbox} shapes={[{ geometry: value.geometry }]} /></div>
-        : <div className="flex items-center justify-center rounded-[4px] border border-dashed border-line-strong px-6 text-center text-[13px] text-ink-2" style={{ height: Math.min(height, 200) }}>The chosen area appears here.</div>)
+      {draw === "none" ? (value ? <div style={{ height }}><StaticMap className="h-full rounded-md border border-line" label={`Outline of ${value.name}`} bbox={value.info.bbox as Bbox} shapes={[{ geometry: value.geometry }]} /></div>
+        : <div className="flex items-center justify-center rounded-md border border-dashed border-line-strong px-6 text-center text-note text-ink-2" style={{ height: Math.min(height, 200) }}>The chosen area appears here.</div>)
         : <Map height={height} roi={value?.geometry} bbox={value?.info.bbox} drawMode={draw} onDrawn={(g) => { setDraw("none"); take(value?.name || "Drawn area", { geometry: g }); }} ariaLabel="Choose an area" />}
     </div>
   );

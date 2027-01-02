@@ -90,7 +90,7 @@ export function ObservationsView() {
           {res.removed.length > 0 && (
             <Section title="Removed duplicates" description="Same date and tile seen twice (for example, reprocessed products). The kept item is shown.">
               <table className="data"><thead><tr><th>Removed</th><th>Reason</th><th>Kept</th></tr></thead>
-                <tbody>{res.removed.map((r) => <tr key={r.item_id}><td className="font-mono text-[11.5px]">{r.item_id}</td><td>{r.reason}</td><td className="font-mono text-[11.5px]">{r.kept || "—"}</td></tr>)}</tbody></table>
+                <tbody>{res.removed.map((r) => <tr key={r.item_id}><td className="font-mono text-mini">{r.item_id}</td><td>{r.reason}</td><td className="font-mono text-mini">{r.kept || "—"}</td></tr>)}</tbody></table>
             </Section>
           )}
         </>
@@ -103,7 +103,7 @@ function ObsTable({ rows, selected }: { rows: ObservationSummary[]; selected?: s
   return (
     <table className="data">
       <thead><tr><th>Date</th><th>Platform</th><th className="text-right">Cloud %</th><th className="text-right">ROI coverage %</th><th>Tile</th><th>Item ID</th>{selected && <th>Selected</th>}</tr></thead>
-      <tbody>{rows.map((o) => <tr key={o.item_id}><td>{fmtDate(o.date)}</td><td>{o.platform}</td><td className="num text-right">{fmt(o.cloud_cover_pct, 1)}</td><td className="num text-right">{fmt(o.roi_coverage_pct, 1)}</td><td>{o.tile_id || "—"}</td><td className="font-mono text-[11.5px]">{o.item_id}</td>{selected && <td>{selected.includes(o.item_id) ? "yes" : ""}</td>}</tr>)}</tbody>
+      <tbody>{rows.map((o) => <tr key={o.item_id}><td>{fmtDate(o.date)}</td><td>{o.platform}</td><td className="num text-right">{fmt(o.cloud_cover_pct, 1)}</td><td className="num text-right">{fmt(o.roi_coverage_pct, 1)}</td><td>{o.tile_id || "—"}</td><td className="font-mono text-mini">{o.item_id}</td>{selected && <td>{selected.includes(o.item_id) ? "yes" : ""}</td>}</tr>)}</tbody>
     </table>
   );
 }
@@ -185,7 +185,7 @@ export function CopernicusView() {
         <Section title={`Sentinel-1 GRD acquisitions (${s1.data.count})`} description="Radar images the area regardless of cloud. Interferometric Wide (IW) mode only.">
           <Note tone="warn">{s1.data.note}</Note>
           <div className="mt-3 max-h-[480px] overflow-auto"><table className="data"><thead><tr><th>Acquired</th><th>Platform</th><th>Mode</th><th>Polarisations</th><th>Orbit</th><th className="text-right">Relative orbit</th><th>Item ID</th></tr></thead>
-            <tbody>{s1.data.items.map((i) => <tr key={i.item_id}><td>{fmtDate(i.acquired_at)}</td><td>{i.platform}</td><td>{i.mode}</td><td>{i.polarizations}</td><td>{i.orbit}</td><td className="num text-right">{i.relative_orbit ?? "—"}</td><td className="font-mono text-[11.5px]">{i.item_id}</td></tr>)}</tbody></table></div>
+            <tbody>{s1.data.items.map((i) => <tr key={i.item_id}><td>{fmtDate(i.acquired_at)}</td><td>{i.platform}</td><td>{i.mode}</td><td>{i.polarizations}</td><td>{i.orbit}</td><td className="num text-right">{i.relative_orbit ?? "—"}</td><td className="font-mono text-mini">{i.item_id}</td></tr>)}</tbody></table></div>
         </Section>
       )}
     </div>
@@ -226,7 +226,7 @@ export function RoisView() {
         <Section title="Check result">
           <ErrorPanel error={chk.error} compact />
           {chk.data && (chk.data.new_observations.length === 0
-            ? <p className="text-[13px]">No acquisitions newer than {chk.data.checked_from ? fmtDate(chk.data.checked_from) : "the last run"}.</p>
+            ? <p className="text-note">No acquisitions newer than {chk.data.checked_from ? fmtDate(chk.data.checked_from) : "the last run"}.</p>
             : <ObsTable rows={chk.data.new_observations} />)}
         </Section>
       )}
@@ -236,7 +236,7 @@ export function RoisView() {
           {detail.data && (
             <>
               <Facts cols={3} rows={[{ label: "Change Events", value: <Link href={`/advanced/events/?roi=${open}`}>{detail.data.event_count}</Link> }, { label: "Analysis runs", value: detail.data.runs.length }, { label: "Created", value: fmtDate(detail.data.created_at) }]} />
-              {detail.data.runs.length > 0 && <table className="data mt-3"><thead><tr><th>Run</th><th>Created</th></tr></thead><tbody>{detail.data.runs.map((x) => <tr key={x.run_id}><td className="font-mono text-[11.5px]">{x.run_id}</td><td>{fmtDate(x.created_at)}</td></tr>)}</tbody></table>}
+              {detail.data.runs.length > 0 && <table className="data mt-3"><thead><tr><th>Run</th><th>Created</th></tr></thead><tbody>{detail.data.runs.map((x) => <tr key={x.run_id}><td className="font-mono text-mini">{x.run_id}</td><td>{fmtDate(x.created_at)}</td></tr>)}</tbody></table>}
             </>
           )}
         </Section>
@@ -285,7 +285,7 @@ function GenericTable({ rows }: { rows: Record<string, unknown>[] }) {
   const cell = (v: unknown) => (v === null || v === undefined ? "—" : typeof v === "object" ? JSON.stringify(v).slice(0, 80) : String(v));
   return (
     <div className="max-h-[420px] overflow-auto"><table className="data"><thead><tr>{cols.map((c) => <th key={c}>{humanize(c)}</th>)}</tr></thead>
-      <tbody>{rows.map((r, i) => <tr key={i}>{cols.map((c) => <td key={c} className={typeof r[c] === "number" ? "num text-right" : /_id$/.test(c) ? "font-mono text-[11.5px]" : ""}>{cell(r[c])}</td>)}</tr>)}</tbody></table></div>
+      <tbody>{rows.map((r, i) => <tr key={i}>{cols.map((c) => <td key={c} className={typeof r[c] === "number" ? "num text-right" : /_id$/.test(c) ? "font-mono text-mini" : ""}>{cell(r[c])}</td>)}</tr>)}</tbody></table></div>
   );
 }
 
@@ -356,8 +356,8 @@ export function DiagnosticsView() {
           { label: "Version", value: health.data.version },
           { label: "Event schema", value: health.data.event_schema },
           { label: "Job workers", value: `${health.data.job_workers} (active: ${health.data.active_jobs.length})` },
-          { label: "Database", value: <code className="text-[12px]">{health.data.database}</code> },
-          { label: "Data folder", value: <code className="text-[12px]">{health.data.data_dir}</code> },
+          { label: "Database", value: <code className="text-note">{health.data.database}</code> },
+          { label: "Data folder", value: <code className="text-note">{health.data.data_dir}</code> },
         ]} />}
         <p className="caption mt-2">Interactive API documentation: <a href={apiUrl("/api/docs")} target="_blank" rel="noreferrer">{apiUrl("/api/docs")}</a></p>
       </Section>
@@ -367,7 +367,7 @@ export function DiagnosticsView() {
           <table className="data"><thead><tr><th>Source</th><th>Configuration</th><th>Reachable</th></tr></thead>
             <tbody>{Object.entries(prov.data).filter(([, v]) => typeof v === "object").map(([k, v]) => { const o = v as Record<string, unknown>; return (
               <tr key={k}><td><div className="font-medium">{humanize(k)}</div><div className="caption">{String(o.label || "")}</div></td>
-                <td className="text-[12.5px]">{Object.entries(o).filter(([kk]) => !["label", "reachable", "http_status", "probe_ms", "probe_error"].includes(kk)).map(([kk, vv]) => <div key={kk}><span className="text-muted">{humanize(kk)}:</span> {vv === null ? "—" : String(vv)}</div>)}</td>
+                <td className="text-note">{Object.entries(o).filter(([kk]) => !["label", "reachable", "http_status", "probe_ms", "probe_error"].includes(kk)).map(([kk, vv]) => <div key={kk}><span className="text-muted">{humanize(kk)}:</span> {vv === null ? "—" : String(vv)}</div>)}</td>
                 <td>{o.reachable === undefined ? <span className="caption">not tested</span> : <><Status value={o.reachable ? "ok" : "bad"} label={o.reachable ? `yes (${o.probe_ms} ms)` : "no"} />{o.probe_error ? <div className="caption">{String(o.probe_error)}</div> : null}</>}</td></tr>); })}</tbody></table>
         )}
       </Section>
@@ -375,9 +375,9 @@ export function DiagnosticsView() {
         {failed.length === 0 && <p className="caption">None.</p>}
         {failed.map((j) => (
           <div key={j.investigation_id} className="border-t border-line py-3 first:border-t-0">
-            <div className="flex flex-wrap items-baseline gap-3"><Link href={`/investigation/?id=${j.investigation_id}`} className="font-mono text-[12px]">{j.investigation_id}</Link><Status value={j.status} /><span className="caption">{j.roi_name} · {fmtDate(j.created_at)}</span></div>
-            {j.error && <p className="mt-1 text-[13px]"><strong>{j.error.code}</strong>: {j.error.message}</p>}
-            {j.error?.traceback && <Explain title="Technical details (traceback)"><pre className="max-h-72 overflow-auto whitespace-pre-wrap text-[11px]">{j.error.traceback}</pre></Explain>}
+            <div className="flex flex-wrap items-baseline gap-3"><Link href={`/investigation/?id=${j.investigation_id}`} className="font-mono text-note">{j.investigation_id}</Link><Status value={j.status} /><span className="caption">{j.roi_name} · {fmtDate(j.created_at)}</span></div>
+            {j.error && <p className="mt-1 text-note"><strong>{j.error.code}</strong>: {j.error.message}</p>}
+            {j.error?.traceback && <Explain title="Technical details (traceback)"><pre className="max-h-72 overflow-auto whitespace-pre-wrap text-mini">{j.error.traceback}</pre></Explain>}
           </div>
         ))}
       </Section>

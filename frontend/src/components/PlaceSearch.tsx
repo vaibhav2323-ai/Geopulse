@@ -42,9 +42,9 @@ export default function PlaceSearch({ onPick, label = "Search any place on Earth
   };
   return (
     <div className="relative">
-      <label htmlFor={id} className={hideLabel ? "sr-only" : "label"}>{label}</label>
+      <label htmlFor={id} className={hideLabel ? "sr-only" : "label block leading-[21px]"}>{label}</label>
       <input
-        id={id} className={`input ${hideLabel ? "!border-0 !py-2" : "mt-1"}`} type="search" value={q} placeholder={placeholder} autoComplete="off" role="combobox" aria-expanded={!!items?.length} aria-controls={`${id}-list`}
+        id={id} className={`input ${hideLabel ? "!py-2" : "mt-1"}`} type="search" value={q} placeholder={placeholder} autoComplete="off" role="combobox" aria-expanded={!!items?.length} aria-controls={`${id}-list`}
         onChange={(e) => { setQ(e.target.value); if (e.target.value.trim().length < 2) setItems(null); }}
         onKeyDown={(e) => {
           if (!items?.length) return;
@@ -55,16 +55,16 @@ export default function PlaceSearch({ onPick, label = "Search any place on Earth
         }}
       />
       {items && (
-        <ul id={`${id}-list`} role="listbox" className="absolute z-30 mt-1 max-h-72 w-full overflow-auto rounded-[4px] border border-line-strong bg-paper shadow-md">
+        <ul id={`${id}-list`} role="listbox" className="absolute z-30 mt-1 max-h-72 w-full overflow-auto rounded-md border border-line-strong bg-paper shadow-md">
           {items.length === 0 && <li className="caption px-3 py-2">No place found. Try another spelling, or enter coordinates.</li>}
           {items.map((p, i) => (
-            <li key={p.id} role="option" aria-selected={i === active} onMouseDown={(e) => { e.preventDefault(); pick(p); }} className={`cursor-pointer px-3 py-1.5 text-[13.5px] ${i === active ? "bg-accent-wash" : ""}`}>
+            <li key={p.id} role="option" aria-selected={i === active} onMouseDown={(e) => { e.preventDefault(); pick(p); }} className={`cursor-pointer px-3 py-1.5 text-data ${i === active ? "bg-accent-wash" : ""}`}>
               {p.label} <span className="caption">{p.kind.replace(/_/g, " ")}</span>
             </li>
           ))}
         </ul>
       )}
-      {error && <p className="mt-1 text-[12px] text-bad">{error}</p>}
+      {error && <p className="mt-1 text-note text-bad">{error}</p>}
     </div>
   );
 }

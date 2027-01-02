@@ -41,14 +41,14 @@ function People({ me }: { me: User }) {
           <td><label className="inline-flex items-center gap-2"><input type="checkbox" checked={u.role === "admin" || !!u.shared_access} disabled={u.role === "admin"} onChange={(e) => patch(u, { shared_access: e.target.checked })} />may open it</label></td>
           <td>{u.last_login_at ? fmtDateTime(u.last_login_at) : "never"}</td><td>{u.user_id !== me.user_id && <span className="flex gap-1"><Button size="sm" variant="ghost" aria-label={`End every sign-in of ${u.username}`} title="Ends every sign-in of this person, for example after a lost laptop" onClick={() => { setErr(null); setMsg(""); api<{ ended: number }>(`/api/admin/users/${u.user_id}/sign-out`, { method: "POST" }).then((r) => setMsg(r.ended ? `${u.username} was signed out on ${r.ended} device${r.ended === 1 ? "" : "s"}.` : `${u.username} was not signed in anywhere.`)).catch(setErr); }}>Sign out</Button><Button size="sm" variant="ghost" aria-label={`${u.disabled ? "Switch on" : "Switch off"} the account of ${u.username}`} onClick={() => patch(u, { disabled: !u.disabled })}>{u.disabled ? "Switch on" : "Switch off"}</Button></span>}</td></tr>)}
       </tbody></table>}
-      <h3 className="mb-2 mt-5 text-[13.5px] font-semibold">Create an account yourself</h3>
+      <h3 className="mb-2 mt-5 text-data font-semibold">Create an account yourself</h3>
       <form onSubmit={add} className="grid items-end gap-3 md:grid-cols-[1fr_1fr_1.4fr_auto]">
         <Field label="User name"><input className="input" value={f.username} autoComplete="off" autoCapitalize="none" onChange={(e) => setF({ ...f, username: e.target.value })} required /></Field>
         <Field label="First password (10 characters or more)"><input className="input" type="password" autoComplete="new-password" minLength={10} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} required /></Field>
         <Field label="Role"><select className="input" value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}>{ROLES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
         <Button type="submit" variant="primary">Add</Button>
       </form>
-      {msg && <p role="status" className="mt-2 text-[13px] text-ok">{msg}</p>}<div className="mt-2"><ErrorPanel error={err} compact /></div>
+      {msg && <p role="status" className="mt-2 text-note text-ok">{msg}</p>}<div className="mt-2"><ErrorPanel error={err} compact /></div>
     </Section>
   );
 }
@@ -66,10 +66,10 @@ function Invite() {
     <Section title="Invite somebody" description="The link creates one account. The person chooses the name and password.">
       <div className="flex flex-wrap items-end gap-3">
         <Field label="Role"><select className="input" value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}>{ROLES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
-        <label className="flex items-center gap-2 pb-2 text-[13.5px]"><input type="checkbox" checked={f.shared_access} onChange={(e) => setF({ ...f, shared_access: e.target.checked })} />May open the shared workspace</label>
+        <label className="flex items-center gap-2 pb-2 text-data"><input type="checkbox" checked={f.shared_access} onChange={(e) => setF({ ...f, shared_access: e.target.checked })} />May open the shared workspace</label>
         <Button onClick={make}>Create a link</Button>
       </div>
-      {link && <div className="mt-3"><Field label="Link for the person" help={`Shown only now. It works once, until ${fmtDate(link.until)}.`}><input className="input font-mono !text-[12.5px]" readOnly value={link.url} onFocus={(e) => e.target.select()} /></Field><Button size="sm" className="mt-2" onClick={() => navigator.clipboard?.writeText(link.url).then(() => setCopied(true)).catch(() => undefined)}>{copied ? "Copied" : "Copy"}</Button></div>}
+      {link && <div className="mt-3"><Field label="Link for the person" help={`Shown only now. It works once, until ${fmtDate(link.until)}.`}><input className="input font-mono !text-note" readOnly value={link.url} onFocus={(e) => e.target.select()} /></Field><Button size="sm" className="mt-2" onClick={() => navigator.clipboard?.writeText(link.url).then(() => setCopied(true)).catch(() => undefined)}>{copied ? "Copied" : "Copy"}</Button></div>}
       {!!list.data?.length && <div className="mt-4 overflow-x-auto"><table className="data"><thead><tr><th>Made</th><th>By</th><th>Role</th><th>State</th><th><span className="sr-only">Actions</span></th></tr></thead><tbody>{list.data.map((i) => <tr key={i.id}><td className="whitespace-nowrap">{fmtDate(i.created_at)}</td><td>{i.created_by}</td><td>{ROLES.find(([k]) => k === i.role)?.[1].split(":")[0]}{i.shared_access ? "" : ", private projects only"}</td>
         <td>{i.state === "used" ? `Used by ${i.used_by} on ${fmtDate(i.used_at)}` : i.state === "open" ? `Open until ${fmtDate(i.expires_at)}` : "Expired"}</td><td className="text-right">{i.state === "open" && <Button size="sm" variant="ghost" onClick={() => { setErr(null); api(`/api/admin/invites/${i.id}`, { method: "DELETE" }).then(list.reload).catch(setErr); }}>Withdraw</Button>}</td></tr>)}</tbody></table></div>}
       <ErrorPanel error={err} compact />
@@ -95,7 +95,7 @@ function Glance({ onOpen }: { onOpen: (t: Tab) => void }) {
   const [since] = useState(() => Date.now() - 86400000);
   const day = (x: { at: string }[] | null) => x?.filter((e) => Date.parse(e.at) > since).length;
   const n = day(refused.data), e = day(errors.data), p = h.data?.problems.length;
-  const cell = (label: string, value: number | undefined, note: string, act: React.ReactNode) => <div className="border-line px-4 py-3 max-sm:border-t sm:border-l sm:first:border-l-0 max-sm:first:border-t-0"><p className="text-[12.5px] text-ink-2">{label}</p><p className="num text-[20px] font-semibold leading-tight">{value ?? "…"}</p><p className="caption">{note} {act}</p></div>;
+  const cell = (label: string, value: number | undefined, note: string, act: React.ReactNode) => <div className="border-line px-4 py-3 max-sm:border-t sm:border-l sm:first:border-l-0 max-sm:first:border-t-0"><p className="text-note text-ink-2">{label}</p><p className="num text-head font-semibold leading-tight">{value ?? "…"}</p><p className="caption">{note} {act}</p></div>;
   return <div className="panel mb-5 grid sm:grid-cols-3">
     {cell("Parts that need attention", p, p ? h.data!.problems[0].text : "All parts answer.", <Link href="/system/">System health</Link>)}
     {cell("Refused in the last 24 hours", n === 200 ? 200 : n, "Failed sign-ins and blocked requests.", <button className="text-accent" onClick={() => onOpen("log")}>Security log</button>)}
@@ -108,12 +108,12 @@ function Log() {
   const [group, setGroup] = useState<Group>("all");
   const { data, error } = useApi<Entry[]>(`/api/admin/audit?limit=50&offset=${page * 50}${group === "all" ? "" : `&group=${group}`}`);
   return <Section title="Security log" description="Newest first. Passwords and invitation codes are never written here."><div className="mb-3 max-w-full overflow-x-auto"><Segmented label="What to show" value={group} onChange={(g) => { setGroup(g); setPage(0); }} options={[...GROUPS]} /></div>
-    <ErrorPanel error={error} compact />{!data && !error && <Loading />}{data?.length === 0 && <p className="caption">Nothing of this kind was recorded.</p>}{!!data?.length && <><div className="overflow-x-auto"><table className="data"><thead><tr><th>Time</th><th>User</th><th>What happened</th><th>About</th><th className="max-md:hidden">Details</th></tr></thead><tbody>{data.map((a, i) => <tr key={i}><td className="whitespace-nowrap">{fmtDateTime(a.at)}</td><td>{a.username || "not signed in"}</td><td>{WORDS[a.action] || humanize(a.action)}</td><td className="font-mono text-[12px]">{a.target || ""}</td><td className="caption max-md:hidden">{a.detail && Object.entries(a.detail).filter(([, v]) => v !== null && v !== "").map(([k, v]) => `${k.replace(/_/g, " ")}: ${Array.isArray(v) ? v.join(", ") : String(v)}`).join(", ")}</td></tr>)}</tbody></table></div>
+    <ErrorPanel error={error} compact />{!data && !error && <Loading />}{data?.length === 0 && <p className="caption">Nothing of this kind was recorded.</p>}{!!data?.length && <><div className="overflow-x-auto"><table className="data"><thead><tr><th>Time</th><th>User</th><th>What happened</th><th>About</th><th className="max-md:hidden">Details</th></tr></thead><tbody>{data.map((a, i) => <tr key={i}><td className="whitespace-nowrap">{fmtDateTime(a.at)}</td><td>{a.username || "not signed in"}</td><td>{WORDS[a.action] || humanize(a.action)}</td><td className="font-mono text-note">{a.target || ""}</td><td className="caption max-md:hidden">{a.detail && Object.entries(a.detail).filter(([, v]) => v !== null && v !== "").map(([k, v]) => `${k.replace(/_/g, " ")}: ${Array.isArray(v) ? v.join(", ") : String(v)}`).join(", ")}</td></tr>)}</tbody></table></div>
     <div className="mt-3 flex gap-2"><Button size="sm" disabled={!page} onClick={() => setPage(page - 1)}>Newer</Button><Button size="sm" disabled={data.length < 50} onClick={() => setPage(page + 1)}>Older</Button></div></>}</Section>;
 }
 
 function Errors() {
   const { data, error } = useApi<{ id: number; at: string; method: string | null; path: string | null; kind: string; detail: string; username: string | null }[]>("/api/admin/errors");
-  return <Section title="Unexpected errors" description="Faults inside the server, the last 50. Wrong input from a user is not listed."><ErrorPanel error={error} compact />{!data && !error && <Loading />}{data?.length === 0 && <p className="text-[13.5px]">No unexpected error was recorded.</p>}
-    <ul className="divide-y divide-line">{data?.map((e) => <li key={e.id} className="py-2 text-[13px]"><details><summary><span className="caption mr-2">{fmtDateTime(e.at)}</span><span className="font-medium">{e.kind}</span> <span className="font-mono text-[12px]">{e.method} {e.path}</span></summary><pre className="mt-1 max-h-64 overflow-auto whitespace-pre-wrap font-mono text-[11.5px] text-ink-2">{e.detail}</pre></details></li>)}</ul></Section>;
+  return <Section title="Unexpected errors" description="Faults inside the server, the last 50. Wrong input from a user is not listed."><ErrorPanel error={error} compact />{!data && !error && <Loading />}{data?.length === 0 && <p className="text-data">No unexpected error was recorded.</p>}
+    <ul className="divide-y divide-line">{data?.map((e) => <li key={e.id} className="py-2 text-note"><details><summary><span className="caption mr-2">{fmtDateTime(e.at)}</span><span className="font-medium">{e.kind}</span> <span className="font-mono text-note">{e.method} {e.path}</span></summary><pre className="mt-1 max-h-64 overflow-auto whitespace-pre-wrap font-mono text-mini text-ink-2">{e.detail}</pre></details></li>)}</ul></Section>;
 }

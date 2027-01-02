@@ -65,25 +65,25 @@ export default function StaticMap({ bbox, dots = [], shapes = [], images = [], b
         {images.map((o) => { const [x0, y0] = view.px(o.coordinates[0][0], o.coordinates[0][1]), [x1, y1] = view.px(o.coordinates[2][0], o.coordinates[2][1]); /* eslint-disable-next-line @next/next/no-img-element */
           return <img key={o.url} src={o.url} alt="" draggable={false} decoding="async" className="absolute max-w-none select-none" style={{ left: x0, top: y0, width: x1 - x0, height: y1 - y0, opacity: o.opacity ?? 1, imageRendering: "pixelated" }} />; })}
         <svg aria-hidden width={view.w} height={view.h} className="absolute inset-0" strokeLinejoin="round">
-          {shapes.map((s, i) => { const d = rings(s.geometry).map((r) => `M${r.map(([x, y]) => view.px(x, y).map((v) => v.toFixed(1)).join(" ")).join("L")}Z`).join(""), c = s.on ? "#ffd23f" : s.color || "var(--color-accent)"; return <g key={i}><path d={d} fill="none" stroke={base === "satellite" ? "#0d1010" : "#fff"} strokeWidth="4" opacity={base === "satellite" ? 0.45 : 0.75} /><path d={d} fill={s.fill ? c : "none"} fillOpacity={s.on ? ".12" : ".2"} stroke={c} strokeWidth={s.on ? 2.5 : 1.5} strokeDasharray={s.dashed ? "5 4" : undefined} /></g>; })}
+          {shapes.map((s, i) => { const d = rings(s.geometry).map((r) => `M${r.map(([x, y]) => view.px(x, y).map((v) => v.toFixed(1)).join(" ")).join("L")}Z`).join(""), c = s.on ? "#ffd23f" : s.color || "var(--color-accent)"; return <g key={i}><path d={d} fill="none" stroke={base === "satellite" ? "#0d1010" : "#fff"} strokeWidth={s.on ? 6 : 4} opacity={base === "satellite" ? 0.55 : 0.75} /><path d={d} fill={s.fill ? c : "none"} fillOpacity={s.on ? ".14" : ".32"} stroke={c} strokeWidth={s.on ? 3 : 1.8} strokeDasharray={s.dashed ? "5 4" : undefined} /></g>; })}
         </svg>
         {shown.map((d, i) => {
-          const [x, y] = view.px(d.lon, d.lat), c = familyColor(d.family), r = d.rank ? 12 : d.n && d.n > 1 ? 9 + 13 * Math.sqrt(d.n / most) : 6;
+          const [x, y] = view.px(d.lon, d.lat), c = familyColor(d.family), r = d.rank ? (d.on ? 16 : 14) : d.n && d.n > 1 ? 9 + 13 * Math.sqrt(d.n / most) : 6;
           if (x < -r || y < -r || x > view.w + r || y > view.h + r) return null;
           const look = { left: x - r, top: y - r, width: 2 * r, height: 2 * r, background: d.weak ? "#fff" : c, color: d.weak ? "#13202b" : "#fff", boxShadow: d.on ? "0 0 0 3px #ffd23f, 0 0 0 4px rgb(13 16 16/.7)" : d.weak ? `inset 0 0 0 2.5px ${c}, 0 0 0 1px rgb(255 255 255/.8)` : "0 0 0 1.5px rgb(255 255 255/.9)", opacity: d.rank ? 1 : 0.86 };
-          const cls = "num absolute flex items-center justify-center rounded-full text-[11.5px] font-semibold no-underline hover:z-10 hover:text-white", text = d.rank || (d.n && d.n > 9 ? d.n.toLocaleString("en-GB") : "");
+          const cls = "num absolute flex items-center justify-center rounded-full text-mini font-semibold no-underline hover:z-10 hover:text-white", text = d.rank || (d.n && d.n > 9 ? d.n.toLocaleString("en-GB") : "");
           return d.pick ? <button key={i} type="button" onClick={d.pick} aria-pressed={!!d.on} aria-label={d.label} title={d.label} className={cls} style={look}>{text}</button> : d.href ? <Link key={i} href={d.href} prefetch={false} aria-label={d.label} title={d.label} className={cls} style={look}>{text}</Link> : <span key={i} title={d.label} className={cls} style={look}>{text}</span>;
         })}
         {frame && <Graticule v={view} at={at} />}
-        {lost > view.tiles.length / 2 && <span role="status" className="absolute bottom-5 left-2 rounded-[4px] bg-paper/95 px-2 py-0.5 text-[12px] text-ink-2">The background map cannot be reached</span>}
-        <a href={src.href} target="_blank" rel="noreferrer" className="absolute bottom-0 right-0 bg-paper/80 px-1.5 text-[10px] text-ink-2 no-underline">{src.by}</a>
+        {lost > view.tiles.length / 2 && <span role="status" className="absolute bottom-5 left-2 rounded-md bg-paper/95 px-2 py-0.5 text-note text-ink-2">The background map cannot be reached</span>}
+        <a href={src.href} target="_blank" rel="noreferrer" className="absolute bottom-0 right-0 bg-paper/80 px-1.5 text-[12px] text-ink-2 no-underline">{src.by}</a>
       </>}
     </div>
   );
 }
 type Seen = { w: number; h: number; lonAt: (x: number) => number; latAt: (y: number) => number; metres: number; px: (lon: number, lat: number) => [number, number] };
 const round = (v: number, steps: number[]) => { const p = 10 ** Math.floor(Math.log10(v)); return (steps.find((s) => s * p >= v) || 10) * p; };
-const LABEL = "num pointer-events-none absolute bg-[#0e1111cc] px-1 text-[11.5px] leading-[17px] text-[#f2f4f2]";
+const LABEL = "num pointer-events-none absolute bg-[#0e1111cc] px-1.5 text-mini leading-5 text-[#f2f4f2]";
 /** Coordinates at the edges, a scale bar and the position of the pointer (WGS 84). */
 function Graticule({ v, at }: { v: Seen; at: [number, number] | null }) {
   const [w, e, n, s] = [v.lonAt(0), v.lonAt(v.w), v.latAt(0), v.latAt(v.h)], step = round(((e - w) / v.w) * 130, [1, 2, 5]), digits = Math.max(0, Math.ceil(-Math.log10(step)));
@@ -92,7 +92,7 @@ function Graticule({ v, at }: { v: Seen; at: [number, number] | null }) {
   return <div aria-hidden className="pointer-events-none absolute inset-0">
     {marks(w, e).map((x) => { const p = v.px(x, n)[0]; return <div key={x}><span className="absolute inset-y-0 w-px bg-white/20" style={{ left: p }} />{p > 60 && p < v.w - 40 && <span className={`${LABEL} top-0 -translate-x-1/2`} style={{ left: p }}>{Math.abs(x).toFixed(digits)}°{x >= 0 ? "E" : "W"}</span>}</div>; })}
     {marks(s, n).map((y) => { const p = v.px(w, y)[1]; return <div key={y}><span className="absolute inset-x-0 h-px bg-white/20" style={{ top: p }} />{p > 24 && p < v.h - 44 && <span className={`${LABEL} left-0 -translate-y-1/2`} style={{ top: p }}>{Math.abs(y).toFixed(digits)}°{y >= 0 ? "N" : "S"}</span>}</div>; })}
-    <div className="absolute bottom-2 left-2 bg-[#0e1111cc] px-2 pb-1 pt-0.5 text-[11.5px] text-[#f2f4f2]"><span className="num">{long >= 1000 ? `${long / 1000} km` : `${long} m`}</span><span className="block h-[5px] border border-t-0 border-[#f2f4f2]" style={{ width: long / v.metres }} /></div>
+    <div className="absolute bottom-2 left-2 bg-[#0e1111cc] px-2 pb-1 pt-0.5 text-mini text-[#f2f4f2]"><span className="num">{long >= 1000 ? `${long / 1000} km` : `${long} m`}</span><span className="block h-[5px] border border-t-0 border-[#f2f4f2]" style={{ width: long / v.metres }} /></div>
     {at && <span className={`${LABEL} right-0 top-0`}>{v.latAt(at[1]).toFixed(5)}, {v.lonAt(at[0]).toFixed(5)}</span>}
   </div>;
 }

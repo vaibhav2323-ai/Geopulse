@@ -47,7 +47,7 @@ export function TimeSeriesChart({ series, height = 220, yLabel, labels }: { seri
   return (
     <div>
       <div className="mb-1 flex items-center justify-between">
-        <div className="flex flex-wrap gap-3 text-[12.5px]">
+        <div className="flex flex-wrap gap-3 text-note">
           {series.map((s) => (
             <span key={s.key} className="inline-flex items-center gap-1.5">
               <span aria-hidden className="inline-block h-0.5 w-4" style={{ background: INDEX_COLORS[s.key] || "var(--color-ink)" }} />
@@ -55,7 +55,7 @@ export function TimeSeriesChart({ series, height = 220, yLabel, labels }: { seri
             </span>
           ))}
         </div>
-        <button className="text-[12px] text-accent" onClick={() => setTable((v) => !v)}>
+        <button className="text-note text-accent" onClick={() => setTable((v) => !v)}>
           {table ? "Show chart" : "Show as table"}
         </button>
       </div>
@@ -93,12 +93,12 @@ export function TimeSeriesChart({ series, height = 220, yLabel, labels }: { seri
           {ticks.map((v) => (
             <g key={v}>
               <line x1={m.l} x2={width - m.r} y1={y(v)} y2={y(v)} stroke="var(--color-line)" />
-              <text x={m.l - 6} y={y(v) + 4} textAnchor="end" fontSize="11" fill="var(--color-muted)">{v.toFixed(2)}</text>
+              <text x={m.l - 6} y={y(v) + 4} textAnchor="end" fontSize="13" fill="var(--color-muted)">{v.toFixed(2)}</text>
             </g>
           ))}
-          <text x={12} y={m.t + (height - m.t - m.b) / 2} fontSize="11" fill="var(--color-muted)" transform={`rotate(-90 12 ${m.t + (height - m.t - m.b) / 2})`} textAnchor="middle">{yLabel}</text>
+          <text x={12} y={m.t + (height - m.t - m.b) / 2} fontSize="13" fill="var(--color-muted)" transform={`rotate(-90 12 ${m.t + (height - m.t - m.b) / 2})`} textAnchor="middle">{yLabel}</text>
           {dates.map((d, i) => (i === 0 || i === dates.length - 1 || dates.length <= 6 ? (
-            <text key={d} x={x(t[i])} y={height - 8} fontSize="11" fill="var(--color-muted)" textAnchor={i === 0 ? "start" : i === dates.length - 1 ? "end" : "middle"}>{fmtDate(d)}</text>
+            <text key={d} x={x(t[i])} y={height - 8} fontSize="13" fill="var(--color-muted)" textAnchor={i === 0 ? "start" : i === dates.length - 1 ? "end" : "middle"}>{fmtDate(d)}</text>
           ) : null))}
           {series.map((s) => {
             const pts = s.points.filter((p) => p.value !== null).sort((a, b) => a.date.localeCompare(b.date));
@@ -109,7 +109,7 @@ export function TimeSeriesChart({ series, height = 220, yLabel, labels }: { seri
               <g key={s.key}>
                 <polyline fill="none" stroke={c} strokeWidth={2} points={pts.map((p) => `${x(Date.parse(p.date))},${y(p.value as number)}`).join(" ")} />
                 {pts.map((p) => <circle key={p.date} cx={x(Date.parse(p.date))} cy={y(p.value as number)} r={4} fill={c} stroke="var(--color-paper)" strokeWidth={2} />)}
-                {last && <text x={x(Date.parse(last.date)) + 8} y={(labelY ?? y(last.value as number)) + 4} fontSize="11" fill="var(--color-ink-2)">{labels?.[s.key] || s.label}</text>}
+                {last && <text x={x(Date.parse(last.date)) + 8} y={(labelY ?? y(last.value as number)) + 4} fontSize="13" fill="var(--color-ink-2)">{labels?.[s.key] || s.label}</text>}
               </g>
             );
           })}
@@ -117,7 +117,7 @@ export function TimeSeriesChart({ series, height = 220, yLabel, labels }: { seri
             <g pointerEvents="none">
               <line x1={hx} x2={hx} y1={m.t} y2={height - m.b} stroke="var(--color-line-strong)" />
               <foreignObject x={Math.min(hx + 8, width - 190)} y={m.t} width={180} height={20 + 18 * series.length}>
-                <div className="rounded-[3px] border border-line-strong bg-paper px-2 py-1 text-[11.5px] shadow-sm">
+                <div className="rounded-sm border border-line-strong bg-paper px-2 py-1 text-mini shadow-sm">
                   <div className="font-semibold">{fmtDate(dates[hover])}</div>
                   {series.map((s) => (
                     <div key={s.key} className="flex justify-between gap-2">
@@ -151,7 +151,7 @@ export function DeltaHistogram({ bins, threshold, palette, indexLabel }: { bins:
       {niceTicks(0, maxA, 3).map((v) => (
         <g key={v}>
           <line x1={m.l} x2={width - m.r} y1={y(v)} y2={y(v)} stroke="var(--color-line)" />
-          <text x={m.l - 6} y={y(v) + 4} fontSize="11" textAnchor="end" fill="var(--color-muted)">{fmt(v, 0)}</text>
+          <text x={m.l - 6} y={y(v) + 4} fontSize="13" textAnchor="end" fill="var(--color-muted)">{fmt(v, 0)}</text>
         </g>
       ))}
       {used.map((b, i) => {
@@ -164,11 +164,11 @@ export function DeltaHistogram({ bins, threshold, palette, indexLabel }: { bins:
         <line key={v} x1={x(v)} x2={x(v)} y1={m.t} y2={height - m.b} stroke="var(--color-ink)" strokeDasharray="3 3" />
       ))}
       {[-0.8, -0.4, 0, 0.4, 0.8].map((v) => (
-        <text key={v} x={x(v)} y={height - 12} fontSize="11" textAnchor="middle" fill="var(--color-muted)">{v > 0 ? "+" : ""}{v}</text>
+        <text key={v} x={x(v)} y={height - 12} fontSize="13" textAnchor="middle" fill="var(--color-muted)">{v > 0 ? "+" : ""}{v}</text>
       ))}
-      <text x={m.l} y={height - 1} fontSize="11" fill="var(--color-muted)">Δ{indexLabel} (later − earlier) · y: area in hectares · dashed: ±threshold</text>
+      <text x={m.l} y={height - 1} fontSize="13" fill="var(--color-muted)">Δ{indexLabel} (later − earlier) · y: area in hectares · dashed: ±threshold</text>
       {hover !== null && (
-        <text x={width - m.r} y={m.t + 10} fontSize="11.5" textAnchor="end" fill="var(--color-ink)">
+        <text x={width - m.r} y={m.t + 10} fontSize="13" textAnchor="end" fill="var(--color-ink)">
           Δ {used[hover].delta_from.toFixed(2)} to {used[hover].delta_to.toFixed(2)}: {fmt(used[hover].area_ha, 1)} ha
         </text>
       )}
@@ -186,7 +186,7 @@ export function PeriodBars({ periods, palette }: { periods: { from: string; to: 
   const y = scale(0, maxA, height - m.b, m.t);
   return (
     <div>
-      <div className="mb-1 flex gap-4 text-[12.5px]">
+      <div className="mb-1 flex gap-4 text-note">
         <span className="inline-flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded-[2px]" style={{ background: palette.decrease }} />Decrease</span>
         <span className="inline-flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded-[2px]" style={{ background: palette.increase }} />Increase</span>
       </div>
@@ -194,7 +194,7 @@ export function PeriodBars({ periods, palette }: { periods: { from: string; to: 
         {niceTicks(0, maxA, 3).map((v) => (
           <g key={v}>
             <line x1={m.l} x2={width - m.r} y1={y(v)} y2={y(v)} stroke="var(--color-line)" />
-            <text x={m.l - 6} y={y(v) + 4} fontSize="11" textAnchor="end" fill="var(--color-muted)">{fmt(v, 0)}</text>
+            <text x={m.l - 6} y={y(v) + 4} fontSize="13" textAnchor="end" fill="var(--color-muted)">{fmt(v, 0)}</text>
           </g>
         ))}
         {ok.map((p, i) => {
@@ -204,8 +204,8 @@ export function PeriodBars({ periods, palette }: { periods: { from: string; to: 
             <g key={i}>
               <rect x={cx - w - 1} y={y(p.decrease_ha || 0)} width={w} height={height - m.b - y(p.decrease_ha || 0)} fill={palette.decrease}><title>{`${p.from} → ${p.to}: decrease ${fmt(p.decrease_ha, 1)} ha`}</title></rect>
               <rect x={cx + 1} y={y(p.increase_ha || 0)} width={w} height={height - m.b - y(p.increase_ha || 0)} fill={palette.increase}><title>{`${p.from} → ${p.to}: increase ${fmt(p.increase_ha, 1)} ha`}</title></rect>
-              <text x={cx} y={height - 18} fontSize="10.5" textAnchor="middle" fill="var(--color-muted)">{fmtDate(p.from)}</text>
-              <text x={cx} y={height - 5} fontSize="10.5" textAnchor="middle" fill="var(--color-muted)">→ {fmtDate(p.to)}</text>
+              <text x={cx} y={height - 18} fontSize="13" textAnchor="middle" fill="var(--color-muted)">{fmtDate(p.from)}</text>
+              <text x={cx} y={height - 5} fontSize="13" textAnchor="middle" fill="var(--color-muted)">→ {fmtDate(p.to)}</text>
             </g>
           );
         })}
@@ -233,13 +233,13 @@ export function ObservationStrip({ rows, start, end }: { rows: { date: string; s
         return xv >= m.l ? (
           <g key={yv}>
             <line x1={xv} x2={xv} y1={4} y2={height - 14} stroke="var(--color-line)" />
-            <text x={xv + 2} y={height - 2} fontSize="10.5" fill="var(--color-muted)">{yv}</text>
+            <text x={xv + 2} y={height - 2} fontSize="13" fill="var(--color-muted)">{yv}</text>
           </g>
         ) : null;
       })}
       {lanes.map((l, li) => (
         <g key={l.key}>
-          <text x={0} y={14 + li * 18} fontSize="11" fill="var(--color-ink-2)">{l.label}</text>
+          <text x={0} y={14 + li * 18} fontSize="13" fill="var(--color-ink-2)">{l.label}</text>
           {rows.filter((r) => r.status === l.key).map((r, i) =>
             l.key === "no observation in quarter" ? (
               <rect key={i} x={x(Date.parse(r.date)) - 10} y={5 + li * 18} width={20} height={12} fill={l.color} opacity={0.18}><title>{r.note}</title></rect>

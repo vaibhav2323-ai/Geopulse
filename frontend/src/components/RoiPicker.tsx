@@ -112,7 +112,7 @@ export default function RoiPicker({ meta, value, onChange, advanced }: { meta: M
 
         {method === "upload" && (
           <Field label="GeoJSON file" help="Polygon or MultiPolygon in WGS84 longitude/latitude. Features in a collection are merged.">
-            <input ref={fileRef} type="file" accept=".geojson,.json,application/geo+json,application/json" className="block w-full text-[13px]" onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])} />
+            <input ref={fileRef} type="file" accept=".geojson,.json,application/geo+json,application/json" className="block w-full text-note" onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])} />
           </Field>
         )}
 
@@ -146,7 +146,7 @@ export default function RoiPicker({ meta, value, onChange, advanced }: { meta: M
         )}
 
         {(method === "bbox" || advanced) && (
-          <details open={method === "bbox"} className="rounded-[4px] border border-line px-3 py-2">
+          <details open={method === "bbox"} className="rounded-md border border-line px-3 py-2">
             <summary className="label">Coordinates (bounding box)</summary>
             <div className="mt-2 grid grid-cols-2 gap-2">
               {["West (min lon)", "South (min lat)", "East (max lon)", "North (max lat)"].map((l, i) => (
@@ -169,7 +169,7 @@ export default function RoiPicker({ meta, value, onChange, advanced }: { meta: M
         <ErrorPanel error={error} compact />
 
         {value && (
-          <div className="rounded-[4px] border border-line bg-wash/60 p-3 text-[13px]">
+          <div className="rounded-md border border-line bg-wash/60 p-3 text-note">
             <div className="label mb-1">Selected area</div>
             <div className="num">
               {fmt(value.info.area_km2, 2)} km² ({fmt(value.info.area_km2 * 100, 0)} ha)
@@ -194,7 +194,7 @@ export default function RoiPicker({ meta, value, onChange, advanced }: { meta: M
           <span className="caption">{method === "draw" ? "Drawing mode is on: click on the map." : "Only the area inside the outline is analysed."}</span>
           <Segmented label="Basemap" value={basemap} onChange={setBasemap} options={[{ key: "osm", label: "Map" }, { key: "imagery", label: "Reference imagery" }]} />
         </div>
-        {method !== "draw" ? <div style={{ height: 420 }}>{value ? <StaticMap className="h-full rounded-[4px] border border-line" base={basemap === "imagery" ? "satellite" : "map"} bbox={value.info.bbox as Bbox} shapes={[{ geometry: value.geometry }]} label={`Outline of ${value.name}`} /> : <div className="flex h-full items-center justify-center rounded-[4px] border border-dashed border-line-strong text-[13px] text-ink-2">The chosen area appears here.</div>}</div> : <Map
+        {method !== "draw" ? <div style={{ height: 420 }}>{value ? <StaticMap className="h-full rounded-md border border-line" base={basemap === "imagery" ? "satellite" : "map"} bbox={value.info.bbox as Bbox} shapes={[{ geometry: value.geometry }]} label={`Outline of ${value.name}`} /> : <div className="flex h-full items-center justify-center rounded-md border border-dashed border-line-strong text-note text-ink-2">The chosen area appears here.</div>}</div> : <Map
           height={420}
           basemap={basemap}
           roi={value?.geometry}

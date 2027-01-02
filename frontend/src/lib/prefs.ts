@@ -28,6 +28,10 @@ export const useSpeedChosen = () => useSyncExternalStore(listen, () => !!read(SP
 export const useRail = () => useSyncExternalStore(listen, () => read(RAIL), () => null);
 export const setRail = (v: "open" | "small") => write(RAIL, v);
 
+const wide = () => window.matchMedia("(min-width: 1700px)");
+/** There is room for the words of the menu beside the map. */
+export const useRoomy = () => useSyncExternalStore((f) => { const m = wide(); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, () => wide().matches, () => false);
+
 export function apply() {
   const t = getTheme(), d = document.documentElement;
   d.dataset.theme = t === "dark" || (t === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";

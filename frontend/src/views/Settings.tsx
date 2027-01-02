@@ -37,7 +37,7 @@ function about() {
 }
 
 function Options<T extends string>({ name, value, onChange, options }: { name: string; value: T; onChange: (v: T) => void; options: [T, string, string][] }) {
-  return <div className="divide-y divide-line">{options.map(([k, label, text]) => <label key={k} className="flex cursor-pointer items-start gap-3 py-2.5 first:pt-0 last:pb-0"><input type="radio" name={name} className="mt-1" checked={value === k} onChange={() => onChange(k)} /><span><span className="block text-[14px] font-medium">{label}</span><span className="block text-[13px] text-ink-2">{text}</span></span></label>)}</div>;
+  return <div className="divide-y divide-line">{options.map(([k, label, text]) => <label key={k} className="flex cursor-pointer items-start gap-3 py-2.5 first:pt-0 last:pb-0"><input type="radio" name={name} className="mt-1" checked={value === k} onChange={() => onChange(k)} /><span><span className="block text-data font-medium">{label}</span><span className="block text-note text-ink-2">{text}</span></span></label>)}</div>;
 }
 
 function Server() {

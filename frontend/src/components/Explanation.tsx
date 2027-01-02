@@ -8,9 +8,9 @@ export default function Explanation({ data, title = "What may explain it" }: { d
   if (!seen.length && !ideas.length && !next.length) return null;
   return (
     <section>
-      <h3 className="text-[14.5px] font-semibold">{title}</h3>
+      <h3 className="text-data font-semibold">{title}</h3>
       <p className="caption">Written by the AI model from the stored records. Satellites show that something changed, not why, so treat this as an idea to check.</p>
-      <ul className="mt-1.5 space-y-1.5 text-[14px]">{[...seen, ...ideas, ...next].map((c, i) => <li key={i} className="border-l-[3px] border-line-strong pl-3">{c.text}</li>)}</ul>
+      <ul className="mt-1.5 space-y-1.5 text-data">{[...seen, ...ideas, ...next].map((c, i) => <li key={i} className="border-l-[3px] border-line-strong pl-3">{c.text}</li>)}</ul>
     </section>
   );
 }

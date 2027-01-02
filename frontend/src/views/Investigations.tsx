@@ -37,7 +37,7 @@ export default function Analyses() {
           <div className="max-w-full overflow-x-auto"><Segmented label="Which analyses" value={state || "all"} onChange={(v) => go({ state: v === "all" ? null : v })} options={[{ key: "all", label: `All ${fmtInt(all)}` }, { key: "active", label: `In progress ${fmtInt(c.active)}` }, { key: "finished", label: `Finished ${fmtInt(c.finished)}` }, { key: "stopped", label: `Not finished ${fmtInt(c.stopped)}` }]} /></div>
           <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); go({ q: typed.trim() || null }); }}><input className="input !w-52" type="search" aria-label="Search by area or number" placeholder="Area or number" value={typed} onChange={(e) => { setTyped(e.target.value); if (!e.target.value && q) go({ q: null }); }} /><Button type="submit">Search</Button></form>
         </div>
-        {!data.items.length ? <p className="panel p-4 text-[13.5px] text-ink-2">{state === "active" ? "Nothing is running at the moment." : "No analysis matches this choice."}</p> : <ul className="panel divide-y divide-line">{data.items.map((r) => <Item key={r.job_id} r={r} canEdit={canEdit} onChange={reload} onError={setErr} />)}</ul>}
+        {!data.items.length ? <p className="panel p-4 text-data text-ink-2">{state === "active" ? "Nothing is running at the moment." : "No analysis matches this choice."}</p> : <ul className="panel divide-y divide-line">{data.items.map((r) => <Item key={r.job_id} r={r} canEdit={canEdit} onChange={reload} onError={setErr} />)}</ul>}
         <Pager page={page} size={data.page_size} total={data.total} onChange={(p) => go({ page: p })} />
       </>}
     </div>
@@ -49,22 +49,22 @@ function Item({ r, canEdit, onChange, onError }: { r: Row; canEdit: boolean; onC
   return (
     <li className="grid gap-x-6 gap-y-1.5 px-4 py-3 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1.2fr)_minmax(0,1.2fr)]">
       <div className="min-w-0">
-        <h2 className="text-[14.5px] font-semibold"><Link href={r.link} className="text-ink no-underline hover:text-accent">{r.name || r.job_id}</Link></h2>
-        <p className="text-[13px] text-ink-2">{r.kind === "large_area" ? "Scan in parts" : "One area"}{r.area_km2 != null && `, ${fmt(r.area_km2, r.area_km2 < 10 ? 1 : 0)} km²`}</p>
+        <h2 className="text-data font-semibold"><Link href={r.link} className="text-ink no-underline hover:text-accent">{r.name || r.job_id}</Link></h2>
+        <p className="text-note text-ink-2">{r.kind === "large_area" ? "Scan in parts" : "One area"}{r.area_km2 != null && `, ${fmt(r.area_km2, r.area_km2 < 10 ? 1 : 0)} km²`}</p>
         <p className="caption">{r.job_id}{r.created_by && r.created_by !== "local" ? `, started by ${r.created_by}` : ""}</p>
       </div>
-      <dl className="text-[13px] [&_dt]:sr-only">
+      <dl className="text-note [&_dt]:sr-only">
         <dt>Period</dt><dd className="num">{fmtDate(r.start)} to {fmtDate(r.end)}</dd>
         <dt>Methods</dt><dd className="text-ink-2">{r.methods.join(", ")}</dd>
         <dt>Time</dt><dd className="caption">{r.finished_at ? `${fmtDateTime(r.finished_at)}, took ${fmtDuration(r.started_at || r.created_at, r.finished_at)}` : `Started ${fmtDateTime(r.started_at || r.created_at)}`}</dd>
       </dl>
-      <div className="min-w-0 text-[13px]">
+      <div className="min-w-0 text-note">
         <p className="flex flex-wrap items-baseline justify-between gap-x-3"><Status value={r.status} label={WORD[r.status] || r.status} />{on && <span className="num text-ink-2">{Math.round(r.progress * 100)} %</span>}</p>
         {on && <div className="mt-1.5"><Bar share={r.progress} failed={t ? t.failed / t.total : 0} /><p className="caption mt-1 line-clamp-2">{t ? partsText(t) : r.message}</p></div>}
         {r.status === "succeeded" && (r.changes ? <p className="mt-0.5"><Link href={r.run_id ? `/events/?run=${r.run_id}` : r.link}>{fmtInt(r.changes)} {r.changes === 1 ? "change" : "changes"}</Link><span className="text-ink-2">, {fmt(r.changes_ha, 1)} ha added up</span></p> : <p className="mt-0.5 text-ink-2">{r.methods[0]?.startsWith("Yearly") ? "Land-cover comparison, no single changes" : "No change found"}</p>)}
         {r.status === "succeeded" && !!t?.failed && <p className="text-warn">{t.failed} of {t.total} parts failed, so the area is not complete.</p>}
         {!on && r.status !== "succeeded" && <p className="mt-0.5 text-ink-2">{r.error?.message || r.message}{r.error?.hint ? ` ${r.error.hint}` : ""}</p>}
-        {on && canEdit && <button className="mt-1 text-[12.5px] text-accent" aria-label={`Cancel the analysis of ${r.name}`} onClick={() => api(`/api/jobs/${r.job_id}/cancel`, { method: "POST" }).then(onChange).catch(onError)}>Cancel</button>}
+        {on && canEdit && <button className="mt-1 text-note text-accent" aria-label={`Cancel the analysis of ${r.name}`} onClick={() => api(`/api/jobs/${r.job_id}/cancel`, { method: "POST" }).then(onChange).catch(onError)}>Cancel</button>}
       </div>
     </li>
   );

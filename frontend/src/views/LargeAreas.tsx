@@ -65,12 +65,12 @@ function Start() {
           <div className="flex gap-2"><Button disabled={!area || busy} onClick={() => run("plan")}>Show the parts</Button><Button variant="primary" disabled={!plan?.count || busy || end <= start} onClick={() => run("start")}>{plan ? `Scan ${plan.count} parts` : "Scan"}</Button></div>
           {plan && area && <>
             <Note tone={plan.count > 200 ? "warn" : "neutral"}>{plan.count} parts of {plan.tile_km} km cover {fmt(plan.area_km2, 0)} km².{plan.sea_tiles_skipped > 0 && ` ${plan.sea_tiles_skipped} parts that are only open sea are left out.`}{plan.count > 200 && " This is a long job. Add more workers or choose larger parts to finish sooner."}</Note>
-            <StaticMap className="h-[340px] rounded-[4px] border border-line" bbox={area.info.bbox as Bbox} shapes={[...plan.tiles.map((t) => ({ geometry: t.geometry, fill: true })), { geometry: area.geometry, color: "var(--color-ink)" }]} label={`${plan.count} planned parts`} />
+            <StaticMap className="h-[340px] rounded-md border border-line" bbox={area.info.bbox as Bbox} shapes={[...plan.tiles.map((t) => ({ geometry: t.geometry, fill: true })), { geometry: area.geometry, color: "var(--color-ink)" }]} label={`${plan.count} planned parts`} />
           </>}
           <ErrorPanel error={err} compact />
         </div>
       </Section>}
-      <p className="text-[13.5px]"><Link href="/investigations/">All scans and analyses</Link></p>
+      <p className="text-data"><Link href="/investigations/">All scans and analyses</Link></p>
     </div>
   );
 }
@@ -87,8 +87,8 @@ function View({ id }: { id: string }) {
       {j.error && <ErrorPanel error={new ApiError(500, { code: "failed", message: j.error.message, hint: j.error.hint, detail: j.error.detail })} compact />}
       {!d ? <Loading label="Planning the parts…" /> : <>
         <Section title="Progress by part" description={`${d.children.filter((c) => c.status === "succeeded").length} of ${d.children.length} parts are done. Empty parts of the map are not analysed yet, so nothing can be said about them.`}>
-          <StaticMap className="h-[420px] rounded-[4px] border border-line" bbox={boxOf(d.children.map((t) => bounds(t.geometry)))} shapes={[...d.children.map((t) => ({ geometry: t.geometry, color: COLOUR[t.status] || "var(--color-muted)", fill: true })), { geometry: j.geometry, color: "var(--color-ink)" }]} label={`Map of the ${d.children.length} parts and how far each one is`} />
-          <div className="mt-2 flex flex-wrap gap-4 text-[12.5px]">{["succeeded", "running", "queued", "failed"].map((s) => <span key={s} className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded-[2px]" style={{ background: COLOUR[s] }} />{s === "failed" ? "no result" : s === "succeeded" ? "done" : s} ({d.children.filter((c) => c.status === s).length})</span>)}</div>
+          <StaticMap className="h-[420px] rounded-md border border-line" bbox={boxOf(d.children.map((t) => bounds(t.geometry)))} shapes={[...d.children.map((t) => ({ geometry: t.geometry, color: COLOUR[t.status] || "var(--color-muted)", fill: true })), { geometry: j.geometry, color: "var(--color-ink)" }]} label={`Map of the ${d.children.length} parts and how far each one is`} />
+          <div className="mt-2 flex flex-wrap gap-4 text-note">{["succeeded", "running", "queued", "failed"].map((s) => <span key={s} className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded-[2px]" style={{ background: COLOUR[s] }} />{s === "failed" ? "no result" : s === "succeeded" ? "done" : s} ({d.children.filter((c) => c.status === s).length})</span>)}</div>
         </Section>
         <Section title="Result so far"><Facts cols={2} rows={[
           { label: "Area", value: `${fmt(d.area_km2, 0)} km²` }, { label: "Analysed", value: `${fmt(d.analysed_km2, 0)} km² (${fmt(d.coverage_pct, 1)} %)` },

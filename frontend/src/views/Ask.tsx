@@ -44,7 +44,7 @@ export default function Ask() {
         <aside className="min-w-0 space-y-4">
           <ErrorPanel error={err} compact />
           {all.length > 0 && <div><h2 className="eyebrow mb-1">Your earlier questions</h2>
-            <ul className="divide-y divide-line border-y border-line text-[13px]">{all.slice(0, n).map((x) => <li key={x.id} className="flex items-baseline justify-between gap-2 py-1.5">
+            <ul className="divide-y divide-line border-y border-line text-note">{all.slice(0, n).map((x) => <li key={x.id} className="flex items-baseline justify-between gap-2 py-1.5">
               <a className={`min-w-0 truncate ${x.id === id ? "font-semibold" : ""}`} href={`/ask/?id=${x.id}`} title={fmtDateTime(x.at)}>{x.title}</a>
               <button className="caption shrink-0 hover:text-bad" aria-label={`Delete the question ${x.title}`} onClick={() => remove(x)}>Delete</button></li>)}</ul>
             <p className="caption mt-1">Only you can see them.{all.length > n && <> <button className="text-accent" onClick={() => setN(n + 20)}>Show more</button></>}</p></div>}
@@ -63,11 +63,11 @@ function AnswerView({ id, onEnd }: { id: string; onEnd: () => void }) {
   if (a.overview) return (
     <Section title={r.question}>
       <AreaAnswer o={a.overview} wide />
-      {r.status === "running" && <div className="mt-4"><p className="mb-2 text-[13.5px]">The answer above is complete. The AI model now adds what may explain it.</p><JobProgress id={r.job_id} onDone={() => { reload(); onEnd(); }} /></div>}
+      {r.status === "running" && <div className="mt-4"><p className="mb-2 text-data">The answer above is complete. The AI model now adds what may explain it.</p><JobProgress id={r.job_id} onDone={() => { reload(); onEnd(); }} /></div>}
       {r.status === "failed" && <div className="mt-4"><Note tone="warn">The AI explanation is missing: {a.error || "the model did not answer"}. The answer above does not depend on it.</Note></div>}
       {a.message && <div className="mt-4"><Note>{a.message}</Note></div>}
       {!a.statistics && <div className="mt-4"><Explanation data={a} /></div>}
-      {(a.statistics || !!a.evidence?.length) && <details className="mt-4"><summary className="text-[13.5px] text-accent">Technical details</summary><div className="mt-3">{a.statistics ? <Statistics s={a.statistics} /> : <Claims data={a as ClaimSet} />}
+      {(a.statistics || !!a.evidence?.length) && <details className="mt-4"><summary className="text-data text-accent">Technical details</summary><div className="mt-3">{a.statistics ? <Statistics s={a.statistics} /> : <Claims data={a as ClaimSet} />}
         {a.model && <p className="caption mt-3">The explanation was written by {a.model.model} on this server in {a.model.seconds} s, then checked against the evidence.</p>}</div></details>}
     </Section>
   );
@@ -106,7 +106,7 @@ function Documents() {
       actions={canEdit ? <Button size="sm" onClick={() => setOpen(!open)}>{open ? "Close" : "Add a document"}</Button> : undefined}>
       <ErrorPanel error={error} compact />
       {open && (
-        <div className="mb-4 grid gap-3 rounded-[4px] border border-line p-3 md:grid-cols-2">
+        <div className="mb-4 grid gap-3 rounded-md border border-line p-3 md:grid-cols-2">
           <Field label="Title"><input className="input" value={f.title} onChange={set("title")} maxLength={200} /></Field>
           <Field label="Source" help="Who published it, for example a newspaper or a city plan."><input className="input" value={f.source} onChange={set("source")} maxLength={300} /></Field>
           <Field label="Web address (optional)"><input className="input" type="url" value={f.url} onChange={set("url")} placeholder="https://" /></Field>
@@ -121,7 +121,7 @@ function Documents() {
       {data?.items.length === 0 && <p className="caption">None yet. Add news, plans or reports so that answers can cite them.</p>}
       <ul className="divide-y divide-line">
         {data?.items.map((d) => (
-          <li key={d.doc_id} className="flex items-start justify-between gap-3 py-2 text-[13.5px]">
+          <li key={d.doc_id} className="flex items-start justify-between gap-3 py-2 text-data">
             <div><span className="font-medium">{d.title}</span> <span className="caption">{d.source}{d.date_start ? ` · ${fmtDate(d.date_start)}` : ""}</span><p className="line-clamp-2 text-ink-2">{d.text}</p></div>
             {canEdit && <Button size="sm" variant="ghost" onClick={() => window.confirm(`Delete "${d.title}"?`) && api(`/api/documents/${d.doc_id}`, { method: "DELETE" }).then(reload)}>Delete</Button>}
           </li>

@@ -5,7 +5,7 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 import { portalRoot } from "./popover";
 
-const ROW = "flex cursor-default select-none items-center gap-2 rounded-[4px] px-2 py-1.5 text-[13px] text-ink no-underline outline-none data-[disabled]:opacity-45 data-[highlighted]:bg-accent-wash data-[highlighted]:text-ink [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted";
+const ROW = "flex cursor-default select-none items-center gap-2 rounded-md px-2 py-1.5 text-note text-ink no-underline outline-none data-[disabled]:opacity-45 data-[highlighted]:bg-accent-wash data-[highlighted]:text-ink [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted";
 export const Menu = M.Root;
 export const MenuButton = M.Trigger;
 export const MenuBody = ({ className, sideOffset = 4, ...rest }: ComponentProps<typeof M.Content>) => <M.Portal container={portalRoot()}><M.Content sideOffset={sideOffset} collisionPadding={12} className={cn("pop z-[65] max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-44 overflow-auto p-1", className)} {...rest} /></M.Portal>;

@@ -36,8 +36,8 @@ function ForAdmin({ h }: { h: Health }) {
   return (
     <>
       <Section title={h.problems.length ? "Needs attention" : "Nothing needs attention"}>
-        {h.problems.length === 0 ? <p className="text-[13.5px]">All parts answer, and no kind of work fails more often than usual.</p>
-          : <ul className="space-y-1.5">{h.problems.map((p) => <li key={p.text} className="flex gap-2 text-[13.5px]"><Status value={p.level === "bad" ? "failed" : "limited"} label={p.level === "bad" ? "Urgent" : "Look at it"} /><span>{p.text}</span></li>)}</ul>}
+        {h.problems.length === 0 ? <p className="text-data">All parts answer, and no kind of work fails more often than usual.</p>
+          : <ul className="space-y-1.5">{h.problems.map((p) => <li key={p.text} className="flex gap-2 text-data"><Status value={p.level === "bad" ? "failed" : "limited"} label={p.level === "bad" ? "Urgent" : "Look at it"} /><span>{p.text}</span></li>)}</ul>}
       </Section>
       <Section title="Servers and workers" description="Each process reports every 30 seconds.">
         <div className="overflow-x-auto"><table className="data"><thead><tr><th>Process</th><th>State</th><th className="!text-right">Processors in use</th><th className="!text-right">Memory free</th><th className="!text-right">Own memory</th><th className="!text-right">Storage free</th><th className="!text-right">Jobs</th></tr></thead><tbody>
@@ -50,8 +50,8 @@ function ForAdmin({ h }: { h: Health }) {
       <Section title="Work in the last 24 hours" description="Counted by every process and kept for 30 days.">{rows.length === 0 ? <p className="caption">Nothing was counted yet. The first numbers come after a minute.</p> : <div className="overflow-x-auto"><table className="data"><thead><tr><th>Kind</th><th className="!text-right">Number</th><th className="!text-right">Failed</th><th className="!text-right">Mean time</th><th className="!text-right">Latest hour: number, failed, mean time</th></tr></thead><tbody>
         {rows.map((r) => <tr key={r.k}><td>{r.label}</td><td className="num text-right">{fmtInt(r.n)}</td><td className="num text-right">{fmtInt(r.errors)}</td><td className="num text-right">{took(r.mean)}</td><td className="num text-right">{fmtInt(r.last.n)}, {fmtInt(r.last.errors)}, {took(r.last.mean_ms)}</td></tr>)}</tbody></table></div>}</Section>
       <Section title={`Failures in the last ${h.failures.days} days, by where they come from`}>
-        <ul className="mb-3 divide-y divide-line">{h.failures.sources.map((x) => <li key={x.key}><button className="flex w-full items-baseline justify-between gap-4 py-2 text-left text-[13.5px] disabled:cursor-default" disabled={!x.count} aria-pressed={source === x.key} onClick={() => setSource(source === x.key ? "" : x.key)}><span><span className={`font-medium ${source === x.key ? "text-accent-strong" : ""}`}>{x.label}</span><span className="caption block">{x.advice}</span></span><span className="num font-semibold">{x.count}</span></button></li>)}</ul>
-        {shown.length > 0 && <div className="overflow-x-auto"><table className="data"><thead><tr><th>Time</th><th>What</th><th>Reason</th><th>Reference</th></tr></thead><tbody>{shown.slice(0, 20).map((f) => <tr key={f.reference + f.at}><td className="whitespace-nowrap">{fmtDateTime(f.at)}</td><td>{humanize(f.what)}{f.private && <span className="caption block">in a private project</span>}</td><td className="max-w-md">{f.message}</td><td className="font-mono text-[12px]">{f.reference}</td></tr>)}</tbody></table></div>}
+        <ul className="mb-3 divide-y divide-line">{h.failures.sources.map((x) => <li key={x.key}><button className="flex w-full items-baseline justify-between gap-4 py-2 text-left text-data disabled:cursor-default" disabled={!x.count} aria-pressed={source === x.key} onClick={() => setSource(source === x.key ? "" : x.key)}><span><span className={`font-medium ${source === x.key ? "text-accent-strong" : ""}`}>{x.label}</span><span className="caption block">{x.advice}</span></span><span className="num font-semibold">{x.count}</span></button></li>)}</ul>
+        {shown.length > 0 && <div className="overflow-x-auto"><table className="data"><thead><tr><th>Time</th><th>What</th><th>Reason</th><th>Reference</th></tr></thead><tbody>{shown.slice(0, 20).map((f) => <tr key={f.reference + f.at}><td className="whitespace-nowrap">{fmtDateTime(f.at)}</td><td>{humanize(f.what)}{f.private && <span className="caption block">in a private project</span>}</td><td className="max-w-md">{f.message}</td><td className="font-mono text-note">{f.reference}</td></tr>)}</tbody></table></div>}
       </Section>
       <Outside />
       <Leftovers />
@@ -65,7 +65,7 @@ function Outside() {
   return (
     <Section title="Satellite archives" description="Whether this server reaches the sources of its images now." actions={<Button size="sm" disabled={loading} onClick={() => reload()}>{loading ? "Asking…" : "Ask again"}</Button>}>
       <ErrorPanel error={error} compact />{!data && !error && <Loading label="Asking each archive…" />}
-      {data && <ul className="divide-y divide-line">{data.items.map((x) => <li key={x.name} className="flex flex-wrap items-baseline justify-between gap-x-4 py-1.5 text-[13.5px]"><span>{x.name}</span><span className="flex items-baseline gap-2"><Status value={x.ok ? "ready" : "failed"} label={x.ok ? "Answers" : "No answer"} /><span className="caption">{x.ok ? took(x.ms) : x.text}</span></span></li>)}</ul>}
+      {data && <ul className="divide-y divide-line">{data.items.map((x) => <li key={x.name} className="flex flex-wrap items-baseline justify-between gap-x-4 py-1.5 text-data"><span>{x.name}</span><span className="flex items-baseline gap-2"><Status value={x.ok ? "ready" : "failed"} label={x.ok ? "Answers" : "No answer"} /><span className="caption">{x.ok ? took(x.ms) : x.text}</span></span></li>)}</ul>}
       {data && <p className="caption mt-2">Asked {fmtDateTime(data.at)}. New problems of the server also appear under the bell for every administrator.</p>}
     </Section>
   );
@@ -81,10 +81,10 @@ function Leftovers() {
   return (
     <Section title="Storage check" description="Finds files that belong to no record, and analyses whose files are missing. Looking changes nothing." actions={<Button size="sm" disabled={loading} onClick={() => { setMsg(""); if (look) reload(); else setLook(true); }}>{loading ? "Looking…" : "Check now"}</Button>}>
       <ErrorPanel error={error || err} compact />
-      {data && (data.items.length === 0 ? <p className="text-[13.5px]">Every file belongs to a record, and no finished analysis misses its files.</p> : <>
-        <table className="data"><thead><tr><th>Found</th><th>Where</th><th className="!text-right">Size</th></tr></thead><tbody>{data.items.slice(0, 50).map((i) => <tr key={i.path}><td>{i.what}</td><td className="font-mono text-[12px]">{i.path}</td><td className="num text-right">{fmtBytes(i.bytes)}</td></tr>)}</tbody></table>
+      {data && (data.items.length === 0 ? <p className="text-data">Every file belongs to a record, and no finished analysis misses its files.</p> : <>
+        <table className="data"><thead><tr><th>Found</th><th>Where</th><th className="!text-right">Size</th></tr></thead><tbody>{data.items.slice(0, 50).map((i) => <tr key={i.path}><td>{i.what}</td><td className="font-mono text-note">{i.path}</td><td className="num text-right">{fmtBytes(i.bytes)}</td></tr>)}</tbody></table>
         {movable.length > 0 && <div className="mt-3 flex items-center gap-3"><Button size="sm" onClick={() => { setErr(null); api<{ moved: number; bytes: number }>("/api/admin/storage/clean", { method: "POST" }).then((r) => { setMsg(`${r.moved} item(s), ${fmtBytes(r.bytes)}, moved to the trash folder.`); reload(); }).catch(setErr); }}>Move {movable.length} to the trash folder</Button><span className="caption">They stay there for {data.keep_days} days.</span></div>}</>)}
-      {msg && <p role="status" className="mt-2 text-[13px] text-ok">{msg}</p>}
+      {msg && <p role="status" className="mt-2 text-note text-ok">{msg}</p>}
     </Section>
   );
 }
@@ -122,13 +122,13 @@ export default function SystemHealth() {
           { label: "Workers busy now", value: s.workers.length || "none", hint: s.embedded_worker ? "one worker runs inside the server" : "separate worker processes" },
           { label: "Search index", value: `${fmtInt(Object.values(s.search_index.documents).reduce((a, b) => a + b, 0))} records`, hint: s.search_index.without_vector ? `${s.search_index.without_vector} still without a meaning vector` : undefined },
         ]} />
-          {admin && <div className="mt-3 flex items-center gap-3"><Button size="sm" onClick={() => { setErr(null); api("/api/admin/index", { method: "POST" }).then(() => { setMsg("Started. It appears in the job list."); jobs.reload(); }).catch(setErr); }}>Rebuild the search index</Button>{msg && <span className="text-[13px] text-ok" role="status">{msg}</span>}</div>}
+          {admin && <div className="mt-3 flex items-center gap-3"><Button size="sm" onClick={() => { setErr(null); api("/api/admin/index", { method: "POST" }).then(() => { setMsg("Started. It appears in the job list."); jobs.reload(); }).catch(setErr); }}>Rebuild the search index</Button>{msg && <span className="text-note text-ok" role="status">{msg}</span>}</div>}
           <ErrorPanel error={err} compact />
         </Section>
       </div>
       <Section title="Job times in the last 7 days">{s.job_times_7d.length === 0 ? <p className="caption">No finished job yet.</p> : <div className="overflow-x-auto"><table className="data"><thead><tr><th>Kind</th><th className="text-right">Finished</th><th className="text-right">Failed</th><th className="text-right">Mean time including waiting (s)</th></tr></thead><tbody>{s.job_times_7d.map((k) => <tr key={k.kind}><td>{humanize(k.kind)}</td><td className="num text-right">{k.finished}</td><td className="num text-right">{k.failed}</td><td className="num text-right">{fmt(k.mean_seconds, 1)}</td></tr>)}</tbody></table></div>}</Section>
       <Section title="Latest jobs"><ErrorPanel error={jobs.error} compact /><div className="overflow-x-auto"><table className="data"><thead><tr><th>Job</th><th>Kind</th><th>Name</th><th>Status</th><th>Message</th><th>Created</th><th /></tr></thead><tbody>
-        {jobs.data?.items.map((j) => <tr key={j.job_id}><td className="font-mono text-[12px]">{j.job_id}</td><td>{humanize(j.kind)}</td><td>{j.name || "—"}</td><td><Status value={j.status} /></td><td className="max-w-sm">{j.error?.message || j.message}</td><td className="whitespace-nowrap">{fmtDateTime(j.created_at)}</td><td>{isActive(j.status) && <Button size="sm" variant="ghost" onClick={() => api(`/api/jobs/${j.job_id}/cancel`, { method: "POST" }).then(jobs.reload).catch(setErr)}>Cancel</Button>}</td></tr>)}
+        {jobs.data?.items.map((j) => <tr key={j.job_id}><td className="font-mono text-note">{j.job_id}</td><td>{humanize(j.kind)}</td><td>{j.name || "—"}</td><td><Status value={j.status} /></td><td className="max-w-sm">{j.error?.message || j.message}</td><td className="whitespace-nowrap">{fmtDateTime(j.created_at)}</td><td>{isActive(j.status) && <Button size="sm" variant="ghost" onClick={() => api(`/api/jobs/${j.job_id}/cancel`, { method: "POST" }).then(jobs.reload).catch(setErr)}>Cancel</Button>}</td></tr>)}
       </tbody></table></div></Section>
     </div>
   );

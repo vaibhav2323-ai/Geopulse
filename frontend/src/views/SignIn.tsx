@@ -40,8 +40,8 @@ export default function SignIn({ setup, open, onDone }: { setup: boolean; open: 
       <form onSubmit={submit} className="panel w-full max-w-sm space-y-4 p-6">
         <div>
           <svg className="mb-3" width="34" height="34" viewBox="0 0 24 24" aria-hidden fill="none" stroke="var(--color-accent)" strokeWidth="1.6"><rect x="2" y="2" width="20" height="20" rx="4" /><path d="M2 15 8 10l5 3 9-7" /><circle cx="13" cy="13" r="1.8" fill="var(--color-accent)" stroke="none" /></svg>
-          <h1 className="text-[20px] font-semibold">{setup ? "Create the first administrator" : register ? "Create your account" : "Sign in to GeoPulse"}</h1>
-          <p className="mt-1 text-[13.5px] text-ink-2">{setup ? "The setup code is in the server log and in the file setup_code.txt in the data folder." : register ? (invite ? "You were invited to GeoPulse. Choose a name and a password." : "You get a private project of your own.") : open ? "Changes on the ground, found in satellite images." : "No account yet? Ask an administrator for an invitation link."}</p>
+          <h1 className="text-head font-semibold">{setup ? "Create the first administrator" : register ? "Create your account" : "Sign in to GeoPulse"}</h1>
+          <p className="mt-1 text-data text-ink-2">{setup ? "The setup code is in the server log and in the file setup_code.txt in the data folder." : register ? (invite ? "You were invited to GeoPulse. Choose a name and a password." : "You get a private project of your own.") : open ? "Changes on the ground, found in satellite images." : "No account yet? Ask an administrator for an invitation link."}</p>
         </div>
         {setup && <Field label="Setup code"><input className="input font-mono" value={code} onChange={(e) => setCode(e.target.value)} autoComplete="off" required /></Field>}
         <Field label="User name"><input className="input" value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" autoCapitalize="none" required /></Field>
@@ -49,7 +49,7 @@ export default function SignIn({ setup, open, onDone }: { setup: boolean; open: 
         {register && !setup && <Field label="Password again"><input className="input" type="password" value={again} onChange={(e) => setAgain(e.target.value)} autoComplete="new-password" required /></Field>}
         <Button variant="primary" type="submit" disabled={busy} className="w-full">{busy ? "Please wait…" : setup || register ? "Create account" : "Sign in"}</Button>
         <ErrorPanel error={error} compact />
-        {!setup && (open || invite) && <button type="button" className="text-[13.5px] text-accent" onClick={() => { setRegister(!register); setError(null); }}>{register ? "I already have an account" : "Create an account"}</button>}
+        {!setup && (open || invite) && <button type="button" className="text-data text-accent" onClick={() => { setRegister(!register); setError(null); }}>{register ? "I already have an account" : "Create an account"}</button>}
       </form>
     </main>
   );

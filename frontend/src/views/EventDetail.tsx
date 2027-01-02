@@ -4,7 +4,9 @@ import { useMemo, useState } from "react";
 import Claims from "@/components/Claims";
 import ForecastChart from "@/components/ForecastChart";
 import JobProgress from "@/components/JobProgress";
-import { Decide, EvidenceList, Factors, Others, Reliability } from "@/components/Insight";
+import { Factors } from "@/components/Insight";
+import { INVESTIGATE, Meaning, Measures } from "@/components/Queue";
+import { Pane, Panes } from "@/components/workspace";
 import { Course, Pictures } from "@/components/explore/EventPictures";
 import { EventLine } from "@/components/EventLine";
 import StaticMap from "@/components/StaticMap";
@@ -20,7 +22,7 @@ import type { Bbox, ChangeEvent, EventSummary, Geometry, Meta, Page } from "@/li
 
 const HELP_LINK = "GeoPulse links a new detection to a stored change when it lies close enough and is of a fitting kind. The sentence says what decided it.";
 const STAYS: Record<string, string> = { yearly: "Normal yearly cycle", lasting: "Yes, it lasted", returned: "No, it went back", new: "Too new to say", unclear: "Unclear" };
-const DET_COLOURS = ["#0b6e99", "#c77700", "#6b3fa0", "#0b7a55", "#c0392b", "#66717f"];
+const DET_COLOURS = ["#4cc3ea", "#f5a524", "#a78bfa", "#34d399", "#f87171", "#cbd5e1"];
 
 export default function EventDetail({ advanced = false }: { advanced?: boolean }) {
   const id = useSearchParams().get("id");
@@ -39,7 +41,7 @@ export default function EventDetail({ advanced = false }: { advanced?: boolean }
 type DetailProps = { ev: ChangeEvent; told: Insight | null; onTold: () => void; pro: Profile | null; pics: { data: EventImages | null; error: ApiError | null; loading: boolean }; meta: Meta | null; advanced: boolean; onUpdate: (e: ChangeEvent) => void; reload: () => void };
 function Detail({ ev, told: i, onTold, pro, pics, meta, advanced, onUpdate, reload }: DetailProps) {
   const dates = useMemo(() => Array.from(new Set(ev.detection_records.map((d) => d.after.date))).sort(), [ev]);
-  const shapes = useMemo(() => [...ev.detection_records.map((d) => ({ geometry: d.geometry as Geometry, color: DET_COLOURS[dates.indexOf(d.after.date) % DET_COLOURS.length], fill: true })), ...(ev.geometry ? [{ geometry: ev.geometry as Geometry, color: "#13202b" }] : [])], [ev, dates]);
+  const shapes = useMemo(() => [...ev.detection_records.map((d) => ({ geometry: d.geometry as Geometry, color: DET_COLOURS[dates.indexOf(d.after.date) % DET_COLOURS.length], fill: true })), ...(ev.geometry ? [{ geometry: ev.geometry as Geometry, on: true }] : [])], [ev, dates]);
   const box = useMemo(() => (ev.bbox ? ([ev.bbox[0] - 0.002, ev.bbox[1] - 0.002, ev.bbox[2] + 0.002, ev.bbox[3] + 0.002] as Bbox) : null), [ev]);
   const [ground, setGround] = useState<"satellite" | "map">("satellite");
   const ow = ev.onset_window;
@@ -47,38 +49,30 @@ function Detail({ ev, told: i, onTold, pro, pics, meta, advanced, onUpdate, relo
   return (
     <div>
       <PageHeader title={title}
-        description={<>{i?.where || ev.roi_name}. {fmt(ev.affected_area_ha, (ev.affected_area_ha ?? 0) < 10 ? 1 : 0)} ha, first seen {fmtDate(ev.first_observed_at)}, last seen {fmtDate(ev.last_observed_at)}.</>}
-        actions={<><span className={`mr-1 rounded-[4px] px-2 py-1 text-[12.5px] font-medium ${i?.verified ? "bg-ok-wash text-ok" : ev.review_status === "rejected" ? "bg-wash text-ink-2" : "bg-warn-wash text-warn"}`}>{i?.status || humanize(ev.review_status)}</span>{advanced && <Status value={ev.lifecycle_state} label={`Lifecycle: ${humanize(ev.lifecycle_state)}`} />}<LinkButton size="sm" href={`/?event=${ev.event_id}`}>Show on the map</LinkButton><LinkButton size="sm" href={`/compare/?event=${ev.event_id}`}>Compare dates</LinkButton><LinkButton size="sm" href={apiUrl(`/api/events/${ev.event_id}`)} target="_blank">Data (JSON)</LinkButton></>} />
+        description={<>{i?.where || ev.roi_name}. {fmt(i?.area_ha ?? ev.affected_area_ha, 2)} ha, first seen {fmtDate(ev.first_observed_at)}, last seen {fmtDate(ev.last_observed_at)}.</>}
+        actions={<><span className={`mr-1 rounded-md px-3 py-1.5 text-data font-medium ${i?.verified ? "bg-ok-wash text-ok" : ev.review_status === "rejected" ? "bg-wash text-ink-2" : "bg-warn-wash text-warn"}`}>{i?.status || humanize(ev.review_status)}</span>{advanced && <Status value={ev.lifecycle_state} label={`Lifecycle: ${humanize(ev.lifecycle_state)}`} />}<LinkButton size="sm" href={`/?event=${ev.event_id}`}>Show on the map</LinkButton><LinkButton size="sm" href={`/compare/?event=${ev.event_id}`}>Compare dates</LinkButton><LinkButton size="sm" href={apiUrl(`/api/events/${ev.event_id}`)} target="_blank">Data (JSON)</LinkButton></>} />
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <Section title="Before and after"><Pictures id={ev.event_id} first={pics} choose /></Section>
-        <div className="panel">
-          {!i ? <div className="px-4"><Loading label="Weighing the evidence…" /></div> : <>
-            <section className="p-4"><h2 className="mb-1 text-[15px] font-semibold">What happened</h2><p className="text-[14.5px]">{i.what}</p><p className="mt-1.5 text-[14.5px] text-ink-2">{i.why}</p></section>
-            <section className="border-t border-line p-4"><h2 className="mb-2.5 text-[15px] font-semibold">How reliable it is</h2><Reliability parts={i.reliability} /></section>
-            <section className="border-t border-line bg-accent-wash/60 p-4"><h2 className="mb-1 text-[15px] font-semibold">What to do next</h2><p className="mb-3 text-[14px]">{i.action.text}</p><Decide i={i} onDone={onTold} />
-              {i.assigned_to && <p className="caption mt-2">{i.assigned_to} was asked to look at it{i.flags?.assigned_by ? ` by ${i.flags.assigned_by}` : ""}.</p>}{i.dismissed && <p className="caption mt-2">Put aside{i.flags?.dismissed_by ? ` by ${i.flags.dismissed_by}` : ""}{i.flags?.reason ? `: ${i.flags.reason}` : ""}.</p>}</section>
-          </>}
-        </div>
-      </div>
+      <Panes className={INVESTIGATE}>
+        <Pane title="Satellite evidence"><Pictures id={ev.event_id} first={pics} choose /></Pane>
+        <Pane title="Spatial measurements">{i ? <Measures i={i} /> : <Loading label="Weighing the evidence…" />}</Pane>
+        <Pane title="Evidence and interpretation" className="lg:col-span-2 xl:col-span-1">{!i ? <Loading label="Weighing the evidence…" /> : <>
+          <Meaning i={i} onDone={onTold} />
+          {ev.hypotheses.length > 0 && <div className="mt-5 border-t border-line pt-4"><h3 className="mb-1.5 text-body font-semibold">Ideas that people or the AI model noted</h3><ul className="space-y-1.5">{ev.hypotheses.map((h) => <li key={h.hypothesis_id}>{h.statement} <span className="caption">{humanize(h.status)}, by {h.created_by}</span></li>)}</ul></div>}
+          <details className="mt-5 border-t border-line pt-4"><summary className="text-accent">Why it stands where it stands in the list</summary><div className="mt-2"><Factors items={i.factors} /></div></details>
+          <p className="caption mt-3">{i.limits}</p></>}</Pane>
+      </Panes>
 
-      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
-        <Section title="What shows it" description="Every line says what kind of statement it is.">{i ? <><EvidenceList items={i.evidence} /><p className="caption mt-3">{i.limits}</p></> : <Loading />}</Section>
-        <Section title="What else it could be">{i ? <><Others items={i.could_also_be} />{ev.hypotheses.length > 0 && <div className="mt-3 border-t border-line pt-3"><h3 className="mb-1.5 text-[13px] font-semibold">Ideas that people or the AI model noted</h3><ul className="space-y-1.5 text-[13px]">{ev.hypotheses.map((h) => <li key={h.hypothesis_id}>{h.statement} <span className="caption">{humanize(h.status)}, by {h.created_by}</span></li>)}</ul></div>}
-          <details className="mt-3 border-t border-line pt-3"><summary className="text-[13px] text-accent">Why it stands where it stands in the list</summary><div className="mt-2"><Factors items={i.factors} /></div></details></> : <Loading />}</Section>
-        <Section title="Where" className="lg:col-span-2 xl:col-span-1" actions={<Segmented label="Background" value={ground} onChange={setGround} options={[{ key: "satellite", label: "Satellite" }, { key: "map", label: "Map" }]} />}>
-          {box && <StaticMap bbox={box} shapes={shapes} base={ground} maxZoom={17} label="Where the change lies" className="h-[280px] rounded-[4px]" />}
+      <div className="mt-5 grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+        <Section title="Where" actions={<Segmented label="Background" value={ground} onChange={setGround} options={[{ key: "satellite", label: "Satellite" }, { key: "map", label: "Map" }]} />}>
+          {box && <StaticMap bbox={box} shapes={shapes} base={ground} maxZoom={17} label="Where the change lies" className="h-[360px] rounded-md" />}
           <div className="caption mt-2 flex flex-wrap gap-x-3 gap-y-1">{dates.map((d, n) => <span key={d} className="inline-flex items-center gap-1.5"><span aria-hidden className="inline-block h-2.5 w-2.5 rounded-[2px]" style={{ background: DET_COLOURS[n % DET_COLOURS.length] }} />seen {fmtDate(d)}</span>)}{i && <span className="num">{Math.abs(i.lat).toFixed(5)}° {i.lat >= 0 ? "N" : "S"}, {Math.abs(i.lon).toFixed(5)}° {i.lon >= 0 ? "E" : "W"}</span>}</div>
         </Section>
-      </div>
-
-      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
         <Course ev={ev} />
         <EventForecast ev={ev} reload={reload} />
         <Explanation ev={ev} reload={reload} />
         <Around title="Connected changes" items={pro?.related} empty="No other change was found within 500 m." note={(x) => x.distance_m ? `${Math.round(x.distance_m)} m away` : "touching"} advanced={advanced} />
         <Around title="Similar changes elsewhere" items={pro?.similar} empty="No similar change is stored yet." advanced={advanced} />
-        <Section title="Analyses and reports">{pro?.reports.length ? <ul className="space-y-1 text-[13.5px]">{pro.reports.map((r) => <li key={r.report_id}><a href={`/agent/?id=${r.report_id}`}>{r.title}</a></li>)}</ul> : <p className="caption">This change has not been investigated yet.</p>}<div className="mt-3"><LinkButton size="sm" href={`/agent/?event=${ev.event_id}`}>Investigate this change</LinkButton></div></Section>
+        <Section title="Analyses and reports">{pro?.reports.length ? <ul className="space-y-1 text-data">{pro.reports.map((r) => <li key={r.report_id}><a href={`/agent/?id=${r.report_id}`}>{r.title}</a></li>)}</ul> : <p className="caption">This change has not been investigated yet.</p>}<div className="mt-3"><LinkButton size="sm" href={`/agent/?event=${ev.event_id}`}>Investigate this change</LinkButton></div></Section>
         <OneSite ev={ev} items={pro?.related} reload={reload} />
       </div>
 
@@ -86,58 +80,58 @@ function Detail({ ev, told: i, onTold, pro, pics, meta, advanced, onUpdate, relo
         <Section title="Measurements">
           <Facts cols={1} rows={[
             { label: "Signal", value: ev.category_label, term: ev.index },
-            { label: "Affected area", value: `${fmt(ev.affected_area_ha, 2)} ha`, term: "affected_area" },
+            { label: "Ground under all detections", value: `${fmt(ev.affected_area_ha, 2)} ha`, term: "affected_area" },
             { label: "Change started between", value: ow ? `${fmtDate(ow.after)} and ${fmtDate(ow.before)}` : "not known", term: "onset_window" },
             { label: "Did it stay?", value: ev.persistence ? STAYS[ev.persistence.kind] : "not checked", hint: ev.persistence?.text || "Analyses of areas up to 200 km² check this by themselves. For this change alone, read 5 years of images under Forecast" },
             ...(ev.growth && ev.growth.steps.length > 1 ? [{ label: "Course", value: ev.growth.pattern === "growing" ? "It grew" : "It stayed on the same ground", hint: `${fmt(ev.growth.steps[0].total_ha, 2)} ha on ${fmtDate(ev.growth.steps[0].date)}, ${fmt(ev.growth.steps[ev.growth.steps.length - 1].total_ha, 2)} ha on ${fmtDate(ev.growth.steps[ev.growth.steps.length - 1].date)}` }] : []),
             { label: "Detections / image dates", value: `${ev.confidence.supporting_detections} / ${ev.confidence.supporting_observation_dates}`, term: "detection" },
             { label: "Evidence score (not a probability)", value: fmt(ev.confidence.evidence_score ?? null, 2), term: "evidence_score" },
             { label: "Take care", value: ev.uncertainty.flags.length ? ev.uncertainty.flags.map((f) => humanize(f).toLowerCase()).join(", ") : "nothing noted", term: "uncertainty_flags" },
-            { label: "Number", value: <span className="font-mono text-[12.5px]">{ev.event_id}</span> },
+            { label: "Number", value: <span className="font-mono text-note">{ev.event_id}</span> },
           ]} />
           {ev.uncertainty.association_ambiguity && <div className="mt-2"><Note tone="warn">A detection matched more than one change. Review for a possible merge.</Note></div>}
-          {ev.uncertainty.notes.length > 0 && <details className="mt-2 text-[12.5px]"><summary className="text-accent">{ev.uncertainty.notes.length} note{ev.uncertainty.notes.length === 1 ? "" : "s"} about uncertainty</summary><ul className="caption mt-1 max-h-48 list-disc overflow-auto pl-4">{Array.from(new Set(ev.uncertainty.notes)).map((n) => <li key={n}>{n}</li>)}</ul></details>}
+          {ev.uncertainty.notes.length > 0 && <details className="mt-2 text-note"><summary className="text-accent">{ev.uncertainty.notes.length} note{ev.uncertainty.notes.length === 1 ? "" : "s"} about uncertainty</summary><ul className="caption mt-1 max-h-48 list-disc overflow-auto pl-4">{Array.from(new Set(ev.uncertainty.notes)).map((n) => <li key={n}>{n}</li>)}</ul></details>}
         </Section>
         <ReviewPanel ev={ev} meta={meta} advanced={advanced} onUpdate={onUpdate} reload={reload} />
       </div>
 
       <details className="panel mt-4 p-4" open={advanced || undefined}>
-        <summary className="text-[15px] font-semibold">Every detection ({ev.detection_records.length})<span className="caption ml-2 font-normal">Each row is one changed patch between two images.</span></summary>
+        <summary className="text-body font-semibold">Every detection ({ev.detection_records.length})<span className="caption ml-2 font-normal">Each row is one changed patch between two images.</span></summary>
         <div className="mt-3 overflow-x-auto">
           <table className="data">
             <thead><tr><th>Detection</th><th>Earlier and later image</th><th className="text-right">Area (ha)</th><th className="text-right">Mean change</th><th className="text-right">Score</th><th>Take care</th><th>Why it belongs to this change <Info text={HELP_LINK} /></th></tr></thead>
             <tbody>{ev.detection_records.map((d) => (
               <tr key={d.detection_id}>
-                <td className="font-mono text-[12px]">{d.detection_id}</td>
+                <td className="font-mono text-note">{d.detection_id}</td>
                 <td className="whitespace-nowrap">{fmtDate(d.before.date)} to {fmtDate(d.after.date)}</td>
                 <td className="num text-right">{fmt(d.area_ha, 2)}</td>
                 <td className="num text-right">{fmtSigned(d.mean_delta)}</td>
                 <td className="num text-right">{fmt(d.evidence_score, 2)}</td>
                 <td className="caption">{d.uncertainty_flags.map((f) => humanize(f)).join(", ") || "—"}</td>
-                <td className="min-w-[220px] text-[12.5px] text-ink-2">{d.association?.reason || "First detection of this change"}</td>
+                <td className="min-w-[220px] text-note text-ink-2">{d.association?.reason || "First detection of this change"}</td>
               </tr>))}</tbody>
           </table>
         </div>
       </details>
       <details className="panel mt-4 p-4">
-        <summary className="text-[15px] font-semibold">History of decisions and notes ({ev.history.length})</summary>
-        <ol className="mt-3 max-h-[420px] space-y-2 overflow-auto text-[13px]">{ev.history.map((h, n) => (
+        <summary className="text-body font-semibold">History of decisions and notes ({ev.history.length})</summary>
+        <ol className="mt-3 max-h-[420px] space-y-2 overflow-auto text-note">{ev.history.map((h, n) => (
           <li key={n} className="border-l-2 border-line pl-3">
             <div><span className="font-semibold">{humanize(h.action.toLowerCase())}</span> <span className="caption">{fmtDateTime(h.at)}, {h.actor}</span></div>
             <div className="caption">{Object.entries(h.details).filter(([, v]) => v !== null && v !== "").map(([k, v]) => `${humanize(k)}: ${Array.isArray(v) ? v.join(", ") : String(v)}`).join("; ")}</div>
           </li>))}</ol>
       </details>
       {ev.evidence_records.length > 0 && <details className="panel mt-4 p-4" open={advanced || undefined}>
-        <summary className="text-[15px] font-semibold">Added land-cover context ({ev.evidence_records.length})<span className="caption ml-2 font-normal">Context, not proof.</span></summary>
+        <summary className="text-body font-semibold">Added land-cover context ({ev.evidence_records.length})<span className="caption ml-2 font-normal">Context, not proof.</span></summary>
         <div className="mt-3">{ev.evidence_records.map((r) => (
           <div key={r.evidence_id} className="mb-3">
-            <div className="text-[13px] font-semibold">{humanize(r.kind)} {r.year || ""}</div>
+            <div className="text-note font-semibold">{humanize(r.kind)} {r.year || ""}</div>
             <div className="caption">{r.source}{r.caveat ? `. ${r.caveat}` : ""}</div>
             {Array.isArray(r.composition) && <table className="data mt-1"><thead><tr><th>Class</th><th className="text-right">Area (ha)</th><th className="text-right">%</th></tr></thead>
               <tbody>{(r.composition as { class_name: string; area_ha: number; pct: number }[]).map((c) => <tr key={c.class_name}><td>{c.class_name}</td><td className="num text-right">{fmt(c.area_ha, 2)}</td><td className="num text-right">{fmt(c.pct, 1)}</td></tr>)}</tbody></table>}
           </div>))}</div>
       </details>}
-      {advanced && <details className="panel mt-4 p-4"><summary className="font-semibold">Provenance (processing parameters and software)</summary><pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap font-mono text-[11.5px]">{JSON.stringify(ev.provenance, null, 2)}</pre></details>}
+      {advanced && <details className="panel mt-4 p-4"><summary className="font-semibold">Provenance (processing parameters and software)</summary><pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap font-mono text-mini">{JSON.stringify(ev.provenance, null, 2)}</pre></details>}
       {!advanced && <p className="caption mt-4">Lifecycle changes, merge, split and land-cover evidence are in <a href={`/advanced/event/?id=${ev.event_id}`}>Advanced Workspace › Event management</a>.</p>}
     </div>
   );
@@ -157,7 +151,7 @@ function OneSite({ ev, items, reload }: { ev: ChangeEvent; items?: FoundEvent[];
   const join = (id: string) => { setErr(null); api(`/api/events/${ev.event_id}/merge`, { method: "POST", json: { other_event_id: id, actor: "analyst", note: "Joined as one building site" } }).then(() => { setAsk(""); reload(); }).catch(setErr); };
   return (
     <Section title="Maybe one building site" description="Building events this close together were parts of one site in some of the cases that people checked. GeoPulse cannot tell which, so look at the pictures first.">
-      <ul className="divide-y divide-line">{near.map((x) => <li key={x.event_id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2 text-[13.5px]">
+      <ul className="divide-y divide-line">{near.map((x) => <li key={x.event_id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2 text-data">
         <span><a href={`/event/?id=${x.event_id}`}>{x.name}</a><span className="caption block">{x.distance_m ? `${Math.round(x.distance_m)} m away` : "touching"}, {fmtDate(x.first)} to {fmtDate(x.last)}. One site in {x.one_site} of 10 such cases.</span></span>
         {canEdit && (ask === x.event_id ? <span className="flex gap-2"><Button size="sm" variant="primary" onClick={() => join(x.event_id)}>Yes, join them</Button><Button size="sm" onClick={() => setAsk("")}>No</Button></span>
           : <Button size="sm" onClick={() => setAsk(x.event_id)} aria-label={`Join with ${x.name}`}>Join</Button>)}
@@ -195,7 +189,7 @@ export function EventForecast({ ev, reload }: { ev: ChangeEvent; reload: () => v
     <ErrorPanel error={err} compact />
   </>;
   const [q, setQ] = useState<"index" | "area">("index");
-  if (f.status !== "ok" || !f.points || !f.index) return <Section title="Forecast"><p className="text-[13.5px] text-ink-2">No forecast is possible: {f.reason || "not calculated for this event"}.</p>{more}</Section>;
+  if (f.status !== "ok" || !f.points || !f.index) return <Section title="Forecast"><p className="text-data text-ink-2">No forecast is possible: {f.reason || "not calculated for this event"}.</p>{more}</Section>;
   const area = f.area?.points ? f.area : null;
   const hist = (ev.observation_series?.[f.index] || []).filter((p) => p.mean !== null).map((p) => ({ x: p.date.slice(0, 10), value: p.mean as number }));
   return (
@@ -294,7 +288,7 @@ function ReviewPanel({ ev, meta, advanced, onUpdate, reload }: { ev: ChangeEvent
               {ev.detection_records.length < 2 ? <p className="caption">Needs at least two detections.</p> : (
                 <>
                   <div className="space-y-0.5">{ev.detection_records.map((d) => (
-                    <label key={d.detection_id} className="flex items-center gap-2 text-[12.5px]"><input type="checkbox" checked={split.includes(d.detection_id)} onChange={(e) => setSplit(e.target.checked ? [...split, d.detection_id] : split.filter((x) => x !== d.detection_id))} /><span className="font-mono">{d.detection_id}</span> · {fmtDate(d.after.date)} · {fmt(d.area_ha, 2)} ha</label>
+                    <label key={d.detection_id} className="flex items-center gap-2 text-note"><input type="checkbox" checked={split.includes(d.detection_id)} onChange={(e) => setSplit(e.target.checked ? [...split, d.detection_id] : split.filter((x) => x !== d.detection_id))} /><span className="font-mono">{d.detection_id}</span> · {fmtDate(d.after.date)} · {fmt(d.area_ha, 2)} ha</label>
                   ))}</div>
                   <Button size="sm" className="mt-2" disabled={busy || !split.length || split.length === ev.detection_records.length} onClick={() => act(() => api(`/api/events/${ev.event_id}/split`, { method: "POST", json: { detection_ids: split, actor, note } }).then(() => setSplit([])), "Split into a new event.")}>Split</Button>
                 </>
@@ -302,7 +296,7 @@ function ReviewPanel({ ev, meta, advanced, onUpdate, reload }: { ev: ChangeEvent
             </div>
           </>
         )}
-        {msg && <p className="text-[13px] text-ok" role="status">{msg}</p>}
+        {msg && <p className="text-note text-ok" role="status">{msg}</p>}
         <ErrorPanel error={err} compact />
         <a className="caption block" href={apiUrl(`/api/events/${ev.event_id}`)} target="_blank" rel="noreferrer">View the raw event document (JSON) <Info text="The complete stored record, schema 1.0, exactly as the database holds it." /></a>
       </div>

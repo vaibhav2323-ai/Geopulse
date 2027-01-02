@@ -49,7 +49,7 @@ function Start() {
       {canEdit && <Section title={eventId ? `About change ${eventId}` : "New investigation"}>
         <div className="space-y-4">
           <Field label="What do you want to find out?"><textarea className="input" rows={2} value={q} maxLength={500} onChange={(e) => setQ(e.target.value)} /></Field>
-          <ul className="flex flex-wrap gap-1.5" aria-label="Examples">{ideas.map((x) => <li key={x}><button type="button" aria-pressed={q === x} className={`rounded-full border px-2.5 py-1 text-left text-[12.5px] ${q === x ? "border-accent bg-accent-wash" : "border-line-strong hover:border-accent"}`} onClick={() => setQ(x)}>{x}</button></li>)}</ul>
+          <ul className="flex flex-wrap gap-1.5" aria-label="Examples">{ideas.map((x) => <li key={x}><button type="button" aria-pressed={q === x} className={`rounded-md border px-2.5 py-1 text-left text-note ${q === x ? "border-accent bg-accent-wash" : "border-line-strong hover:border-accent"}`} onClick={() => setQ(x)}>{x}</button></li>)}</ul>
           {!eventId && <AreaChooser value={area} onChange={setArea} height={260} />}
           <div className="flex flex-wrap items-center gap-3"><Button variant="primary" onClick={start} disabled={busy || q.trim().length < 5 || (!eventId && !area)}>{busy ? "Starting…" : "Start investigation"}</Button>
             <span className="caption">The facts come within seconds. The explanation by the AI model can take a few minutes on a small computer.</span></div>
@@ -60,7 +60,7 @@ function Start() {
         <ErrorPanel error={list.error} compact />
         {list.data?.length === 0 && <p className="caption">None yet. Everybody in this project can read the investigations here.</p>}
         {!!list.data?.length && <ul className="divide-y divide-line">{list.data.map((r) => <li key={r.report_id} className="flex items-start justify-between gap-4 py-2.5">
-          <span className="min-w-0"><a className="text-[14px] font-medium" href={`/agent/?id=${r.report_id}`}>{r.question}</a><span className="caption block">{r.created_by}, {fmtDateTime(r.created_at)}</span></span>
+          <span className="min-w-0"><a className="text-data font-medium" href={`/agent/?id=${r.report_id}`}>{r.question}</a><span className="caption block">{r.created_by}, {fmtDateTime(r.created_at)}</span></span>
           <span className="flex shrink-0 items-center gap-3"><Status value={r.status} />{canEdit && r.status !== "running" && <button className="caption hover:text-bad" aria-label={`Delete the investigation ${r.question}`} onClick={() => remove(r)}>Delete</button>}</span></li>)}</ul>}
       </Section>
     </div>
@@ -73,12 +73,12 @@ const IDEAS_ONE = ["What happened here, how did it develop, and how sure is it?"
 /** The four answers about a single change. */
 function OnePlace({ p }: { p: LookAt }) {
   return (
-    <div className="space-y-2 text-[14px]">
-      <h3 className="text-[19px] font-semibold leading-snug">{p.where || "This place"}: {p.headline[0].toLowerCase() + p.headline.slice(1)}</h3>
+    <div className="space-y-2 text-data">
+      <h3 className="text-title font-semibold leading-snug">{p.where || "This place"}: {p.headline[0].toLowerCase() + p.headline.slice(1)}</h3>
       <p>{p.what}</p>
       <div className="max-w-xl"><Thumbs id={p.event_id} /></div>
       <p><strong className="font-semibold">Why it matters:</strong> {p.why}</p>
-      <p className="flex flex-wrap items-center gap-x-2"><Sureness c={p.confidence} /><span className="text-[13px] text-ink-2">{[...p.confidence.for, ...p.confidence.against].join(". ")}.</span></p>
+      <p className="flex flex-wrap items-center gap-x-2"><Sureness c={p.confidence} /><span className="text-note text-ink-2">{[...p.confidence.for, ...p.confidence.against].join(". ")}.</span></p>
       <p><strong className="font-semibold">Next:</strong> {p.next} <a href={`/?event=${p.event_id}`}>Open it on the map</a></p>
     </div>
   );
@@ -88,12 +88,12 @@ const NAMES: Record<string, string> = { list_events: "Find the stored changes", 
 
 /** One kind of statement. The label and the sentence under it say how much it can be trusted. */
 function Part({ title, kind, what, children }: { title: string; kind: "measured" | "model" | "possible"; what: string; children: ReactNode }) {
-  return <section className="border-t border-line pt-4 first:border-0 first:pt-0"><h3 className="flex items-center gap-2 text-[15px] font-semibold">{title}<Kind type={kind} /></h3><p className="caption mb-2 mt-0.5">{what}</p>{children}</section>;
+  return <section className="border-t border-line pt-4 first:border-0 first:pt-0"><h3 className="flex items-center gap-2 text-body font-semibold">{title}<Kind type={kind} /></h3><p className="caption mb-2 mt-0.5">{what}</p>{children}</section>;
 }
 
 function Lines({ rows, d, open }: { rows: Claim[]; d: Partial<Doc>; open: (id: string) => void }) {
   const source = (id: string) => d.evidence?.find((e) => e.id === id);
-  return <ul className="space-y-2.5">{rows.map((c, i) => <li key={i} className="text-[14px]">{c.text}{" "}{c.evidence.map((id) => <button key={id} className="num mr-1 rounded-[3px] border border-line-strong px-1 text-[11.5px] text-accent hover:border-accent" title={source(id)?.source} aria-label={`Show evidence ${id}`} onClick={() => open(id)}>{id}</button>)}</li>)}</ul>;
+  return <ul className="space-y-2.5">{rows.map((c, i) => <li key={i} className="text-data">{c.text}{" "}{c.evidence.map((id) => <button key={id} className="num mr-1 rounded-sm border border-line-strong px-1 text-mini text-accent hover:border-accent" title={source(id)?.source} aria-label={`Show evidence ${id}`} onClick={() => open(id)}>{id}</button>)}</li>)}</ul>;
 }
 
 function ReportView({ id }: { id: string }) {
@@ -129,20 +129,20 @@ function ReportView({ id }: { id: string }) {
             {running && !read.length && !ideas.length && <p className="caption" role="status">The AI model adds its reading at the end.</p>}
           </div></Section>}
           {!!d.open_guesses?.length && <Section title="Not checked yet" description="Other explanations that something in the stored data speaks for. Nobody has confirmed or ruled them out.">
-            <ul className="divide-y divide-line">{d.open_guesses.map((g, i) => <li key={i} className="py-2.5 text-[14px] first:pt-0"><p><span className="font-medium">{g.text}</span> at <a href={`/event/?id=${g.event_id}`}>{g.place}</a></p><p className="text-[13px] text-ink-2">Speaks for it: {g.because}. To find out: {g.test}</p></li>)}</ul></Section>}
+            <ul className="divide-y divide-line">{d.open_guesses.map((g, i) => <li key={i} className="py-2.5 text-data first:pt-0"><p><span className="font-medium">{g.text}</span> at <a href={`/event/?id=${g.event_id}`}>{g.place}</a></p><p className="text-note text-ink-2">Speaks for it: {g.because}. To find out: {g.test}</p></li>)}</ul></Section>}
           {!!d.evidence?.length && <Section>
-            <details open={!!cited}><summary className="text-[14px] font-semibold text-accent">All sources ({d.evidence.length})</summary>
-              <ul className="mt-3 divide-y divide-line text-[13px]">{d.evidence.map((e) => <li key={e.id} id={`source-${e.id}`} className={`px-2 py-2 ${cited === e.id ? "bg-accent-wash" : ""}`}><span className="num mr-2 font-semibold">{e.id}</span>{e.text}<span className="caption block">{e.source}{e.date ? `, ${e.date}` : ""}{shown.includes(e.id) ? "" : ". Read, but not used in a statement"}{e.ref.event_id && <> · <a href={`/event/?id=${e.ref.event_id}`}>Open the change</a></>}{e.ref.url && /^https?:/.test(e.ref.url) && <> · <a href={e.ref.url} target="_blank" rel="noreferrer noopener">Open the source</a></>}</span></li>)}</ul></details>
-            {!!d.rejected?.length && <details className="mt-3"><summary className="text-[13.5px] text-accent">{d.rejected.length} sentence{d.rejected.length > 1 ? "s" : ""} of the AI model left out</summary><p className="caption mt-1">The check against the sources failed.</p><ul className="mt-1 space-y-1 text-[13px] text-ink-2">{d.rejected.map((c, i) => <li key={i}>“{c.text}” <span className="caption">{c.reason}</span></li>)}</ul></details>}
+            <details open={!!cited}><summary className="text-data font-semibold text-accent">All sources ({d.evidence.length})</summary>
+              <ul className="mt-3 divide-y divide-line text-note">{d.evidence.map((e) => <li key={e.id} id={`source-${e.id}`} className={`px-2 py-2 ${cited === e.id ? "bg-accent-wash" : ""}`}><span className="num mr-2 font-semibold">{e.id}</span>{e.text}<span className="caption block">{e.source}{e.date ? `, ${e.date}` : ""}{shown.includes(e.id) ? "" : ". Read, but not used in a statement"}{e.ref.event_id && <> · <a href={`/event/?id=${e.ref.event_id}`}>Open the change</a></>}{e.ref.url && /^https?:/.test(e.ref.url) && <> · <a href={e.ref.url} target="_blank" rel="noreferrer noopener">Open the source</a></>}</span></li>)}</ul></details>
+            {!!d.rejected?.length && <details className="mt-3"><summary className="text-data text-accent">{d.rejected.length} sentence{d.rejected.length > 1 ? "s" : ""} of the AI model left out</summary><p className="caption mt-1">The check against the sources failed.</p><ul className="mt-1 space-y-1 text-note text-ink-2">{d.rejected.map((c, i) => <li key={i}>“{c.text}” <span className="caption">{c.reason}</span></li>)}</ul></details>}
           </Section>}
         </div>
         <aside className="min-w-0 space-y-4">
           {(running || r.status === "failed") && <Section title={running ? "Working on it" : "It did not finish"}><JobProgress id={r.job_id} onDone={reload} />{r.status === "failed" && canEdit && <Button size="sm" className="mt-3" onClick={again}>Try again</Button>}</Section>}
-          {places.length > 0 && <StaticMap className="h-52 rounded-[4px] border border-line" label="The places of this investigation" bbox={boxOf(places.map((p) => [p.lon - 0.006, p.lat - 0.006, p.lon + 0.006, p.lat + 0.006]))} dots={places.map((p, i) => ({ lon: p.lon, lat: p.lat, family: p.family, rank: places.length > 1 ? i + 1 : undefined, href: `/event/?id=${p.event_id}`, label: p.headline }))} />}
-          {over && !!d.reasons?.length && d.enough !== false && <Section title="How sure this is"><p className="text-[14px]"><span className="font-semibold">{d.uncertainty === "low" ? "Well supported" : d.uncertainty === "medium" ? "Partly supported" : "Weakly supported"}.</span> The main change rests on: {d.reasons.join("; ")}. {d.main_event && <a href={`/event/?id=${d.main_event}`}>Open it</a>}</p></Section>}
+          {places.length > 0 && <StaticMap className="h-52 rounded-md border border-line" label="The places of this investigation" bbox={boxOf(places.map((p) => [p.lon - 0.006, p.lat - 0.006, p.lon + 0.006, p.lat + 0.006]))} dots={places.map((p, i) => ({ lon: p.lon, lat: p.lat, family: p.family, rank: places.length > 1 ? i + 1 : undefined, href: `/event/?id=${p.event_id}`, label: p.headline }))} />}
+          {over && !!d.reasons?.length && d.enough !== false && <Section title="How sure this is"><p className="text-data"><span className="font-semibold">{d.uncertainty === "low" ? "Well supported" : d.uncertainty === "medium" ? "Partly supported" : "Weakly supported"}.</span> The main change rests on: {d.reasons.join("; ")}. {d.main_event && <a href={`/event/?id=${d.main_event}`}>Open it</a>}</p></Section>}
           {d.stages && <Section title="Steps">
-            <ol className="space-y-1.5 text-[13px]" aria-label="Stages">{d.stages.map((s) => <li key={s.name} aria-current={running && s.status === "working" ? "step" : undefined} className={s.status === "waiting" ? "text-muted" : ""}><span aria-hidden className={`mr-2 inline-block w-3 ${s.status === "done" ? "text-ok" : "text-accent"}`}>{s.status === "done" ? "✓" : s.status === "working" && running ? "…" : "○"}</span>{s.name}<span className="sr-only">, {s.status}</span></li>)}</ol>
-            {!!d.steps?.length && <details className="mt-3"><summary className="text-[13px] text-accent">{d.steps.length} checks and why they were made</summary><ol className="mt-2 space-y-2.5 text-[12.5px]">{d.steps.map((s) => <li key={s.n}><span className="font-medium">{NAMES[s.action] || humanize(s.action)}</span>{s.seconds ? <span className="caption num"> {s.seconds} s</span> : null}<span className="block text-ink-2">{s.reason}</span><span className={`block ${s.status === "failed" ? "text-warn" : "text-muted"}`}>{s.status === "failed" ? `Not available: ${s.result.replace(/^\w+(Error|Exception): /, "")}` : s.result}</span></li>)}</ol></details>}
+            <ol className="space-y-1.5 text-note" aria-label="Stages">{d.stages.map((s) => <li key={s.name} aria-current={running && s.status === "working" ? "step" : undefined} className={s.status === "waiting" ? "text-muted" : ""}><span aria-hidden className={`mr-2 inline-block w-3 ${s.status === "done" ? "text-ok" : "text-accent"}`}>{s.status === "done" ? "✓" : s.status === "working" && running ? "…" : "○"}</span>{s.name}<span className="sr-only">, {s.status}</span></li>)}</ol>
+            {!!d.steps?.length && <details className="mt-3"><summary className="text-note text-accent">{d.steps.length} checks and why they were made</summary><ol className="mt-2 space-y-2.5 text-note">{d.steps.map((s) => <li key={s.n}><span className="font-medium">{NAMES[s.action] || humanize(s.action)}</span>{s.seconds ? <span className="caption num"> {s.seconds} s</span> : null}<span className="block text-ink-2">{s.reason}</span><span className={`block ${s.status === "failed" ? "text-warn" : "text-muted"}`}>{s.status === "failed" ? `Not available: ${s.result.replace(/^\w+(Error|Exception): /, "")}` : s.result}</span></li>)}</ol></details>}
           </Section>}
           {d.limits?.length ? <div className="caption space-y-1">{d.limits.map((l) => <p key={l}>{l}</p>)}</div> : null}
         </aside>

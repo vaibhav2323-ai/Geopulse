@@ -5,7 +5,7 @@ import { Segmented } from "./ui";
 
 function Tag({ text, date, side }: { text: string; date: string; side: "left" | "right" }) {
   return (
-    <span className={`absolute top-2 ${side === "left" ? "left-2" : "right-2"} rounded-[3px] bg-paper/90 px-1.5 py-0.5 text-[11.5px] font-semibold text-ink shadow-sm`}>
+    <span className={`absolute top-2 ${side === "left" ? "left-2" : "right-2"} rounded-sm bg-paper/90 px-1.5 py-0.5 text-mini font-semibold text-ink shadow-sm`}>
       {text} · {fmtDate(date)}
     </span>
   );
@@ -27,19 +27,19 @@ export function ImageCompare({ before, after, beforeDate, afterDate, overlay, ov
           <Segmented label="Comparison view" value={mode} onChange={setMode} options={[{ key: "side", label: "Side by side" }, { key: "swipe", label: "Swipe" }]} />
         )}
         {overlay && (
-          <label className="flex items-center gap-1.5 text-[13px]">
+          <label className="flex items-center gap-1.5 text-note">
             <input type="checkbox" checked={showOverlay} onChange={(e) => setShowOverlay(e.target.checked)} /> Show {overlayLabel || "change overlay"} on the later image
           </label>
         )}
       </div>
       {mode === "side" ? (
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          <figure className="relative overflow-hidden rounded-[4px] border border-line bg-wash">
+          <figure className="relative overflow-hidden rounded-md border border-line bg-wash">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={before} alt={`Earlier image, ${beforeDate}`} className={img} />
             <Tag text="EARLIER" date={beforeDate} side="left" />
           </figure>
-          <figure className="relative overflow-hidden rounded-[4px] border border-line bg-wash">
+          <figure className="relative overflow-hidden rounded-md border border-line bg-wash">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={after} alt={`Later image, ${afterDate}`} className={img} />
             {overlay && showOverlay && (
@@ -51,7 +51,7 @@ export function ImageCompare({ before, after, beforeDate, afterDate, overlay, ov
         </div>
       ) : (
         <div>
-          <div className="relative mx-auto max-w-[720px] overflow-hidden rounded-[4px] border border-line bg-wash">
+          <div className="relative mx-auto max-w-[720px] overflow-hidden rounded-md border border-line bg-wash">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={after} alt={`Later image, ${afterDate}`} className={img} />
             {overlay && showOverlay && (

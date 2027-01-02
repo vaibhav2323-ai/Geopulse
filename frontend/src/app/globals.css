@@ -7,19 +7,19 @@
 @font-face { font-family: "Instrument Sans"; src: url("/fonts/instrument-sans.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
 
 @theme {
-  --color-ink: #121616;          /* primary text */
-  --color-ink-2: #414a49;        /* secondary text */
-  --color-muted: #5d6866;        /* captions, units */
-  --color-line: #dfe4e3;
-  --color-line-strong: #b9c2c0;
+  --color-ink: #10161c;          /* primary text */
+  --color-ink-2: #3b4753;        /* secondary text */
+  --color-muted: #586572;        /* captions, units */
+  --color-line: #dce2e8;
+  --color-line-strong: #b3bfca;
   --color-paper: #ffffff;        /* surface of panels */
   --color-raised: #ffffff;       /* menus and pop-ups above panels */
-  --color-wash: #eef1f1;         /* the page */
-  --color-bar: #f6f8f8;          /* title bars and toolbars */
+  --color-wash: #eef2f5;         /* the page */
+  --color-bar: #f7f9fb;          /* title bars and toolbars */
   --color-pick: #b88a00;         /* what is selected */
-  --color-accent: #17505f;       /* links and what is switched on */
-  --color-accent-strong: #0c3742;
-  --color-accent-wash: #e4ecee;
+  --color-accent: #0c6078;       /* links and what is switched on */
+  --color-accent-strong: #07404f;
+  --color-accent-wash: #e0eef3;
   --color-on-accent: #ffffff;
   --color-ok: #24744a;
   --color-ok-wash: #e6f2ea;
@@ -30,45 +30,57 @@
   --color-shade: #0d1010;        /* labels on pictures, always dark */
   --color-tip: #121616;
   --color-on-tip: #ffffff;
-  --color-rail: #f3f5f5;
-  --color-rail-2: #e2e7e6;
-  --color-rail-text: #414a49;
+  --color-rail: #f8fafb;
+  --color-rail-2: #e5ebf0;
+  --color-rail-text: #3b4753;
   --font-sans: "Instrument Sans", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  --radius-sm: 3px;
-  --radius-md: 4px;
-  --radius-lg: 5px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  /* One scale for all words. Nothing that has to be read is smaller than `note`; `mini` is for numbers in badges only. */
+  --text-glyph: 11px;
+  --text-mini: 13px;
+  --text-note: 14px;
+  --text-data: 15px;
+  --text-body: 16px;
+  --text-lead: 17px;
+  --text-title: 19px;
+  --text-head: 22px;
+  --text-page: 27px;
   --shadow-pop: 0 8px 28px rgb(13 16 16 / .16);
 }
 
 :root[data-theme="dark"], .on-picture {
-  --color-ink: #f2f4f2;
-  --color-ink-2: #c3cbc8;
-  --color-muted: #94a09c;
-  --color-line: #262c2b;
-  --color-line-strong: #434d4b;
-  --color-paper: #151918;
-  --color-raised: #1c2120;
-  --color-wash: #0e1111;
-  --color-bar: #1b201f;
+  --color-ink: #f3f6f8;
+  --color-ink-2: #cbd4dc;
+  --color-muted: #a0adb9;
+  --color-line: #29323b;
+  --color-line-strong: #4b5864;
+  --color-paper: #161c22;
+  --color-raised: #1f272f;
+  --color-wash: #0e1317;
+  --color-bar: #1b222a;
   --color-pick: #ffd23f;
-  --color-accent: #bfdfe6;
-  --color-accent-strong: #e2f4f8;
-  --color-accent-wash: #212a2b;
-  --color-on-accent: #0e1111;
+  --color-accent: #86d0e8;
+  --color-accent-strong: #c0eaf7;
+  --color-accent-wash: #1d313a;
+  --color-on-accent: #0a1418;
   --color-ok: #7ccb9c;
   --color-ok-wash: #172a20;
   --color-warn: #e3b060;
   --color-warn-wash: #2e2514;
   --color-bad: #f2958a;
   --color-bad-wash: #361d1a;
-  --color-tip: #f2f4f2;
-  --color-on-tip: #0e1111;
-  --color-rail: #0e1111;
-  --color-rail-2: #212726;
-  --color-rail-text: #b3bdba;
+  --color-tip: #f3f6f8;
+  --color-on-tip: #0e1317;
+  --color-rail: #11171c;
+  --color-rail-2: #242d36;
+  --color-rail-text: #c0cad3;
   --shadow-pop: 0 8px 28px rgb(0 0 0 / .55);
 }
+/* On a large screen people sit further away. */
+@media (min-width: 1800px) { :root { --text-mini: 14px; --text-note: 15px; --text-data: 16px; --text-body: 17px; --text-lead: 18px; --text-title: 20px; --text-head: 24px; --text-page: 30px; } }
 /* Words on a satellite picture are light on dark in both themes. */
 .on-picture { color: var(--color-ink); color-scheme: dark; }
 /* The light mode for weak computers keeps the letters of the system, so no font is loaded, and nothing moves. */
@@ -84,8 +96,8 @@ body {
   background: var(--color-wash);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: var(--text-data);
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
 h1, h2, h3 { text-wrap: balance; }
@@ -98,32 +110,34 @@ a:hover { color: var(--color-accent-strong); }
 
 @layer components {
 .panel { background: var(--color-paper); border: 1px solid var(--color-line); border-radius: var(--radius-lg); min-width: 0; }
-.label { font-size: 13px; font-weight: 600; color: var(--color-ink-2); }
-.caption { font-size: 13px; color: var(--color-muted); }
-.kicker { font-size: 13px; color: var(--color-muted); font-weight: 500; }
+.label { font-size: var(--text-note); font-weight: 600; color: var(--color-ink-2); }
+.caption { font-size: var(--text-note); color: var(--color-muted); }
+.kicker { font-size: var(--text-note); color: var(--color-muted); font-weight: 500; }
 .pop { background: var(--color-raised); border: 1px solid var(--color-line-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-pop); }
 .input {
-  width: 100%; border: 1px solid var(--color-line-strong); border-radius: var(--radius-md); padding: 6px 9px; background: var(--color-paper);
-  font-size: 14px; color: var(--color-ink);
+  width: 100%; border: 1px solid var(--color-line-strong); border-radius: var(--radius-md); padding: 8px 12px; min-height: 42px; background: var(--color-paper);
+  font-size: var(--text-data); color: var(--color-ink);
 }
 .input::placeholder { color: var(--color-muted); opacity: 1; }
 .input:focus { outline: 2px solid var(--color-accent); outline-offset: -1px; border-color: transparent; }
 .input:disabled { background: var(--color-wash); color: var(--color-muted); }
-table.data { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-table.data th { text-align: left; font-weight: 500; color: var(--color-ink-2); font-size: 13px; padding: 7px 10px;
+table.data { width: 100%; border-collapse: collapse; font-size: var(--text-data); }
+table.data th { text-align: left; font-weight: 500; color: var(--color-ink-2); font-size: var(--text-note); padding: 10px 12px;
   border-bottom: 1px solid var(--color-line-strong); background: var(--color-bar); white-space: nowrap; }
-table.data td { padding: 7px 10px; border-bottom: 1px solid var(--color-line); vertical-align: top; }
+table.data td { padding: 11px 12px; border-bottom: 1px solid var(--color-line); vertical-align: top; }
 table.data tbody tr:last-child td { border-bottom: 0; }
-table.data tr.picked td { background: var(--color-rail-2); }
+table.data tr.picked td { background: var(--color-accent-wash); }
 table.data tr.picked td:first-child { box-shadow: inset 3px 0 var(--color-pick); }
-table.queue td { padding: 5px 8px; } table.queue th { padding: 6px 8px; } table.queue td:first-child, table.queue th:first-child { padding-left: 16px; } table.queue td:last-child, table.queue th:last-child { padding-right: 16px; }
+table.data td:first-child, table.data th:first-child { padding-left: 20px; } table.data td:last-child, table.data th:last-child { padding-right: 20px; }
+table.queue :is(td, th):not(:first-child) { padding-left: 9px; } table.queue :is(td, th):not(:last-child) { padding-right: 9px; }
 table.data tr.clickable { cursor: pointer; }
-table.data tr.clickable:hover td { background: var(--color-accent-wash); }
-.maplibregl-ctrl-attrib { font-size: 10px; }
-:root[data-theme="dark"] .maplibregl-ctrl-scale { border-color: var(--color-ink-2); }
+table.data tr.clickable:not(.picked):hover td { background: var(--color-bar); }
 details > summary { cursor: pointer; }
 details > summary::-webkit-details-marker { color: var(--color-muted); }
 }
+.maplibregl-map .maplibregl-ctrl-attrib { font-size: 12px; }
+.maplibregl-map .maplibregl-ctrl-scale { font-size: 13px; padding: 1px 6px; }
+:root[data-theme="dark"] .maplibregl-ctrl-scale { border-color: var(--color-ink-2); }
 :root[data-theme="dark"] .maplibregl-ctrl-group { background: var(--color-raised); }
 :root[data-theme="dark"] .maplibregl-ctrl-group button span { filter: invert(1); }
 :root[data-theme="dark"] .maplibregl-ctrl-attrib, :root[data-theme="dark"] .maplibregl-ctrl-scale { background: rgb(14 17 17 / .8); color: var(--color-ink-2); }
@@ -137,8 +151,8 @@ details > summary::-webkit-details-marker { color: var(--color-muted); }
 /* The menu in a short window: closer rows first, then icons without words. A scrollbar would take the width the words need. */
 .main-nav { scrollbar-width: none; }
 .main-nav::-webkit-scrollbar { display: none; }
-@media (min-width: 768px) and (max-height: 760px) { .main-nav a { padding-top: 3px; padding-bottom: 3px; } .main-nav .nav-group { padding-top: 6px; } }
-@media (min-width: 768px) and (max-height: 620px) { .main-nav .nav-group { padding-top: 2px; } .main-nav .nav-group-name { display: none; } .main-nav a { padding-top: 1px; padding-bottom: 1px; } }
+@media (min-width: 768px) and (max-height: 767px) { .main-nav a { min-height: 34px; } .main-nav .nav-group { padding-top: 6px; } }
+@media (min-width: 768px) and (max-height: 620px) { .main-nav .nav-group { padding-top: 2px; } .main-nav .nav-group-name { display: none; } .main-nav a { min-height: 27px; } }
 @media print { aside, .topbar, .no-print { display: none !important; } body { background: #fff; } }
 .static-base { filter: saturate(.35) contrast(.95); }
 :root[data-theme="dark"] .static-base { filter: invert(1) hue-rotate(180deg) saturate(.35) brightness(.85) contrast(.85); }

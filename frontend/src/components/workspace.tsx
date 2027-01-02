@@ -6,27 +6,27 @@ import { cn } from "@/lib/cn";
 import { familyColor } from "@/lib/explore";
 
 /** A pane. Its title bar stays, its content scrolls when the pane has a fixed height. */
-export function Pane({ title, note, tools, children, className, body = "p-4", label }: { title: ReactNode; note?: ReactNode; tools?: ReactNode; children: ReactNode; className?: string; /** classes of the content */ body?: string; label?: string }) {
+export function Pane({ title, note, tools, children, className, body = "p-5", label }: { title: ReactNode; note?: ReactNode; tools?: ReactNode; children: ReactNode; className?: string; /** classes of the content */ body?: string; label?: string }) {
   return (
-    <section aria-label={label || (typeof title === "string" ? title : undefined)} className={cn("flex min-w-0 flex-col bg-paper", className)}>
-      <div className="flex min-h-9 shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-line bg-bar px-4 py-1">
-        <h2 className="text-[13.5px] font-semibold">{title}</h2>{note && <span className="min-w-0 truncate text-[13px] text-muted">{note}</span>}{tools && <div className="ml-auto flex items-center gap-1">{tools}</div>}
+    <section aria-label={label || (typeof title === "string" ? title : undefined)} className={cn("flex min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-paper", className)}>
+      <div className="flex min-h-12 shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-5 py-1.5">
+        <h2 className="text-lead font-semibold">{title}</h2>{note && <span className="min-w-0 truncate text-note text-muted">{note}</span>}{tools && <div className="ml-auto flex items-center gap-1">{tools}</div>}
       </div>
       <div className={cn("min-w-0", !/\bh-\[/.test(body) && "min-h-0 flex-1", body)}>{children}</div>
     </section>
   );
 }
-/** Panes beside or below each other. The line between them is the ground showing through. */
-export const Panes = ({ children, className }: { children: ReactNode; className?: string }) => <div className={cn("grid gap-px border-b border-line bg-line", className)}>{children}</div>;
+/** Panes beside or below each other. */
+export const Panes = ({ children, className }: { children: ReactNode; className?: string }) => <div className={cn("grid gap-3 xl:gap-4", className)}>{children}</div>;
 
 export const Bar = ({ children, label, className }: { children: ReactNode; label: string; className?: string }) => <div role="toolbar" aria-label={label} className={cn("flex min-h-10 items-center gap-1 border-b border-line bg-bar px-2 py-1", className)}>{children}</div>;
 export const BarLine = () => <span aria-hidden className="mx-1 h-5 w-px shrink-0 bg-line-strong" />;
 
-const TOOL = "inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[4px] px-2 text-[13.5px] disabled:opacity-45";
-export const toolClass = (on?: boolean) => cn(TOOL, on ? "bg-rail-2 font-medium text-ink shadow-[inset_0_0_0_1px_var(--color-line-strong)]" : "text-ink-2 hover:bg-rail-2 hover:text-ink");
+const TOOL = "inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-2.5 text-data disabled:opacity-45";
+export const toolClass = (on?: boolean) => cn(TOOL, on ? "bg-accent-wash font-medium text-ink shadow-[inset_0_0_0_1px_var(--color-accent)]" : "text-ink-2 hover:bg-rail-2 hover:text-ink");
 /** A button in a bar. With `icon` alone the words are its name and its tooltip. */
 export function Tool({ icon: Icon, label, on, menu, onClick, children, disabled, title }: { icon?: LucideIcon; label: string; on?: boolean; /** opens a box, instead of switching something on */ menu?: boolean; onClick: () => void; children?: ReactNode; disabled?: boolean; title?: string }) {
-  return <button type="button" disabled={disabled} onClick={onClick} aria-label={children ? undefined : label} title={title || label} {...(menu ? { "aria-expanded": !!on } : { "aria-pressed": on })} className={toolClass(on)}>{Icon && <Icon aria-hidden className="size-4" strokeWidth={1.75} />}{children}</button>;
+  return <button type="button" disabled={disabled} onClick={onClick} aria-label={children ? undefined : label} title={title || label} {...(menu ? { "aria-expanded": !!on } : { "aria-pressed": on })} className={toolClass(on)}>{Icon && <Icon aria-hidden className="size-[18px]" strokeWidth={1.75} />}{children}</button>;
 }
 
 /** The sign of a kind of change: colour and shape, so that it can be told apart without the colour. */
@@ -37,7 +37,7 @@ export function KindSign({ family, size = 11, className }: { family: string; siz
 
 /** Names and values in lines, for measurements and records. */
 export function Values({ rows, className }: { rows: [name: ReactNode, value: ReactNode, unit?: string][]; className?: string }) {
-  return <dl className={cn("text-[13.5px]", className)}>{rows.map(([k, v, u], i) => <div key={i} className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)] gap-x-3 border-b border-line py-[5px] last:border-b-0"><dt className="text-ink-2">{k}</dt><dd className="num min-w-0 font-medium">{v}{u && <span className="ml-1 font-normal text-muted">{u}</span>}</dd></div>)}</dl>;
+  return <dl className={cn("text-data", className)}>{rows.map(([k, v, u], i) => <div key={i} className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-x-3 border-b border-line py-2 last:border-b-0"><dt className="text-ink-2">{k}</dt><dd className="num min-w-0 font-medium">{v}{u && <span className="ml-1 font-normal text-muted">{u}</span>}</dd></div>)}</dl>;
 }
 
 export const degrees = (lat: number, lon: number, digits = 4) => `${Math.abs(lat).toFixed(digits)}° ${lat >= 0 ? "N" : "S"}, ${Math.abs(lon).toFixed(digits)}° ${lon >= 0 ? "E" : "W"}`;

@@ -58,14 +58,14 @@ function Progress({ job }: { job: Job }) {
       <PageHeader kicker="Analysis in progress" title={job.roi_name || "Analysis"} description={`${fmtDate(String(job.params.start))} – ${fmtDate(String(job.params.end))} · ${job.investigation_id}`} />
       <Section>
         <div className="max-w-2xl">
-          <div className="mb-1 flex justify-between text-[13px]">
+          <div className="mb-1 flex justify-between text-note">
             <span className="font-medium">{job.message || "Working"}</span>
             <span className="num text-muted">{Math.round(job.progress * 100)} %</span>
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-line" role="progressbar" aria-valuenow={Math.round(job.progress * 100)} aria-valuemin={0} aria-valuemax={100}>
             <div className="h-full bg-accent transition-all" style={{ width: `${Math.max(3, job.progress * 100)}%` }} />
           </div>
-          <ol className="mt-4 space-y-1.5 text-[13.5px]">
+          <ol className="mt-4 space-y-1.5 text-data">
             {STAGES_.map((s, i) => (
               <li key={s.label} className={i < stage ? "text-muted" : i === stage ? "font-semibold" : "text-muted/70"}>
                 {i < stage ? "✓" : i === stage ? "›" : "·"} {s.label}
@@ -85,15 +85,15 @@ function Failed({ job }: { job: Job }) {
     <div>
       <PageHeader kicker="Analysis stopped" title={job.roi_name || "Analysis"} description={job.investigation_id} actions={<LinkButton href="/new/" variant="primary">Start a new analysis</LinkButton>} />
       <div className="max-w-3xl space-y-3">
-        <div role="alert" className="rounded-[4px] border border-bad/30 bg-bad-wash p-4">
+        <div role="alert" className="rounded-md border border-bad/30 bg-bad-wash p-4">
           <div className="font-semibold text-bad">{e?.message || job.message}</div>
           {e?.hint && <p className="mt-1 text-ink-2">{e.hint}</p>}
           {job.status === "interrupted" && <p className="mt-1 text-ink-2">The server restarted while this analysis was running. Start it again.</p>}
         </div>
         {e?.detail && (
-          <details className="panel p-3 text-[12.5px]">
+          <details className="panel p-3 text-note">
             <summary className="font-medium">Technical details for diagnostics ({e.code})</summary>
-            <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap font-mono text-[11.5px]">{e.detail}{"\n\n"}{e.traceback}</pre>
+            <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap font-mono text-mini">{e.detail}{"\n\n"}{e.traceback}</pre>
           </details>
         )}
       </div>
@@ -172,7 +172,7 @@ function RadarResults({ r }: { r: Radar }) {
       {r.note && <Note tone="warn">{r.note}</Note>}
       <DetectorPanel detectors={r.detectors} roi={r.roi.geometry} bbox={r.roi.bbox} url={(f) => apiUrl(`${base}/${f.endsWith(".tif") ? "exports" : "layers"}/${f}`)} />
       <Section title={`Changes (${r.events.length})`}>{r.events.length ? <EventTable events={r.events} onOpen={(id) => router.push(`/event/?id=${id}`)} /> : <p className="caption">No patch reached the threshold.</p>}</Section>
-      <Section title="Limits and downloads"><ul className="list-disc space-y-1 pl-5 text-[13.5px] text-ink-2">{r.limits.map((l) => <li key={l}>{l}</li>)}</ul><ul className="mt-3 space-y-1 text-[13.5px]">{r.exports.map((e) => <li key={e.key}><a href={apiUrl(`${base}/exports/${e.file}`)} download>{e.file}</a> <span className="caption">{fmtBytes(e.bytes)}</span></li>)}</ul></Section>
+      <Section title="Limits and downloads"><ul className="list-disc space-y-1 pl-5 text-data text-ink-2">{r.limits.map((l) => <li key={l}>{l}</li>)}</ul><ul className="mt-3 space-y-1 text-data">{r.exports.map((e) => <li key={e.key}><a href={apiUrl(`${base}/exports/${e.file}`)} download>{e.file}</a> <span className="caption">{fmtBytes(e.bytes)}</span></li>)}</ul></Section>
       <p className="caption">{r.software}</p>
     </div>
   );
@@ -183,11 +183,11 @@ function Found({ r }: { r: Results }) {
   const ev = r.events.filter((e) => e.review_status !== "rejected" && e.lifecycle_state !== "resolved"), of = useApi<{ total: number; area_ha: number }>(`/api/events?run_id=${r.run_id}&include_rejected=false&include_resolved=false&page_size=1`).data;
   const kinds = FAMILIES.map((f) => ({ ...f, n: ev.filter((e) => familyOf(e.change_category) === f.key).length })).filter((f) => f.n);
   const open = ev.filter((e) => e.review_status === "pending").length;
-  if (!ev.length) return <section className="panel p-4"><p className="text-[16px]">No change was found between {fmtDate(r.overall.before)} and {fmtDate(r.overall.after)}.</p><p className="mt-1 text-[13.5px] text-ink-2">That means no patch crossed the threshold of {r.overall.summary.threshold}. Small or weak changes can still exist.</p></section>;
+  if (!ev.length) return <section className="panel p-4"><p className="text-lead">No change was found between {fmtDate(r.overall.before)} and {fmtDate(r.overall.after)}.</p><p className="mt-1 text-data text-ink-2">That means no patch crossed the threshold of {r.overall.summary.threshold}. Small or weak changes can still exist.</p></section>;
   return (
     <section className="panel flex flex-wrap items-center justify-between gap-x-8 gap-y-3 p-4">
-      <div><p className="text-[16px]"><strong className="num font-semibold">{fmtInt(of?.total ?? ev.length)} {(of?.total ?? ev.length) === 1 ? "change" : "changes"}</strong>{of && `, ${fmt(of.area_ha, 1)} ha added up`}.</p>
-        <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[13.5px] text-ink-2">{kinds.map((k) => <li key={k.key} className="inline-flex items-center gap-1.5"><span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: k.color }} />{kinds.length > 1 && `${fmtInt(k.n)} `}{k.label.toLowerCase()}</li>)}</ul>
+      <div><p className="text-lead"><strong className="num font-semibold">{fmtInt(of?.total ?? ev.length)} {(of?.total ?? ev.length) === 1 ? "change" : "changes"}</strong>{of && `, ${fmt(of.area_ha, 1)} ha added up`}.</p>
+        <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-data text-ink-2">{kinds.map((k) => <li key={k.key} className="inline-flex items-center gap-1.5"><span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: k.color }} />{kinds.length > 1 && `${fmtInt(k.n)} `}{k.label.toLowerCase()}</li>)}</ul>
         {open > 0 && <p className="caption mt-1">A person has not checked {open === ev.length ? "them" : "all of them"} yet. Until then they are possible changes.</p>}</div>
       <LinkButton href={`/events/?run=${r.run_id}`} variant="primary">Look at the changes</LinkButton>
     </section>
@@ -204,12 +204,12 @@ function Overview({ r }: { r: Results }) {
       <Found r={r} />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.25fr_1fr]">
         <Section title="What the numbers say" description={`Computed from the first (${fmtDate(r.overall.before)}) and last (${fmtDate(r.overall.after)}) processed image and the images between them.`}>
-          <ul className="space-y-1.5 text-[14px]">
+          <ul className="space-y-1.5 text-data">
             {r.insights.map((t, i) => (
               <li key={i} className="flex gap-2"><span className="text-muted">—</span><span>{t}</span></li>
             ))}
           </ul>
-          <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-line pt-3 text-[13px]">
+          <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-line pt-3 text-note">
             <span className="text-ink-2">Data quality <Info term="data_quality" />:</span>
             <Status value={q.level} label={q.level} />
             {q.notes.map((n) => <span key={n} className="caption">{n}</span>)}
@@ -310,7 +310,7 @@ function ResultMap({ r, L }: { r: Results; L: (f: string) => string }) {
           marker={inspect ? [inspect.lng, inspect.lat] : null}
           ariaLabel="Results map"
         />
-        <div className="mt-2 flex flex-wrap items-center gap-4 text-[13px]">
+        <div className="mt-2 flex flex-wrap items-center gap-4 text-note">
           <label className="flex items-center gap-1.5">Layer opacity <input type="range" min={0.2} max={1} step={0.05} value={opacity} onChange={(e) => setOpacity(+e.target.value)} className="accent-accent" /></label>
           <label className="flex items-center gap-1.5"><input type="checkbox" checked={showOutlines} onChange={(e) => setShowOutlines(e.target.checked)} /> Change outlines</label>
           <label className="flex items-center gap-1.5"><input type="checkbox" checked={showEvents} onChange={(e) => setShowEvents(e.target.checked)} /> Change Event boundaries (black)</label>
@@ -320,7 +320,7 @@ function ResultMap({ r, L }: { r: Results; L: (f: string) => string }) {
       <div className="space-y-3">
         <Section title="Legend">
           {layer === "classes" && (
-            <div className="space-y-1.5 text-[13px]">
+            <div className="space-y-1.5 text-note">
               {r.overall.classes.filter((c) => c.class !== "unchanged").map((c) => (
                 <div key={c.class} className="flex items-center gap-2"><span className="inline-block h-3 w-4 rounded-[2px]" style={{ background: r.palette_hex[c.class], opacity: c.class === "not_comparable" ? 0.5 : 1 }} />{c.label}</div>
               ))}
@@ -328,14 +328,14 @@ function ResultMap({ r, L }: { r: Results; L: (f: string) => string }) {
             </div>
           )}
           {layer === "difference" && <><RampLegend stops={DIFFERENCE_STOPS} left="−0.5 decrease" middle="0" right="+0.5 increase" title={`Δ${r.index.toUpperCase()} (later − earlier)`} /><div className="mt-2"><UnavailableKey /></div></>}
-          {layer === "natural" && <p className="text-[13px]">Natural colour (red, green, blue bands) of the image from {fmtDate(sc.date)}, contrast-stretched for this date. {!sc.natural_is_true_colour && "This sensor lacks a blue band: false colour is shown instead."}</p>}
-          {layer === "false" && <p className="text-[13px]"><strong>False colour</strong>: near-infrared is shown as red, so healthy vegetation looks bright red. This is not what the eye sees. Image from {fmtDate(sc.date)}.</p>}
+          {layer === "natural" && <p className="text-note">Natural colour (red, green, blue bands) of the image from {fmtDate(sc.date)}, contrast-stretched for this date. {!sc.natural_is_true_colour && "This sensor lacks a blue band: false colour is shown instead."}</p>}
+          {layer === "false" && <p className="text-note"><strong>False colour</strong>: near-infrared is shown as red, so healthy vegetation looks bright red. This is not what the eye sees. Image from {fmtDate(sc.date)}.</p>}
           {layer === "index" && <IndexLegend label={r.index_labels[r.index]} range={[r.index_display[r.index][0], r.index_display[r.index][1]]} cmap={r.index_display[r.index][2]} />}
         </Section>
         <Section title="Inspect a location" description="Click anywhere inside the area to read the values the analysis used at that pixel.">
           {!inspect && <p className="caption">No location selected.</p>}
           {inspect && !inspect.data && !inspect.err && <Loading label="Reading pixel values…" />}
-          {inspect?.err && <p className="text-[13px] text-bad">{inspect.err}</p>}
+          {inspect?.err && <p className="text-note text-bad">{inspect.err}</p>}
           {inspect?.data && <InspectResult d={inspect.data} r={r} />}
         </Section>
         {picked && (
@@ -355,11 +355,11 @@ function ResultMap({ r, L }: { r: Results; L: (f: string) => string }) {
 }
 
 function InspectResult({ d, r }: { d: Record<string, unknown>; r: Results }) {
-  if (d.status !== "ok") return <p className="text-[13px] text-ink-2">{String(d.message)}</p>;
+  if (d.status !== "ok") return <p className="text-note text-ink-2">{String(d.message)}</p>;
   const changes = d.changes as { index: string; label: string; before: number | null; after: number | null; abs_change: number | null; class: string | null }[];
   const main = changes.find((c) => c.index === r.index);
   return (
-    <div className="space-y-2 text-[13px]">
+    <div className="space-y-2 text-note">
       <div className="caption num">{Number(d.lat).toFixed(5)}° N, {Number(d.lon).toFixed(5)}° E · {String(d.sector || "")} · cell {String(d.cell_m)} m</div>
       <div>
         <span className="font-semibold">{humanize(String(d.classification))}</span>
@@ -389,7 +389,7 @@ function BeforeAfter({ r, L }: { r: Results; L: (f: string) => string }) {
         title="Earlier and later image"
         description="Both images are drawn on the same analysis grid, so the same pixel is in the same place. Clouds and shadows that were masked appear transparent."
         actions={
-          <div className="flex flex-wrap items-center gap-2 text-[13px]">
+          <div className="flex flex-wrap items-center gap-2 text-note">
             <label className="flex items-center gap-1">Earlier<select className="input !w-auto" value={b} onChange={(e) => setB(+e.target.value)}>{scenes.map((s, i) => <option key={s.label} value={i} disabled={i >= a}>{fmtDate(s.date)}</option>)}</select></label>
             <label className="flex items-center gap-1">Later<select className="input !w-auto" value={a} onChange={(e) => setA(+e.target.value)}>{scenes.map((s, i) => <option key={s.label} value={i} disabled={i <= b}>{fmtDate(s.date)}</option>)}</select></label>
             <Segmented label="Rendering" value={view} onChange={setView} options={[{ key: "natural", label: "Natural colour" }, { key: "false_colour", label: "False colour" }]} />
@@ -404,7 +404,7 @@ function BeforeAfter({ r, L }: { r: Results; L: (f: string) => string }) {
       </Section>
       <Section title={`Difference ${fmtDate(r.overall.before)} → ${fmtDate(r.overall.after)}`} description={`Δ${r.index.toUpperCase()} for every comparable pixel. Red = the index fell, green = it rose, near-white = little change.`}>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <figure className="overflow-hidden rounded-[4px] border border-line bg-wash">
+          <figure className="overflow-hidden rounded-md border border-line bg-wash">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={L(r.layers.overall.difference.file)} alt="Index difference map" className="block w-full [image-rendering:pixelated]" />
           </figure>
@@ -492,7 +492,7 @@ export function EventTable({ events, onOpen }: { events: Results["events"]; onOp
         <tbody>
           {events.map((e) => (
             <tr key={e.event_id} className="clickable" tabIndex={0} onClick={() => onOpen(e.event_id)} onKeyDown={(k) => k.key === "Enter" && onOpen(e.event_id)}>
-              <td className="font-mono text-[12.5px]"><Link href={`/event/?id=${e.event_id}`} onClick={(x) => x.stopPropagation()}>{e.event_id}</Link></td>
+              <td className="font-mono text-note"><Link href={`/event/?id=${e.event_id}`} onClick={(x) => x.stopPropagation()}>{e.event_id}</Link></td>
               <td>{e.roi_name}</td>
               <td>{kindOf(e.change_category, e.category_label)}</td>
               <td>{fmtDate(e.first_observed_at)}</td>

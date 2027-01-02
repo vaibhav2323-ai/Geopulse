@@ -21,8 +21,8 @@ const SOURCE_LABEL: Record<string, string> = {
 };
 
 function origin(o?: string | null) {
-  if (o === "test") return <span className="rounded-full bg-warn-wash px-2 py-0.5 text-[11.5px] font-medium text-warn">test data</span>;
-  return <span className="rounded-full bg-wash px-2 py-0.5 text-[11.5px] text-muted">not labelled</span>;
+  if (o === "test") return <span className="rounded-md bg-warn-wash px-2 py-0.5 text-mini font-medium text-warn">test data</span>;
+  return <span className="rounded-md bg-wash px-2 py-0.5 text-mini text-muted">not labelled</span>;
 }
 
 export default function Regions() {
@@ -71,7 +71,7 @@ export default function Regions() {
             const res = Array.from(new Set(rows.map((x) => x.card.resolution_m)));
             return (
               <div key={k} className="mt-5">
-                <h3 className="text-[14px] font-semibold">{ANALYSIS_LABEL[analysis] || analysis} · {SOURCE_LABEL[source] || source}</h3>
+                <h3 className="text-data font-semibold">{ANALYSIS_LABEL[analysis] || analysis} · {SOURCE_LABEL[source] || source}</h3>
                 {res.length > 1 && <p className="caption">Analysis cell sizes differ between regions ({res.map((x) => `${x} m`).join(", ")}) because large areas are analysed on a coarser grid.</p>}
                 {rows.length < 2 && <p className="caption">Only one region has this result so far.</p>}
                 <div className="overflow-x-auto"><table className="data mt-1">

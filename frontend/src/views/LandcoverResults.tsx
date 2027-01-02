@@ -47,7 +47,7 @@ export default function LandcoverResults({ r, job }: { r: LC; job: Job }) {
       <div className="space-y-4">
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.25fr_1fr]">
           <Section title="Key findings" description="Written from the numbers below by fixed rules; no language model is involved.">
-            <ul className="space-y-1.5 text-[14px]">
+            <ul className="space-y-1.5 text-data">
               {r.findings.map((t, i) => <li key={i} className="flex gap-2"><span className="text-muted">—</span><span>{t}</span></li>)}
             </ul>
             <Explain>
@@ -76,13 +76,13 @@ export default function LandcoverResults({ r, job }: { r: LC; job: Job }) {
             </div>
             <Map height={520} bbox={r.roi.bbox} roi={r.roi.geometry} basemap={basemap}
               overlays={[{ id: "lc", url: L(ov.file), coordinates: ov.coordinates, opacity }]} ariaLabel="Land-cover map" />
-            <div className="mt-2 flex flex-wrap items-center gap-4 text-[13px]">
+            <div className="mt-2 flex flex-wrap items-center gap-4 text-note">
               <label className="flex items-center gap-1.5">Layer opacity <input type="range" min={0.2} max={1} step={0.05} value={opacity} onChange={(e) => setOpacity(+e.target.value)} className="accent-accent" /></label>
               <Segmented<Basemap> label="Basemap" value={basemap} onChange={setBasemap} options={[{ key: "osm", label: "Map" }, { key: "imagery", label: "Reference imagery" }, { key: "none", label: "None" }]} />
             </div>
           </div>
           <Section title="Legend">
-            <ul className="space-y-1.5 text-[13px]">
+            <ul className="space-y-1.5 text-note">
               {(layer === "transitions" ? r.legend.groups : r.legend.classes.map((c) => ({ key: String(c.value), label: c.label, colour: c.colour }))).map((g) => (
                 <li key={g.key} className="flex items-center gap-2"><span className="inline-block h-3 w-4 rounded-[2px] ring-1 ring-black/10" style={{ background: g.colour }} />{g.label}</li>
               ))}
@@ -98,7 +98,7 @@ export default function LandcoverResults({ r, job }: { r: LC; job: Job }) {
               {res.groups.map((g) => (
                 <tr key={g.key}>
                   <td><span className="mr-2 inline-block h-3 w-3 rounded-[2px] align-[-1px]" style={{ background: g.colour }} />{g.label}</td>
-                  <td aria-hidden><div className="h-2.5 rounded-r-[4px]" style={{ width: `${(100 * g.area_ha) / maxGroup}%`, minWidth: g.area_ha > 0 ? 2 : 0, background: g.colour }} /></td>
+                  <td aria-hidden><div className="h-2.5 rounded-r-md" style={{ width: `${(100 * g.area_ha) / maxGroup}%`, minWidth: g.area_ha > 0 ? 2 : 0, background: g.colour }} /></td>
                   <td className="num text-right">{fmt(g.area_ha, 1)}</td>
                   <td className="num text-right">{fmt(g.pct_of_comparable, 2)}</td>
                 </tr>
@@ -115,8 +115,8 @@ export default function LandcoverResults({ r, job }: { r: LC; job: Job }) {
                 <tr key={c.name}>
                   <td><span className="mr-2 inline-block h-3 w-3 rounded-[2px] align-[-1px]" style={{ background: colourOf(c.name) }} />{c.name}</td>
                   <td aria-hidden>
-                    <div className="h-2 rounded-r-[4px] opacity-45" style={{ width: `${(100 * c.before) / maxClass}%`, background: colourOf(c.name) }} />
-                    <div className="mt-[2px] h-2 rounded-r-[4px]" style={{ width: `${(100 * c.after) / maxClass}%`, background: colourOf(c.name) }} />
+                    <div className="h-2 rounded-r-md opacity-45" style={{ width: `${(100 * c.before) / maxClass}%`, background: colourOf(c.name) }} />
+                    <div className="mt-[2px] h-2 rounded-r-md" style={{ width: `${(100 * c.after) / maxClass}%`, background: colourOf(c.name) }} />
                   </td>
                   <td className="num text-right">{fmt(c.before, 1)}</td>
                   <td className="num text-right">{fmt(c.after, 1)}</td>
@@ -129,7 +129,7 @@ export default function LandcoverResults({ r, job }: { r: LC; job: Job }) {
 
         <Section title="Detailed data">
           <details>
-            <summary className="cursor-pointer text-[13.5px] font-medium text-accent">Transition matrix (hectares; rows {r.year_before}, columns {r.year_after})</summary>
+            <summary className="cursor-pointer text-data font-medium text-accent">Transition matrix (hectares; rows {r.year_before}, columns {r.year_after})</summary>
             <div className="mt-2 overflow-x-auto">
               <table className="data" aria-label="Transition matrix">
                 <thead><tr><th>{r.year_before} ↓ / {r.year_after} →</th>{present.map((c) => <th key={c} className="text-right">{c}</th>)}</tr></thead>
@@ -146,7 +146,7 @@ export default function LandcoverResults({ r, job }: { r: LC; job: Job }) {
             </div>
           </details>
           <details className="mt-3">
-            <summary className="cursor-pointer text-[13.5px] font-medium text-accent">All class-to-class changes ({changed.length})</summary>
+            <summary className="cursor-pointer text-data font-medium text-accent">All class-to-class changes ({changed.length})</summary>
             <table className="data mt-2" aria-label="Class-to-class changes">
               <thead><tr><th>From ({r.year_before})</th><th>To ({r.year_after})</th><th className="text-right">Area (ha)</th><th className="text-right">% of comparable</th></tr></thead>
               <tbody>{changed.map((t) => <tr key={`${t.from_value}-${t.to_value}`}><td>{t.from}</td><td>{t.to}</td><td className="num text-right">{fmt(t.area_ha, 2)}</td><td className="num text-right">{fmt(t.pct_of_comparable, 3)}</td></tr>)}</tbody>
@@ -156,10 +156,10 @@ export default function LandcoverResults({ r, job }: { r: LC; job: Job }) {
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <Section title="Limitations">
-            <ul className="list-disc space-y-1 pl-5 text-[13.5px]">{r.limitations.map((x) => <li key={x}>{x}</li>)}</ul>
+            <ul className="list-disc space-y-1 pl-5 text-data">{r.limitations.map((x) => <li key={x}>{x}</li>)}</ul>
           </Section>
           <Section title="Downloads and provenance">
-            <ul className="space-y-1 text-[13.5px]">
+            <ul className="space-y-1 text-data">
               {r.exports.map((e) => <li key={e.file}><a href={E(e.file)}>{e.file}</a> <span className="caption">({fmtBytes(e.bytes)})</span></li>)}
             </ul>
             <p className="caption mt-3">Source: {r.source}. Items {r.items_before.join(", ")} ({r.year_before}) and {r.items_after.join(", ")} ({r.year_after}). Grid {r.grid.crs}, nearest-neighbour resampling. Software {r.software}; started {job.created_at.slice(0, 16).replace("T", " ")} UTC.</p>
