@@ -1,19 +1,21 @@
 "use client";
 import Link from "@/components/Link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown } from "lucide-react";
-import { LookFirst } from "@/components/Insight";
+import { ChevronDown, Layers, Satellite } from "lucide-react";
+import { EventSheet, QueueTable, QueueTabs, Show } from "@/components/Queue";
 import StaticMap, { boxOf, Shape } from "@/components/StaticMap";
+import { Evidence, KindTable, TemporalChart } from "@/components/Temporal";
 import { partsText, Running } from "@/components/Topbar";
-import Trends, { Evidence, Pulse } from "@/components/Trends";
-import { ErrorPanel, Info, LinkButton, Loading, PageHeader, Status } from "@/components/ui";
+import { Button, ErrorPanel, Info, LinkButton, Loading, Status } from "@/components/ui";
+import { BarLine, degrees, KindSign, Pane, Panes, sizeKm, Tool, toolClass, Values } from "@/components/workspace";
 import { api } from "@/lib/api";
 import { useCanEdit } from "@/lib/auth";
 import { AreaOverview, FAMILIES, Family, familyColor, FoundEvent, openOnMap, SitesFound, YearCount } from "@/lib/explore";
-import { fmtDate, fmtDateTime, fmtInt, humanize } from "@/lib/format";
+import { fmt, fmtDate, fmtDateTime, fmtInt, humanize } from "@/lib/format";
 import { useApi, usePoll } from "@/lib/hooks";
+import type { Feed, Insight } from "@/lib/insights";
 import type { Bbox, Geometry } from "@/lib/types";
-import { useRouter } from "next/navigation";
 
 type Job = { job_id: string; kind: string; status: string; progress: number; message: string | null; name: string | null; created_at: string; finished_at: string | null };
 type Data = {
@@ -30,14 +32,15 @@ const ALL = "*";
 const working = (d: Data | null) => !!d && d.analyses.open > 0;
 const boxShape = ([w, s, e, n]: Bbox): Geometry => ({ type: "Polygon", coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] });
 
-/** One study area on its satellite picture, what was found in it, how sure that is and where it comes from. Every number leads to the changes behind it. */
+/** The workspace of one study area: where the changes are, which ones need a look, how they went over the years and where the numbers come from. */
 export default function Overview() {
   const canEdit = useCanEdit();
+  const router = useRouter();
   const [chosen, setChosen] = useState<string | null>(null);
   const [kinds, setKinds] = useState<Kind[]>([]);
   const [year, setYear] = useState<number | null>(null);
   const all = usePoll<Data>("/api/overview", working, 8000);
-  // Without a choice the area with the most changes is shown: two towns far apart make no picture together.
+  // Without a choice the area with the most changes is shown: two towns far apart make no map together.
   const first = useMemo(() => [...(all.data?.areas || [])].sort((a, b) => b.events - a.events)[0]?.name || "", [all.data?.areas]);
   const region = chosen === ALL ? "" : chosen && all.data?.areas.some((a) => a.name === chosen) ? chosen : first;
   const qs = new URLSearchParams([...(region ? [["region", region]] : []), ...kinds.map((k) => ["family", k]), ...(year ? [["start", `${year}-01-01`], ["end", `${year}-12-31`]] : [])]).toString();
@@ -45,44 +48,109 @@ export default function Overview() {
   const data = qs ? some.data : all.data, error = all.error || some.error, loading = all.loading || some.loading;
   const reload = () => { all.reload(); some.reload(); };
   const run = useApi<{ running: Running[] }>(data?.analyses.open ? "/api/activity" : null);
+  const here = data?.areas.find((a) => a.name === region) || null, box = here?.bbox || null;
+  const said = useSaid(region, box, kinds, year);
 
-  if (error && !data) return <div className="p-6"><PageHeader title="Overview" /><ErrorPanel error={error} onRetry={reload} /></div>;
-  if (!all.data || !data) return <div className="on-image flex min-h-[560px] items-end bg-wash p-8"><div><h1 className="sr-only">Overview</h1><Loading label="Counting the stored changes…" /></div></div>;
+  // the places that need a look: in the table, as numbers on the map, and one of them in the sheet below
+  const [show, setShow] = useState<Show>("open");
+  const [many, setMany] = useState(12);
+  const feed = useApi<Feed>(data ? `/api/insights?show=${show}&limit=${many}${qs ? `&${qs}` : ""}` : null);
+  const [changed, setChanged] = useState<Record<string, Insight>>({});
+  const items = useMemo(() => (feed.data?.items || []).map((i) => changed[i.event_id] || i), [feed.data, changed]);
+  const [picked, setPicked] = useState<string | null>(null);
+  const sel = items.find((i) => i.event_id === picked) || items[0] || null;
+
+  if (error && !data) return <div className="p-5"><h1 className="mb-4 text-[18px] font-semibold">Overview</h1><ErrorPanel error={error} onRetry={reload} /></div>;
+  if (!all.data || !data) return <div className="px-5"><h1 className="sr-only">Overview</h1><Loading label="Counting the stored changes…" /></div>;
   if (!data.areas.length && !data.analyses.latest.length && !data.monitoring.areas) return <First canEdit={canEdit} />;
 
-  const t = data.totals;
+  const t = data.totals, row = all.data.regions.find((r) => r.name === region), studied = said?.checked.years;
   const narrow = { ...(region && { region }), ...(year && { start: `${year}-01-01`, end: `${year}-12-31` }) };
   const register = (extra: Record<string, string> = {}) => `/events/?${new URLSearchParams({ ...narrow, ...(kinds.length && { family: kinds.join(",") }), ...extra })}`;
   const only = (category: string, extra: Record<string, string> = {}) => `/events/?${new URLSearchParams({ ...narrow, category, ...extra })}`;
   const n = (...c: string[]) => data.categories.filter((x) => c.includes(x.category)).reduce((s, x) => s + x.events, 0);
   const pick = (y: number) => setYear(year === y ? null : y);
-  const here = data.areas.find((a) => a.name === region);
+  const setRegion = (r: string) => { setChosen(r); setYear(null); setPicked(null); };
+  const size = box && sizeKm(box);
+  const open = () => (box ? openOnMap({ name: region, bbox: box }, (to) => router.push(to)) : router.push("/"));
+  const figures: [string, number, string][] = [
+    ["Changes found", t.events, register()], ["Likely construction", t.likely_construction, only("new_construction_signal", { level: "sure" })], ["Possible construction", t.possible_construction, only("new_construction_signal", { level: "low" })],
+    ["Plants lost", n("vegetation_loss_signal"), only("vegetation_loss_signal")], ["Plants gained", n("vegetation_gain_signal"), only("vegetation_gain_signal")], ["Water changed", n("water_increase_signal", "water_decrease_signal"), only("water_increase_signal,water_decrease_signal")],
+    ["Only radar", n("radar_backscatter_increase_signal", "radar_backscatter_decrease_signal"), only("radar_backscatter_increase_signal,radar_backscatter_decrease_signal")], ["Not reviewed", t.waiting_for_review, register({ review: "pending", sort: "priority" })], ["Confirmed", t.confirmed, register({ review: "confirmed" })],
+  ];
   return (
-    <div>
-      <Hero key={region} data={data} whole={all.data} region={region} bbox={here?.bbox || null} kinds={kinds} year={year} loading={loading} canEdit={canEdit}
-        onRegion={(r) => { setChosen(r); setYear(null); }} onKind={(k) => setKinds((v) => (v.includes(k) ? v.filter((x) => x !== k) : [...v, k]))} onYear={pick} onClear={() => { setKinds([]); setYear(null); }} />
-
-      <div className="mx-auto max-w-[1480px] px-5 pb-24 sm:px-8 xl:px-12">
-        {error && <div className="pt-6"><ErrorPanel error={error} onRetry={reload} compact /></div>}
-        {!!run.data?.running.length && <Link href="/investigations/" className="mt-6 flex flex-wrap items-baseline gap-x-2 rounded-[6px] bg-accent-wash px-4 py-3 text-ink no-underline"><strong className="font-semibold">Work in progress.</strong> {run.data.running[0].what}{run.data.running[0].name ? ` ${run.data.running[0].name}` : ""}: {run.data.running[0].tiles ? partsText(run.data.running[0].tiles) : run.data.running[0].message || "waiting"}{run.data.running.length > 1 ? `, and ${run.data.running.length - 1} more` : ""}.</Link>}
-
-        <dl className="grid gap-x-10 gap-y-8 py-10 lg:grid-cols-[minmax(0,1.25fr)_repeat(4,minmax(0,1fr))]" aria-label="What was counted">
-          <div><dt className="text-ink-2">Changes found<Info text={data.note} /></dt><dd><Link href={register()} className="num block text-[64px] font-semibold leading-none tracking-[-.04em] text-ink no-underline hover:text-accent">{fmtInt(t.events)}</Link><span className="mt-2 block text-[14px] text-ink-2">{fmtInt(t.area_ha)} ha added up. {fmtInt(t.new_in_last_year)} new since {fmtDate(t.year_from)}.</span></dd></div>
-          <Group name="Construction" color={familyColor("building")} rows={[["Likely", t.likely_construction, "more than one sign", only("new_construction_signal", { level: "sure" })], ["Possible", t.possible_construction, "one sign", only("new_construction_signal", { level: "low" })]]} />
-          <Group name="Environment" color={familyColor("vegetation")} rows={[["Plants lost", n("vegetation_loss_signal"), "", only("vegetation_loss_signal")], ["Plants gained", n("vegetation_gain_signal"), "", only("vegetation_gain_signal")], ["Water changed", n("water_increase_signal", "water_decrease_signal"), "", only("water_increase_signal,water_decrease_signal")]]} />
-          <Group name="Radar" color={familyColor("radar")} rows={[["Only radar", n("radar_backscatter_increase_signal", "radar_backscatter_decrease_signal"), "cause is open", only("radar_backscatter_increase_signal,radar_backscatter_decrease_signal")]]} />
-          <Group name="Checked by a person" rows={[["Confirmed", t.confirmed, "", register({ review: "confirmed" })], ["Not checked yet", t.waiting_for_review, "", register({ review: "pending", sort: "priority" })]]} />
+    <div className="flex flex-col">
+      <h1 className="sr-only">Overview</h1>
+      <header className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line bg-paper px-4 py-2.5">
+        <label className="relative inline-flex max-w-full items-center gap-1.5 rounded-[4px] hover:text-accent"><span aria-hidden className="truncate text-[20px] font-semibold tracking-[-.01em]">{region || "All areas"}</span><ChevronDown aria-hidden className="size-4 shrink-0 text-muted" />
+          <select aria-label="Area" className="absolute inset-0 cursor-pointer opacity-0" value={region || ALL} onChange={(e) => setRegion(e.target.value)}>{data.areas.map((a) => <option key={a.name} value={a.name}>{a.name}</option>)}<option value={ALL}>All areas</option></select></label>
+        <dl className="flex min-w-0 flex-1 flex-wrap gap-x-6 gap-y-1 text-[13px]" aria-label="About this study">
+          <Fact name="Period">{studied?.length ? `${studied[0]} to ${studied[studied.length - 1]}` : t.first ? `${t.first.slice(0, 4)} to ${(t.last || "").slice(0, 4)}` : "none"}</Fact>
+          {box && size && <><Fact name="Extent">{fmt(size[0], 1)} × {fmt(size[1], 1)} km</Fact><Fact name="Centre" wide>{degrees((box[1] + box[3]) / 2, (box[0] + box[2]) / 2, 3)}</Fact></>}
+          <Fact name="Analysed">{row?.analysed_at ? fmtDate(row.analysed_at) : `${t.areas} area${t.areas === 1 ? "" : "s"}`}</Fact>
+          <Fact name="Status">{data.analyses.open ? `${data.analyses.open} running` : said ? (said.checked.seen_share >= 0.95 ? "area scanned" : `${Math.round(100 * said.checked.seen_share)} % scanned`) : "no analysis running"}</Fact>
         </dl>
+        <div className="flex gap-2"><Button size="sm" onClick={open}>Open the map</Button>{canEdit && <LinkButton size="sm" variant="primary" href="/new/">New analysis</LinkButton>}</div>
+      </header>
 
-        <div className="border-t border-line pt-12"><LookFirst key={qs} query={qs} /></div>
-
-        <section className="mt-20" aria-label="How the area changed"><h2 className="mb-2 text-[24px] font-semibold leading-tight tracking-[-.015em]">How {region || "the areas"} changed{year ? ` in ${year}` : ""}</h2><Trends years={data.years} kinds={data.categories} href={(c) => only(c)} picked={year} onPick={pick} /></section>
-
-        {region && here && <Study region={region} bbox={here.bbox} data={data} kinds={kinds} year={year} />}
-        {all.data.areas.length > 1 && <Areas data={all.data} region={region} onPick={(r) => { setChosen(r); setYear(null); document.getElementById("main")?.scrollIntoView(); }} />}
-        <Work data={data} />
+      <div role="group" aria-label="Filters" className="flex flex-wrap items-center gap-1 border-b border-line bg-bar px-2.5 py-1">
+        {FAMILIES.map((f) => { const count = data.categories.filter((c) => c.family === f.key).reduce((s, c) => s + c.events, 0); return <button key={f.key} aria-label={f.label} title={`${f.label}: ${fmtInt(count)} changes`} aria-pressed={kinds.includes(f.key)} onClick={() => setKinds((v) => (v.includes(f.key) ? v.filter((x) => x !== f.key) : [...v, f.key]))} className={toolClass(kinds.includes(f.key))}><KindSign family={f.key} />{f.label}</button>; })}
+        <BarLine />
+        <label className="inline-flex items-center gap-2 px-1 text-[13.5px] text-ink-2">Year<select className="input !h-7 !w-auto !py-0" value={year || ""} onChange={(e) => setYear(+e.target.value || null)}><option value="">All years</option>{all.data.years.map((y) => <option key={y.year}>{y.year}</option>)}</select></label>
+        {(kinds.length > 0 || year) && <button onClick={() => { setKinds([]); setYear(null); }} className={`${toolClass()} !text-accent`}>Clear</button>}
+        {loading && <span className="caption px-2" role="status">Counting…</span>}
       </div>
+      {error && <div className="p-3"><ErrorPanel error={error} onRetry={reload} compact /></div>}
+      {!!run.data?.running.length && <Link href="/investigations/" className="flex flex-wrap items-baseline gap-x-2 border-b border-line bg-accent-wash px-4 py-2 text-ink no-underline"><strong className="font-semibold">Work in progress.</strong> {run.data.running[0].what}{run.data.running[0].name ? ` ${run.data.running[0].name}` : ""}: {run.data.running[0].tiles ? partsText(run.data.running[0].tiles) : run.data.running[0].message || "waiting"}{run.data.running.length > 1 ? `, and ${run.data.running.length - 1} more` : ""}.</Link>}
+
+      <dl className="grid grid-cols-2 gap-px border-b border-line bg-line sm:grid-cols-3 lg:grid-cols-[1.45fr_repeat(8,1fr)]" aria-label="What was counted">{figures.map(([l, v, href], k) => <div key={l} className={`bg-paper px-4 py-2 lg:px-3 lg:first:pl-4 ${k ? "" : "max-sm:col-span-2 max-lg:sm:col-span-1"}`}><dt className="truncate text-[13px] text-ink-2" title={l}>{l}{!k && <Info text={data.note} />}</dt><dd className="whitespace-nowrap"><Link href={href} className={`num font-semibold leading-tight tracking-[-.01em] text-ink no-underline hover:text-accent ${k ? "text-[19px]" : "text-[24px]"}`}>{fmtInt(v)}</Link>{!k && <span className="ml-2 text-[13px] text-muted">{fmtInt(t.area_ha)} ha</span>}</dd></div>)}</dl>
+
+      <Panes className="xl:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)]">
+        <Where data={data} region={region} bbox={box} kinds={kinds} year={year} items={items} selected={sel} onSelect={(i) => setPicked(i.event_id)} />
+        <Pane title="Events for review" note={feed.data ? show === "open" ? `${fmtInt(feed.data.counts.important)} of ${fmtInt(feed.data.total)} places stand out` : `${fmtInt(feed.data.total)} ${feed.data.total === 1 ? "place" : "places"}` : undefined} tools={<QueueTabs value={show} onChange={(s) => { setShow(s); setMany(12); setPicked(null); }} />} body="flex flex-col" className="xl:h-0 xl:min-h-full">
+          {feed.error && <div className="p-4"><ErrorPanel error={feed.error} onRetry={feed.reload} /></div>}
+          {!feed.data && !feed.error && <div className="px-4"><Loading label="Ranking the stored changes…" /></div>}
+          {feed.data && !items.length && <p className="p-4 text-ink-2">{show === "open" ? "No unreviewed change matches. Scan an area on the map, or remove a filter." : show === "assigned" ? "Nobody asked you to look at a change." : "No change was put aside."}</p>}
+          {items.length > 0 && <><div className={`min-h-0 flex-1 overflow-auto ${feed.loading ? "opacity-70" : ""}`}><QueueTable items={items} selected={sel?.event_id || null} onSelect={(i) => setPicked(i.event_id)} /></div>
+            <div className="flex items-center gap-4 border-t border-line px-4 py-2 text-[13.5px]">{feed.data && feed.data.total > items.length && many < 25 && <button className="text-accent" disabled={feed.loading} onClick={() => setMany(25)}>Show 25</button>}<Link href={register({ review: "pending", sort: "priority" })} className="no-underline">All unreviewed changes</Link></div></>}
+        </Pane>
+      </Panes>
+
+      {sel && <EventSheet i={sel} onChange={(i) => setChanged((v) => ({ ...v, [i.event_id]: i }))} />}
+
+      <Panes className="lg:grid-cols-2 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1.2fr)_minmax(0,0.9fr)]">
+        <Pane title="Course over the years"><TemporalChart years={year ? all.data.years.length && !region ? all.data.years : data.years : data.years} picked={year} onPick={pick} /></Pane>
+        <Pane title="Kinds of change" body="p-0"><KindTable kinds={data.categories} years={data.years} href={(c) => only(c)} /></Pane>
+        {said && <Pane title="Strength of the evidence" className="lg:col-span-2 xl:col-span-1"><Evidence counts={said.counts} /></Pane>}
+      </Panes>
+
+      {said && <Panes className="lg:grid-cols-2"><Pane title="Findings" note="calculated from the stored changes"><Findings said={said} /></Pane><Pane title="Data and method"><Record said={said} data={data} /></Pane></Panes>}
+
+      <Panes className={all.data.areas.length > 1 ? "xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]" : ""}>
+        {all.data.areas.length > 1 && <Pane title="Study areas" body="p-0" tools={<Link href="/regions/" className="text-[13px] no-underline">Compare them</Link>}><Areas data={all.data} region={region} onPick={(r) => { setRegion(r); window.scrollTo(0, 0); }} /></Pane>}
+        <Pane title="Work in this project"><Work data={data} /></Pane>
+      </Panes>
     </div>
+  );
+}
+
+const Fact = ({ name, children, wide }: { name: string; children: React.ReactNode; /** only where there is room */ wide?: boolean }) => <div className={`gap-1.5 whitespace-nowrap ${wide ? "hidden min-[1440px]:flex" : "flex"}`}><dt className="text-muted">{name}</dt><dd className="num">{children}</dd></div>;
+
+/** The places on the ground, with coordinates and a scale. */
+function Where({ data, region, bbox, kinds, year, items, selected, onSelect }: { data: Data; region: string; bbox: Bbox | null; kinds: Kind[]; year: number | null; items: Insight[]; selected: Insight | null; onSelect: (i: Insight) => void }) {
+  const [base, setBase] = useState<"satellite" | "map">("satellite");
+  const [outlines, setOutlines] = useState(true);
+  const [sites, setSites] = useState<SitesFound | null>(null);
+  const ask = bbox ? JSON.stringify({ geometry: boxShape(bbox), limit: 50, ...(kinds.length && { families: kinds }), ...(year && { start: `${year}-01-01`, end: `${year}-12-31` }) }) : "";
+  useEffect(() => { if (!ask) return; let alive = true; api<SitesFound>("/api/events/sites", { method: "POST", body: ask, headers: { "Content-Type": "application/json" } }).then((s) => alive && setSites(s)).catch(() => undefined); return () => { alive = false; }; }, [ask]);
+  const view = useMemo<Bbox | null>(() => bbox || (data.areas.length ? boxOf(data.areas.map((a) => a.bbox)) : null), [bbox, data.areas]);
+  const shapes = useMemo<Shape[]>(() => (bbox ? [{ geometry: boxShape(bbox), color: "#f2f4f2", dashed: true }, ...(outlines ? (sites?.sites || []).map((s) => ({ geometry: s.outline, color: familyColor(s.family), fill: true })) : []), ...(selected ? [{ geometry: selected.geometry, fill: true, on: true }] : [])] : []), [sites, bbox, outlines, selected]);
+  const dots = useMemo(() => (bbox ? [...items].reverse().map((i) => ({ lon: i.lon, lat: i.lat, family: i.family, rank: i.rank, pick: () => onSelect(i), on: i.event_id === selected?.event_id, label: `${i.rank}. ${i.headline}, ${i.where || i.area}` })) : data.spots.map((s) => ({ ...s, label: `${fmtInt(s.n)} ${s.n === 1 ? "change" : "changes"}` }))), [items, bbox, data.spots, onSelect, selected]);
+  const drawn = sites?.sites.length || 0;
+  return (
+    <Pane title="Spatial distribution" note={bbox ? drawn ? `outlines of the ${drawn} most important of ${fmtInt(sites?.total_sites || drawn)} places` : undefined : "changes added up"} body="relative h-[436px]" tools={<><Tool icon={Satellite} label="Satellite background" on={base === "satellite"} onClick={() => setBase(base === "map" ? "satellite" : "map")} />{bbox && <Tool icon={Layers} label="Outlines of the changes" on={outlines} onClick={() => setOutlines(!outlines)} />}</>}>
+      {view ? <StaticMap frame bbox={view} base={base} shapes={shapes} dots={dots} label={`Map of ${region || "the areas"} with the places that matter most`} maxZoom={15} pad={10} className="h-full" /> : <p className="p-4 text-ink-2">Nothing to show for this choice.</p>}
+    </Pane>
   );
 }
 
@@ -94,105 +162,33 @@ function useSaid(region: string, bbox: Bbox | null, kinds: Kind[] = [], year: nu
   return got && got.key === key ? got.said : null;
 }
 
-function Hero({ data, whole, region, bbox, kinds, year, loading, canEdit, onRegion, onKind, onYear, onClear }: { data: Data; whole: Data; region: string; bbox: Bbox | null; kinds: Kind[]; year: number | null; loading: boolean; canEdit: boolean; onRegion: (r: string) => void; onKind: (k: Kind) => void; onYear: (y: number) => void; onClear: () => void }) {
-  const router = useRouter();
-  const t = data.totals, said = useSaid(region, bbox, kinds, year);
-  const [sites, setSites] = useState<SitesFound | null>(null);
-  const ask = bbox ? JSON.stringify({ geometry: boxShape(bbox), limit: 50, ...(kinds.length && { families: kinds }), ...(year && { start: `${year}-01-01`, end: `${year}-12-31` }) }) : "";
-  useEffect(() => { if (!ask) return; let alive = true; api<SitesFound>("/api/events/sites", { method: "POST", body: ask, headers: { "Content-Type": "application/json" } }).then((s) => alive && setSites(s)).catch(() => undefined); return () => { alive = false; }; }, [ask]);
-  const wide = useWide();
-  const inset = useMemo<[number, number, number, number]>(() => (wide ? [0, 210, 130, 470] : [0, 0, 0, 0]), [wide]);
-  const view = useMemo<Bbox | null>(() => bbox || (data.areas.length ? boxOf(data.areas.map((a) => a.bbox)) : null), [bbox, data.areas]);
-  const shapes = useMemo<Shape[]>(() => (bbox ? [...(sites?.sites || []).map((s) => ({ geometry: s.outline, color: familyColor(s.family), fill: true }))] : []), [sites, bbox]);
-  const dots = useMemo(() => (bbox ? (sites?.sites || []).slice(0, 5).map((s) => ({ lon: s.lon, lat: s.lat, family: s.family, rank: s.rank, href: `/event/?id=${s.event_id}`, label: `${s.rank}. ${s.headline}, ${s.where || region}` })) : data.spots.map((s) => ({ ...s, label: `${fmtInt(s.n)} ${s.n === 1 ? "change" : "changes"}` }))), [sites, bbox, data.spots, region]);
-  const row = whole.regions.find((r) => r.name === region), years = said?.checked.years;
-  const statement = said?.headline.replace(/^.*?\d{4}( to \d{4})?: /, "") || (t.events ? `${fmtInt(t.events)} changes in ${t.areas} scanned area${t.areas === 1 ? "" : "s"}, seen from ${fmtDate(t.first)} to ${fmtDate(t.last)}.` : "No change matches this choice.");
-  const cap = statement.charAt(0).toUpperCase() + statement.slice(1);
-  const open = () => (bbox ? openOnMap({ name: region, bbox }, (to) => router.push(to)) : router.push("/"));
-  return (
-    <section aria-label="Study area" className="on-image relative isolate overflow-hidden bg-wash lg:min-h-[min(calc(100dvh-48px),820px)]">
-      {view && <StaticMap bbox={view} base="satellite" shapes={shapes} dots={dots} inset={inset} label={`Satellite picture of ${region || "the areas"} with the places that matter most`} maxZoom={15} pad={wide ? 20 : 12} className="inset-0 max-lg:h-[300px] lg:!absolute" />}
-      <div aria-hidden className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,#0e1111_0,rgb(14_17_17/.88)_280px,rgb(14_17_17/.5)_450px,transparent_600px),linear-gradient(0deg,rgb(14_17_17/.94)_0,rgb(14_17_17/.72)_100px,transparent_190px)] lg:block" />
-      <div className="pointer-events-none relative flex flex-col lg:min-h-[min(calc(100dvh-48px),820px)] [&_a]:pointer-events-auto [&_button]:pointer-events-auto [&_select]:pointer-events-auto">
-        <div className="flex flex-1 flex-col gap-6 px-5 pb-8 pt-7 sm:px-8 lg:flex-row lg:items-start lg:justify-between xl:px-12 xl:pt-10">
-          <div className="max-w-[420px]">
-            <h1 className="sr-only">Overview</h1>
-            <p className="text-[15px] text-ink-2">Study area</p>
-            <label className="group relative mt-1 inline-flex max-w-full items-center gap-2">
-              <span aria-hidden className="truncate text-[44px] font-semibold leading-[1.05] tracking-[-.035em] xl:text-[54px]">{region || "All areas"}</span>{data.areas.length > 1 && <ChevronDown aria-hidden className="mt-2 size-6 shrink-0 text-ink-2 group-hover:text-ink" />}
-              <select aria-label="Area" className="absolute inset-0 cursor-pointer opacity-0" value={region || ALL} onChange={(e) => onRegion(e.target.value)}>{data.areas.map((a) => <option key={a.name} value={a.name}>{a.name}</option>)}<option value={ALL}>All areas</option></select>
-            </label>
-            <p className="mt-2 text-[14px] text-ink-2">{years?.length ? `Images from ${years[0]} to ${years[years.length - 1]}` : t.first ? `Changes from ${fmtDate(t.first)} to ${fmtDate(t.last)}` : ""}{row?.analysed_at ? `. Last analysed ${fmtDate(row.analysed_at)}` : ""}{year ? `. Showing ${year}` : ""}</p>
-            <p className="mt-7 font-serif text-[25px] leading-[1.28] xl:text-[28px]">{cap}</p>
-            {said && <p className="mt-3 max-w-[46ch] text-[15px] text-ink-2">{said.said.slice(0, 2).join(" ")}</p>}
-            <div className="mt-6 flex flex-wrap gap-2.5"><button onClick={open} className="inline-flex items-center rounded-[6px] bg-ink px-4 py-2.5 font-semibold text-wash hover:bg-white">Explore on the map</button>{canEdit && <Link href="/new/" className="inline-flex items-center rounded-[6px] border border-ink/45 bg-wash/60 px-4 py-2.5 font-medium text-ink no-underline hover:border-ink hover:text-ink">New analysis</Link>}</div>
-          </div>
-          <div role="group" aria-label="Filters" className="pointer-events-auto w-full max-w-[420px] rounded-[8px] bg-wash/85 p-1.5 lg:w-[188px]">
-            {FAMILIES.map((f) => { const on = kinds.includes(f.key), count = whole.categories.length && data.categories.filter((c) => c.family === f.key).reduce((s, c) => s + c.events, 0); return <button key={f.key} aria-label={f.label} title={`${fmtInt(count)} changes`} aria-pressed={on} onClick={() => onKind(f.key)} className={`flex w-full items-center gap-2.5 rounded-[5px] px-2.5 py-2 text-left text-[15px] ${on ? "bg-ink text-wash" : "hover:bg-rail-2"} ${kinds.length && !on ? "opacity-60" : ""}`}><i aria-hidden className="size-3 rounded-[3px]" style={{ background: f.color }} /><span className="flex-1">{f.label}</span><span className="num">{fmtInt(count)}</span></button>; })}
-            {(kinds.length > 0 || year) && <button onClick={onClear} className="w-full rounded-[5px] px-2.5 py-2 text-left text-[15px] text-accent hover:bg-rail-2">Clear</button>}
-            {loading && <span className="block px-2.5 py-1 text-[13px] text-ink-2" role="status">Counting…</span>}
-          </div>
-        </div>
-        {!!data.years.length && <div className="pointer-events-auto px-5 pb-4 sm:px-8 xl:px-12"><div className="flex items-end gap-8"><p className="hidden w-[150px] shrink-0 pb-7 text-[14px] leading-snug text-ink-2 lg:block">Changes seen in each year. Choose one to look at it alone.</p><div className="min-w-0 flex-1"><Pulse years={year ? (whole.years.length ? whole.years : data.years) : data.years} picked={year} onPick={onYear} /></div></div></div>}
-        <a href="https://www.esri.com" target="_blank" rel="noreferrer" className="absolute right-3 top-2 hidden text-[12px] text-ink no-underline [text-shadow:0_0_4px_#000] lg:block">Picture © Esri, Maxar, Earthstar Geographics. Day unknown</a>
-      </div>
-    </section>
-  );
+function Findings({ said: o }: { said: Said }) {
+  return <ul className="space-y-3">
+    <li className="text-[15px] font-semibold leading-snug">{o.headline}</li>
+    {o.said.map((x) => <li key={x}>{x}</li>)}
+    {o.together.map((x) => <li key={x.text} className="border-t border-line pt-3">{x.text} <span className="text-ink-2">{x.why}</span> <Link href={`/?event=${x.event_ids[0]}`}>Show on the map</Link></li>)}
+  </ul>;
 }
 
-const WIDE = "(min-width: 1024px)";
-function useWide() {
-  const [wide, set] = useState(() => typeof window === "undefined" || window.matchMedia(WIDE).matches);
-  useEffect(() => { const m = window.matchMedia(WIDE), on = () => set(m.matches); m.addEventListener("change", on); return () => m.removeEventListener("change", on); }, []);
-  return wide;
-}
-
-type GroupRow = [label: string, value: number, note: string, href: string];
-function Group({ name, color, rows }: { name: string; color?: string; rows: GroupRow[] }) {
-  return <div className="min-w-0"><dt className="flex items-center gap-2 font-semibold">{color && <i aria-hidden className="size-2.5 rounded-[2px]" style={{ background: color }} />}{name}</dt>{rows.map(([l, v, note, href]) => <dd key={l} className="mt-2"><Link href={href} className="group flex items-baseline gap-2.5 text-ink no-underline hover:text-accent"><span className="num text-[24px] font-semibold leading-tight tracking-[-.02em]">{fmtInt(v)}</span><span className="text-[14px] text-ink-2 group-hover:text-accent">{l}{note && <span className="text-muted">, {note}</span>}</span></Link></dd>)}</div>;
-}
-
-/** What one may conclude: the patterns, how sure they are, and the record of the study. */
-function Study({ region, bbox, data, kinds, year }: { region: string; bbox: Bbox; data: Data; kinds: Kind[]; year: number | null }) {
-  const o = useSaid(region, bbox, kinds, year);
-  if (!o) return null;
-  const radar = data.categories.some((c) => c.family === "radar"), t = data.totals;
-  const record: [string, React.ReactNode][] = [
-    ["Satellite", <>Sentinel-2, optical, 10 m per cell{radar ? ". Sentinel-1, radar" : ""}</>],
-    ["Years compared", o.checked.years?.length ? `${o.checked.years[0]} to ${o.checked.years[o.checked.years.length - 1]}, one clear image per year` : "No full scan is stored"],
-    ["Changes dated", t.first ? `${fmtDate(t.first)} to ${fmtDate(t.last)}` : "None"],
-    ["Method", <>Difference of colour indices, a building network{radar ? ", and radar echo" : ""}. <Link href="/help/">How it works</Link></>],
-    ["Coverage", o.checked.text],
-    ["Validation", t.confirmed ? `${fmtInt(t.confirmed)} of ${fmtInt(t.events)} changes were confirmed by a person. Nobody went there to check.` : `No change was checked by a person yet. These are detections, not proven facts.`],
-    ["Limits", o.limits],
-  ];
-  return (
-    <div className="mt-20 grid gap-x-16 gap-y-14 lg:grid-cols-2">
-      <div className="space-y-14">
-        {o.together.length > 0 && <section><h2 className="text-[24px] font-semibold leading-tight tracking-[-.015em]">What belongs together</h2><ul className="mt-5 space-y-6">{o.together.map((x) => <li key={x.text}><p className="font-serif text-[20px] leading-[1.35]">{x.text}</p><p className="mt-1.5 text-ink-2">{x.why} <Link href={`/?event=${x.event_ids[0]}`}>Show on the map</Link></p></li>)}</ul></section>}
-        <section><h2 className="text-[24px] font-semibold leading-tight tracking-[-.015em]">How sure this is</h2><p className="mb-5 mt-1 text-ink-2">{fmtInt(o.counts.places)} places, grouped by the evidence for them. This counts signs. It is not a probability.</p><Evidence counts={o.counts} /></section>
-      </div>
-      <section><h2 className="text-[24px] font-semibold leading-tight tracking-[-.015em]">Where this comes from</h2><dl className="mt-4 divide-y divide-line border-y border-line">{record.map(([k, v]) => <div key={k} className="grid gap-x-6 gap-y-0.5 py-3.5 sm:grid-cols-[140px_minmax(0,1fr)]"><dt className="text-ink-2">{k}</dt><dd>{v}</dd></div>)}</dl></section>
-    </div>
-  );
+/** What one has to know before quoting a number. */
+function Record({ said: o, data }: { said: Said; data: Data }) {
+  const radar = data.categories.some((c) => c.family === "radar"), t = data.totals, y = o.checked.years;
+  return <Values rows={[
+    ["Satellite data", `Sentinel-2, optical, 10 m per cell${radar ? ". Sentinel-1, radar" : ""}`], ["Images compared", y?.length ? `${y[0]} to ${y[y.length - 1]}, one clear image per year` : "no full scan is stored"], ["Changes dated", t.first ? `${fmtDate(t.first)} to ${fmtDate(t.last)}` : "none"],
+    ["Detection", <>Difference of colour indices, building network{radar ? ", radar echo" : ""}. <Link href="/help/">Method</Link></>], ["Coverage", o.checked.text],
+    ["Validation", t.confirmed ? `${fmtInt(t.confirmed)} of ${fmtInt(t.events)} changes confirmed by a person. Not checked on the ground.` : "None yet. These are detections, not proven facts."], ["Limits", o.limits],
+  ]} />;
 }
 
 function Areas({ data, region, onPick }: { data: Data; region: string; onPick: (r: string) => void }) {
-  return (
-    <section className="mt-20"><div className="mb-3 flex items-baseline justify-between"><h2 className="text-[24px] font-semibold leading-tight tracking-[-.015em]">Study areas</h2><Link href="/regions/">Compare them</Link></div>
-      <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{data.regions.slice(0, 6).map((r) => <li key={r.name}><button aria-pressed={region === r.name} onClick={() => onPick(r.name)} className={`group block w-full overflow-hidden rounded-[8px] text-left outline-offset-4 ${region === r.name ? "outline-2 outline-ink" : ""}`}>
-        <StaticMap bbox={r.bbox} base="satellite" label={`Satellite picture of ${r.name}`} className="pointer-events-none h-[180px]" pad={0} maxZoom={14} />
-        <span className="flex items-baseline justify-between gap-3 bg-paper px-4 pt-3"><span className="text-[18px] font-semibold group-hover:text-accent">{r.name}</span><span className="num">{fmtInt(r.events)} changes</span></span><span className="block bg-paper px-4 pb-3.5 text-[14px] text-ink-2">Newest image with a change: {fmtDate(r.last_observed)}</span></button></li>)}</ul>
-      {data.areas.length > 6 && <p className="mt-4"><Link href="/regions/">All {fmtInt(data.areas.length)} areas</Link></p>}
-    </section>
-  );
+  return <><div className="overflow-x-auto"><table className="data"><thead><tr><th>Area</th><th className="!text-right">Changes</th><th className="!text-right">Area, ha</th><th>Newest image</th><th>Analysed</th></tr></thead><tbody>{data.regions.slice(0, 8).map((r) => <tr key={r.name} className={region === r.name ? "picked" : ""}><td><button aria-pressed={region === r.name} className="font-medium hover:text-accent" onClick={() => onPick(r.name)}>{r.name}</button></td><td className="num text-right"><Link href={`/events/?region=${encodeURIComponent(r.name)}`} className="no-underline">{fmtInt(r.events)}</Link></td><td className="num text-right">{fmtInt(r.area_ha)}</td><td className="num whitespace-nowrap">{fmtDate(r.last_observed)}</td><td className="num whitespace-nowrap">{fmtDate(r.analysed_at)}</td></tr>)}</tbody></table></div>
+    {data.areas.length > 8 && <p className="border-t border-line px-4 py-2"><Link href="/regions/">All {fmtInt(data.areas.length)} areas</Link></p>}</>;
 }
 
 function Work({ data }: { data: Data }) {
   const m = data.monitoring;
   return (
-    <section className="mt-20"><h2 className="mb-5 text-[24px] font-semibold leading-tight tracking-[-.015em]">Work in this project</h2>
-      <div className="grid gap-x-10 gap-y-9 border-t border-line pt-6 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-x-8 gap-y-5 md:grid-cols-2">
         <Box title="Analyses" href="/investigations/"><p className="mb-1.5 text-ink-2">{fmtInt(data.analyses.finished)} finished{data.analyses.open ? `, ${data.analyses.open} running or waiting` : ""}{data.analyses.failed ? `, ${data.analyses.failed} failed` : ""}</p>
           <Jobs items={data.analyses.latest.slice(0, 4)} href={(j) => (j.kind === "large_area" ? `/large-areas/?id=${j.job_id}` : `/investigation/?id=${j.job_id}`)} none="No analysis was started yet." /></Box>
         <Box title="Monitoring" href="/monitoring/">{!m.areas ? <p className="text-ink-2">No area is checked regularly yet. Choose one, and alerts arrive by themselves.</p> : <p className="text-ink-2">{m.active} of {m.areas} area{m.areas === 1 ? "" : "s"} active{m.failing ? `, ${m.failing} with a failed check` : ""}. Last check {fmtDateTime(m.last_check_at)}, next {fmtDateTime(m.next_check_at)}.</p>}
@@ -200,10 +196,9 @@ function Work({ data }: { data: Data }) {
         <Box title="Forecasts" href="/predictions/"><Jobs items={data.predictions.latest.slice(0, 4)} href={(j) => `/predictions/?id=${j.job_id}`} none="No forecast was calculated yet. Forecasts are model results, not observations." /></Box>
         <Box title="Reports" href="/reports/">{!data.reports.latest.length ? <p className="text-ink-2">None yet. Make one from the map or from a change.</p> : <ul className="divide-y divide-line">{data.reports.latest.slice(0, 4).map((r) => <li key={r.report_id} className="flex items-start justify-between gap-3 py-2"><Link href={r.kind === "agent" ? `/agent/?id=${r.report_id}` : "/reports/"}>{r.title}</Link><Status value={r.status} /></li>)}</ul>}</Box>
       </div>
-    </section>
   );
 }
-const Box = ({ title, href, children }: { title: string; href: string; children: React.ReactNode }) => <section className="min-w-0"><h3 className="mb-1.5 text-[17px] font-semibold"><Link href={href} className="text-ink no-underline hover:text-accent">{title}</Link></h3>{children}</section>;
+const Box = ({ title, href, children }: { title: string; href: string; children: React.ReactNode }) => <section className="min-w-0"><h3 className="mb-1 text-[14px] font-semibold"><Link href={href} className="text-ink no-underline hover:text-accent">{title}</Link></h3>{children}</section>;
 
 function Jobs({ items, href, none }: { items: Job[]; href: (j: Job) => string; none: string }) {
   if (!items.length) return <p className="text-ink-2">{none}</p>;
@@ -212,10 +207,10 @@ function Jobs({ items, href, none }: { items: Job[]; href: (j: Job) => string; n
 
 function First({ canEdit }: { canEdit: boolean }) {
   return (
-    <div className="mx-auto max-w-[760px] px-6 py-20"><h1 className="sr-only">Overview</h1>
-      <h2 className="font-serif text-[40px] leading-[1.12]">This project is still empty</h2>
-      <p className="mt-4 max-w-[60ch] text-[17px] text-ink-2">{canEdit ? "Choose a place on the map and press “Scan the whole area”. GeoPulse reads the free Sentinel satellite images of that place and stores every change it finds here." : "Nobody has analysed an area in this project yet."}</p>
-      {canEdit && <div className="mt-7 flex flex-wrap gap-2.5"><LinkButton href="/" variant="primary">Choose a place on the map</LinkButton><LinkButton href="/new/">Set up an analysis step by step</LinkButton></div>}
+    <div className="mx-auto max-w-[760px] px-6 py-16"><h1 className="sr-only">Overview</h1>
+      <h2 className="text-[24px] font-semibold">This project is still empty</h2>
+      <p className="mt-2 max-w-[64ch] text-[15px] text-ink-2">{canEdit ? "Choose a place on the map and press “Scan the whole area”. GeoPulse reads the free Sentinel satellite images of that place and stores every change it finds here." : "Nobody has analysed an area in this project yet."}</p>
+      {canEdit && <div className="mt-5 flex flex-wrap gap-2"><LinkButton href="/" variant="primary">Choose a place on the map</LinkButton><LinkButton href="/new/">Set up an analysis step by step</LinkButton></div>}
     </div>
   );
 }

@@ -22,8 +22,8 @@ export function PageHeader({ title, description, actions, kicker }: { title: str
 type BtnProps = { children: ReactNode; variant?: "primary" | "secondary" | "ghost" | "danger"; size?: "sm" | "md" } & React.ButtonHTMLAttributes<HTMLButtonElement>;
 const btnClass = (variant: BtnProps["variant"] = "secondary", size: BtnProps["size"] = "md") =>
   [
-    "inline-flex items-center justify-center gap-1.5 rounded-[6px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap",
-    size === "sm" ? "px-2.5 py-1 text-[13.5px]" : "px-3.5 py-[7px] text-[14.5px]",
+    "inline-flex items-center justify-center gap-1.5 rounded-[4px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap",
+    size === "sm" ? "px-2.5 py-1 text-[13.5px]" : "px-3.5 py-[7px] text-[14px]",
     variant === "primary" && "bg-ink text-wash hover:bg-ink-2",
     variant === "secondary" && "border border-line-strong bg-paper text-ink hover:border-accent hover:text-accent",
     variant === "ghost" && "text-accent hover:bg-accent-wash",
@@ -225,14 +225,14 @@ export function Field({ label, term, help, children, error, htmlFor }: { label: 
 
 export function Segmented<T extends string>({ options, value, onChange, label }: { options: { key: T; label: string }[]; value: T; onChange: (v: T) => void; label: string }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded-[6px] border border-line-strong bg-paper p-0.5">
+    <div role="radiogroup" aria-label={label} className="inline-flex rounded-[4px] border border-line-strong bg-paper p-0.5">
       {options.map((o) => (
         <button
           key={o.key}
           role="radio"
           aria-checked={value === o.key}
           onClick={() => onChange(o.key)}
-          className={`rounded-[4px] px-2.5 py-1 text-[14px] ${value === o.key ? "bg-ink text-wash" : "text-ink-2 hover:text-accent"}`}
+          className={`rounded-[3px] px-2.5 py-1 text-[13.5px] ${value === o.key ? "bg-ink text-wash" : "text-ink-2 hover:text-accent"}`}
         >
           {o.label}
         </button>

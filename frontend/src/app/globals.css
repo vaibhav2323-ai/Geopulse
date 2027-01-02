@@ -3,10 +3,8 @@
 
 /* GeoPulse design tokens, version 1.7.
    The interface itself has almost no colour. The colours on the screen are the ground in the satellite pictures and the four kinds of change
-   (lib/explore.ts), so a colour always says something about the Earth. Two typefaces: Instrument Sans for what was observed, measured or can be
-   pressed, Newsreader for what GeoPulse concludes from it. */
+   (lib/explore.ts), so a colour always says something about the Earth. Yellow marks what is selected, on the map and in the tables. */
 @font-face { font-family: "Instrument Sans"; src: url("/fonts/instrument-sans.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
-@font-face { font-family: "Newsreader"; src: url("/fonts/newsreader.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 
 @theme {
   --color-ink: #121616;          /* primary text */
@@ -16,7 +14,9 @@
   --color-line-strong: #b9c2c0;
   --color-paper: #ffffff;        /* surface of panels */
   --color-raised: #ffffff;       /* menus and pop-ups above panels */
-  --color-wash: #f3f5f5;         /* the page */
+  --color-wash: #eef1f1;         /* the page */
+  --color-bar: #f6f8f8;          /* title bars and toolbars */
+  --color-pick: #b88a00;         /* what is selected */
   --color-accent: #17505f;       /* links and what is switched on */
   --color-accent-strong: #0c3742;
   --color-accent-wash: #e4ecee;
@@ -34,15 +34,14 @@
   --color-rail-2: #e2e7e6;
   --color-rail-text: #414a49;
   --font-sans: "Instrument Sans", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
   --font-mono: "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --radius-sm: 3px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
+  --radius-md: 4px;
+  --radius-lg: 5px;
   --shadow-pop: 0 8px 28px rgb(13 16 16 / .16);
 }
 
-:root[data-theme="dark"], .on-image {
+:root[data-theme="dark"], .on-picture {
   --color-ink: #f2f4f2;
   --color-ink-2: #c3cbc8;
   --color-muted: #94a09c;
@@ -51,6 +50,8 @@
   --color-paper: #151918;
   --color-raised: #1c2120;
   --color-wash: #0e1111;
+  --color-bar: #1b201f;
+  --color-pick: #ffd23f;
   --color-accent: #bfdfe6;
   --color-accent-strong: #e2f4f8;
   --color-accent-wash: #212a2b;
@@ -69,9 +70,9 @@
   --shadow-pop: 0 8px 28px rgb(0 0 0 / .55);
 }
 /* Words on a satellite picture are light on dark in both themes. */
-.on-image { color: var(--color-ink); color-scheme: dark; }
+.on-picture { color: var(--color-ink); color-scheme: dark; }
 /* The light mode for weak computers keeps the letters of the system, so no font is loaded, and nothing moves. */
-:root[data-mode="light"] { --font-serif: Georgia, "Times New Roman", serif; --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; }
+:root[data-mode="light"] { --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; }
 :root[data-mode="light"] *, :root[data-mode="light"] *::before, :root[data-mode="light"] *::after { transition: none !important; animation-duration: 0s !important; }
 :root[data-mode="light"] .spin { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
@@ -83,7 +84,7 @@ body {
   background: var(--color-wash);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -108,14 +109,18 @@ a:hover { color: var(--color-accent-strong); }
 .input::placeholder { color: var(--color-muted); opacity: 1; }
 .input:focus { outline: 2px solid var(--color-accent); outline-offset: -1px; border-color: transparent; }
 .input:disabled { background: var(--color-wash); color: var(--color-muted); }
-table.data { width: 100%; border-collapse: collapse; font-size: 13px; }
-table.data th { text-align: left; font-weight: 600; color: var(--color-ink-2); font-size: 12px; padding: 7px 10px;
-  border-bottom: 1px solid var(--color-line-strong); background: var(--color-wash); white-space: nowrap; }
+table.data { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+table.data th { text-align: left; font-weight: 500; color: var(--color-ink-2); font-size: 13px; padding: 7px 10px;
+  border-bottom: 1px solid var(--color-line-strong); background: var(--color-bar); white-space: nowrap; }
 table.data td { padding: 7px 10px; border-bottom: 1px solid var(--color-line); vertical-align: top; }
 table.data tbody tr:last-child td { border-bottom: 0; }
+table.data tr.picked td { background: var(--color-rail-2); }
+table.data tr.picked td:first-child { box-shadow: inset 3px 0 var(--color-pick); }
+table.queue td { padding: 5px 8px; } table.queue th { padding: 6px 8px; } table.queue td:first-child, table.queue th:first-child { padding-left: 16px; } table.queue td:last-child, table.queue th:last-child { padding-right: 16px; }
 table.data tr.clickable { cursor: pointer; }
 table.data tr.clickable:hover td { background: var(--color-accent-wash); }
 .maplibregl-ctrl-attrib { font-size: 10px; }
+:root[data-theme="dark"] .maplibregl-ctrl-scale { border-color: var(--color-ink-2); }
 details > summary { cursor: pointer; }
 details > summary::-webkit-details-marker { color: var(--color-muted); }
 }

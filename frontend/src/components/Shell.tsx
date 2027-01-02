@@ -30,7 +30,7 @@ function ProjectSwitch({ small, data, bar }: { small?: boolean; data: ProjectLis
     <div ref={box} className={`relative ${bar ? "" : "mx-2 mb-2"}`}>
       <button aria-haspopup="menu" aria-expanded={open} aria-label={`Project: ${name}. Switch project`} title={name} onClick={() => setOpen(!open)} className={`flex w-full items-center gap-2 rounded-[6px] text-left ${bar ? "p-1" : `px-2 py-1.5 hover:bg-rail-2 ${small ? "justify-center" : ""}`}`}>
         <span aria-hidden className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] text-[12px] font-semibold ${bar ? "bg-ink text-wash" : "bg-ink text-wash"}`}>{name.slice(0, 1).toUpperCase()}</span>
-        {!small && !bar && <><span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-semibold text-ink">{name}</span><span className="block text-[13px] text-muted">{now ? (now.private ? "Private project" : "Shared with this server") : ""}</span></span><svg aria-hidden width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-rail-text"><path d="m3 4.5 3 3 3-3" /></svg></>}
+        {!small && !bar && <><span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-semibold text-ink">{name}</span><span className="block truncate text-[13px] text-muted">{now ? (now.private ? "Private project" : "Shared with this server") : ""}</span></span><svg aria-hidden width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-rail-text"><path d="m3 4.5 3 3 3-3" /></svg></>}
       </button>
       {open && <div role="menu" className="pop absolute left-0 top-full z-50 mt-1 w-64 p-1">
         <ul className="max-h-72 overflow-auto">{data?.items.map((p) => <li key={p.project_id}><button role="menuitemradio" aria-checked={p.project_id === data.active} onClick={() => (p.project_id === data.active ? setOpen(false) : openProject(p.project_id).catch(() => setFailed(true)))} className={`flex w-full items-center justify-between gap-2 rounded-[4px] px-2 py-1.5 text-left text-[13px] hover:bg-wash ${p.project_id === data.active ? "font-semibold" : ""}`}><span className="truncate">{p.name}</span><span className="caption shrink-0 font-normal">{p.private ? p.role : "shared"}</span></button></li>)}</ul>
@@ -58,9 +58,9 @@ function Frame({ children }: { children: ReactNode }) {
   useEffect(() => { apply(); const m = window.matchMedia("(prefers-color-scheme: dark)"); m.addEventListener("change", apply); return () => m.removeEventListener("change", apply); }, []);
   const current = useCurrentInvestigation();
   const rail = useRail();
-  const advanced = pathname.startsWith("/advanced"), map = pathname === "/", wide = map || pathname === "/overview/";
-  // Pages that live from their pictures leave the width to them until the person opens the menu. Windows under 1100 pixels always do.
-  const small = advanced || (wide ? rail !== "open" : rail === "small");
+  const advanced = pathname.startsWith("/advanced"), map = pathname === "/", bare = map || pathname === "/overview/";
+  // The map keeps the width for itself until the person opens the menu. Windows under 1100 pixels always do.
+  const small = advanced || (map ? rail !== "open" : rail === "small");
   const admin = !state?.auth_enabled || state.user?.role === "admin";
   const items = NAV.map((g) => ({ ...g, items: g.items.filter((i) => !i.admin || (admin && state?.auth_enabled)) }));
   const phoneMore = !NAV.some((g) => g.items.some((i) => i.phone && i.href !== "/more/" && inMenu(i, pathname)));
@@ -78,7 +78,7 @@ function Frame({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[70] focus:bg-paper focus:p-2">Skip to content</a>
-      <aside className={`sticky top-0 z-50 hidden h-dvh w-[60px] shrink-0 flex-col border-r border-line bg-rail md:flex ${small ? "" : "min-[1100px]:w-[220px]"}`}>
+      <aside className={`sticky top-0 z-50 hidden h-dvh w-[60px] shrink-0 flex-col border-r border-line bg-rail md:flex ${small ? "" : "min-[1100px]:w-[204px]"}`}>
         <Link href="/overview/" aria-label="GeoPulse, open the overview" className={`flex h-12 shrink-0 items-center justify-center gap-2.5 no-underline ${small ? "" : "min-[1100px]:justify-start min-[1100px]:px-4"}`}>
           <Mark />
           <span className={`text-[17px] font-semibold tracking-[-.02em] text-ink ${words}`}>GeoPulse</span>
@@ -95,7 +95,7 @@ function Frame({ children }: { children: ReactNode }) {
             <button className="mb-3 px-2.5 text-[13px] text-accent" onClick={() => router.push(current ? `/investigation/?id=${current}` : "/overview/")}>‹ Leave the advanced tools</button>
             <nav aria-label="Advanced tools">{ADVANCED_NAV.map((g) => <div key={g.group} className="mb-3"><div className="kicker px-2.5 pb-1">{g.group}</div><div className="space-y-0.5">{g.items.map((i) => <SideLink key={i.href} item={i} active={pathname.startsWith(i.href) && !(i.href === "/advanced/" && pathname !== "/advanced/")} />)}</div></div>)}</nav>
           </div></aside>}
-          <main id="main" className={map ? "min-w-0 flex-1" : wide ? "min-w-0 flex-1 max-md:pb-14" : "mx-auto min-w-0 max-w-[1440px] flex-1 px-4 pb-20 pt-5 md:pb-8 lg:px-7"}>{children}</main>
+          <main id="main" className={map ? "min-w-0 flex-1" : bare ? "min-w-0 flex-1 max-md:pb-14" : "mx-auto min-w-0 max-w-[1440px] flex-1 px-4 pb-20 pt-5 md:pb-8 lg:px-7"}>{children}</main>
         </div>
       </div>
       <nav aria-label="Main, short" className="fixed inset-x-0 bottom-0 z-40 flex h-[52px] border-t border-line bg-paper md:hidden">

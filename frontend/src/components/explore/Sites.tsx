@@ -56,7 +56,7 @@ function Kinds({ found }: { found: SitesFound }) {
 function Card({ site: s, onSelect, onHover }: { site: Site; onSelect: () => void; onHover: (id: string | null) => void }) {
   return (
     <li className="border-t border-line" onMouseEnter={() => onHover(s.event_id)} onMouseLeave={() => onHover(null)}>
-      <button onClick={onSelect} onFocus={() => onHover(s.event_id)} onBlur={() => onHover(null)} className="block w-full px-4 py-3 text-left hover:bg-wash">
+      <button onClick={onSelect} onFocus={() => onHover(s.event_id)} onBlur={() => onHover(null)} className="block w-full px-4 py-2.5 text-left hover:bg-wash">
         <span className="flex gap-2.5">
           <Pin site={s} />
           <span className="min-w-0 flex-1">
@@ -92,7 +92,7 @@ export function Thumbs({ id, small }: { id: string; small?: boolean }) {
   if (light && !seen) return <span role="button" tabIndex={0} onClick={(e) => { e.stopPropagation(); setSeen(true); }} onKeyDown={(e) => { if (e.key === "Enter") { e.stopPropagation(); setSeen(true); } }} className="mt-2 inline-block text-[12.5px] text-accent">Show the pictures</span>;
   return (
     <span ref={box} className="mt-2 grid grid-cols-2 gap-[3px]">
-      {[a, b].map((i, n) => <span key={n} className={`relative block ${small ? "h-[92px]" : "h-[148px]"} overflow-hidden rounded-[3px] bg-line`}>
+      {[a, b].map((i, n) => <span key={n} className={`relative block ${small ? "h-[92px]" : "h-[84px]"} overflow-hidden rounded-[3px] bg-line`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {i && <img src={apiUrl(`/api/events/${id}/image?sensor=${data!.sensor}&date=${i.date}`)} alt={`${n ? "After" : "Before"}, ${fmtDate(i.date)}`} className="h-full w-full object-cover" onError={() => setBad(true)} />}
         {i && <Outline geometry={data!.geometry} bbox={data!.frame.bbox} />}

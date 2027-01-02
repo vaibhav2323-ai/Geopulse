@@ -32,13 +32,13 @@ export default function EventPanel({ id, site, onReviewed, onClose, onSelect, on
       <div className="px-4 pb-3 pt-3">
         <button onClick={onClose} className="mb-1.5 text-[13px] text-accent">‹ Back to the list</button>
         {i ? <>
-          <h2 className="flex items-start gap-2 text-[18px] font-semibold leading-snug">{site ? <Pin site={site} size={24} /> : <span aria-hidden className="mt-[7px] h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: familyColor(i.family) }} />}{i.headline}</h2>
+          <h2 className="flex items-start gap-2 text-[17px] font-semibold leading-snug">{site ? <Pin site={site} size={24} /> : <span aria-hidden className="mt-[7px] h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: familyColor(i.family) }} />}{i.headline}</h2>
           <p className="mt-0.5 text-[13.5px] text-ink-2">{i.where || i.area}</p>
           <p className={`mt-1 text-[12.5px] font-medium ${i.verified ? "text-ok" : "text-warn"}`}>{i.status}</p>
           <p className="mt-2 text-[13.5px]">{i.what} <span className="text-ink-2">{i.why}</span>{site && site.events > 1 && ` ${site.events - 1} more change${site.events === 2 ? "" : "s"} close by, ${fmt(site.together_ha, site.together_ha < 10 ? 1 : 0)} ha together.`}</p>
           <div className="mt-2.5"><Reliability parts={i.reliability} brief /></div>
-          <div className="mt-3 rounded-[6px] bg-accent-wash/60 px-3 py-2.5"><p className="mb-2 text-[13.5px]"><strong className="font-semibold">Next: </strong>{i.action.text}</p><Decide i={i} onDone={() => { told.reload(); ev.reload(); pro.reload(); onReviewed(); }} /></div>
-        </> : <><h2 className="text-[18px] font-semibold leading-snug">{p.name}</h2><Loading label="Weighing the evidence…" /></>}
+          <div className="mt-3 border-t border-line pt-2.5"><p className="mb-2 text-[13.5px]"><strong className="font-semibold">Next: </strong>{i.action.text}</p><Decide i={i} onDone={() => { told.reload(); ev.reload(); pro.reload(); onReviewed(); }} /></div>
+        </> : <><h2 className="text-[17px] font-semibold leading-snug">{p.name}</h2><Loading label="Weighing the evidence…" /></>}
       </div>
       <div className="border-t border-line px-4 py-3.5"><Pictures key={id} id={id} onMapPictures={onMapPictures} shown={shown} /></div>
       {i && <Section title="What shows it"><EvidenceList items={i.evidence} /><details className="mt-3"><summary className="text-[13px] text-accent">How reliable it is, in full</summary><div className="mt-2"><Reliability parts={i.reliability} /></div></details></Section>}
