@@ -46,3 +46,7 @@ deploy/ca/*.pem
 *.tar.gz
 *.zip
 .ruff_cache/
+
+# data folders of performance measurements
+/d_*/
+/frontend/shot.mjs
