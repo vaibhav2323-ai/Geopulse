@@ -6,7 +6,7 @@ import { fmtDate } from "@/lib/format";
 export type How = "slider" | "beside" | "fade" | "before" | "after";
 type Pic = { url: string; date: string };
 const HOW: { key: How; label: string }[] = [{ key: "slider", label: "Slider" }, { key: "beside", label: "Side by side" }, { key: "fade", label: "Fade" }];
-const Tag = ({ d, right }: { d: string; right?: boolean }) => <span className={`absolute top-2 rounded-[3px] bg-shade/85 px-1.5 py-0.5 text-[11.5px] text-white ${right ? "right-2" : "left-2"}`}>{fmtDate(d)}</span>;
+const Tag = ({ d, right }: { d: string; right?: boolean }) => <span className={`absolute top-2 rounded-[4px] bg-shade/85 px-2 py-1 text-[13px] text-white ${right ? "right-2" : "left-2"}`}>{fmtDate(d)}</span>;
 
 /** Earlier and later picture of the same ground: with a divider, side by side, or fading over. Both come from the server on one grid, `children` (the outlines) lies over them.
  *  `how` fixes the way from outside, for pages with more choices. `ratio`: width by height of the pictures. */

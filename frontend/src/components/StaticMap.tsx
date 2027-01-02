@@ -20,7 +20,7 @@ export type Shape = { geometry: Geometry; color?: string; fill?: boolean; dashed
 
 const rings = (g: Geometry) => ((g.type === "Polygon" ? [g.coordinates] : g.coordinates) as number[][][][]).flat();
 
-export default function StaticMap({ bbox, dots = [], shapes = [], images = [], base = "map", label, className = "", pad = 28, maxZoom = 16 }: { bbox: Bbox; dots?: Dot[]; shapes?: Shape[]; images?: Overlay[]; base?: keyof typeof SOURCES; label: string; className?: string; pad?: number; maxZoom?: number }) {
+export default function StaticMap({ bbox, dots = [], shapes = [], images = [], base = "map", label, className = "", pad = 28, maxZoom = 16, inset }: { bbox: Bbox; dots?: Dot[]; shapes?: Shape[]; images?: Overlay[]; base?: keyof typeof SOURCES; label: string; className?: string; pad?: number; maxZoom?: number; /** Room that words take at the top, right, bottom and left. The area is fitted beside it. */ inset?: [number, number, number, number] }) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<[number, number] | null>(null);
   const [lost, setLost] = useState(0);
@@ -34,14 +34,14 @@ export default function StaticMap({ bbox, dots = [], shapes = [], images = [], b
   const src = SOURCES[base];
   const view = useMemo(() => {
     if (!size || !size[0] || !size[1]) return null;
-    const [w, h] = size, x0 = X(bbox[0]), x1 = X(bbox[2]), y0 = Y(bbox[3]), y1 = Y(bbox[1]);
-    const zoom = Math.min(maxZoom, Math.max(0.6, Math.log2(Math.min((w - 2 * pad) / (TILE * Math.max(x1 - x0, 1e-7)), (h - 2 * pad) / (TILE * Math.max(y1 - y0, 1e-7))))));
-    const scale = TILE * 2 ** zoom, left = ((x0 + x1) / 2) * scale - w / 2, top = ((y0 + y1) / 2) * scale - h / 2;
+    const [w, h] = size, [it, ir, ib, il] = inset || [0, 0, 0, 0], fw = Math.max(120, w - il - ir), fh = Math.max(120, h - it - ib), x0 = X(bbox[0]), x1 = X(bbox[2]), y0 = Y(bbox[3]), y1 = Y(bbox[1]);
+    const zoom = Math.min(maxZoom, Math.max(0.6, Math.log2(Math.min((fw - 2 * pad) / (TILE * Math.max(x1 - x0, 1e-7)), (fh - 2 * pad) / (TILE * Math.max(y1 - y0, 1e-7))))));
+    const scale = TILE * 2 ** zoom, left = ((x0 + x1) / 2) * scale - (il + fw / 2), top = ((y0 + y1) / 2) * scale - (it + fh / 2);
     const z = Math.min(src.max, Math.max(0, Math.round(zoom - (speed === "light" ? 0.5 : 0)))), t = scale / 2 ** z, n = 2 ** z;
     const tiles = [];
     for (let i = Math.floor(left / t); i * t < left + w; i++) for (let j = Math.max(0, Math.floor(top / t)); j < n && j * t < top + h; j++) tiles.push({ key: `${z}/${i}/${j}`, url: src.url(z, ((i % n) + n) % n, j), x: i * t - left, y: j * t - top, s: t });
     return { w, h, tiles, px: (lon: number, lat: number): [number, number] => [X(lon) * scale - left, Y(lat) * scale - top] };
-  }, [size, bbox, pad, maxZoom, src, speed]);
+  }, [size, bbox, pad, maxZoom, src, speed, inset]);
   // Counts that would lie on top of each other become one, so that every number can be read.
   const shown = useMemo(() => {
     if (!view || !dots.some((d) => d.n)) return dots;
@@ -63,7 +63,7 @@ export default function StaticMap({ bbox, dots = [], shapes = [], images = [], b
         {images.map((o) => { const [x0, y0] = view.px(o.coordinates[0][0], o.coordinates[0][1]), [x1, y1] = view.px(o.coordinates[2][0], o.coordinates[2][1]); /* eslint-disable-next-line @next/next/no-img-element */
           return <img key={o.url} src={o.url} alt="" draggable={false} decoding="async" className="absolute max-w-none select-none" style={{ left: x0, top: y0, width: x1 - x0, height: y1 - y0, opacity: o.opacity ?? 1, imageRendering: "pixelated" }} />; })}
         <svg aria-hidden width={view.w} height={view.h} className="absolute inset-0" strokeLinejoin="round">
-          {shapes.map((s, i) => { const d = rings(s.geometry).map((r) => `M${r.map(([x, y]) => view.px(x, y).map((v) => v.toFixed(1)).join(" ")).join("L")}Z`).join(""), c = s.color || "var(--color-accent)"; return <g key={i}><path d={d} fill="none" stroke="#fff" strokeWidth="4" opacity=".75" /><path d={d} fill={s.fill ? c : "none"} fillOpacity=".2" stroke={c} strokeWidth="2" strokeDasharray={s.dashed ? "5 4" : undefined} /></g>; })}
+          {shapes.map((s, i) => { const d = rings(s.geometry).map((r) => `M${r.map(([x, y]) => view.px(x, y).map((v) => v.toFixed(1)).join(" ")).join("L")}Z`).join(""), c = s.color || "var(--color-accent)"; return <g key={i}><path d={d} fill="none" stroke={base === "satellite" ? "#0d1010" : "#fff"} strokeWidth="4" opacity={base === "satellite" ? 0.45 : 0.75} /><path d={d} fill={s.fill ? c : "none"} fillOpacity=".2" stroke={c} strokeWidth="2" strokeDasharray={s.dashed ? "5 4" : undefined} /></g>; })}
         </svg>
         {shown.map((d, i) => {
           const [x, y] = view.px(d.lon, d.lat), c = familyColor(d.family), r = d.rank ? 12 : d.n && d.n > 1 ? 9 + 13 * Math.sqrt(d.n / most) : 6;

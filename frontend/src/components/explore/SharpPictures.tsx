@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { MoveHorizontal } from "lucide-react";
 import { Button, Loading, Note } from "@/components/ui";
 import type { Bbox, Geometry } from "@/lib/types";
 import { fmtDate } from "@/lib/format";
@@ -16,13 +17,14 @@ export default function SharpPictures({ bbox, geometry, began, last }: { bbox: B
     <div className="mt-3">
       <Button size="sm" variant={open ? undefined : "primary"} onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "Hide the sharp pictures" : "See it sharp"}</Button>
       {!open && <p className="caption mt-1">Shows this spot in high-resolution pictures, older and newer ones.</p>}
-      {open && <div className="mt-2"><Loaded bbox={bbox} geometry={geometry} began={began} last={last} />
+      {open && <div className="mt-2"><SharpView bbox={bbox} geometry={geometry} began={began} last={last} />
         <p className="caption mt-1.5">Also look at it in <a href={`https://livingatlas.arcgis.com/wayback/#mapCenter=${lon.toFixed(5)}%2C${lat.toFixed(5)}%2C17&mode=explore`} target="_blank" rel="noreferrer noopener">Esri Wayback</a> or <a href={`https://www.google.com/maps/@${lat.toFixed(6)},${lon.toFixed(6)},400m/data=!3m1!1e3`} target="_blank" rel="noreferrer noopener">Google Maps</a>.</p></div>}
     </div>
   );
 }
 
-function Loaded({ bbox, geometry, began, last }: { bbox: Bbox; geometry?: Geometry; began?: string | null; last?: string | null }) {
+/** The pictures themselves, without the button before them. */
+export function SharpView({ bbox, geometry, began, last }: { bbox: Bbox; geometry?: Geometry; began?: string | null; last?: string | null }) {
   const [got, setGot] = useState<{ window: Window; pictures: Sharp[] } | null>(null);
   const [bad, setBad] = useState(false);
   const [own, setOwn] = useState<[number, number] | null>(null);      // the two that a person chose, by their id, because the list still grows
@@ -66,7 +68,7 @@ function Tiles({ w, p }: { w: Window; p: Sharp }) {
     <img key={`${p.id}-${i}`} src={tileUrl(p, w.z, w.x + c, w.y + r)} alt="" draggable={false} referrerPolicy="origin" className="absolute select-none" style={{ left: `${c * s}%`, top: `${r * s}%`, width: `${s + 0.05}%`, height: `${s + 0.05}%` }} />); })}</>;
 }
 const SQUARE = "relative aspect-square w-full overflow-hidden rounded-[4px] bg-line";
-const Day = ({ p, right }: { p: Sharp; right?: boolean }) => <span className={`absolute top-2 rounded-[3px] bg-shade/85 px-1.5 py-0.5 text-[11.5px] text-white ${right ? "right-2" : "left-2"}`}>{day(p)}</span>;
+const Day = ({ p, right }: { p: Sharp; right?: boolean }) => <span className={`absolute top-2 rounded-[4px] bg-shade/85 px-2 py-1 text-[13px] text-white ${right ? "right-2" : "left-2"}`}>{day(p)}</span>;
 
 function One({ w, p, geometry }: { w: Window; p: Sharp; geometry?: Geometry }) {
   return <div className={SQUARE} role="img" aria-label={`Sharp picture, ${day(p)}`}><Tiles w={w} p={p} /><Outline geometry={geometry} bbox={w.bbox} /><Day p={p} /></div>;
@@ -86,7 +88,7 @@ function Compare({ w, a, b, geometry }: { w: Window; a: Sharp; b: Sharp; geometr
       <Tiles w={w} p={b} />
       <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - at}% 0 0)` }}><div className="absolute inset-0 bg-line" /><Tiles w={w} p={a} /></div>
       <Outline geometry={geometry} bbox={w.bbox} />
-      <div aria-hidden className="absolute inset-y-0 w-[2px] -translate-x-1/2 bg-paper shadow-[0_0_0_1px_rgba(22,33,46,.3)]" style={{ left: `${at}%` }} />
+      <div aria-hidden className="absolute inset-y-0 w-[2px] -translate-x-1/2 bg-white shadow-[0_0_0_1px_rgba(13,16,16,.3)]" style={{ left: `${at}%` }}><span className="absolute left-1/2 top-1/2 flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#121616] shadow-[0_0_0_1px_rgba(13,16,16,.35)]"><MoveHorizontal className="size-4" /></span></div>
       <Day p={a} /><Day p={b} right />
     </div>
   );

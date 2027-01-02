@@ -35,7 +35,7 @@ export function useActivity() {
 }
 
 const ICON = "size-[18px]";
-const TOOL = "relative inline-flex h-8 min-w-8 items-center justify-center gap-1.5 rounded-[5px] px-1.5 text-[13px] text-ink-2 hover:bg-wash hover:text-ink";
+const TOOL = "relative inline-flex h-8 min-w-8 items-center justify-center gap-1.5 rounded-[5px] px-1.5 text-[13px] text-ink-2 hover:bg-rail-2 hover:text-ink";
 
 export const ago = (iso: string) => { const m = Math.max(0, (Date.now() - Date.parse(iso)) / 60000); return m < 1 ? "just now" : m < 60 ? `${Math.round(m)} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
 /** "12 of 40 parts done, 2 failed" */
@@ -73,14 +73,14 @@ export default function Topbar({ path, activity, down, reload, onRail, project }
   const read = () => api("/api/notifications/read", { method: "POST", json: {} }).then(reload).catch(() => undefined);
   const user = state?.user;
   return (
-    <div className="topbar sticky top-0 z-40 flex h-12 items-center gap-1 border-b border-line bg-paper px-2 md:px-3">
+    <div className="topbar sticky top-0 z-40 flex h-12 items-center gap-1 border-b border-line bg-wash px-2 md:px-3">
       <button onClick={onRail} aria-label="Make the menu wider or narrower" title="Menu" className={`${TOOL} max-md:hidden`}><Menu aria-hidden className={ICON} /></button>
       <div className="md:hidden">{project}</div>
-      <nav aria-label="Path" className="min-w-0 flex-1"><ol className="flex min-w-0 items-center gap-1.5 text-[13.5px]">
+      <nav aria-label="Path" className="min-w-0 flex-1"><ol className="flex min-w-0 items-center gap-1.5 text-[14.5px]">
         {way.map((i, n) => { const end = n === way.length - 1 && !last; return <li key={i.href} className={`flex items-center gap-1.5 whitespace-nowrap ${end ? "" : "max-sm:hidden"}`}>{n > 0 && <span aria-hidden className="text-muted">/</span>}{end ? <span aria-current="page" className="font-semibold text-ink">{i.label}</span> : <Link href={i.href} prefetch={false} className="text-ink-2 no-underline hover:text-accent">{i.label}</Link>}</li>; })}
         {last && <li className="flex min-w-0 items-center gap-1.5"><span aria-hidden className="text-muted max-sm:hidden">/</span><span aria-current="page" className="truncate font-semibold text-ink">{last}</span></li>}
       </ol></nav>
-      <button onClick={() => setFind(true)} aria-label="Search everything" title="Search changes, areas, places and pages (Ctrl K)" className="inline-flex h-8 items-center gap-2 rounded-[5px] border border-line-strong bg-wash px-2 text-[13px] text-muted hover:border-accent md:w-[min(280px,26vw)] max-md:border-0 max-md:bg-transparent">
+      <button onClick={() => setFind(true)} aria-label="Search everything" title="Search changes, areas, places and pages (Ctrl K)" className="inline-flex h-8 items-center gap-2 rounded-[5px] border border-line-strong bg-paper px-2.5 text-[14px] text-muted hover:border-accent md:w-[min(280px,26vw)] max-md:border-0 max-md:bg-transparent">
         <SearchIcon aria-hidden className="size-4" /><span className="flex-1 truncate text-left max-md:hidden">Search everything</span><kbd aria-hidden className="rounded-[3px] border border-line-strong px-1 font-sans text-[11px] max-lg:hidden">Ctrl K</kbd>
       </button>
       {down && <Link href="/settings/" role="status" className="flex items-center gap-1.5 whitespace-nowrap rounded-[5px] bg-bad-wash px-2 py-1 text-[12.5px] font-medium text-bad no-underline"><span aria-hidden className="h-2 w-2 rounded-full bg-bad" />No server</Link>}

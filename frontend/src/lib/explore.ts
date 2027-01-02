@@ -4,10 +4,10 @@ import type { Bbox, Geometry } from "./types";
 export type Family = "building" | "vegetation" | "water" | "radar" | "other";
 /** Validated for colour-blind readers; every list and panel also names the kind in words. */
 export const FAMILIES: { key: Exclude<Family, "other">; label: string; color: string }[] = [
-  { key: "building", label: "Buildings", color: "#d9480f" },
-  { key: "vegetation", label: "Vegetation", color: "#0b7a55" },
-  { key: "water", label: "Water", color: "#2f6fed" },
-  { key: "radar", label: "Radar", color: "#9b2c86" },
+  { key: "building", label: "Buildings", color: "#f06418" },
+  { key: "vegetation", label: "Vegetation", color: "#1f9d6b" },
+  { key: "water", label: "Water", color: "#3d86f5" },
+  { key: "radar", label: "Radar", color: "#c94aa6" },
 ];
 export const familyColor = (f: string) => FAMILIES.find((x) => x.key === f)?.color || "#66717f";
 

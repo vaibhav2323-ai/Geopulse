@@ -18,11 +18,11 @@ export function weakComputer(): boolean {
   const n = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean; effectiveType?: string } };
   return (n.hardwareConcurrency || 8) <= 2 || (n.deviceMemory || 8) <= 4 || !!n.connection?.saveData || /2g|3g/.test(n.connection?.effectiveType || "");
 }
-export const getTheme = (): Theme => (read(THEME) as Theme | null) || "system";
+export const getTheme = (): Theme => (read(THEME) as Theme | null) || "dark";
 export const getSpeed = (): Speed => (read(SPEED) as Speed | null) || (weakComputer() ? "light" : "balanced");
-export const setTheme = (t: Theme) => write(THEME, t === "system" ? null : t);
+export const setTheme = (t: Theme) => write(THEME, t);
 export const setSpeed = (s: Speed | null) => write(SPEED, s);
-export const useTheme = () => useSyncExternalStore(listen, getTheme, () => "system" as Theme);
+export const useTheme = () => useSyncExternalStore(listen, getTheme, () => "dark" as Theme);
 export const useSpeed = () => useSyncExternalStore(listen, getSpeed, () => "balanced" as Speed);
 export const useSpeedChosen = () => useSyncExternalStore(listen, () => !!read(SPEED), () => false);
 export const useRail = () => useSyncExternalStore(listen, () => read(RAIL), () => null);

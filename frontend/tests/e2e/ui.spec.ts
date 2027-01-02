@@ -107,11 +107,11 @@ test("change events register and event detail", async ({ page }) => {
 test("overview counts the same changes as the register, and its filters carry over", async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto("/overview/");
+  await page.getByLabel("Area", { exact: true }).selectOption("All areas");      // the page opens with one study area
   const total = page.locator("dl dd a").first();
   await expect(total).toBeVisible();
-  const n = (await total.innerText()).trim();
   const all = (await (await page.request.get("/api/events?page_size=1")).json()) as { total: number };
-  expect(n).toBe(all.total.toLocaleString("en-GB"));
+  await expect(total).toHaveText(all.total.toLocaleString("en-GB"));
   await page.getByRole("button", { name: "Vegetation", exact: true }).click();
   await expect(page.getByRole("button", { name: "Clear" })).toBeVisible();
   await total.click();
