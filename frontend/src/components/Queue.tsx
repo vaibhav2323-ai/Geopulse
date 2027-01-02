@@ -48,13 +48,13 @@ function Statement({ icon: Icon, title, note, children, strong }: { icon: Lucide
 const Group = ({ title, children }: { title: string; children: React.ReactNode }) => <section className="[&:not(:first-child)]:mt-6"><h3 className="mb-1 text-body font-semibold">{title}</h3>{children}</section>;
 
 /** Second column: where it is, how large, when, and how it was found. */
-export function Measures({ i }: { i: Insight }) {
+export function Measures({ i, short }: { i: Insight; /** the strength of the evidence stands somewhere else */ short?: boolean }) {
   const [w, h] = sizeKm(i.bbox), metres = (km: number) => fmt(km * 1000, 0);
   return <>
     <Group title="Location"><Values rows={[["Coordinates", degrees(i.lat, i.lon)], ["Nearest place", i.where || "not known"], ["Study area", i.area]]} /></Group>
     <Group title="Size"><Values rows={[["Affected area", fmt(i.area_ha, 2), "ha"], ["Extent, E × N", `${metres(w)} × ${metres(h)}`, "m"], ["Changes here", i.events]]} /></Group>
     <Group title="Time"><Values rows={[["Before", i.began_after ? fmtDate(i.began_after) : "not known"], ["First seen", fmtDate(i.first)], ["Last seen", fmtDate(i.last)], ["Separate periods", i.confidence.times]]} /></Group>
-    <Group title="Detection"><Values rows={[["Methods", i.confidence.methods.map((m) => METHOD[m] || m).join(", ")]]} /><div className="mt-3"><Reliability parts={i.reliability} /></div></Group>
+    <Group title="Detection"><Values rows={[["Methods", i.confidence.methods.map((m) => METHOD[m] || m).join(", ")]]} />{!short && <div className="mt-3"><Reliability parts={i.reliability} /></div>}</Group>
   </>;
 }
 
@@ -83,8 +83,8 @@ export function EventSheet({ i, onChange }: { i: Insight; onChange: (i: Insight)
         <div className="ml-auto flex gap-2"><LinkButton href={`/?event=${i.event_id}`}>On the map</LinkButton><LinkButton variant="primary" href={`/event/?id=${i.event_id}`}>Open event</LinkButton></div>
       </div>
       <Panes className={INVESTIGATE}>
-        <Pane title="Satellite evidence"><FindingPictures key={i.event_id} i={i} /></Pane>
-        <Pane title="Spatial measurements"><Measures i={i} /></Pane>
+        <Pane title="Satellite evidence"><FindingPictures key={i.event_id} i={i} /><div className="mt-6"><Group title="Strength of the evidence"><Reliability parts={i.reliability} /></Group></div></Pane>
+        <Pane title="Spatial measurements"><Measures i={i} short /></Pane>
         <Pane title="Evidence and interpretation" className="lg:col-span-2 xl:col-span-1"><Meaning i={i} onDone={(n) => n && onChange({ ...n, rank: i.rank })} />
           <button className="mt-5 text-accent" aria-expanded={why} onClick={() => setWhy(!why)}>{why ? "Hide the reasons for its rank" : `Why it stands at number ${i.rank}`}</button>{why && <div className="mt-2"><Factors items={i.factors} /></div>}</Pane>
       </Panes>

@@ -220,7 +220,7 @@ export default function Explore() {
           <Press icon={Pentagon} label="Draw any shape" title="Draw any shape, to study this area" on={draw === "polygon"} onClick={() => setDraw(draw === "polygon" ? "none" : "polygon")} />
           <Press icon={Ruler} label="Measure" title="Measure distance and area" on={draw === "measure"} onClick={() => setDraw(draw === "measure" ? "none" : "measure")} />
         </span>
-        <span className="ml-auto flex gap-1">{canFull && <Press icon={full ? Minimize : Maximize} label={full ? "Leave full screen" : "Full screen"} on={full} onClick={() => { if (full) void document.exitFullscreen(); else void whole.current?.requestFullscreen(); }} />}<Press icon={PanelRight} label={open ? "Close the panel" : "Open the panel"} on={open} onClick={() => setOpen(!open)} /></span>
+        <span className="ml-auto flex gap-1">{canFull && <span className="max-sm:hidden"><Press icon={full ? Minimize : Maximize} label={full ? "Leave full screen" : "Full screen"} on={full} onClick={() => { if (full) void document.exitFullscreen(); else void whole.current?.requestFullscreen(); }} /></span>}<Press icon={PanelRight} label={open ? "Close the panel" : "Open the panel"} on={open} onClick={() => setOpen(!open)} /></span>
       </div>
 
       <div className="relative flex min-h-0 flex-1 max-md:flex-col">
