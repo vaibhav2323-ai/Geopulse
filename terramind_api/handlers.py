@@ -88,10 +88,10 @@ def finish_radar(job_id: str, run: dict, note: str | None = None) -> dict:
 def after_events(run_id: str, events: list[dict]) -> None:
     """Make new facts searchable. A failure here must not fail the analysis; the nightly index job repairs it."""
     try:
-        for e in events:
-            ev = event_store.get_change_event(e["event_id"])
-            if ev:
-                rag.index_event(ev)
+        ids = [e["event_id"] for e in events]
+        for i in range(0, len(ids), 500):
+            past = event_store._histories(ids[i:i + 500])
+            rag.index_events([ev | {"history": past.get(k, [])} for k, ev in event_store.get_change_events(ids[i:i + 500]).items()])
         run = event_store.get_run(run_id)
         if run:
             rag.index_run(run)

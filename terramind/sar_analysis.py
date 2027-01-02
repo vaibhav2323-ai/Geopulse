@@ -13,7 +13,7 @@ from scipy.ndimage import uniform_filter
 
 from .mask_detections import detections_from_mask
 from .raster_analysis import Grid, roi_mask
-from .sar_service import SarCatalog, SarScene, composite
+from .sar_service import SarCatalog, SarScene, composite, shared_catalog
 
 DETECTOR = "sar-logratio-v1"
 DEFAULT_THRESHOLD_DB = 3.0
@@ -111,7 +111,7 @@ def earlier_years(before: str, after: str, groups: list[dict]) -> list[list[SarS
 
 def series(geometry: dict, dates: list[date], *, catalog: SarCatalog | None = None, direction: str | None = None, looks: int = 4, extra: list[date] = ()) -> dict:
     """Same-track scene groups around each requested date. Dates without radar scenes are listed in `missing`. `extra` dates of the same track come back under `extra`."""
-    cat = catalog or SarCatalog()
+    cat = catalog or shared_catalog()
     best, seen = None, set()
     # The acquisition plan changes over the years, so the track that passes near the first date can be absent near the others.
     for start in dict.fromkeys((dates[0], dates[-1], dates[len(dates) // 2])):

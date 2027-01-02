@@ -11,12 +11,12 @@ export default function Statistics({ s }: { s: Counted }) {
   const top = t && bar > 0 ? Math.max(...t.rows.map((r) => Number(r[bar])), 1) : 1;
   return (
     <div>
-      <p className="text-lead leading-relaxed">{s.text}</p>
+      <p className="text-[18px] leading-relaxed">{s.text}</p>
       {!!s.facts.length && <div className="mt-3"><Facts cols={2} rows={s.facts.map((f) => ({ label: f.label, value: typeof f.value === "number" ? f.value.toLocaleString("en-GB") : f.value }))} /></div>}
       {t && <div className="mt-3 overflow-x-auto"><table className="data"><thead><tr>{t.columns.map((c, i) => <th key={c} className={i && typeof t.rows[0]?.[i] === "number" ? "!text-right" : ""}>{c}</th>)}{bar > 0 && <th className="w-[28%] max-sm:hidden" aria-hidden />}</tr></thead>
-        <tbody>{t.rows.map((r, i) => <tr key={i}>{r.map((v, j) => <td key={j} className={typeof v === "number" ? "num text-right" : ""}>{typeof v === "number" ? (t.columns[j] === "Year" ? v : v.toLocaleString("en-GB")) : v ?? "—"}</td>)}{bar > 0 && <td aria-hidden className="max-sm:hidden"><span className="mt-1.5 block h-2 rounded-r-md bg-accent" style={{ width: `${(100 * Number(r[bar])) / top}%` }} /></td>}</tr>)}</tbody></table></div>}
+        <tbody>{t.rows.map((r, i) => <tr key={i}>{r.map((v, j) => <td key={j} className={typeof v === "number" ? "num text-right" : ""}>{typeof v === "number" ? (t.columns[j] === "Year" ? v : v.toLocaleString("en-GB")) : v ?? "—"}</td>)}{bar > 0 && <td aria-hidden className="max-sm:hidden"><span className="mt-1.5 block h-2 rounded-r-[6px] bg-accent" style={{ width: `${(100 * Number(r[bar])) / top}%` }} /></td>}</tr>)}</tbody></table></div>}
       {!!s.events.length && <ul className="mt-3 border-t border-line">{s.events.map((e) => <EventLine key={e.event_id} e={e} />)}</ul>}
-      <div className="mt-3 space-y-0.5 text-note text-muted"><p>Counted: {s.filters.what}, {s.filters.where}, {s.filters.when}.</p>{s.coverage && <p>{s.coverage}</p>}<p>{s.method}</p></div>
+      <div className="mt-3 space-y-0.5 text-[13.5px] text-muted"><p>Counted: {s.filters.what}, {s.filters.where}, {s.filters.when}.</p>{s.coverage && <p>{s.coverage}</p>}<p>{s.method}</p></div>
     </div>
   );
 }

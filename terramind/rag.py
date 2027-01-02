@@ -5,6 +5,7 @@ rankings are fused. The language model only sees what was retrieved, and every s
 from __future__ import annotations
 
 from collections import OrderedDict
+from contextlib import nullcontext
 from datetime import date, datetime, timedelta, timezone
 import hashlib
 import json
@@ -35,12 +36,12 @@ def _now() -> str:
 # ---------------------------------------------------------------- index
 
 def put(kind: str, ref_id: str, title: str, text: str, source: str, *, bbox=None, start: str | None = None, end: str | None = None,
-        url: str | None = None, user: str | None = None) -> bool:
+        url: str | None = None, user: str | None = None, conn=None) -> bool:
     """Insert or replace one document. Returns False when nothing changed (the stored embedding is then kept)."""
     h = hashlib.sha256(f"{title}\n{text}".encode()).hexdigest()
     doc_id = f"DOC-{hashlib.sha256(f'{kind}:{ref_id}'.encode()).hexdigest()[:12].upper()}"
     b = list(bbox) if bbox else [None] * 4
-    with event_store._connect() as c:
+    with nullcontext(conn) if conn is not None else event_store._connect() as c:
         old = c.execute("SELECT content_hash FROM gp_documents WHERE doc_id=?", (doc_id,)).fetchone()
         if old and old["content_hash"] == h:
             return False
@@ -58,16 +59,26 @@ def delete(doc_id: str) -> bool:
         return gone
 
 
-def index_event(ev: dict) -> bool:
+def index_events(events: list[dict]) -> int:
+    """Many events, a hundred in one transaction."""
+    n = 0
+    for i in range(0, len(events), 100):
+        with event_store._connect() as c:
+            c.begin_write()
+            n += sum(index_event(e, c) for e in events[i:i + 100])
+    return n
+
+
+def index_event(ev: dict, conn=None) -> bool:
     items = event_items(ev, max_detections=6)
     if ev["lifecycle_state"] == "resolved" and any(h["action"] == "MERGED_INTO" for h in ev.get("history") or []):
-        with event_store._connect() as c:  # its records live on in the event it was merged into
+        with nullcontext(conn) if conn is not None else event_store._connect() as c:  # its records live on in the event it was merged into
             if c.execute("DELETE FROM gp_documents WHERE kind='event' AND ref_id=?", (ev["event_id"],)).rowcount:
                 _changed(c)
         return False
     text = "\n".join(e.text for e in items if e.kind != PREDICTION)
     return put("event", ev["event_id"], f"{label(ev['change_category'])} event {ev['event_id']}" + (f" in {ev['roi_name']}" if ev.get("roi_name") else ""), text,
-               f"GeoPulse event {ev['event_id']}", bbox=ev["bbox"], start=(ev.get("onset_window") or {}).get("after") or ev["first_observed_at"], end=ev["last_observed_at"])
+               f"GeoPulse event {ev['event_id']}", bbox=ev["bbox"], start=(ev.get("onset_window") or {}).get("after") or ev["first_observed_at"], end=ev["last_observed_at"], conn=conn)
 
 
 def index_run(run: dict) -> bool:

@@ -17,14 +17,14 @@ export default function Columns({ years, onPick, picked }: { years: YearCount[];
   const h = hover === null ? null : rows[hover];
   return (
     <div>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-note text-ink-2">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[13.5px] text-ink-2">
         <ul className="flex flex-wrap gap-x-4 gap-y-1">{shown.map((f) => <li key={f.key} className="inline-flex items-center gap-1.5"><span aria-hidden className="h-2.5 w-2.5 rounded-[2px]" style={{ background: f.color }} />{f.label}</li>)}</ul>
-        <button className="text-note text-accent" onClick={() => setTable(!table)}>{table ? "Show chart" : "Show as table"}</button>
+        <button className="text-[13px] text-accent" onClick={() => setTable(!table)}>{table ? "Show chart" : "Show as table"}</button>
       </div>
       {table ? <table className="data"><thead><tr><th>Year</th>{shown.map((f) => <th key={f.key} className="!text-right">{f.label}</th>)}<th className="!text-right">Together</th></tr></thead>
         <tbody>{rows.map((r) => <tr key={r.year}><td>{r.year}</td>{shown.map((f) => <td key={f.key} className="num text-right">{fmtInt(r.kinds.find((k) => k.key === f.key)?.n || 0)}</td>)}<td className="num text-right">{fmtInt(r.n)}</td></tr>)}</tbody></table>
         : <div className="relative pl-9" onMouseLeave={() => setHover(null)}>
-          {[0, 0.5, 1].map((t) => <div key={t} aria-hidden className="absolute left-0 right-0 flex h-0 items-center" style={{ top: H * (1 - t) }}><span className="num w-9 pr-1.5 text-right text-mini text-muted">{fmtInt(top * t)}</span><span className={`h-px flex-1 ${t ? "bg-line" : "bg-line-strong"}`} /></div>)}
+          {[0, 0.5, 1].map((t) => <div key={t} aria-hidden className="absolute left-0 right-0 flex h-0 items-center" style={{ top: H * (1 - t) }}><span className="num w-9 pr-1.5 text-right text-[12.5px] text-muted">{fmtInt(top * t)}</span><span className={`h-px flex-1 ${t ? "bg-line" : "bg-line-strong"}`} /></div>)}
           <ol className="relative flex" aria-label="Changes per year">
             {rows.map((r, i) => <li key={r.year} className="min-w-0 flex-1">
               <button type="button" disabled={!onPick || !r.n} onClick={() => onPick?.(r.year)} aria-pressed={onPick ? picked === r.year : undefined} onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)} onBlur={() => setHover(null)}
@@ -32,10 +32,10 @@ export default function Columns({ years, onPick, picked }: { years: YearCount[];
                 <span className="flex flex-col-reverse items-center gap-[2px]" style={{ height: H }}>
                   {r.kinds.map((k, j) => <span key={k.key} className="w-full max-w-6 shrink-0" style={{ height: Math.max(2, (H * k.n) / top - (j ? 2 : 0)), background: k.color, opacity: picked && picked !== r.year ? 0.35 : 1, borderRadius: j === r.kinds.length - 1 ? "4px 4px 0 0" : 0 }} />)}
                 </span>
-                <span className={`num mt-1 block text-mini ${picked === r.year ? "font-semibold text-ink" : "text-muted"}`}>{r.year}</span>
+                <span className={`num mt-1 block text-[13px] ${picked === r.year ? "font-semibold text-ink" : "text-muted"}`}>{r.year}</span>
               </button></li>)}
           </ol>
-          {h && hover !== null && h.n > 0 && <div className="pointer-events-none absolute top-0 z-10 w-36 rounded-md border border-line-strong bg-paper px-2.5 py-1.5 text-note shadow-md" style={hover < rows.length / 2 ? { left: `calc(36px + ${((hover + 1) / rows.length) * 100}% - ${(36 * (hover + 1)) / rows.length}px)` } : { right: `calc(${((rows.length - hover) / rows.length) * 100}% - ${(36 * (rows.length - hover)) / rows.length}px)` }}>
+          {h && hover !== null && h.n > 0 && <div className="pointer-events-none absolute top-0 z-10 w-36 rounded-[6px] border border-line-strong bg-white px-2.5 py-1.5 text-[13px] shadow-md" style={hover < rows.length / 2 ? { left: `calc(36px + ${((hover + 1) / rows.length) * 100}% - ${(36 * (hover + 1)) / rows.length}px)` } : { right: `calc(${((rows.length - hover) / rows.length) * 100}% - ${(36 * (rows.length - hover)) / rows.length}px)` }}>
             <div className="font-semibold">{h.year}</div>{[...h.kinds].reverse().map((k) => <div key={k.key} className="flex items-center justify-between gap-2"><span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-[2px]" style={{ background: k.color }} />{k.label}</span><span className="num">{fmtInt(k.n)}</span></div>)}
           </div>}
         </div>}

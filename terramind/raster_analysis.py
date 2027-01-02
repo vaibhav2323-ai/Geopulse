@@ -11,16 +11,18 @@ from dataclasses import dataclass
 import math
 from typing import Any, Iterable
 
+from affine import Affine
 import numpy as np
 import rasterio
 from rasterio.crs import CRS
 from rasterio.enums import Resampling
 from rasterio.features import geometry_mask
+from rasterio.io import MemoryFile
 from rasterio.transform import from_origin
 from rasterio.vrt import WarpedVRT
 from rasterio.warp import transform_bounds, transform_geom
 
-from . import vitals
+from . import blockstore, resources, vitals
 from .geo import roi_bounds, utm_epsg
 from .sensors import INDEX_DEFINITIONS, SENTINEL2_L2A, SensorProfile
 
@@ -96,15 +98,23 @@ def roi_mask(geometry: dict, grid: Grid) -> np.ndarray:
     return geometry_mask([geom_proj], out_shape=(grid.height, grid.width), transform=grid.transform, invert=True, all_touched=True)
 
 
-@vitals.timed("image read")
 def read_band(href: str, grid: Grid, resampling: Resampling = Resampling.bilinear) -> np.ndarray:
     """Read one raster band warped onto `grid` (reads only the blocks it needs). NaN = nodata."""
+    with resources.IMAGES(), vitals.timed("image read"):
+        return _read_band(href, grid, resampling)
+
+
+def _read_band(href: str, grid: Grid, resampling: Resampling) -> np.ndarray:
     options = {"GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR", "GDAL_HTTP_MAX_RETRY": "4", "GDAL_HTTP_RETRY_DELAY": "2"}
     if str(href).startswith("s3://eodata/"):
         # Copernicus Data Space S3 store: keys come from the user's .env (raises a clear error if missing).
         from .copernicus_service import prepare_gdal_path
 
         href = prepare_gdal_path(href)
+    if str(href).startswith("https://") and blockstore.enabled():
+        out = _read_stored(str(href), grid, resampling)
+        if out is not None:
+            return out
     with rasterio.Env(**options):
         with rasterio.open(href) as src:
             nodata = src.nodata
@@ -121,6 +131,31 @@ def read_band(href: str, grid: Grid, resampling: Resampling = Resampling.bilinea
                 data = vrt.read(1, masked=True)
     out = data.astype(np.float32).filled(np.nan)
     return out
+
+
+def _read_stored(href: str, grid: Grid, resampling: Resampling) -> np.ndarray | None:
+    """The same as `read_band`, from the stored blocks of the archive. None when the image is not cut into blocks or a coarser copy of it is enough."""
+    i = blockstore.info(href)
+    if not i["crs"] or i["gcps"] or not blockstore.usable(i):
+        return None
+    crs, t = CRS.from_wkt(i["crs"]), Affine(*i["transform"])
+    left, bottom, right, top = transform_bounds(grid.crs, crs, *grid.bounds(), densify_pts=51)
+    w, h = (right - left) / abs(t.a), (top - bottom) / abs(t.e)
+    if w > 1.05 * grid.width or h > 1.05 * grid.height:       # the archive has smaller copies for coarse grids, and those are what GDAL reads then
+        return None
+    c0, r0 = ~t * (left, top)
+    c1, r1 = ~t * (right, bottom)
+    r0, r1, c0, c1 = max(0, math.floor(r0) - 8), min(i["height"], math.ceil(r1) + 8), max(0, math.floor(c0) - 8), min(i["width"], math.ceil(c1) + 8)
+    if r1 <= r0 or c1 <= c0:
+        return np.full((grid.height, grid.width), np.nan, np.float32)
+    a = blockstore.read(href, r0, r1, c0, c1)
+    nodata = i["nodata"]
+    with MemoryFile() as mem:
+        with mem.open(driver="GTiff", width=a.shape[1], height=a.shape[0], count=1, dtype=a.dtype, crs=crs, transform=t * Affine.translation(c0, r0), nodata=nodata) as dst:
+            dst.write(a, 1)
+        with mem.open() as src, WarpedVRT(src, crs=grid.crs, transform=grid.transform, width=grid.width, height=grid.height, resampling=resampling, src_nodata=nodata,
+                                          nodata=nodata if nodata is not None else 0) as vrt:
+            return vrt.read(1, masked=True).astype(np.float32).filled(np.nan)
 
 
 def _read_asset(item: Any, asset_key: str, grid: Grid, resampling: Resampling = Resampling.bilinear) -> np.ndarray:

@@ -14,11 +14,12 @@ import json
 import os
 from pathlib import Path
 import re
+import threading
 from typing import Any
 
 from pyproj import Transformer
 
-from . import vitals
+from . import blockstore, vitals
 from .geo import coverage_pct, roi_bounds
 
 BUCKET_URL = "https://sentinel-cogs.s3.us-west-2.amazonaws.com"
@@ -85,9 +86,17 @@ class AwsCatalog:
     def __init__(self, session: Any | None = None, workers: int = 24):
         self.session = session or _session()
         self.workers = workers
+        self.keep = session is None
 
     def _list_scenes(self, tile: tuple[int, str, str], year: int, month: int) -> list[str]:
         prefix = f"{PREFIX}/{tile[0]}/{tile[1]}/{tile[2]}/{year}/{month}/"
+        if not self.keep:
+            return self._ask_list(prefix)
+        # a month that ended long ago rarely gets new scenes; the running one gets them every few days
+        old = (date.today() - date(year, month, 1)).days > 75
+        return blockstore.memo("optical_months", prefix, lambda: self._ask_list(prefix), 7 * 86400 if old else 1800)
+
+    def _ask_list(self, prefix: str) -> list[str]:
         r = self.session.get(BUCKET_URL + "/", params={"list-type": "2", "prefix": prefix, "delimiter": "/"}, timeout=60)
         r.raise_for_status()
         return re.findall(r"<Prefix>([^<]+_L2A)/</Prefix>", r.text)
@@ -105,7 +114,7 @@ class AwsCatalog:
         raw["assets"] = {k: v for k, v in raw["assets"].items() if not k.endswith("-jp2")}
         raw["collection"] = "sentinel-2-l2a"
         raw["links"] = []
-        tmp = cached.with_suffix(f".{os.getpid()}.tmp")
+        tmp = cached.with_suffix(f".{os.getpid()}.{threading.get_ident()}.tmp")
         tmp.write_text(json.dumps(raw), encoding="utf-8")
         tmp.replace(cached)
         return raw
@@ -179,7 +188,7 @@ def correct_offset_flag(raw: dict) -> dict:
         return raw
     key = raw["id"]
     if key not in _PROBED:
-        _PROBED[key] = probe_offset_applied(raw)[0]
+        _PROBED[key] = bool(blockstore.memo("optical_offset", raw["assets"]["red"]["href"], lambda: probe_offset_applied(raw)[0]))
     applied = _PROBED[key]
     return {**raw, "properties": {**props, "earthsearch:boa_offset_applied": applied,
                                   "terramind:offset_flag_corrected": applied != bool(props.get("earthsearch:boa_offset_applied"))}}

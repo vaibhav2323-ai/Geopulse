@@ -56,7 +56,7 @@ export function ChangeClassLegend({ classes, palette, compact }: { classes: Clas
 
 export function RampLegend({ stops, left, right, title, middle, note }: { stops: string[]; left: string; right: string; title: string; middle?: string; note?: string }) {
   return (
-    <div className="text-note">
+    <div className="text-[13.5px]">
       <div className="label mb-1">{title}</div>
       <div className="h-2.5 w-full max-w-[340px] rounded-[2px] border border-black/10" style={{ background: `linear-gradient(90deg, ${stops.join(",")})` }} />
       <div className="mt-0.5 flex max-w-[340px] justify-between text-muted">
@@ -71,7 +71,7 @@ export function RampLegend({ stops, left, right, title, middle, note }: { stops:
 
 export function UnavailableKey() {
   return (
-    <span className="inline-flex items-center gap-1.5 text-note text-ink-2">
+    <span className="inline-flex items-center gap-1.5 text-[13.5px] text-ink-2">
       <span aria-hidden className="inline-block h-3 w-4 rounded-[2px]" style={{ background: "#464646", opacity: 0.45 }} />
       Grey: not comparable (cloud, shadow or missing data)
     </span>
@@ -84,7 +84,7 @@ export function IndexLegend({ label, range, cmap }: { label: string; range: [num
 
 export function PeriodLegend({ labels, colours }: { labels: string[]; colours: string[] }) {
   return (
-    <div className="flex flex-wrap gap-x-4 gap-y-1 text-note">
+    <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13.5px]">
       {colours.map((c, i) => (
         <span key={i} className="inline-flex items-center gap-1.5">
           <span aria-hidden className="inline-block h-3 w-4 rounded-[2px]" style={{ background: c }} />

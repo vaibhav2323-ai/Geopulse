@@ -21,7 +21,7 @@ import time
 import traceback
 import uuid
 
-from terramind import event_store, projects
+from terramind import event_store, projects, resources
 from terramind.event_engine import AssociationConfig
 from terramind.workflow import InvestigationParams, SourceMismatchError, clearest_season, run_investigation, run_radar_investigation, validate
 
@@ -57,7 +57,7 @@ ASK_KINDS = ["ask"]               # somebody sits in front of the screen: a ques
 
 class JobRunner:
     def __init__(self, workers: int | None = None):
-        self.workers = workers or int(os.environ.get("TERRAMIND_JOB_WORKERS", "1"))
+        self.workers = workers or resources.current()["workers"]
         self.name = f"{socket.gethostname()}-{os.getpid()}-{uuid.uuid4().hex[:4]}"
         self._lock = threading.Lock()
         self._wake = threading.Event()

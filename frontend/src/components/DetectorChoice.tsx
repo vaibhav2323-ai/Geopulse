@@ -19,7 +19,7 @@ export default function DetectorChoice({ value, onChange }: { value: Detector[];
         {ITEMS.map((i) => {
           const on = value.includes(i.key), off = i.key === "cnn" && noCnn;
           return (
-            <label key={i.key} className={`flex gap-2 rounded-md border p-2.5 text-note ${on ? "border-accent" : "border-line"} ${off ? "opacity-60" : "cursor-pointer"}`}>
+            <label key={i.key} className={`flex gap-2 rounded-[6px] border p-2.5 text-[14px] ${on ? "border-accent" : "border-line"} ${off ? "opacity-60" : "cursor-pointer"}`}>
               <input type="checkbox" className="mt-0.5" checked={on} disabled={off || (on && value.length === 1)} onChange={() => onChange(on ? value.filter((v) => v !== i.key) : ITEMS.map((x) => x.key).filter((k) => k === i.key || value.includes(k)))} />
               <span><span className="font-semibold">{i.label}</span><span className="block text-ink-2">{off ? "The trained network is not installed on this server." : i.text}</span></span>
             </label>

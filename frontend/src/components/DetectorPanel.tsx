@@ -32,7 +32,7 @@ export default function DetectorPanel({ detectors, roi, bbox, url }: { detectors
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.6fr_1fr]">
           <div>
             <Map height={460} bbox={bbox} roi={roi} overlays={[{ id: `det-${key}`, url: url(p.layer.file), coordinates: p.layer.coordinates, opacity }]} ariaLabel={TEXT[key].title} />
-            <div className="mt-2 flex items-center gap-2 text-note text-muted"><span>{TEXT[key].low}</span><span className="h-2.5 w-48 rounded-[2px] border border-line" style={{ background: css }} /><span>{TEXT[key].high}</span></div>
+            <div className="mt-2 flex items-center gap-2 text-[13px] text-muted"><span>{TEXT[key].low}</span><span className="h-2.5 w-48 rounded-[2px] border border-line" style={{ background: css }} /><span>{TEXT[key].high}</span></div>
           </div>
           <div className="space-y-3">
             <label className="block"><span className="label">Compared images</span>
@@ -44,7 +44,7 @@ export default function DetectorPanel({ detectors, roi, bbox, url }: { detectors
               ...(d.track ? [{ label: "Orbit track", value: d.track }] : []),
               ...(d.scenes?.[p.after] ? [{ label: "Radar images averaged", value: `${d.scenes[p.before]?.length ?? 0} before, ${d.scenes[p.after].length} after` }] : []),
             ]} />
-            <a className="text-note" href={url(p.file)}>Download as GeoTIFF</a>
+            <a className="text-[14px]" href={url(p.file)}>Download as GeoTIFF</a>
             {p.season_check && <p className="caption">The newer image was also compared with the same season in earlier years ({(p.season_check.dates || [p.season_check.date]).map(fmtDate).join(" and ")}). {p.season_check.seasonal_ha > 0 ? `${fmt(p.season_check.seasonal_ha, 1)} ha already looked like this then, so they are probably the season or the crop of that year.` : "No part looked like this then."}</p>}
             {d.missing_dates.length > 0 && <p className="caption">No radar image near {d.missing_dates.map(fmtDate).join(", ")}.</p>}
             {d.errors.map((e) => <Note key={e} tone="warn">{e}</Note>)}

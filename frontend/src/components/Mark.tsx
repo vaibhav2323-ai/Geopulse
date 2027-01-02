@@ -1,2 +1,0 @@
-/** The sign of GeoPulse: a hexagon with a pulse through it. */
-export const Mark = () => <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden fill="none" className="shrink-0 text-ink" strokeLinecap="round" strokeLinejoin="round"><path d="M13 2.5 23.5 8.2v9.6L13 23.5 2.5 17.8V8.2Z" stroke="currentColor" strokeWidth="1.6" /><path d="M2.8 13h5.7l2.3-4.3 4 8.6 2.4-4.3h6" stroke="#f06418" strokeWidth="1.9" /></svg>;

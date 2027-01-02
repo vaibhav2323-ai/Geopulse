@@ -34,6 +34,14 @@ def bed(maps: dict[int, np.ndarray], until: int, cell_m: float) -> np.ndarray:
     return (water | sand) & (maps[max(maps)] != BUILT)
 
 
+def warm(grid: Grid, geometry: dict) -> None:
+    """Brings the yearly maps into the block store ahead of time. `mark` reads them again and reports any fault."""
+    try:
+        read_years(grid, geometry, list(range(FIRST_YEAR, LAST_YEAR + 1)))
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def mark(detections: list[dict], grid: Grid, geometry: dict, reader=None) -> int:
     """Adds the flag to the marks that lie in a river bed. Returns how many got it."""
     todo = [d for d in detections if d["change_category"] not in WATER_KINDS]

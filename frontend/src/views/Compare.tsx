@@ -1,5 +1,4 @@
 "use client";
-import { KindSign } from "@/components/workspace";
 import Link from "@/components/Link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -7,7 +6,6 @@ import PictureCompare, { type How } from "@/components/explore/PictureCompare";
 import PlaceSearch, { Place } from "@/components/PlaceSearch";
 import { Button, Empty, ErrorPanel, LinkButton, Loading, PageHeader, Segmented } from "@/components/ui";
 import { ApiError, apiUrl } from "@/lib/api";
-import { useCrumb } from "@/lib/crumb";
 import { familyColor, LEVEL, openOnMap, PictureFrame, PictureImage } from "@/lib/explore";
 import { fmt, fmtDate, fmtInt } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
@@ -35,7 +33,6 @@ export default function Compare() {
   const box = useMemo<Bbox | null>(() => { if (b) { const v = b.split(",").map(Number); return v.length === 4 && v.every(Number.isFinite) ? fit(v as Bbox) : null; } if (ev.data?.bbox) { const [w, s, e, n] = ev.data.bbox, g = 0.006; return [w - g, s - g, e + g, n + g]; } return null; }, [b, ev.data]);
   const from = a0 || ev.data?.onset_window?.after || ago(3), to = b0 || (id && ev.data?.last_observed_at) || ago(0);
   const title = name || (ev.data ? ev.data.category_label.replace(/ \(.*\)$/, "") : "");
-  useCrumb(title);
   const go = (next: Record<string, string>) => { const q = new URLSearchParams([...params.entries()].filter(([k]) => !(k in next))); Object.entries(next).forEach(([k, v]) => v && q.set(k, v)); router.replace(`/compare/?${q}`, { scroll: false }); };
   const pick = (n: string, x: Bbox) => go({ name: n, bbox: text(x), event: "" });
   const q = (d: string) => (box && from < to ? `bbox=${text(box)}&date=${d}` : null);
@@ -52,7 +49,7 @@ export default function Compare() {
         <label className="block"><span className="label block">Or a scanned area</span><select className="input" value={areas.data?.items.some((x) => x.name === name) ? name : ""} onChange={(e) => { const x = areas.data?.items.find((i) => i.name === e.target.value); if (x) pick(x.name, x.bbox); }}><option value="">Choose…</option>{areas.data?.items.map((x) => <option key={x.name}>{x.name}</option>)}</select></label>
         <Day label="Earlier date" value={from} max={to} onPick={(v) => go({ a: v, b: to })} />
         <Day label="Later date" value={to} min={from} max={ago(0)} onPick={(v) => go({ a: from, b: v })} />
-        <p className="text-note text-ink-2 md:col-span-4">Quick choice: {QUICK.map(([l, x, y]) => <button key={l} className={`mr-3 ${from === x && to === y ? "font-semibold text-ink" : "text-accent"}`} onClick={() => go({ a: x, b: y })}>last {l}</button>)}</p>
+        <p className="text-[14px] text-ink-2 md:col-span-4">Quick choice: {QUICK.map(([l, x, y]) => <button key={l} className={`mr-3 ${from === x && to === y ? "font-semibold text-ink" : "text-accent"}`} onClick={() => go({ a: x, b: y })}>last {l}</button>)}</p>
       </div>
       {err && <ErrorPanel error={err} onRetry={() => { A.reload(); B.reload(); }} />}
       {!id && !b && <Empty title="Choose a place first">Search any place, or take an area that was scanned already. {areas.data?.items.slice(0, 4).map((x) => <button key={x.name} className="mx-1 text-accent" onClick={() => pick(x.name, x.bbox)}>{x.name}</button>)}</Empty>}
@@ -62,19 +59,19 @@ export default function Compare() {
           <section className="panel p-4" aria-label="Pictures">
             <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
               <Segmented label="How to compare" value={how} onChange={setHow} options={[{ key: "slider", label: "Slider" }, { key: "beside", label: "Side by side" }, { key: "fade", label: "Fade" }, { key: "before", label: "Earlier" }, { key: "after", label: "Later" }]} />
-              <label className="flex items-center gap-2 text-note"><input type="checkbox" checked={lines} onChange={(e) => setLines(e.target.checked)} />Outline the found changes</label>
+              <label className="flex items-center gap-2 text-[14px]"><input type="checkbox" checked={lines} onChange={(e) => setLines(e.target.checked)} />Outline the found changes</label>
             </div>
-            {same ? <p className="text-data text-ink-2">The same image, {fmtDate(A.data!.image.date)}, is the clearest near both dates. Choose dates that lie further apart.</p>
+            {same ? <p className="text-[14.5px] text-ink-2">The same image, {fmtDate(A.data!.image.date)}, is the clearest near both dates. Choose dates that lie further apart.</p>
               : <div className={how === "beside" ? "" : "mx-auto max-w-[calc(100dvh-210px)] min-w-[min(100%,420px)]"}><PictureCompare how={how} label="Satellite picture" before={{ url: apiUrl(`/api/map/picture.jpg?${q(from)}`), date: A.data!.image.date }} after={{ url: apiUrl(`/api/map/picture.jpg?${q(to)}`), date: B.data!.image.date }}>{lines && drawn.data && <Lines d={drawn.data} bbox={A.data!.frame.bbox} />}</PictureCompare></div>}
             <p className="caption mt-2">Sentinel-2 true colour, {fmt(A.data!.frame.side_km, 1)} km wide, 10 m per pixel at best. Copernicus Sentinel data.</p>
           </section>
           <aside className="space-y-4">
-            <section className="panel p-4 text-data"><h2 className="mb-2 text-body font-semibold">The two images</h2><dl className="space-y-2">{([["Earlier", A.data!, from], ["Later", B.data!, to]] as const).map(([l, x, asked]) => <div key={l}><dt className="text-ink-2">{l}</dt><dd><strong className="font-semibold">{fmtDate(x.image.date)}</strong>{x.image.date !== asked && <span className="text-ink-2">, the clearest near {fmtDate(asked)}</span>}{x.image.cloud_pct !== null && x.image.cloud_pct !== undefined && <span className="caption block">{fmt(x.image.cloud_pct, 0)}% cloud in the whole scene{x.image.platform ? `, ${x.image.platform}` : ""}</span>}</dd></div>)}</dl>
-              {season(A.data!.image.date, B.data!.image.date) && <p className="mt-3 border-t border-line pt-2.5 text-note text-warn">The images come from different seasons. Fields and trees look different for that reason alone.</p>}</section>
-            {lines && <section className="panel p-4"><h2 className="text-body font-semibold">Changes found in between</h2>
-              {!drawn.data ? <Loading label="Reading the stored changes…" /> : !drawn.data.total ? <p className="mt-1 text-note text-ink-2">None is stored for this place and time. A picture alone does not search for changes, a scan does.</p> : <>
+            <section className="panel p-4 text-[14.5px]"><h2 className="mb-2 text-[17px] font-semibold">The two images</h2><dl className="space-y-2">{([["Earlier", A.data!, from], ["Later", B.data!, to]] as const).map(([l, x, asked]) => <div key={l}><dt className="text-ink-2">{l}</dt><dd><strong className="font-semibold">{fmtDate(x.image.date)}</strong>{x.image.date !== asked && <span className="text-ink-2">, the clearest near {fmtDate(asked)}</span>}{x.image.cloud_pct !== null && x.image.cloud_pct !== undefined && <span className="caption block">{fmt(x.image.cloud_pct, 0)}% cloud in the whole scene{x.image.platform ? `, ${x.image.platform}` : ""}</span>}</dd></div>)}</dl>
+              {season(A.data!.image.date, B.data!.image.date) && <p className="mt-3 border-t border-line pt-2.5 text-[14px] text-warn">The images come from different seasons. Fields and trees look different for that reason alone.</p>}</section>
+            {lines && <section className="panel p-4"><h2 className="text-[17px] font-semibold">Changes found in between</h2>
+              {!drawn.data ? <Loading label="Reading the stored changes…" /> : !drawn.data.total ? <p className="mt-1 text-[14px] text-ink-2">None is stored for this place and time. A picture alone does not search for changes, a scan does.</p> : <>
                 <p className="caption">{fmtInt(drawn.data.total)} in this picture, the most important first.</p>
-                <ul className="mt-2 max-h-[420px] divide-y divide-line overflow-auto">{drawn.data.items.slice(0, 40).map((x) => <li key={x.event_id} className="py-1.5 text-note"><Link prefetch={false} href={`/event/?id=${x.event_id}`} className="flex gap-2 text-ink no-underline hover:text-accent"><KindSign family={x.family} className="mt-[6px]" /><span>{x.name}<span className="caption block">{fmt(x.area_ha, 1)} ha{x.level ? `, ${LEVEL[x.level].toLowerCase()}` : ""}</span></span></Link></li>)}</ul></>}
+                <ul className="mt-2 max-h-[420px] divide-y divide-line overflow-auto">{drawn.data.items.slice(0, 40).map((x) => <li key={x.event_id} className="py-1.5 text-[14px]"><Link prefetch={false} href={`/event/?id=${x.event_id}`} className="flex gap-2 text-ink no-underline hover:text-accent"><span aria-hidden className="mt-[7px] h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: familyColor(x.family) }} /><span>{x.name}<span className="caption block">{fmt(x.area_ha, 1)} ha{x.level ? `, ${LEVEL[x.level].toLowerCase()}` : ""}</span></span></Link></li>)}</ul></>}
             </section>}
           </aside>
         </div>)}

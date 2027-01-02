@@ -4,10 +4,10 @@ import type { Bbox, Geometry } from "./types";
 export type Family = "building" | "vegetation" | "water" | "radar" | "other";
 /** Validated for colour-blind readers; every list and panel also names the kind in words. */
 export const FAMILIES: { key: Exclude<Family, "other">; label: string; color: string }[] = [
-  { key: "building", label: "Buildings", color: "#f06418" },
-  { key: "vegetation", label: "Vegetation", color: "#1f9d6b" },
-  { key: "water", label: "Water", color: "#3d86f5" },
-  { key: "radar", label: "Radar", color: "#c94aa6" },
+  { key: "building", label: "Buildings", color: "#d9480f" },
+  { key: "vegetation", label: "Vegetation", color: "#0b7a55" },
+  { key: "water", label: "Water", color: "#2f6fed" },
+  { key: "radar", label: "Radar", color: "#9b2c86" },
 ];
 export const familyColor = (f: string) => FAMILIES.find((x) => x.key === f)?.color || "#66717f";
 
@@ -17,13 +17,6 @@ export type FoundEvent = {
   level?: Confidence["level"]; distance_m?: number; one_site?: number | null; likeness?: number; relations?: { kind: string; text: string; days: number; overlap: number }[];
 };
 export type YearCount = { year: number; events: number; by_category: Record<string, { events: number; area_ha: number }> };
-/** The kind of a change in plain words, the same as `PLAIN` on the server. The technical name stands on the page of the change. */
-const KIND: Record<string, string> = {
-  new_construction_signal: "New construction", vegetation_loss_signal: "Vegetation loss", vegetation_gain_signal: "Vegetation gain", water_decrease_signal: "Less water", water_increase_signal: "More water",
-  builtup_or_bare_increase_signal: "More built-up or bare ground", builtup_or_bare_decrease_signal: "Less built-up or bare ground",
-  radar_backscatter_increase_signal: "New structures or rougher ground (radar)", radar_backscatter_decrease_signal: "Structures gone or smoother ground (radar)",
-};
-export const kindOf = (category: string, label?: string | null) => KIND[category] || label?.replace(/ \(.*\)$/, "") || "Change";
 export const familyOf = (category: string): Family => (/construction|builtup/.test(category) ? "building" : /vegetation/.test(category) ? "vegetation" : /water/.test(category) ? "water" : /radar/.test(category) ? "radar" : "other");
 /** Changes of one year by kind, always in the same order. */
 export const yearKinds = (y?: YearCount) => FAMILIES.map((f) => ({ ...f, n: Object.entries(y?.by_category || {}).reduce((s, [c, v]) => s + (familyOf(c) === f.key ? v.events : 0), 0) })).filter((f) => f.n);
@@ -87,8 +80,6 @@ const KEY = "geopulse.area";
 export function handOver(a: { name: string; geometry: Geometry }) {
   window.sessionStorage.setItem(KEY, JSON.stringify({ name: a.name, geometry: a.geometry }));
 }
-/** Whether an area chosen elsewhere waits to be taken over. */
-export const waiting = () => typeof window !== "undefined" && !!window.sessionStorage.getItem(KEY);
 export function takeOver(): { name: string; geometry: Geometry } | null {
   if (typeof window === "undefined") return null;
   const s = window.sessionStorage.getItem(KEY);

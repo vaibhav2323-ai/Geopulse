@@ -1,5 +1,4 @@
 "use client";
-import { Mark } from "@/components/Mark";
 import { useEffect, useState } from "react";
 import { Button, ErrorPanel, Field } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
@@ -40,9 +39,8 @@ export default function SignIn({ setup, open, onDone }: { setup: boolean; open: 
     <main className="flex min-h-screen items-center justify-center p-5">
       <form onSubmit={submit} className="panel w-full max-w-sm space-y-4 p-6">
         <div>
-          <div className="mb-4"><Mark /></div>
-          <h1 className="text-head font-semibold">{setup ? "Create the first administrator" : register ? "Create your account" : "Sign in to GeoPulse"}</h1>
-          <p className="mt-1 text-data text-ink-2">{setup ? "The setup code is in the server log and in the file setup_code.txt in the data folder." : register ? (invite ? "You were invited to GeoPulse. Choose a name and a password." : "You get a private project of your own.") : open ? "Changes on the ground, found in satellite images." : "No account yet? Ask an administrator for an invitation link."}</p>
+          <h1 className="text-[24px] font-semibold">{setup ? "Create the first administrator" : register ? "Create your account" : "Sign in to GeoPulse"}</h1>
+          <p className="mt-1 text-[14.5px] text-ink-2">{setup ? "The setup code is in the server log and in the file setup_code.txt in the data folder." : register ? (invite ? "You were invited to GeoPulse. Choose a name and a password." : "You get a private project of your own.") : open ? "Changes on the ground, found in satellite images." : "No account yet? Ask an administrator for an invitation link."}</p>
         </div>
         {setup && <Field label="Setup code"><input className="input font-mono" value={code} onChange={(e) => setCode(e.target.value)} autoComplete="off" required /></Field>}
         <Field label="User name"><input className="input" value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" autoCapitalize="none" required /></Field>
@@ -50,7 +48,7 @@ export default function SignIn({ setup, open, onDone }: { setup: boolean; open: 
         {register && !setup && <Field label="Password again"><input className="input" type="password" value={again} onChange={(e) => setAgain(e.target.value)} autoComplete="new-password" required /></Field>}
         <Button variant="primary" type="submit" disabled={busy} className="w-full">{busy ? "Please wait…" : setup || register ? "Create account" : "Sign in"}</Button>
         <ErrorPanel error={error} compact />
-        {!setup && (open || invite) && <button type="button" className="text-data text-accent" onClick={() => { setRegister(!register); setError(null); }}>{register ? "I already have an account" : "Create an account"}</button>}
+        {!setup && (open || invite) && <button type="button" className="text-[14.5px] text-accent" onClick={() => { setRegister(!register); setError(null); }}>{register ? "I already have an account" : "Create an account"}</button>}
       </form>
     </main>
   );

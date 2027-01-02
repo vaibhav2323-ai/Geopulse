@@ -11,12 +11,13 @@ from dataclasses import asdict, dataclass, field
 from datetime import date, timedelta
 from typing import Any, Callable
 import logging
+import threading
 import uuid
 
 import numpy as np
 
 from . import __version__
-from . import event_store, persistence, riverbed, sites
+from . import blockstore, event_store, persistence, riverbed, sites
 from .detectors import DETECTORS, run_cnn, run_sar, update_series
 from .forecasting import forecast_event
 from .learned_change import stack_from_scene
@@ -157,10 +158,10 @@ class _RadarAhead:
     dates that are left and only reads what is missing, so the outcome is the same as running it afterwards."""
 
     def __init__(self, dates: list[str], grid: Any, geometry: dict, catalog: Any, first_last: bool):
-        from .sar_service import SarCatalog
+        from .sar_service import shared_catalog
 
         self.args, self.first_last = (grid, geometry), first_last
-        self.catalog, self.composites = catalog or SarCatalog(), {}
+        self.catalog, self.composites = catalog or shared_catalog(), {}
         self.dates, self.message, self.stop = list(dates), "Finding Sentinel-1 radar scenes", False
         self.pool = ThreadPoolExecutor(1)
         self.job = self.pool.submit(self._run, self.dates, self._note)
@@ -242,6 +243,8 @@ def run_investigation(
 
         configure_gdal()
     ahead = _RadarAhead([o.date for o in chosen], grid, params.geometry, sar_catalog, params.pair_mode == "first_last") if "sar" in params.detectors else None
+    if item_loader is None and blockstore.enabled():      # the yearly maps for the river-bed check arrive while the images load
+        threading.Thread(target=riverbed.warm, args=(grid, params.geometry), daemon=True).start()
     try:
         return _analyse(params, profile, run_id, say, found, chosen, grid, indices, ahead, load_progress, item_loader, same_day_loader, persist, assoc_cfg, light)
     finally:
@@ -346,8 +349,7 @@ def _linked(ctx: dict, detections: list[dict], layers: dict, radar: dict | None,
             ev["forecast"] = forecast_event(ev)
             ev["persistence"] = persistence.of_event(ev)
     if ctx["persist"]:
-        for ev in touched:
-            event_store.upsert_change_event(ev)
+        event_store.upsert_change_events(touched)
         event_store.save_run(ctx["run_id"], roi_id, params.to_dict(), [o.summary() for o in ctx["chosen"]], {
             **summary, "patches_kept": patch_limit(grid.km2), "detections": len(detections), "events_created": len(assoc["created"]),
             "events_updated": len(assoc["updated"]), "detections_linked": len(assoc["linked"]),

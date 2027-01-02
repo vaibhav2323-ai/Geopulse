@@ -1,17 +1,16 @@
 "use client";
-import Link from "@/components/Link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import AreaChooser, { Area } from "@/components/AreaChooser";
 import DetectorChoice, { Detector } from "@/components/DetectorChoice";
 import { BgJob, isActive } from "@/components/JobProgress";
-import StaticMap, { bounds, boxOf } from "@/components/StaticMap";
+import Map from "@/components/Map";
 import { Button, ErrorPanel, Facts, Field, LinkButton, Loading, Note, PageHeader, Section, Status } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 import { useCanEdit } from "@/lib/auth";
-import { fmt } from "@/lib/format";
-import { usePoll } from "@/lib/hooks";
-import type { Bbox, Geometry } from "@/lib/types";
+import { fmt, fmtDateTime } from "@/lib/format";
+import { useApi, usePoll } from "@/lib/hooks";
+import type { Geometry } from "@/lib/types";
 
 type Tile = { row: number; col: number; area_km2: number; geometry: Geometry };
 type Plan = { tiles: Tile[]; count: number; tile_km: number; sea_tiles_skipped: number; area_km2: number };
@@ -19,7 +18,8 @@ type Child = Tile & { investigation_id: string; status: string; message: string 
 type Large = BgJob & { geometry: Geometry; detail: { children: Child[]; tile_km: number; area_km2: number; analysed_km2: number; coverage_pct: number; sea_tiles_skipped: number; totals: { events_created: number; events_updated: number; detections: number } } | null };
 
 const ago = (d: number) => new Date(Date.now() - d * 86400000).toISOString().slice(0, 10);
-const COLOUR: Record<string, string> = { succeeded: "var(--color-ok)", running: "var(--color-accent)", queued: "var(--color-muted)", failed: "var(--color-bad)", interrupted: "var(--color-bad)", cancelled: "var(--color-muted)" };
+const COLOUR: Record<string, string> = { succeeded: "#1a7f4b", running: "#0e6178", queued: "#9aa5b1", failed: "#b42318", interrupted: "#b42318", cancelled: "#66717f" };
+const fc = (rows: Tile[], colour: (t: Tile, i: number) => string): GeoJSON.FeatureCollection => ({ type: "FeatureCollection", features: rows.map((t, i) => ({ type: "Feature", id: i, geometry: t.geometry as GeoJSON.Geometry, properties: { colour: colour(t, i), id: i } })) });
 
 export default function LargeAreas() {
   const id = useSearchParams().get("id");
@@ -29,6 +29,7 @@ export default function LargeAreas() {
 function Start() {
   const router = useRouter();
   const canEdit = useCanEdit();
+  const list = useApi<BgJob[]>("/api/large-areas");
   const [area, setAreaState] = useState<Area | null>(null);
   const [tile, setTile] = useState(20);
   const [plan, setPlan] = useState<Plan | null>(null);
@@ -50,50 +51,56 @@ function Start() {
   };
   return (
     <div className="space-y-4">
-      <PageHeader title="Scan a large area" description="For a district, a state or a whole country. The area is cut into parts, and each part is analysed in the background." />
-      {canEdit && <Section title="New scan">
+      <PageHeader title="Large areas" description="For districts, states or whole countries. The area is cut into tiles, and every tile is analysed in the background by any free worker." />
+      {canEdit && <Section title="New large analysis">
         <div className="space-y-4">
           <AreaChooser value={area} onChange={setArea} />
           <div className="grid gap-4 md:grid-cols-3 xl:grid-cols-5">
-            <Field label="Size of a part (km)" help="Smaller parts keep the full 10 m detail."><select className="input" value={tile} onChange={(e) => { setTile(+e.target.value); setPlan(null); }}>{[10, 20, 30, 45].map((t) => <option key={t}>{t}</option>)}</select></Field>
+            <Field label="Tile size (km)" help="Smaller tiles keep the full 10 m detail."><select className="input" value={tile} onChange={(e) => { setTile(+e.target.value); setPlan(null); }}>{[10, 20, 30, 45].map((t) => <option key={t}>{t}</option>)}</select></Field>
             <Field label="Start date"><input type="date" className="input" value={start} max={end} onChange={(e) => setStart(e.target.value)} /></Field>
             <Field label="End date"><input type="date" className="input" value={end} min={start} max={ago(0)} onChange={(e) => setEnd(e.target.value)} /></Field>
             <Field label="What to look for"><select className="input" value={index} onChange={(e) => setIndex(e.target.value)}><option value="ndvi">Vegetation change</option><option value="ndbi">Built-up signal</option><option value="mndwi">Water change</option></select></Field>
-            <Field label="Images for each part"><input type="number" className="input num" min={2} max={12} value={obs} onChange={(e) => setObs(+e.target.value)} /></Field>
+            <Field label="Images per tile"><input type="number" className="input num" min={2} max={12} value={obs} onChange={(e) => setObs(+e.target.value)} /></Field>
           </div>
           <DetectorChoice value={det} onChange={setDet} />
-          <div className="flex gap-2"><Button disabled={!area || busy} onClick={() => run("plan")}>Show the parts</Button><Button variant="primary" disabled={!plan?.count || busy || end <= start} onClick={() => run("start")}>{plan ? `Scan ${plan.count} parts` : "Scan"}</Button></div>
+          <div className="flex gap-2"><Button disabled={!area || busy} onClick={() => run("plan")}>Show the tiles</Button><Button variant="primary" disabled={!plan?.count || busy || end <= start} onClick={() => run("start")}>{plan ? `Analyse ${plan.count} tiles` : "Analyse"}</Button></div>
           {plan && area && <>
-            <Note tone={plan.count > 200 ? "warn" : "neutral"}>{plan.count} parts of {plan.tile_km} km cover {fmt(plan.area_km2, 0)} km².{plan.sea_tiles_skipped > 0 && ` ${plan.sea_tiles_skipped} parts that are only open sea are left out.`}{plan.count > 200 && " This is a long job. Add more workers or choose larger parts to finish sooner."}</Note>
-            <StaticMap className="h-[340px] rounded-md border border-line" bbox={area.info.bbox as Bbox} shapes={[...plan.tiles.map((t) => ({ geometry: t.geometry, fill: true })), { geometry: area.geometry, color: "var(--color-ink)" }]} label={`${plan.count} planned parts`} />
+            <Note tone={plan.count > 200 ? "warn" : "neutral"}>{plan.count} tiles of {plan.tile_km} km cover {fmt(plan.area_km2, 0)} km².{plan.sea_tiles_skipped > 0 && ` ${plan.sea_tiles_skipped} tiles that are only open sea are left out.`}{plan.count > 200 && " This is a long job. Add more workers or choose larger tiles to finish sooner."}</Note>
+            <Map height={340} bbox={area.info.bbox} roi={area.geometry} vectors={[{ id: "tiles", data: fc(plan.tiles, () => "#0e6178"), colorProp: "colour", fill: true, width: 1 }]} ariaLabel="Planned tiles" />
           </>}
           <ErrorPanel error={err} compact />
         </div>
       </Section>}
-      <p className="text-data"><Link href="/investigations/">All scans and analyses</Link></p>
+      <Section title="Large analyses">
+        <ErrorPanel error={list.error} compact />
+        {list.data?.length === 0 && <p className="caption">None yet.</p>}
+        {!!list.data?.length && <table className="data"><thead><tr><th>Area</th><th>Status</th><th>Progress</th><th>Started</th></tr></thead><tbody>{list.data.map((j) => <tr key={j.job_id}><td><a href={`/large-areas/?id=${j.job_id}`}>{j.name}</a></td><td><Status value={j.status} /></td><td>{j.message}</td><td>{fmtDateTime(j.created_at)}</td></tr>)}</tbody></table>}
+      </Section>
     </div>
   );
 }
 
 function View({ id }: { id: string }) {
+  const router = useRouter();
   const canEdit = useCanEdit();
   const { data: j, error, reload } = usePoll<Large>(`/api/large-areas/${id}`, (d) => !d || isActive(d.status), 4000);
   const d = j?.detail;
+  const tiles = useMemo(() => (d ? fc(d.children, (t) => COLOUR[(t as Child).status] || "#9aa5b1") : null), [d]);
   if (error) return <ErrorPanel error={error} onRetry={reload} />;
   if (!j) return <Loading />;
   return (
     <div className="space-y-4">
-      <PageHeader title={j.name || "Large area"} description={j.message} actions={<><Status value={j.status} />{isActive(j.status) && canEdit && <Button size="sm" onClick={() => api(`/api/jobs/${id}/cancel`, { method: "POST" }).then(reload)}>Cancel</Button>}<LinkButton size="sm" href="/investigations/">All analyses</LinkButton></>} />
+      <PageHeader title={j.name || "Large area"} description={j.message} actions={<><Status value={j.status} />{isActive(j.status) && canEdit && <Button size="sm" onClick={() => api(`/api/jobs/${id}/cancel`, { method: "POST" }).then(reload)}>Cancel</Button>}<LinkButton size="sm" href="/large-areas/">All large areas</LinkButton></>} />
       {j.error && <ErrorPanel error={new ApiError(500, { code: "failed", message: j.error.message, hint: j.error.hint, detail: j.error.detail })} compact />}
-      {!d ? <Loading label="Planning the parts…" /> : <>
-        <Section title="Progress by part" description={`${d.children.filter((c) => c.status === "succeeded").length} of ${d.children.length} parts are done. Empty parts of the map are not analysed yet, so nothing can be said about them.`}>
-          <StaticMap className="h-[420px] rounded-md border border-line" bbox={boxOf(d.children.map((t) => bounds(t.geometry)))} shapes={[...d.children.map((t) => ({ geometry: t.geometry, color: COLOUR[t.status] || "var(--color-muted)", fill: true })), { geometry: j.geometry, color: "var(--color-ink)" }]} label={`Map of the ${d.children.length} parts and how far each one is`} />
-          <div className="mt-2 flex flex-wrap gap-4 text-note">{["succeeded", "running", "queued", "failed"].map((s) => <span key={s} className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded-[2px]" style={{ background: COLOUR[s] }} />{s === "failed" ? "no result" : s === "succeeded" ? "done" : s} ({d.children.filter((c) => c.status === s).length})</span>)}</div>
+      {!d ? <Loading label="Planning the tiles…" /> : <>
+        <Section title="Tiles" description="Click a finished tile to open its result.">
+          <Map height={460} roi={j.geometry} vectors={tiles ? [{ id: "tiles", data: tiles, colorProp: "colour", fill: true, width: 1.2 }] : []} onFeatureClick={(_l, p) => { const t = d.children[Number((p as { id: number }).id)]; if (t) router.push(`/investigation/?id=${t.investigation_id}`); }} ariaLabel="Tile status map" />
+          <div className="mt-2 flex flex-wrap gap-4 text-[13.5px]">{["succeeded", "running", "queued", "failed"].map((s) => <span key={s} className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded-[2px]" style={{ background: COLOUR[s] }} />{s === "failed" ? "no result" : s === "succeeded" ? "done" : s} ({d.children.filter((c) => c.status === s).length})</span>)}</div>
         </Section>
-        <Section title="Result so far"><Facts cols={2} rows={[
+        <Section title="Totals so far"><Facts cols={2} rows={[
           { label: "Area", value: `${fmt(d.area_km2, 0)} km²` }, { label: "Analysed", value: `${fmt(d.analysed_km2, 0)} km² (${fmt(d.coverage_pct, 1)} %)` },
-          { label: "Single detections", value: d.totals.detections }, { label: "Changes, new and seen again", value: `${d.totals.events_created} and ${d.totals.events_updated}` }]} /></Section>
-        <Section title="All parts"><div className="max-h-[480px] overflow-auto"><table className="data"><thead><tr><th>Part</th><th className="text-right">km²</th><th>Status</th><th>Result</th><th className="text-right">New changes</th></tr></thead><tbody>
+          { label: "Change patches", value: d.totals.detections }, { label: "Change events, new and updated", value: `${d.totals.events_created} and ${d.totals.events_updated}` }]} /></Section>
+        <Section title="All tiles"><div className="max-h-[480px] overflow-auto"><table className="data"><thead><tr><th>Tile</th><th className="text-right">km²</th><th>Status</th><th>Result</th><th className="text-right">New events</th></tr></thead><tbody>
           {d.children.map((c) => <tr key={c.investigation_id}><td><a href={`/investigation/?id=${c.investigation_id}`}>Row {c.row + 1}, column {c.col + 1}</a></td><td className="num text-right">{fmt(c.area_km2, 0)}</td><td><Status value={c.status} /></td><td className="max-w-md">{c.reason || c.message}</td><td className="num text-right">{c.summary?.events_created ?? "—"}</td></tr>)}
         </tbody></table></div></Section>
       </>}

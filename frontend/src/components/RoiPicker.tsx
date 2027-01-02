@@ -6,7 +6,6 @@ import { fmt } from "@/lib/format";
 import type { Bbox, Geometry, GeometryInfo, Meta, Roi } from "@/lib/types";
 import Map, { Basemap, DrawMode } from "./Map";
 import PlaceSearch from "./PlaceSearch";
-import StaticMap from "./StaticMap";
 import { Button, ErrorPanel, Field, Info, Note, Segmented } from "./ui";
 
 export type RoiValue = { name: string; geometry: Geometry; info: GeometryInfo; source: string; roiId?: string };
@@ -79,7 +78,7 @@ export default function RoiPicker({ meta, value, onChange, advanced }: { meta: M
         {method === "search" && (
           <PlaceSearch onPick={(p) => { const nm = p.label.split(",")[0].slice(0, 100); setName(nm); setBbox(p.bbox.map(String)); validate({ bbox: p.bbox }, "search", nm); }} />
         )}
-        {method === "search" && value && value.info.area_km2 > 2500 && <Note tone="warn">This area is large, so one analysis would lose detail. <a href="/large-areas/">Large areas</a> splits it into parts.</Note>}
+        {method === "search" && value && value.info.area_km2 > 2500 && <Note tone="warn">This area is large, so one analysis would lose detail. <a href="/large-areas/">Large areas</a> splits it into tiles.</Note>}
 
         {method === "preset" && (
           <Field label="Study region" help="The four regions used to test GeoPulse.">
@@ -112,7 +111,7 @@ export default function RoiPicker({ meta, value, onChange, advanced }: { meta: M
 
         {method === "upload" && (
           <Field label="GeoJSON file" help="Polygon or MultiPolygon in WGS84 longitude/latitude. Features in a collection are merged.">
-            <input ref={fileRef} type="file" accept=".geojson,.json,application/geo+json,application/json" className="block w-full text-note" onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])} />
+            <input ref={fileRef} type="file" accept=".geojson,.json,application/geo+json,application/json" className="block w-full text-[14px]" onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])} />
           </Field>
         )}
 
@@ -146,7 +145,7 @@ export default function RoiPicker({ meta, value, onChange, advanced }: { meta: M
         )}
 
         {(method === "bbox" || advanced) && (
-          <details open={method === "bbox"} className="rounded-md border border-line px-3 py-2">
+          <details open={method === "bbox"} className="rounded-[6px] border border-line px-3 py-2">
             <summary className="label">Coordinates (bounding box)</summary>
             <div className="mt-2 grid grid-cols-2 gap-2">
               {["West (min lon)", "South (min lat)", "East (max lon)", "North (max lat)"].map((l, i) => (
@@ -162,14 +161,14 @@ export default function RoiPicker({ meta, value, onChange, advanced }: { meta: M
           </details>
         )}
 
-        <Field label="Area name" help="Used in lists and reports.">
+        <Field label="Area name" help="Used in reports and the event register.">
           <input className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} />
         </Field>
 
         <ErrorPanel error={error} compact />
 
         {value && (
-          <div className="rounded-md border border-line bg-wash/60 p-3 text-note">
+          <div className="rounded-[6px] border border-line bg-wash/60 p-3 text-[14px]">
             <div className="label mb-1">Selected area</div>
             <div className="num">
               {fmt(value.info.area_km2, 2)} km² ({fmt(value.info.area_km2 * 100, 0)} ha)
@@ -191,18 +190,18 @@ export default function RoiPicker({ meta, value, onChange, advanced }: { meta: M
       </div>
       <div>
         <div className="mb-2 flex items-center justify-between gap-2">
-          <span className="caption">{method === "draw" ? "Drawing mode is on: click on the map." : "Only the area inside the outline is analysed."}</span>
+          <span className="caption">{method === "draw" ? "Drawing mode is on: click on the map." : "Pan with drag, zoom with the wheel or the + / − buttons."}</span>
           <Segmented label="Basemap" value={basemap} onChange={setBasemap} options={[{ key: "osm", label: "Map" }, { key: "imagery", label: "Reference imagery" }]} />
         </div>
-        {method !== "draw" ? <div style={{ height: 420 }}>{value ? <StaticMap className="h-full rounded-md border border-line" base={basemap === "imagery" ? "satellite" : "map"} bbox={value.info.bbox as Bbox} shapes={[{ geometry: value.geometry }]} label={`Outline of ${value.name}`} /> : <div className="flex h-full items-center justify-center rounded-md border border-dashed border-line-strong text-note text-ink-2">The chosen area appears here.</div>}</div> : <Map
-          height={420}
+        <Map
+          height={440}
           basemap={basemap}
           roi={value?.geometry}
           bbox={value?.info.bbox as Bbox | undefined}
           drawMode={method === "draw" ? drawMode : "none"}
           onDrawn={(g) => validate({ geometry: g }, "drawn", name === meta.presets[0]?.name ? "Drawn area" : name)}
           ariaLabel="Area selection map"
-        />}
+        />
         {basemap === "imagery" && <p className="caption mt-1">Reference imagery is a third-party mosaic of unknown date, used only to help you find places. It is not used in the analysis.</p>}
       </div>
     </div>

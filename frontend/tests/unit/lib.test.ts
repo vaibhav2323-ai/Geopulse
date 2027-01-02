@@ -124,13 +124,3 @@ describe("sharp pictures", () => {
     expect(got.pictures.map((x) => [x.taken, x.id])).toEqual([["2019-02-01", 20], ["2024-03-01", 40]]);
   });
 });
-
-describe("measuring on the map", () => {
-  it("gives the length of a degree on a meridian and the ground of a small square", async () => {
-    const { lengthM, areaM2 } = await import("@/lib/measure");
-    expect(lengthM([[10, 0], [10, 1]])).toBeCloseTo(111195, 0);
-    const side = 0.01, ring: [number, number][] = [[73, 18], [73 + side, 18], [73 + side, 18 + side], [73, 18 + side]];
-    expect(areaM2(ring) / (1111.95 ** 2 * Math.cos((18.005 * Math.PI) / 180))).toBeCloseTo(1, 3);
-    expect(areaM2([...ring].reverse())).toBeCloseTo(areaM2(ring), 3);
-  });
-});

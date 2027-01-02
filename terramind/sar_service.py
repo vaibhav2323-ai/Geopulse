@@ -8,18 +8,20 @@ same in both images and cancels in the ratio.
 """
 from __future__ import annotations
 
+from collections import OrderedDict, namedtuple
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from pathlib import Path
 import re
 import threading
+import time
 from typing import Any
 import xml.etree.ElementTree as ET
 
 import numpy as np
 
-from . import vitals
+from . import blockstore, resources, vitals
 from .geo import coverage_pct
 from .raster_analysis import Grid
 
@@ -110,16 +112,25 @@ def join_frames(scenes: list[SarScene], geometry: dict) -> list[SarScene]:
     return out
 
 
+SETTLED_DAYS = 30       # after this time no more products of a day arrive
+RECENT_S = 1800         # a list of a later day is asked for again after this time
+
+
 class SarCatalog:
-    def __init__(self, session: Any | None = None):
-        self.s = session or _session()
-        self._days: dict[date, list[str]] = {}
+    """`keep` also stores the lists and product details on disk (see `blockstore`): every part of a town scan needs the same ones."""
+
+    def __init__(self, session: Any | None = None, keep: bool = False):
+        self.s, self.keep = session or _session(), keep
+        self._days: dict[date, tuple[float, list[str]]] = {}
         self._infos: dict[str, dict | None] = {}     # product details never change, and nearby dates ask for the same ones
 
     def list_day(self, d: date) -> list[str]:
-        if d not in self._days:
-            self._days[d] = self._list_day(d)
-        return self._days[d]
+        settled = (date.today() - d).days > SETTLED_DAYS
+        got = self._days.get(d)
+        if got is None or not settled and time.time() - got[0] > RECENT_S:
+            look = lambda: self._list_day(d)  # noqa: E731
+            got = self._days[d] = (time.time(), blockstore.memo("radar_days", d.isoformat(), look, None if settled else RECENT_S) if self.keep else look())
+        return got[1]
 
     def _list_day(self, d: date) -> list[str]:
         out, token = [], None
@@ -137,11 +148,15 @@ class SarCatalog:
 
     def info(self, path: str) -> dict | None:
         if path not in self._infos:
-            r = self.s.get(f"{BUCKET_URL}/{path}/productInfo.json", timeout=60)
-            if not r.ok:
+            got = blockstore.memo("radar_products", path, lambda: self._ask(path)) if self.keep else self._ask(path)
+            if got is None:
                 return None
-            self._infos[path] = {k: v for k, v in r.json().items() if k in ("footprint", "absoluteOrbitNumber")}
+            self._infos[path] = got
         return self._infos[path]
+
+    def _ask(self, path: str) -> dict | None:
+        r = self.s.get(f"{BUCKET_URL}/{path}/productInfo.json", timeout=60)
+        return {k: v for k, v in r.json().items() if k in ("footprint", "absoluteOrbitNumber")} if r.ok else None
 
     def _scene(self, path: str, geometry: dict) -> SarScene | None:
         info = self.info(path)
@@ -207,6 +222,21 @@ class SarCatalog:
         return [best[k] for k in sorted(best)]
 
 
+_shared: SarCatalog | None = None
+_shared_lock = threading.Lock()
+
+
+def shared_catalog() -> SarCatalog:
+    """One catalogue for all analyses of this process. A part of a town scan finds what the part beside it has read."""
+    global _shared
+    if not blockstore.enabled():
+        return SarCatalog()
+    with _shared_lock:
+        if _shared is None or len(_shared._infos) > 60_000:
+            _shared = SarCatalog(keep=True)
+        return _shared
+
+
 # ------------------------------------------------------------------------------------------------ pixels
 
 GEOID_FILE = Path(__file__).parent / "data" / "us_nga_egm96_15.tif"
@@ -227,19 +257,42 @@ def geoid_undulation(lon: float, lat: float) -> float:
         return float(next(src.sample([(lon, lat)]))[0])
 
 
-_DEM_LOCK = threading.Lock()
-_DEM_LAST: dict[tuple, np.ndarray] = {}
+_DEM_LOCK, _POS_LOCK, _CAL_LOCK = threading.Lock(), threading.Lock(), threading.Lock()
+_DEM_LAST: OrderedDict[tuple, np.ndarray] = OrderedDict()
+_POS_LAST: OrderedDict[tuple, tuple[np.ndarray, np.ndarray]] = OrderedDict()
+_CAL_LAST: OrderedDict[str, tuple[np.ndarray, np.ndarray, np.ndarray]] = OrderedDict()
+KEEP_GRIDS = 4          # as many parts of a scan can run side by side
+
+
+def _last(store: OrderedDict, lock: threading.Lock, key, make, most: int):
+    with lock:
+        if key in store:
+            store.move_to_end(key)
+            return store[key]
+        out = store[key] = make()
+        while len(store) > most:
+            store.popitem(last=False)
+        return out
+
+
+def _grid_key(grid: Grid) -> tuple:
+    return (str(grid.crs), tuple(grid.transform), grid.width, grid.height)
 
 
 def dem_on_grid(grid: Grid) -> np.ndarray:
-    """Copernicus DEM on the analysis grid (sea and missing tiles = 0 m). The last grid is kept: every date of a run needs it."""
-    key = (str(grid.crs), tuple(grid.transform), grid.width, grid.height)
-    with _DEM_LOCK:
-        if key not in _DEM_LAST:
-            dem = _read_dem(grid)
-            _DEM_LAST.clear()
-            _DEM_LAST[key] = dem
-        return _DEM_LAST[key]
+    """Copernicus DEM on the analysis grid (sea and missing tiles = 0 m). The last grids are kept: every date of a run needs the same one."""
+    return _last(_DEM_LAST, _DEM_LOCK, _grid_key(grid), lambda: _read_dem(grid), KEEP_GRIDS)
+
+
+def _positions(grid: Grid) -> tuple[np.ndarray, np.ndarray]:
+    """Longitude and latitude of every cell centre. The same for all radar images of a run."""
+    from pyproj import Transformer
+
+    def make():
+        cols, rows = np.meshgrid(np.arange(grid.width) + 0.5, np.arange(grid.height) + 0.5)
+        lon, lat = Transformer.from_crs(grid.crs, 4326, always_xy=True).transform(grid.transform.a * cols + grid.transform.c, grid.transform.e * rows + grid.transform.f)
+        return np.asarray(lon), np.asarray(lat)
+    return _last(_POS_LAST, _POS_LOCK, _grid_key(grid), make, KEEP_GRIDS)
 
 
 def _read_dem(grid: Grid) -> np.ndarray:
@@ -295,6 +348,29 @@ def _calibration(xml: bytes) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     return np.array(lines, float), pix[:n], np.stack([s[:n] for s in sig])
 
 
+_TIFF = {"CPL_VSIL_CURL_ALLOWED_EXTENSIONS": ".tiff"}
+_Point = namedtuple("_Point", "x y z row col")
+
+
+def _calibration_of(scene: SarScene, pol: str, session: Any | None) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    url = f"{BUCKET_URL}/{scene.path}/annotation/calibration/calibration-iw-{pol}.xml"
+
+    def ask() -> list:
+        r = (session or _session()).get(url, timeout=120)
+        r.raise_for_status()
+        return [a.tolist() for a in _calibration(r.content)]
+    with _CAL_LOCK:
+        if url in _CAL_LAST:
+            _CAL_LAST.move_to_end(url)
+            return _CAL_LAST[url]
+    out = tuple(np.array(a, float) for a in blockstore.memo("radar_calibration", url, ask))
+    with _CAL_LOCK:
+        _CAL_LAST[url] = out
+        while len(_CAL_LAST) > 64:
+            _CAL_LAST.popitem(last=False)
+    return out
+
+
 def lee_filter(img: np.ndarray, size: int = 5, looks: float = 4.4) -> np.ndarray:
     """Lee (1980) speckle filter on linear intensity. `looks` is the equivalent number of looks of IW GRDH (about 4.4)."""
     from scipy.ndimage import uniform_filter
@@ -311,7 +387,6 @@ def lee_filter(img: np.ndarray, size: int = 5, looks: float = 4.4) -> np.ndarray
     return np.where(ok, mean + k * (x - mean), np.nan).astype(np.float32)
 
 
-@vitals.timed("radar read", expected=(NotCovered,))
 def read_sigma0(scene: SarScene, pol: str, grid: Grid, session: Any | None = None, speckle: int = 5,
                 dem: np.ndarray | None = None) -> np.ndarray:
     """Calibrated, geocoded, speckle-filtered sigma0 (linear) on `grid`."""
@@ -324,30 +399,37 @@ def read_sigma0(scene: SarScene, pol: str, grid: Grid, session: Any | None = Non
                 continue
             out = np.where(np.isfinite(out), out, a)
         return out
-    import rasterio
-    from pyproj import Transformer
-    from rasterio.windows import Window
+    dem = dem if dem is not None else dem_on_grid(grid)
+    with resources.RADAR(), vitals.timed("radar read", expected=(NotCovered,)):
+        return _read_sigma0(scene, pol, grid, session, speckle, dem)
+
+
+def _read_sigma0(scene: SarScene, pol: str, grid: Grid, session: Any | None, speckle: int, height: np.ndarray) -> np.ndarray:
     from scipy.interpolate import RegularGridInterpolator
     from scipy.ndimage import map_coordinates
 
     pol = pol.lower()
-    s = session or _session()
-    r = s.get(f"{BUCKET_URL}/{scene.path}/annotation/calibration/calibration-iw-{pol}.xml", timeout=120)
-    r.raise_for_status()
-    cl, cp, cs = _calibration(r.content)
-    cols, rows = np.meshgrid(np.arange(grid.width) + 0.5, np.arange(grid.height) + 0.5)
-    x = grid.transform.a * cols + grid.transform.c
-    y = grid.transform.e * rows + grid.transform.f
-    lon, lat = Transformer.from_crs(grid.crs, 4326, always_xy=True).transform(x, y)
-    with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_MAX_RETRY="4", GDAL_HTTP_RETRY_DELAY="2",
-                      CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tiff"):
-        with rasterio.open(f"{BUCKET_URL}/{scene.path}/measurement/iw-{pol}.tiff") as src:
-            gcps, _ = src.gcps
-            r_, c_, _ = _geolocation(gcps, np.asarray(lon), np.asarray(lat), dem if dem is not None else dem_on_grid(grid))
-            r0, r1 = max(0, int(r_.min()) - 8), min(src.height, int(r_.max()) + 9)
-            c0, c1 = max(0, int(c_.min()) - 8), min(src.width, int(c_.max()) + 9)
-            if r1 - r0 < 4 or c1 - c0 < 4:
-                raise NotCovered(f"{scene.product_id} does not cover the ROI")
+    cl, cp, cs = _calibration_of(scene, pol, session)
+    lon, lat = _positions(grid)
+    url = f"{BUCKET_URL}/{scene.path}/measurement/iw-{pol}.tiff"
+
+    def window(gcps, h: int, w: int):
+        r_, c_, _ = _geolocation(gcps, lon, lat, height)
+        r0, r1 = max(0, int(r_.min()) - 8), min(h, int(r_.max()) + 9)
+        c0, c1 = max(0, int(c_.min()) - 8), min(w, int(c_.max()) + 9)
+        if r1 - r0 < 4 or c1 - c0 < 4:
+            raise NotCovered(f"{scene.product_id} does not cover the ROI")
+        return r_, c_, r0, r1, c0, c1
+    i = blockstore.info(url, **_TIFF) if blockstore.enabled() else None
+    if i and blockstore.usable(i):
+        r_, c_, r0, r1, c0, c1 = window([_Point(*p) for p in i["gcps"]], i["height"], i["width"])
+        dn = blockstore.read(url, r0, r1, c0, c1, **_TIFF).astype(np.float32)
+    else:
+        import rasterio
+        from rasterio.windows import Window
+
+        with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_MAX_RETRY="4", GDAL_HTTP_RETRY_DELAY="2", **_TIFF), rasterio.open(url) as src:
+            r_, c_, r0, r1, c0, c1 = window(src.gcps[0], src.height, src.width)
             dn = src.read(1, window=Window(c0, r0, c1 - c0, r1 - r0)).astype(np.float32)
     lut = RegularGridInterpolator((cl, cp), cs, bounds_error=False, fill_value=None)
     rr, cc = np.meshgrid(np.arange(r0, r1), np.arange(c0, c1), indexing="ij")

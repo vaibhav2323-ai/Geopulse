@@ -12,6 +12,7 @@ from typing import Any
 
 import numpy as np
 
+from . import resources
 from .mask_detections import detections_from_mask
 from .models import Observation
 from .raster_analysis import Grid, clear_mask, read_reflectance, roi_mask
@@ -41,7 +42,7 @@ def load_models() -> tuple[list, dict]:
     meta = json.loads(p.read_text(encoding="utf-8"))
     getattr(onnxruntime, "disable_telemetry_events", lambda: None)()   # no usage reports to the library's maker
     opt = onnxruntime.SessionOptions()
-    opt.intra_op_num_threads = int(os.environ.get("GEOPULSE_CNN_THREADS", "0"))   # 0 = all cores
+    opt.intra_op_num_threads = resources.current()["cnn_threads"]      # 0 = all cores
     opt.enable_cpu_mem_arena = False      # the arena kept 860 MB after the first image pair for as long as the program ran; without it a pair takes 0.05 s longer
     nets = [(onnxruntime.InferenceSession(str(MODEL_DIR / m["file"]), opt, providers=["CPUExecutionProvider"]),
              np.array(m["mean"], np.float32)[:, None, None], np.array(m["std"], np.float32)[:, None, None]) for m in meta["members"]]

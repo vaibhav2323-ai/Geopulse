@@ -103,43 +103,59 @@ def export_event_json(record: dict) -> str:
 
 # ---------------------------------------------------------------- v0.3 event documents
 
+BATCH = 100         # events saved in one transaction. Others wait at most a fraction of a second to write
+
+
 def upsert_change_event(event: dict) -> None:
     """Insert or update a versioned event document and append any new history entries."""
+    upsert_change_events([event])
+
+
+def upsert_change_events(events: list[dict]) -> None:
+    """The same for many events. One transaction for each holds many of them, because closing a transaction takes longer than saving an event."""
+    for i in range(0, len(events), BATCH):
+        with _connect() as conn:
+            conn.begin_write()      # the index and the relations of neighbours are read and written below, so events are saved one after the other
+            indexed = migrations.current_version(conn) >= 4
+            w = intelligence.weights(conn) if indexed else None
+            for ev in events[i:i + BATCH]:
+                _save_event(conn, ev, indexed, w)
+
+
+def _save_event(conn, event: dict, indexed: bool, w: dict | None) -> None:
     bbox = event.get("bbox") or [None, None, None, None]
     doc = {k: v for k, v in event.items() if k != "history"}
-    with _connect() as conn:
-        conn.begin_write()      # the index and the relations of neighbours are read and written below, so events are saved one after the other
+    conn.execute(
+        """INSERT INTO tm_events(event_id, schema_version, roi_id, roi_name, lifecycle_state, review_status,
+               change_category, first_observed_at, last_observed_at, affected_area_ha, evidence_score,
+               min_lon, min_lat, max_lon, max_lat, geometry_geojson, doc_json, created_at, updated_at)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+           ON CONFLICT(event_id) DO UPDATE SET
+               schema_version=excluded.schema_version, roi_id=excluded.roi_id, roi_name=excluded.roi_name,
+               lifecycle_state=excluded.lifecycle_state, review_status=excluded.review_status,
+               change_category=excluded.change_category, first_observed_at=excluded.first_observed_at,
+               last_observed_at=excluded.last_observed_at, affected_area_ha=excluded.affected_area_ha,
+               evidence_score=excluded.evidence_score, min_lon=excluded.min_lon, min_lat=excluded.min_lat,
+               max_lon=excluded.max_lon, max_lat=excluded.max_lat, geometry_geojson=excluded.geometry_geojson,
+               doc_json=excluded.doc_json, updated_at=excluded.updated_at""",
+        (
+            event["event_id"], event["schema_version"], event.get("roi_id"), event.get("roi_name"),
+            event["lifecycle_state"], event["review_status"], event["change_category"],
+            event.get("first_observed_at"), event.get("last_observed_at"), event.get("affected_area_ha"),
+            (event.get("confidence") or {}).get("evidence_score"),
+            bbox[0], bbox[1], bbox[2], bbox[3],
+            json.dumps(event.get("geometry")), json.dumps(doc, default=str),
+            event.get("created_at") or _now(), event.get("updated_at") or _now(),
+        ),
+    )
+    for entry in event.get("history", []):
         conn.execute(
-            """INSERT INTO tm_events(event_id, schema_version, roi_id, roi_name, lifecycle_state, review_status,
-                   change_category, first_observed_at, last_observed_at, affected_area_ha, evidence_score,
-                   min_lon, min_lat, max_lon, max_lat, geometry_geojson, doc_json, created_at, updated_at)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-               ON CONFLICT(event_id) DO UPDATE SET
-                   schema_version=excluded.schema_version, roi_id=excluded.roi_id, roi_name=excluded.roi_name,
-                   lifecycle_state=excluded.lifecycle_state, review_status=excluded.review_status,
-                   change_category=excluded.change_category, first_observed_at=excluded.first_observed_at,
-                   last_observed_at=excluded.last_observed_at, affected_area_ha=excluded.affected_area_ha,
-                   evidence_score=excluded.evidence_score, min_lon=excluded.min_lon, min_lat=excluded.min_lat,
-                   max_lon=excluded.max_lon, max_lat=excluded.max_lat, geometry_geojson=excluded.geometry_geojson,
-                   doc_json=excluded.doc_json, updated_at=excluded.updated_at""",
-            (
-                event["event_id"], event["schema_version"], event.get("roi_id"), event.get("roi_name"),
-                event["lifecycle_state"], event["review_status"], event["change_category"],
-                event.get("first_observed_at"), event.get("last_observed_at"), event.get("affected_area_ha"),
-                (event.get("confidence") or {}).get("evidence_score"),
-                bbox[0], bbox[1], bbox[2], bbox[3],
-                json.dumps(event.get("geometry")), json.dumps(doc, default=str),
-                event.get("created_at") or _now(), event.get("updated_at") or _now(),
-            ),
+            "INSERT OR IGNORE INTO tm_event_history(event_id, at, action, actor, details_json) VALUES (?,?,?,?,?)",
+            (event["event_id"], entry["at"], entry["action"], entry.get("actor", "system"),
+             json.dumps(entry.get("details", {}), sort_keys=True, default=str)),
         )
-        for entry in event.get("history", []):
-            conn.execute(
-                "INSERT OR IGNORE INTO tm_event_history(event_id, at, action, actor, details_json) VALUES (?,?,?,?,?)",
-                (event["event_id"], entry["at"], entry["action"], entry.get("actor", "system"),
-                 json.dumps(entry.get("details", {}), sort_keys=True, default=str)),
-            )
-        if migrations.current_version(conn) >= 4:
-            intelligence.index_event(conn, event)
+    if indexed:
+        intelligence.index_event(conn, event, w)
 
 
 def get_event_history(event_id: str) -> list[dict]:
@@ -462,6 +478,19 @@ def recover_stale_jobs(stale_seconds: float | None = None, max_attempts: int = M
 def child_jobs(parent_id: str) -> list[dict]:
     with _connect() as conn:
         return [_job_row(r) for r in conn.execute("SELECT * FROM tm_jobs WHERE parent_id=? ORDER BY created_at, rowid", (parent_id,)).fetchall()]
+
+
+def retry_children(parent_id: str) -> int:
+    """Puts the parts of a large area that ended without a result back into the queue. The finished parts stay as they are."""
+    now = _now()
+    with _connect() as conn:
+        n = conn.execute("UPDATE tm_jobs SET status='queued', progress=0, attempts=0, not_before=NULL, worker=NULL, heartbeat_at=NULL, started_at=NULL, finished_at=NULL, error_json=NULL, message='Waiting for another try', updated_at=? "
+                         "WHERE parent_id=? AND status IN ('failed','interrupted','cancelled')", (now, parent_id)).rowcount
+        if n:
+            conn.execute("UPDATE tm_jobs SET status='running', worker='children', finished_at=NULL, error_json=NULL, message='Trying the missing parts again', updated_at=? WHERE job_id=?", (now, parent_id))
+    if n:
+        _has_work()
+    return n
 
 
 def active_jobs(username: str | None = None) -> int:

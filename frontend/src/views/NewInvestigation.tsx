@@ -20,8 +20,8 @@ function isoDaysAgo(n: number) {
 
 export default function NewInvestigation({ advanced = false }: { advanced?: boolean }) {
   const { data: meta, error: metaErr, reload } = useApi<Meta>("/api/meta");
-  if (metaErr) return <><PageHeader title="New analysis" /><ErrorPanel error={metaErr} onRetry={reload} /></>;
-  if (!meta) return <Loading label="Loading the settings…" />;
+  if (metaErr) return <><PageHeader title="New investigation" /><ErrorPanel error={metaErr} onRetry={reload} /></>;
+  if (!meta) return <Loading label="Loading settings from the backend…" />;
   return <Wizard meta={meta} advanced={advanced} />;
 }
 
@@ -147,12 +147,12 @@ function Wizard({ meta, advanced }: { meta: Meta; advanced: boolean }) {
             const on = months.includes(i + 1);
             return (
               <button key={m} type="button" aria-pressed={on} onClick={() => setMonths(on ? months.filter((x) => x !== i + 1) : [...months, i + 1].sort((a, b) => a - b))}
-                className={`rounded-sm border px-2 py-0.5 text-note ${on ? "border-accent bg-accent text-on-accent" : "border-line-strong bg-paper text-ink-2 hover:border-accent"}`}>
+                className={`rounded-[5px] border px-2 py-0.5 text-[13.5px] ${on ? "border-accent bg-accent text-white" : "border-line-strong bg-white text-ink-2 hover:border-accent"}`}>
                 {m}
               </button>
             );
           })}
-          {months.length > 0 && <button className="ml-2 text-note text-accent" onClick={() => setMonths([])}>Clear</button>}
+          {months.length > 0 && <button className="ml-2 text-[13.5px] text-accent" onClick={() => setMonths([])}>Clear</button>}
         </div>
       </Field>
     </div>,
@@ -162,12 +162,12 @@ function Wizard({ meta, advanced }: { meta: Meta; advanced: boolean }) {
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-3" role="radiogroup" aria-label="Data source">
         {meta.sensors.map((s) => (
           <button key={s.key} role="radio" aria-checked={sensor === s.key} onClick={() => setSensor(s.key)}
-            className={`rounded-md border p-3 text-left ${sensor === s.key ? "border-accent ring-1 ring-accent" : "border-line hover:border-line-strong"}`}>
+            className={`rounded-[6px] border p-3 text-left ${sensor === s.key ? "border-accent ring-1 ring-accent" : "border-line hover:border-line-strong"}`}>
             <div className="flex items-center justify-between">
               <span className="font-semibold">{s.short || s.display_name}</span>
               <span className="caption">{s.provider_label}</span>
             </div>
-            <dl className="mt-2 space-y-0.5 text-note text-ink-2">
+            <dl className="mt-2 space-y-0.5 text-[13.5px] text-ink-2">
               <div><dt className="inline text-muted">Sensor: </dt><dd className="inline">{s.sensor_type}</dd></div>
               <div><dt className="inline text-muted">Pixel size: </dt><dd className="inline">{s.native_resolution_m} m (SWIR {Math.max(...s.bands.map((b) => b.resolution_m))} m)</dd></div>
               <div><dt className="inline text-muted">Coverage: </dt><dd className="inline">{s.coverage}</dd></div>
@@ -192,19 +192,19 @@ function Wizard({ meta, advanced }: { meta: Meta; advanced: boolean }) {
           const idx = meta.indices.find((i) => i.key === a.index)!;
           return (
             <button key={a.key} role="radio" aria-checked={analysis === a.key} onClick={() => { setAnalysis(a.key); setIndexOverride(""); }}
-              className={`rounded-md border p-3 text-left ${!ok ? "opacity-60" : ""} ${analysis === a.key ? "border-accent ring-1 ring-accent" : "border-line hover:border-line-strong"}`}>
+              className={`rounded-[6px] border p-3 text-left ${!ok ? "opacity-60" : ""} ${analysis === a.key ? "border-accent ring-1 ring-accent" : "border-line hover:border-line-strong"}`}>
               <div className="flex items-start justify-between gap-2">
                 <span className="font-semibold">{a.label}</span>
                 {!ok && <span className="caption whitespace-nowrap">{kind === "context" ? "not configured" : `not with ${sensorDef.short}`}</span>}
               </div>
-              {kind === "spectral" && <div className="mt-0.5 font-mono text-mini text-ink-2">{idx.label}: {idx.formula}</div>}
-              <p className="mt-1.5 text-note text-ink-2">{a.measures}</p>
-              <dl className="mt-1.5 space-y-0.5 text-note text-ink-2">
+              {kind === "spectral" && <div className="mt-0.5 font-mono text-[13px] text-ink-2">{idx.label}: {idx.formula}</div>}
+              <p className="mt-1.5 text-[14px] text-ink-2">{a.measures}</p>
+              <dl className="mt-1.5 space-y-0.5 text-[13.5px] text-ink-2">
                 {a.sources && <div><dt className="inline text-muted">Data: </dt><dd className="inline">{a.sources}</dd></div>}
                 {a.bands && <div><dt className="inline text-muted">Bands: </dt><dd className="inline">{a.bands}</dd></div>}
                 {a.output && <div><dt className="inline text-muted">You get: </dt><dd className="inline">{a.output}</dd></div>}
               </dl>
-              <p className="mt-1 text-note text-muted">Does not: {a.not}</p>
+              <p className="mt-1 text-[13.5px] text-muted">Does not: {a.not}</p>
             </button>
           );
         })}
@@ -216,7 +216,7 @@ function Wizard({ meta, advanced }: { meta: Meta; advanced: boolean }) {
         <Note tone="warn">
           OpenStreetMap context is a lookup rather than a full investigation. {meta.context_available?.ohsome
             ? <>Open <a href="/advanced/context/">Advanced › Context</a> to run it for this area.</>
-            : <>It needs a free ohsome API key on the server, in <code>.env</code> (OHSOME_API_KEY), which is not set. See DEPLOYMENT_GUIDE.md.</>}
+            : <>It needs a free ohsome API key in the backend <code>.env</code> (OHSOME_API_KEY), which is not set. See DEPLOYMENT_GUIDE.md.</>}
         </Note>
       )}
     </div>,
@@ -226,7 +226,7 @@ function Wizard({ meta, advanced }: { meta: Meta; advanced: boolean }) {
 
   const advancedPanel = (
     <details open={advanced} className="panel mt-4 p-4">
-      <summary className="text-data font-semibold">Advanced settings <span className="caption font-normal">(defaults suit a first run; every value is explained)</span></summary>
+      <summary className="text-[15px] font-semibold">Advanced settings <span className="caption font-normal">(defaults suit a first run; every value is explained)</span></summary>
       <div className="mt-4 grid grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-2 xl:grid-cols-3">
         <Field label="Maximum scene cloud cover (%)" term="max_cloud" help="0–100. Default 30.">
           <input type="number" className="input num" min={0} max={100} step={5} value={maxCloud} onChange={(e) => setMaxCloud(+e.target.value)} />
@@ -276,7 +276,7 @@ function Wizard({ meta, advanced }: { meta: Meta; advanced: boolean }) {
       </div>
       <div className="mt-5">
         <div className="label mb-2 flex items-center">How change patches are linked into events <Info term="association" /></div>
-        <div className="mb-3 flex flex-wrap items-center gap-5 text-note">
+        <div className="mb-3 flex flex-wrap items-center gap-5 text-[14px]">
           <label className="flex items-center gap-2">Method <select className="input !w-auto" value={String(assoc.method)} onChange={(e) => setAssoc({ ...assoc, method: e.target.value })}><option value="distance">Distance limit per kind of change (recommended)</option><option value="geometry">Overlap, shape and area</option><option value="confidence">Learned link confidence</option><option value="rules">Fixed rules (version 0.6)</option></select></label>
           {(assoc.method === "distance" || assoc.method === "geometry") && <label className="flex items-center gap-2">One event is <select className="input !w-auto" value={String(assoc.place)} onChange={(e) => setAssoc({ ...assoc, place: e.target.value })}><option value="building">one building (5 m)</option><option value="site">one construction site (45 m)</option></select></label>}
           {assoc.method !== "rules" && <label className="flex items-center gap-2">When a patch joins two events <select className="input !w-auto" value={assoc.auto_merge == null ? "" : String(assoc.auto_merge)} onChange={(e) => setAssoc({ ...assoc, auto_merge: e.target.value === "" ? null : e.target.value === "true" })}><option value="">merge construction sites only (recommended)</option><option value="true">always merge them</option><option value="false">never merge them</option></select></label>}
@@ -298,16 +298,16 @@ function Wizard({ meta, advanced }: { meta: Meta; advanced: boolean }) {
   return (
     <div>
       <PageHeader
-        kicker={advanced ? "Advanced tools" : undefined}
+        kicker={advanced ? "Advanced Workspace" : "Guided mode"}
         title={advanced ? "Configure analysis" : "New analysis"}
-        description={advanced ? "All implemented analysis settings. The same method as the guided steps." : "Five short steps. Works anywhere on land. Advanced settings are optional."}
+        description={advanced ? "All implemented analysis settings. Same backend pipeline as the guided workflow." : "Five short steps. Works anywhere on land. Advanced settings are optional."}
       />
       <ol className="mb-4 flex flex-wrap gap-1" aria-label="Steps">
         {STEPS.map((s, i) => (
           <li key={s}>
             <button disabled={!(i <= step || (i === step + 1 && canNext))} onClick={() => go(i)} aria-current={i === step ? "step" : undefined}
-              className={`flex items-center gap-2 rounded-md px-2.5 py-1.5 text-note ${i === step ? "bg-paper font-semibold text-ink ring-1 ring-line-strong" : i < step ? "text-accent hover:bg-paper" : "text-muted disabled:cursor-default"}`}>
-              <span className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-mini ${i < step ? "bg-accent text-on-accent" : i === step ? "border border-accent text-accent" : "border border-line-strong"}`}>{i < step ? "✓" : i + 1}</span>
+              className={`flex items-center gap-2 rounded-[6px] px-2.5 py-1.5 text-[14px] ${i === step ? "bg-white font-semibold text-ink ring-1 ring-line-strong" : i < step ? "text-accent hover:bg-white" : "text-muted disabled:cursor-default"}`}>
+              <span className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[12.5px] ${i < step ? "bg-accent text-white" : i === step ? "border border-accent text-accent" : "border border-line-strong"}`}>{i < step ? "✓" : i + 1}</span>
               {s}
             </button>
           </li>
@@ -337,7 +337,7 @@ function LandcoverReview({ roi, start, end }: { roi: RoiValue | null; start: str
   let yb = Math.min(Math.max(+end.slice(0, 4), 2017), 2025);
   if (yb <= ya) yb = Math.min(ya + 1, 2025);
   return (
-    <div className="max-w-3xl space-y-3 text-data">
+    <div className="max-w-3xl space-y-3 text-[14.5px]">
       <div className="grid grid-cols-1 gap-x-8 md:grid-cols-2">
         {[
           ["Area", roi ? `${roi.name} · ${fmt(roi.info.area_km2, 2)} km²` : "—"],
@@ -348,7 +348,7 @@ function LandcoverReview({ roi, start, end }: { roi: RoiValue | null; start: str
           <div key={k} className="flex justify-between gap-3 border-b border-line py-1.5"><span className="text-ink-2">{k}</span><span className="text-right font-medium">{v}</span></div>
         ))}
       </div>
-      <p className="caption">GeoPulse checks the years the catalogue really offers (2017–2025) and uses the closest two different years inside your period. No satellite images are downloaded for this option; the two classified maps are read for your area only.</p>
+      <p className="caption">The backend checks the years the catalogue really offers (2017–2025) and uses the closest two different years inside your period. No satellite images are downloaded for this option; the two classified maps are read for your area only.</p>
     </div>
   );
 }
@@ -372,7 +372,7 @@ function ReviewStep(p: {
   }, [search, selected]);
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-x-8 gap-y-1 text-data md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-x-8 gap-y-1 text-[14.5px] md:grid-cols-2">
         {[
           ["Area", p.roi ? `${p.roi.name} · ${fmt(p.roi.info.area_km2, 2)} km²` : "—"],
           ["Search period", `${fmtDate(p.start)} – ${fmtDate(p.end)}`],
@@ -389,14 +389,14 @@ function ReviewStep(p: {
 
       <div>
         <div className="mb-2 flex items-center justify-between">
-          <h3 className="text-data font-semibold">Available satellite images</h3>
+          <h3 className="text-[15px] font-semibold">Available satellite images</h3>
           <Button size="sm" onClick={p.runSearch} disabled={p.searching}>{p.searching ? "Searching…" : search ? "Search again" : "Search catalogue"}</Button>
         </div>
         {p.searching && <Loading label="Searching the satellite catalogue (usually 5–20 seconds)…" />}
         {p.stale && <Note tone="warn">Settings changed after the last search. Search again so the analysis uses matching images.</Note>}
         {search && !p.searching && (
           <div className="space-y-3">
-            <p className="text-data">
+            <p className="text-[14.5px]">
               The catalogue returned <strong className="num">{search.catalogue_count}</strong> items; after removing{" "}
               <span className="num">{search.removed.length}</span> duplicates, <strong className="num">{search.unique_count}</strong> unique acquisitions remain.
               GeoPulse selected <strong className="num">{selected.length}</strong> for analysis
@@ -438,7 +438,7 @@ function ReviewStep(p: {
             <p className="caption">{search.note} {p.advanced ? "Tick or untick images to override the automatic selection." : "Switch to Advanced Workspace to choose images manually."}</p>
           </div>
         )}
-        {!search && !p.searching && <p className="caption">Search the catalogue to see the actual image dates before running. You can also run directly; the search then runs with the same settings.</p>}
+        {!search && !p.searching && <p className="caption">Search the catalogue to see the actual image dates before running. You can also run directly; the backend will search with the same settings.</p>}
       </div>
       <Explain title="What happens when I press Run?">
         <ol className="list-decimal space-y-1 pl-5">

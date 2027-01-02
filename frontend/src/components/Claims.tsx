@@ -23,13 +23,13 @@ export default function Claims({ data }: { data: ClaimSet }) {
     <div className="space-y-4">
       {GROUPS.map((g) => data[g.key].length > 0 && (
         <div key={g.key}>
-          <h3 className="mb-1.5 text-data font-semibold">{g.title}<Info text={g.info} /></h3>
+          <h3 className="mb-1.5 text-[14.5px] font-semibold">{g.title}<Info text={g.info} /></h3>
           <ul className="space-y-1.5">
             {data[g.key].map((c, i) => (
-              <li key={i} className={`border-l-[3px] ${g.bar} pl-3 text-data`}>
+              <li key={i} className={`border-l-[3px] ${g.bar} pl-3 text-[15px]`}>
                 {c.text}{" "}
                 {c.evidence.map((id) => (
-                  <button key={id} onClick={() => setOpen(open === id ? null : id)} aria-expanded={open === id} aria-label={`Show evidence ${id}`} className={`num mr-1 rounded-sm border px-1 text-mini ${open === id ? "border-accent bg-accent text-on-accent" : "border-line-strong text-accent hover:border-accent"}`}>{id}</button>
+                  <button key={id} onClick={() => setOpen(open === id ? null : id)} aria-expanded={open === id} aria-label={`Show evidence ${id}`} className={`num mr-1 rounded-[5px] border px-1 text-[13px] ${open === id ? "border-accent bg-accent text-white" : "border-line-strong text-accent hover:border-accent"}`}>{id}</button>
                 ))}
                 {c.counted && <span className="caption">counted, not written by the AI model</span>}
                 {c.moved && <span className="caption block">Moved here because it {c.moved}.</span>}
@@ -38,12 +38,12 @@ export default function Claims({ data }: { data: ClaimSet }) {
           </ul>
         </div>
       ))}
-      <details open={!!open} className="text-note">
+      <details open={!!open} className="text-[14px]">
         <summary className="text-accent">The {data.evidence.length} records behind this</summary>
         <div className="my-1.5 flex items-center justify-end">
-          {cited.size > 0 && data.evidence.length > cited.size && <button className="text-note text-accent" onClick={() => setAll(!all)}>{all ? "Show cited only" : `Show all ${data.evidence.length}`}</button>}
+          {cited.size > 0 && data.evidence.length > cited.size && <button className="text-[13.5px] text-accent" onClick={() => setAll(!all)}>{all ? "Show cited only" : `Show all ${data.evidence.length}`}</button>}
         </div>
-        <ul className="divide-y divide-line rounded-md border border-line text-note">
+        <ul className="divide-y divide-line rounded-[6px] border border-line text-[14px]">
           {shown.map((e) => (
             <li key={e.id} className={`px-3 py-2 ${open === e.id ? "bg-accent-wash" : ""}`}>
               <span className="num mr-2 font-semibold">{e.id}</span>
@@ -60,7 +60,7 @@ export default function Claims({ data }: { data: ClaimSet }) {
         </ul>
       </details>
       {data.rejected.length > 0 && (
-        <details className="text-note">
+        <details className="text-[14px]">
           <summary className="text-accent">{data.rejected.length} sentence{data.rejected.length === 1 ? "" : "s"} removed by the evidence check</summary>
           <ul className="mt-1.5 list-disc space-y-1 pl-5 text-ink-2">{data.rejected.map((c, i) => <li key={i}><s>{c.text}</s> <span className="caption">This sentence {c.reason}.</span></li>)}</ul>
         </details>

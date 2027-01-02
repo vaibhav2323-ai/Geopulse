@@ -31,9 +31,9 @@ export default function Suggestions({ limit, onLook }: { limit: number; onLook?:
     <div>
       <ul>{data.items.map((s) => (
         <li key={s.id} className="border-b border-line py-2.5 last:border-0">
-          <p className="text-data font-medium">{s.title}</p>
-          <p className="mt-0.5 text-note text-ink-2">{s.why}</p>
-          <div className="mt-1.5 flex items-center gap-4 text-note">
+          <p className="text-[14.5px] font-medium">{s.title}</p>
+          <p className="mt-0.5 text-[13.5px] text-ink-2">{s.why}</p>
+          <div className="mt-1.5 flex items-center gap-4 text-[13.5px]">
             {(canEdit || s.action.do === "look" || s.action.do === "investigate") && <Button size="sm" onClick={() => act(s)}>{LABEL[s.action.do]}</Button>}
             {canEdit && <button className="text-muted hover:text-ink" onClick={() => api(`/api/suggestions/${s.id}/dismiss`, { method: "POST" }).then(reload).catch(setErr)}>Dismiss</button>}
           </div>

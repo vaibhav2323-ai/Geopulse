@@ -21,7 +21,7 @@ function Header({ title, description }: { title: string; description: string }) 
 // ------------------------------------------------------------------------------------------------ overview
 
 const SECTIONS: [string, string, string][] = [
-  ["/advanced/new/", "Set up an analysis", "Every analysis setting: index, threshold, moderate level, sampling, season months, cloud and clear-fraction limits, comparison strategy, patch size, cell size, grid size, colour scheme, event-association thresholds, manual image selection."],
+  ["/advanced/new/", "Configure investigation", "Every analysis setting: index, threshold, moderate level, sampling, season months, cloud and clear-fraction limits, comparison strategy, patch size, cell size, grid size, colour scheme, event-association thresholds, manual image selection."],
   ["/advanced/observations/", "Observation explorer", "Full catalogue search with duplicates removed, monthly and quarterly gaps, cloud and coverage per image, and the sampling result."],
   ["/advanced/compare/", "Compare dates", "Any two processed dates, any index and threshold; side-by-side and swipe views, synchronised maps, difference and change-strength layers, histogram, per-index table, change outlines."],
   ["/advanced/history/", "Change history", "When each pixel changed: most recent and first change period, number of periods with change, per-sector history."],
@@ -32,7 +32,7 @@ const SECTIONS: [string, string, string][] = [
   ["/advanced/context/", "Land cover & OSM", "Impact Observatory land-cover composition (2017–2025) and OpenStreetMap road-length history (needs key)."],
   ["/advanced/copernicus/", "Copernicus & radar", "Copernicus credential status and Sentinel-1 radar catalogue search."],
   ["/advanced/rois/", "Saved areas & watchlist", "Saved ROIs, watchlist flag and a manual check for newer images."],
-  ["/advanced/exports/", "All exports", "Every file of an analysis, analysis-run provenance table and the legacy v0.2 change register."],
+  ["/advanced/exports/", "All exports", "Every export of an investigation, analysis-run provenance table and the legacy v0.2 change register."],
   ["/advanced/tools/", "Image-pair tool", "Non-geospatial difference of two ordinary images (demonstration fallback)."],
   ["/advanced/diagnostics/", "Diagnostics", "Backend health, data-source reachability, job errors with technical details, API documentation."],
 ];
@@ -40,7 +40,7 @@ const SECTIONS: [string, string, string][] = [
 export function AdvancedHome() {
   return (
     <div>
-      <PageHeader kicker="Advanced Workspace" title="Advanced Workspace" description="Every tool for specialists, grouped by task. They work on the same analyses as the normal pages." actions={<InvestigationPicker />} />
+      <PageHeader kicker="Advanced Workspace" title="Advanced Workspace" description="Every implemented GeoPulse capability, grouped by task. It uses the same backend and the same investigations as Guided mode, so you can switch at any time without losing results." actions={<InvestigationPicker />} />
       <Section>
         <table className="data">
           <thead><tr><th className="w-56">Section</th><th>What you can do there</th></tr></thead>
@@ -99,7 +99,7 @@ function defaultsFor(r: Results): CmpParams {
 export function CompareDates() {
   return (
     <div>
-      <Header title="Compare dates" description="Compare any two processed images with any index and threshold. Calculated again from the stored cloud-masked rasters." />
+      <Header title="Compare dates" description="Compare any two processed images with any index and threshold. Recomputed on the backend from the stored cloud-masked rasters." />
       <WithResults>{(r) => <CompareBody r={r} key={r.investigation_id} />}</WithResults>
     </div>
   );
@@ -154,7 +154,7 @@ function CompareBody({ r }: { r: Results }) {
                 { label: "Affected share of ROI", value: fmtPct(c.summary.affected_pct_of_roi) },
                 { label: "Net change", value: `${fmtSigned(c.summary.net_change_ha, 1)} ha`, term: "net_change" },
               ]} />
-              {c.insights && <ul className="mt-3 space-y-1 text-note">{c.insights.map((t, i) => <li key={i}>— {t}</li>)}</ul>}
+              {c.insights && <ul className="mt-3 space-y-1 text-[14px]">{c.insights.map((t, i) => <li key={i}>— {t}</li>)}</ul>}
             </Section>
           </div>
           <Section title="Distribution of Δ"><DeltaHistogram bins={c.histogram} threshold={c.summary.threshold} palette={c.palette_hex || r.palette_hex} indexLabel={c.summary.index.toUpperCase()} /></Section>
@@ -166,10 +166,10 @@ function CompareBody({ r }: { r: Results }) {
           <Section title={`Change outlines (${c.boundaries.length})`} description="Patches of at least 4 pixels after a sieve filter, largest first (max 400).">
             <div className="max-h-96 overflow-auto">
               <table className="data"><thead><tr><th>ID</th><th>Class</th><th className="text-right">Area (ha)</th><th className="text-right">Mean Δ</th><th className="text-right">Min Δ</th><th className="text-right">Max Δ</th><th>Sector</th><th>Location</th></tr></thead>
-                <tbody>{c.boundaries.map((b) => <tr key={b.id}><td className="font-mono text-note">{b.id}</td><td>{humanize(b.class)}</td><td className="num text-right">{fmt(b.area_ha, 2)}</td><td className="num text-right">{fmtSigned(b.mean_delta ?? null)}</td><td className="num text-right">{fmtSigned(b.min_delta ?? null)}</td><td className="num text-right">{fmtSigned(b.max_delta ?? null)}</td><td>{b.sector}</td><td className="num caption">{b.lat.toFixed(5)}, {b.lon.toFixed(5)}</td></tr>)}</tbody></table>
+                <tbody>{c.boundaries.map((b) => <tr key={b.id}><td className="font-mono text-[13px]">{b.id}</td><td>{humanize(b.class)}</td><td className="num text-right">{fmt(b.area_ha, 2)}</td><td className="num text-right">{fmtSigned(b.mean_delta ?? null)}</td><td className="num text-right">{fmtSigned(b.min_delta ?? null)}</td><td className="num text-right">{fmtSigned(b.max_delta ?? null)}</td><td>{b.sector}</td><td className="num caption">{b.lat.toFixed(5)}, {b.lon.toFixed(5)}</td></tr>)}</tbody></table>
             </div>
           </Section>
-          <Section title="Findings (plain-language, from these numbers)"><ul className="space-y-1 text-data">{c.findings.map((f, i) => <li key={i}>— {f}</li>)}</ul></Section>
+          <Section title="Findings (plain-language, from these numbers)"><ul className="space-y-1 text-[14.5px]">{c.findings.map((f, i) => <li key={i}>— {f}</li>)}</ul></Section>
         </>
       )}
     </div>
@@ -206,9 +206,9 @@ function AreasBody({ r }: { r: Results }) {
           <Section title="Sector map" actions={<select className="input !w-auto" value={metric} onChange={(e) => setMetric(e.target.value as typeof metric)} aria-label="Metric"><option value="changed_pct">Changed %</option><option value="decrease_pct">Decrease %</option><option value="increase_pct">Increase %</option></select>}>
             <div className="grid gap-0.5" style={{ gridTemplateColumns: `repeat(${n}, minmax(0,1fr))` }}>
               {c.sectors.map((s) => (
-                <div key={s.sector} className="flex aspect-square flex-col items-center justify-center rounded-[2px] p-1 text-center" style={{ background: shade(Number(s[metric]) || 0), color: Number(s[metric]) / maxV > 0.55 ? "#fff" : "var(--color-ink)" }} title={`${s.sector}: ${fmt(Number(s[metric]), 2)} %`}>
-                  <span className="text-mini leading-tight">{s.sector.replace(/^R\d+C\d+ \(|\)$/g, "")}</span>
-                  <span className="num text-note font-semibold">{fmt(Number(s[metric]), 1)}%</span>
+                <div key={s.sector} className="flex aspect-square flex-col items-center justify-center rounded-[2px] p-1 text-center" style={{ background: shade(Number(s[metric]) || 0), color: Number(s[metric]) / maxV > 0.55 ? "#fff" : "#16212e" }} title={`${s.sector}: ${fmt(Number(s[metric]), 2)} %`}>
+                  <span className="text-[12px] leading-tight">{s.sector.replace(/^R\d+C\d+ \(|\)$/g, "")}</span>
+                  <span className="num text-[14px] font-semibold">{fmt(Number(s[metric]), 1)}%</span>
                 </div>
               ))}
             </div>
@@ -323,7 +323,7 @@ function InspectBody({ r }: { r: Results }) {
   return (
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_440px]">
       <div>
-        <div className="mb-2 flex flex-wrap gap-3 text-note">
+        <div className="mb-2 flex flex-wrap gap-3 text-[14px]">
           <label className="flex items-center gap-1">Background image<select className="input !w-auto" value={scene} onChange={(e) => setScene(+e.target.value)}>{r.layers.scenes.map((s, i) => <option key={s.label} value={i}>{fmtDate(s.date)}</option>)}</select></label>
           <label className="flex items-center gap-1">Compare A<select className="input !w-auto" value={before} onChange={(e) => setBefore(e.target.value)}>{r.scenes.map((s) => <option key={s.label} value={s.label}>{fmtDate(s.date)}</option>)}</select></label>
           <label className="flex items-center gap-1">B<select className="input !w-auto" value={after} onChange={(e) => setAfter(e.target.value)}>{r.scenes.map((s) => <option key={s.label} value={s.label}>{fmtDate(s.date)}</option>)}</select></label>
@@ -334,9 +334,9 @@ function InspectBody({ r }: { r: Results }) {
       <Section title="Values at this location">
         <ErrorPanel error={err} compact />
         {!d && <p className="caption">No location selected.</p>}
-        {d && d.status !== "ok" && <p className="text-note">{d.message}</p>}
+        {d && d.status !== "ok" && <p className="text-[14px]">{d.message}</p>}
         {d && d.status === "ok" && (
-          <div className="space-y-3 text-note">
+          <div className="space-y-3 text-[14px]">
             <Facts cols={1} rows={[
               { label: "Location", value: `${d.lat.toFixed(5)}, ${d.lon.toFixed(5)}` },
               { label: "Grid cell (row, col)", value: `${d.row}, ${d.col}`, hint: d.crs },
@@ -376,11 +376,11 @@ function PairsBody({ r }: { r: Results }) {
       <Section title="Observation status" description="Every catalogue observation and what happened to it."><ObservationStrip rows={r.observation_timeline} start={r.params.start} end={r.params.end} /></Section>
       <Section title="Processing log" description="Per selected image: loaded, excluded for low clear fraction, or failed (with the error).">
         <table className="data"><thead><tr><th>Date</th><th>Item ID</th><th>Status</th><th className="text-right">ROI clear fraction</th><th>Error</th></tr></thead>
-          <tbody>{r.processing_log.map((l) => <tr key={l.item_id}><td>{fmtDate(l.date)}</td><td className="font-mono text-mini">{l.item_id}</td><td>{humanize(l.status)}</td><td className="num text-right">{fmt(l.clear_fraction ?? null, 3)}</td><td className="caption">{l.error}</td></tr>)}</tbody></table>
+          <tbody>{r.processing_log.map((l) => <tr key={l.item_id}><td>{fmtDate(l.date)}</td><td className="font-mono text-[13px]">{l.item_id}</td><td>{humanize(l.status)}</td><td className="num text-right">{fmt(l.clear_fraction ?? null, 3)}</td><td className="caption">{l.error}</td></tr>)}</tbody></table>
       </Section>
       <Section title="Index time series (table)">
         <div className="overflow-x-auto"><table className="data"><thead><tr>{tsCols.map((c) => <th key={c}>{humanize(c)}</th>)}</tr></thead>
-          <tbody>{r.time_series.map((t, i) => <tr key={i}>{tsCols.map((c) => <td key={c} className={typeof t[c] === "number" ? "num text-right" : c === "item_id" ? "font-mono text-mini" : ""}>{typeof t[c] === "number" ? fmt(t[c] as number, c.endsWith("_median") ? 4 : 2) : String(t[c] ?? "—")}</td>)}</tr>)}</tbody></table></div>
+          <tbody>{r.time_series.map((t, i) => <tr key={i}>{tsCols.map((c) => <td key={c} className={typeof t[c] === "number" ? "num text-right" : c === "item_id" ? "font-mono text-[13px]" : ""}>{typeof t[c] === "number" ? fmt(t[c] as number, c.endsWith("_median") ? 4 : 2) : String(t[c] ?? "—")}</td>)}</tr>)}</tbody></table></div>
       </Section>
       <Section title="Compared pairs" description={`Comparison strategy: ${r.params.pair_mode}. Each pair produced up to 40 detections (largest first).`}>
         <div className="overflow-x-auto"><table className="data"><thead><tr><th>Earlier</th><th>Later</th><th className="text-right">Changed %</th><th className="text-right">Loss (ha)</th><th className="text-right">Gain (ha)</th><th className="text-right">Mean |Δ|</th><th className="text-right">Season gap (days) <Info term="uncertainty_flags" /></th><th className="text-right">Detections</th><th>Error</th></tr></thead>
@@ -389,7 +389,7 @@ function PairsBody({ r }: { r: Results }) {
       </Section>
       <Section title={`Event-association decisions (${r.association_decisions.length})`} description="For every detection: CREATE a new event or ATTACH to an existing one, with the criteria that decided it.">
         <div className="max-h-[420px] overflow-auto"><table className="data"><thead><tr><th>Detection</th><th>Action</th><th>Event</th><th>Ambiguous</th><th>Reason</th></tr></thead>
-          <tbody>{r.association_decisions.map((d, i) => <tr key={i}><td className="font-mono text-mini">{String(d.detection_id)}</td><td>{String(d.action)}</td><td className="font-mono text-mini"><Link href={`/advanced/event/?id=${d.event_id}`}>{String(d.event_id)}</Link></td><td>{d.ambiguous ? "yes" : "no"}</td><td className="caption">{String(d.reason)}</td></tr>)}</tbody></table></div>
+          <tbody>{r.association_decisions.map((d, i) => <tr key={i}><td className="font-mono text-[13px]">{String(d.detection_id)}</td><td>{String(d.action)}</td><td className="font-mono text-[13px]"><Link href={`/advanced/event/?id=${d.event_id}`}>{String(d.event_id)}</Link></td><td>{d.ambiguous ? "yes" : "no"}</td><td className="caption">{String(d.reason)}</td></tr>)}</tbody></table></div>
       </Section>
     </div>
   );
