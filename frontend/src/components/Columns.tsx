@@ -35,7 +35,7 @@ export default function Columns({ years, onPick, picked }: { years: YearCount[];
                 <span className={`num mt-1 block text-[13px] ${picked === r.year ? "font-semibold text-ink" : "text-muted"}`}>{r.year}</span>
               </button></li>)}
           </ol>
-          {h && hover !== null && h.n > 0 && <div className="pointer-events-none absolute top-0 z-10 w-36 rounded-[6px] border border-line-strong bg-white px-2.5 py-1.5 text-[13px] shadow-md" style={hover < rows.length / 2 ? { left: `calc(36px + ${((hover + 1) / rows.length) * 100}% - ${(36 * (hover + 1)) / rows.length}px)` } : { right: `calc(${((rows.length - hover) / rows.length) * 100}% - ${(36 * (rows.length - hover)) / rows.length}px)` }}>
+          {h && hover !== null && h.n > 0 && <div className="pointer-events-none absolute top-0 z-10 w-36 rounded-[6px] border border-line-strong bg-white px-2.5 py-1.5 text-[13px] shadow-open" style={hover < rows.length / 2 ? { left: `calc(36px + ${((hover + 1) / rows.length) * 100}% - ${(36 * (hover + 1)) / rows.length}px)` } : { right: `calc(${((rows.length - hover) / rows.length) * 100}% - ${(36 * (rows.length - hover)) / rows.length}px)` }}>
             <div className="font-semibold">{h.year}</div>{[...h.kinds].reverse().map((k) => <div key={k.key} className="flex items-center justify-between gap-2"><span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-[2px]" style={{ background: k.color }} />{k.label}</span><span className="num">{fmtInt(k.n)}</span></div>)}
           </div>}
         </div>}

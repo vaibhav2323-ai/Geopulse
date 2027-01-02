@@ -40,8 +40,8 @@ function Start() {
   };
   return (
     <div className="space-y-4">
-      <PageHeader title="Predictions" description="How much built-up land, trees, crops, water and bare ground an area may have in the coming years, and where building is most likely. GeoPulse learns from yearly land-cover maps since 2017." />
-      {canEdit && <Section title="New prediction">
+      <PageHeader title="Forecasts" description="How much built-up land, trees, crops, water and bare ground an area may have in the coming years, and where building is most likely. GeoPulse learns from yearly land-cover maps since 2017." />
+      {canEdit && <Section title="New forecast">
         <div className="space-y-4">
           <AreaChooser value={area} onChange={setArea} maxKm2={5000} />
           <fieldset><legend className="label mb-1.5">Years ahead</legend><div className="flex flex-wrap gap-3 text-[14.5px]">
@@ -51,7 +51,7 @@ function Start() {
           <ErrorPanel error={err} compact />
         </div>
       </Section>}
-      <Section title="Predictions">
+      <Section title="Earlier forecasts">
         <ErrorPanel error={list.error} compact />
         {list.data?.length === 0 && <p className="caption">No prediction yet.</p>}
         {!!list.data?.length && <table className="data"><thead><tr><th>Area</th><th>Status</th><th>Started</th></tr></thead><tbody>{list.data.map((j) => <tr key={j.job_id}><td><a href={`/predictions/?id=${j.job_id}`}>{j.name}</a></td><td><Status value={j.status} /></td><td>{fmtDateTime(j.created_at)}</td></tr>)}</tbody></table>}

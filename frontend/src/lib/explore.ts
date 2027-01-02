@@ -4,7 +4,7 @@ import type { Bbox, Geometry } from "./types";
 export type Family = "building" | "vegetation" | "water" | "radar" | "other";
 /** Validated for colour-blind readers; every list and panel also names the kind in words. */
 export const FAMILIES: { key: Exclude<Family, "other">; label: string; color: string }[] = [
-  { key: "building", label: "Buildings", color: "#d9480f" },
+  { key: "building", label: "Construction", color: "#d9480f" },
   { key: "vegetation", label: "Vegetation", color: "#0b7a55" },
   { key: "water", label: "Water", color: "#2f6fed" },
   { key: "radar", label: "Radar", color: "#9b2c86" },

@@ -30,7 +30,7 @@ export default function Help() {
         <PageHeader title="Help & glossary" description="How to use GeoPulse and how to interpret every result. The technical description is in docs/architecture/ARCHITECTURE.md." />
         <Section id="start" title="Getting started">
           <ol className="list-decimal space-y-1.5 pl-5 text-[15px]">
-            <li>Open <strong>New investigation</strong>.</li>
+            <li>Open <strong>New analysis</strong>.</li>
             <li><strong>Area</strong>: search for any place in the world, draw a shape, type coordinates or upload a GeoJSON polygon.</li>
             <li><strong>Time period</strong>: for example 1 Jan 2022 to today. To see lasting change, tick the same months in every year.</li>
             <li><strong>Detectors</strong>: index change shows vegetation, water and bare ground. The neural network looks for new buildings. Radar works through clouds.</li>

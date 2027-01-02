@@ -20,7 +20,7 @@ function isoDaysAgo(n: number) {
 
 export default function NewInvestigation({ advanced = false }: { advanced?: boolean }) {
   const { data: meta, error: metaErr, reload } = useApi<Meta>("/api/meta");
-  if (metaErr) return <><PageHeader title="New investigation" /><ErrorPanel error={metaErr} onRetry={reload} /></>;
+  if (metaErr) return <><PageHeader title="New analysis" /><ErrorPanel error={metaErr} onRetry={reload} /></>;
   if (!meta) return <Loading label="Loading settings from the backend…" />;
   return <Wizard meta={meta} advanced={advanced} />;
 }

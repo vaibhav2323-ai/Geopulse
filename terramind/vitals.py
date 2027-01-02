@@ -22,7 +22,7 @@ from . import event_store
 log = logging.getLogger("terramind.vitals")
 EVERY_S = 30            # a process reports this often; after three missing reports it counts as gone
 KEEP_DAYS = 30
-KINDS = {"request": "Requests", "image search": "Image search", "image read": "Image reading", "radar read": "Radar reading", "language": "Language model", "embedding": "Search model"}
+KINDS = {"request": "Requests", "image search": "Image search", "image read": "Image reading", "radar read": "Radar reading", "language": "Language model", "hosted language": "Hosted language model", "embedding": "Search model"}
 STARTED = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 _lock = threading.Lock()

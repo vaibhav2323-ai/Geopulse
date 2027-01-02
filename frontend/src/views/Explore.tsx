@@ -10,10 +10,12 @@ import Sites from "@/components/explore/Sites";
 import type { DrawMode, Fit, Prediction, Swipe, View } from "@/components/explore/ExploreMap";
 import YearBar from "@/components/explore/YearBar";
 import type { BgJob } from "@/components/JobProgress";
+import Icon, { IconName } from "@/components/Icon";
+import KindChips from "@/components/KindChips";
 import PlaceSearch, { Place } from "@/components/PlaceSearch";
 import { Button, ErrorPanel, Loading, Segmented } from "@/components/ui";
 import { api, ApiError, apiUrl } from "@/lib/api";
-import { takeOver, FAMILIES, Family, filterBody, filterCount, filterQuery, Filters, familyColor, Found, MapPictures, NO_FILTER, PickedArea, PictureFrame, PictureImage, Site, SitesFound, span } from "@/lib/explore";
+import { takeOver, FAMILIES, filterBody, filterCount, filterQuery, Filters, familyColor, Found, MapPictures, NO_FILTER, PickedArea, PictureFrame, PictureImage, Site, SitesFound, span } from "@/lib/explore";
 import { fmt, fmtDate, fmtInt } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
 import type { Bbox, Geometry, GeometryInfo, Layer } from "@/lib/types";
@@ -26,7 +28,9 @@ if (typeof window !== "undefined") void loadMap().catch(() => undefined);
 const ExploreMap = dynamic(loadMap, { ssr: false, loading: () => <div className="absolute inset-0 flex items-center justify-center text-[14px] text-muted">Loading the map…</div> });
 
 const VIEW = "geopulse.view";
-const PANEL = 440, TOOLS_HEIGHT = 140, BAR_HEIGHT = 130;
+const PANEL = 440, TOOLS_HEIGHT = 104, BAR_HEIGHT = 140, LOOK = "geopulse.look";
+/** The background a person chose last. The satellite picture is the start, because the product is about the ground. */
+const savedLook = (): { basemap: "map" | "satellite"; names: boolean } => { try { return { basemap: "satellite", names: true, ...JSON.parse(window.localStorage.getItem(LOOK) || "{}") }; } catch { return { basemap: "satellite", names: true }; } };
 
 function savedView() {
   try { const v = JSON.parse(window.localStorage.getItem(VIEW) || ""); if (Number.isFinite(v.lon) && Number.isFinite(v.lat) && Number.isFinite(v.zoom)) return v as { lon: number; lat: number; zoom: number }; } catch { /* first visit */ }
@@ -43,7 +47,9 @@ export default function Explore() {
   const [event, setEvent] = useState<{ id: string; geometry: Geometry | null } | null>(() => (params.get("event") ? { id: params.get("event")!, geometry: null } : null));
   const [draw, setDraw] = useState<DrawMode>("none");
   const [tool, setTool] = useState<Tool>("none");
-  const [basemap, setBasemap] = useState<"map" | "satellite">("map");
+  const [look, setLook] = useState(() => (typeof window === "undefined" ? { basemap: "satellite" as const, names: true } : savedLook()));
+  const changeLook = (v: Partial<typeof look>) => setLook((o) => { const n = { ...o, ...v }; window.localStorage.setItem(LOOK, JSON.stringify(n)); return n; });
+  const [nudge, setNudge] = useState<{ by: number; key: number } | null>(null);
   const [fit, setFit] = useState<Fit | null>(null);
   const [pictures, setPictures] = useState<(MapPictures & { from: "event" | "dates" }) | null>(null);
   const [swipe, setSwipe] = useState<Swipe>("swipe");
@@ -168,59 +174,73 @@ export default function Explore() {
   };
 
   const active = filterCount(filters);
-  const toggle = (f: Exclude<Family, "other">) => setFilters((v) => ({ ...v, families: v.families.includes(f) ? v.families.filter((x) => x !== f) : [...v.families, f] }));
   const query = useMemo(() => filterQuery(filters), [filters]);
   const predictions = pred?.layers || [];
+  const order = mode === "top" ? sites?.sites.map((s) => s.event_id) : found?.events.map((e) => e.event_id);
+  const at = event && order ? order.indexOf(event.id) : -1;
+  const walk = order && at >= 0 ? { at: at + 1, of: order.length, prev: at > 0 ? () => select(order[at - 1]) : null, next: at < order.length - 1 ? () => select(order[at + 1]) : null } : null;
+  const flip = (t: Tool) => setTool((v) => (v === t ? "none" : t));
+  const tools = <>
+    <button className="chip !h-[42px]" aria-expanded={tool === "filters"} onClick={() => flip("filters")}><Icon name="filter" />Filters{active ? <span className="num tag !bg-accent !px-1.5 !text-white">{active}</span> : ""}</button>
+    <button className="chip !h-[42px]" aria-expanded={tool === "dates"} onClick={() => flip("dates")}><Icon name="compare" />Compare dates</button>
+    <button className="chip !h-[42px]" aria-expanded={tool === "layers"} onClick={() => flip("layers")}><Icon name="layers" />Layers</button>
+  </>;
 
   return (
     <div className="relative h-[calc(100dvh-52px)] w-full overflow-hidden md:h-dvh">
-      <ExploreMap query={query} version={version} basemap={basemap} draw={draw} onDrawn={onDrawn} onEvent={openEvent} onView={onView} onEmpty={() => setTool("none")} start={start} fit={fit} area={area?.geometry || null} selected={event}
+      <ExploreMap query={query} version={version} basemap={look.basemap} names={look.names} nudge={nudge} draw={draw} onDrawn={onDrawn} onEvent={openEvent} onView={onView} onEmpty={() => setTool("none")} start={start} fit={fit} area={area?.geometry || null} selected={event}
         pictures={pictures} swipe={swipe} predictions={predictions} boxes={boxes} missing={area ? missing : null} panel={open} hideEvents={hideEvents} sites={mode === "top" ? sites?.sites || NO_SITES : null} hovered={hovered} />
 
-      {/* search, kinds and tools */}
-      <div className="pointer-events-none absolute inset-x-3 top-3 z-30 flex flex-col gap-2 md:right-auto md:w-max md:[&>*]:max-w-[430px]">
-        <div className="pointer-events-auto rounded-[10px] border border-line-strong bg-white md:w-[430px] shadow-[0_1px_4px_rgba(22,33,46,.12)]"><PlaceSearch hideLabel label="Search any place on Earth" placeholder="Search a city, village, country or coordinates" onPick={onPlace} /></div>
-        <div className={`pointer-events-auto flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] md:flex-wrap [&>*]:shrink-0 ${open ? "md:!max-w-[calc(100vw-556px)]" : "md:!max-w-[calc(100vw-300px)]"}`}>
-          <Segmented label="How many changes to show" value={mode} onChange={setMode} options={[{ key: "top", label: `Top ${many}` }, { key: "all", label: "All changes" }]} />
-          <Tab2 on={filters.sure} set={() => setFilters((v) => ({ ...v, sure: !v.sure }))} title="Possible changes have weak evidence. They are drawn as rings.">Hide possible ones</Tab2>
-          {FAMILIES.map((f) => { const on = filters.families.length === 0 || filters.families.includes(f.key); return (
-            <button key={f.key} aria-pressed={filters.families.includes(f.key)} onClick={() => toggle(f.key)} className={`inline-flex items-center gap-1.5 rounded-full border bg-white px-2.5 py-1 text-[13.5px] ${filters.families.includes(f.key) ? "border-ink font-semibold text-ink" : "border-line-strong text-ink-2 hover:border-ink"}`}><span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: on ? f.color : "transparent", boxShadow: `inset 0 0 0 1.5px ${f.color}` }} />{f.label}</button>); })}
-          <Tab on={tool === "filters"} set={() => setTool(tool === "filters" ? "none" : "filters")}>Filters{active ? ` (${active})` : ""}</Tab>
-          <Tab on={tool === "dates"} set={() => setTool(tool === "dates" ? "none" : "dates")}>Compare dates</Tab>
-          <Tab on={tool === "layers"} set={() => setTool(tool === "layers" ? "none" : "layers")}>Layers</Tab>
+      {/* search and tools in the first row, what is shown in the second */}
+      <div className={`pointer-events-none absolute left-3 top-3 z-30 flex flex-col gap-2 max-md:right-3 ${open ? "md:right-[504px]" : "md:right-[72px]"}`}>
+        <div className="flex items-start gap-2">
+          <div className="float pointer-events-auto min-w-0 flex-1 md:max-w-[400px]"><PlaceSearch hideLabel label="Search any place on Earth" placeholder="Search a place or coordinates" onPick={onPlace} /></div>
+          <div className="pointer-events-auto flex shrink-0 gap-1.5 max-md:hidden">{tools}</div>
+        </div>
+        <div className="pointer-events-auto -m-2 flex w-fit max-w-[calc(100%+16px)] items-center gap-1.5 overflow-x-auto p-2 [scrollbar-width:none] [&>*]:shrink-0">
+          <div className="float rounded-[9px] p-0"><Segmented label="How many changes to show" value={mode} onChange={setMode} options={[{ key: "top", label: `Top ${many}` }, { key: "all", label: "All changes" }]} /></div>
+          <KindChips value={filters.families} onChange={(families) => setFilters((v) => ({ ...v, families }))} />
+          <button className="chip" aria-pressed={filters.sure} title="Possible changes have weak evidence. They are drawn as rings." onClick={() => setFilters((v) => ({ ...v, sure: !v.sure }))}>Hide possible ones</button>
+          <span className="flex gap-1.5 md:hidden">{tools}</span>
         </div>
         {tool === "filters" && <FilterBox filters={filters} onChange={setFilters} />}
         {tool === "dates" && <DateBox view={view} area={area} onReady={(p) => { setPictures({ ...p, from: "dates" }); setSwipe("swipe"); }} clear={() => setPictures(null)} on={pictures?.from === "dates"} />}
-        {tool === "layers" && <LayerBox basemap={basemap} setBasemap={setBasemap} hideEvents={hideEvents} setHideEvents={setHideEvents} pred={pred} setPred={(p) => { setPred(p); if (p) setPictures(null); }} zoomTo={zoomTo} />}
-        {wait && <div className="pointer-events-none w-fit rounded-[6px] bg-ink px-2.5 py-1 text-[13.5px] text-white" role="status">{wait}</div>}
+        {tool === "layers" && <LayerBox look={look} setLook={changeLook} hideEvents={hideEvents} setHideEvents={setHideEvents} pred={pred} setPred={(p) => { setPred(p); if (p) setPictures(null); }} zoomTo={zoomTo} />}
+        {wait && <div className="pointer-events-none w-fit rounded-[8px] bg-ink px-3 py-1.5 text-[14px] text-white shadow-float" role="status">{wait}</div>}
         {error && <div className="pointer-events-auto rounded-[6px] bg-white"><ErrorPanel error={error} compact /></div>}
       </div>
 
-      {/* drawing */}
-      <div className={`absolute left-3 z-20 flex ${open ? "max-md:hidden" : ""} bottom-[104px] flex-col overflow-hidden rounded-[10px] border border-line-strong bg-white md:bottom-[116px]`} role="group" aria-label="Choose an area on the map">
-        <Draw label="Draw a rectangle" on={draw === "rectangle"} set={() => setDraw(draw === "rectangle" ? "none" : "rectangle")}><rect x="4" y="6" width="16" height="12" /></Draw>
-        <Draw label="Draw any shape" on={draw === "polygon"} set={() => setDraw(draw === "polygon" ? "none" : "polygon")}><path d="M5 9 L12 4 L20 10 L16 19 L7 18 Z" /></Draw>
+      {/* zoom and drawing, beside the panel */}
+      <div className={`absolute right-3 z-20 flex flex-col gap-2.5 transition-[right] duration-200 ${open ? "max-md:hidden md:right-[452px]" : ""} bottom-[150px] md:bottom-auto md:top-3`}>
+        <div className="float flex flex-col overflow-hidden" role="group" aria-label="Zoom">
+          <MapTool label="Zoom in" icon="plus" set={() => setNudge({ by: 1, key: ++key.current })} /><MapTool label="Zoom out" icon="minus" set={() => setNudge({ by: -1, key: ++key.current })} />
+          {(area || (sites?.sites.length ?? 0) > 1) && <MapTool label={area ? "Show the whole area" : "Show all numbered places"} icon="fit" set={() => zoomTo(area ? area.bbox : around(sites!.sites))} />}
+        </div>
+        <div className="float flex flex-col overflow-hidden" role="group" aria-label="Choose an area on the map">
+          <MapTool label="Draw a rectangle" icon="rectangle" on={draw === "rectangle"} set={() => setDraw(draw === "rectangle" ? "none" : "rectangle")} />
+          <MapTool label="Draw any shape" icon="polygon" on={draw === "polygon"} set={() => setDraw(draw === "polygon" ? "none" : "polygon")} />
+        </div>
       </div>
 
       {/* pictures on the map */}
-      {pictures && <div className={`absolute left-1/2 z-20 flex -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-[10px] border border-line-strong bg-white px-2.5 py-1.5 text-[13.5px] max-md:top-[96px] max-md:w-max max-md:max-w-[calc(100%-24px)] md:bottom-[116px] ${open ? "xl:left-[calc(50%-220px)]" : ""}`}>
+      {pictures && <div className={`absolute left-1/2 z-20 flex -translate-x-1/2 flex-wrap items-center justify-center gap-2 float opens px-2.5 py-1.5 text-[14px] max-md:top-[96px] max-md:w-max max-md:max-w-[calc(100%-24px)] md:bottom-[144px] ${open ? "md:left-[calc(50%-220px)]" : ""}`}>
         <Segmented label="Which picture" value={swipe} onChange={setSwipe} options={[{ key: "before", label: fmtDate(pictures.before.date) }, { key: "swipe", label: "Compare" }, { key: "after", label: fmtDate(pictures.after.date) }]} />
         <button className="text-accent" onClick={() => setPictures(null)}>Remove</button>
       </div>}
-      {pred && <div className="absolute left-3 top-[140px] z-10 max-w-[300px] rounded-[6px] border-l-[3px] border-accent bg-white px-3 py-2 text-[13.5px] shadow-[0_1px_4px_rgba(22,33,46,.12)] max-md:hidden" role="note" hidden={tool !== "none"}><strong>Prediction, not an observation.</strong> Red shows where {pred.name} may be built up by {pred.year}. Grey is built-up land in {pred.from}.{!pred.tested && " This far ahead is untested."} <button className="text-accent" onClick={() => setPred(null)}>Remove</button></div>}
+      {pred && <div className="absolute left-3 top-[140px] z-10 max-w-[300px] float border-l-[3px] border-accent px-3 py-2 text-[14px] max-md:hidden" role="note" hidden={tool !== "none"}><strong>Prediction, not an observation.</strong> Red shows where {pred.name} may be built up by {pred.year}. Grey is built-up land in {pred.from}.{!pred.tested && " This far ahead is untested."} <button className="text-accent" onClick={() => setPred(null)}>Remove</button></div>}
 
-      <div className={`pointer-events-none absolute inset-x-0 bottom-9 z-20 flex justify-center px-3 ${open ? "xl:right-[440px] max-md:hidden" : ""}`}><div className="max-w-full overflow-x-auto"><YearBar years={years} filters={filters} onChange={setFilters} /></div></div>
+      <div className={`pointer-events-none absolute inset-x-3 bottom-[38px] z-20 flex justify-center ${open ? "max-md:hidden md:right-[452px]" : ""}`}><div className="w-full max-w-[980px]"><YearBar years={years} filters={filters} onChange={setFilters} /></div></div>
 
       {/* side panel */}
       {open ? (
-        <aside className="absolute z-30 flex flex-col border-line-strong bg-white max-md:inset-x-0 max-md:bottom-0 max-md:h-[52%] max-md:border-t md:inset-y-0 md:right-0 md:w-[440px] md:border-l" aria-label="Details">
+        <aside className="slides absolute z-30 flex flex-col border-line bg-white shadow-[-6px_0_24px_rgba(22,33,46,.08)] max-md:inset-x-0 max-md:bottom-0 max-md:h-[52%] max-md:border-t md:inset-y-0 md:right-0 md:w-[440px] md:border-l" aria-label="Details">
           <div className="flex items-stretch border-b border-line pr-2" role="tablist" aria-label="Panel">
-            {([["changes", "Changes"], ["assistant", "Assistant"]] as const).map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`-mb-px border-b-2 px-4 py-2.5 text-[15px] ${tab === k ? "border-accent font-semibold text-ink" : "border-transparent text-ink-2 hover:text-accent"}`}>{l}</button>)}
-            <button onClick={() => setOpen(false)} className="my-auto ml-auto rounded-[5px] px-2 text-[21px] leading-7 text-muted hover:bg-wash hover:text-ink" aria-label="Close the panel">×</button>
+            {([["changes", "Changes"], ["assistant", "Assistant"]] as const).map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`-mb-px flex items-center gap-2 border-b-2 px-4 py-3 text-[15px] ${tab === k ? "border-accent font-semibold text-ink" : "border-transparent text-ink-2 hover:text-accent"}`}>{l}{k === "changes" && !!found?.total && <span className="num tag !px-1.5">{fmtInt(found.total)}</span>}</button>)}
+            <button onClick={() => setOpen(false)} className="my-auto ml-auto flex h-8 w-8 items-center justify-center rounded-[7px] text-muted hover:bg-wash hover:text-ink" aria-label="Close the panel"><Icon name="close" size={17} /></button>
           </div>
           <div className={`min-h-0 flex-1 ${tab === "assistant" ? "" : "hidden"}`}><Assistant area={area} eventId={event?.id || null} view={view && view.zoom > 8 ? view.bbox : null} onWish={onWish} onEvent={select} onChanged={() => setVersion((v) => v + 1)} /></div>
           <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${tab === "changes" ? "" : "hidden"}`}>
-            {event ? <EventPanel key={event.id} id={event.id} site={sites?.sites.find((s) => s.event_id === event.id) || null} onReviewed={() => setVersion((v) => v + 1)} onClose={closeEvent} onSelect={select} shown={pictures?.from === "event"}
+            {event ? <EventPanel key={event.id} id={event.id} nav={walk} site={sites?.sites.find((s) => s.event_id === event.id) || null} onReviewed={() => setVersion((v) => v + 1)} onClose={closeEvent} onSelect={select} shown={pictures?.from === "event"}
               onMapPictures={(p) => { setPictures(p ? { ...p, from: "event" } : null); setSwipe("swipe"); if (p) zoomTo(p.frame.bbox); }}
               onLoaded={(id, geometry, bbox) => { setEvent((v) => (v?.id === id ? { id, geometry } : v)); if (bbox && !inside(view, bbox)) zoomTo(grow(bbox)); }} />
               : <>
@@ -235,7 +255,7 @@ export default function Explore() {
               </>}
           </div>
         </aside>
-      ) : <button onClick={() => setOpen(true)} className="absolute right-3 top-[120px] z-20 rounded-[10px] border border-line-strong bg-white px-3 py-1.5 text-[14px] text-ink md:top-3">{event ? "Show the change" : `${found ? fmtInt(found.total) : ""} changes here`}</button>}
+      ) : <button onClick={() => setOpen(true)} className="chip absolute right-3 top-[120px] z-20 md:right-[64px] md:top-3">{event ? "Show the change" : `${found ? fmtInt(found.total) : ""} changes here`}</button>}
     </div>
   );
 }
@@ -247,20 +267,15 @@ const uncovered = (b: Bbox, panel: boolean): Bbox => {
   const bottom = b[1] + (b[3] - b[1]) * Math.min(0.3, BAR_HEIGHT / window.innerHeight);      // and the bar with the years over the lower one
   return [b[0], bottom, panel && window.innerWidth >= 768 ? b[0] + (b[2] - b[0]) * Math.max(0.2, 1 - PANEL / (window.innerWidth - 128)) : b[2], top];
 };
-const grow = (b: Bbox): Bbox => { const w = Math.max(b[2] - b[0], 0.006), h = Math.max(b[3] - b[1], 0.006); return [b[0] - w, b[1] - h, b[2] + w, b[3] + h]; };
+const grow = (b: Bbox, by = 1): Bbox => { const w = by * Math.max(b[2] - b[0], 0.006), h = by * Math.max(b[3] - b[1], 0.006); return [b[0] - w, b[1] - h, b[2] + w, b[3] + h]; };
 /** True when the change is already visible and large enough to see, so that the map does not jump. */
-const inside = (v: View | null, b: Bbox) => !!v && v.zoom > 12.5 && b[0] > v.bbox[0] && b[2] < v.bbox[0] + (v.bbox[2] - v.bbox[0]) * 0.68 && b[1] > v.bbox[1] && b[3] < v.bbox[3];
+const inside = (v: View | null, b: Bbox) => { if (!v || v.zoom < 13.5) return false; const u = uncovered(v.bbox, true); return b[0] > u[0] && b[2] < u[2] && b[1] > u[1] && b[3] < u[3]; };
 
-function Tab({ on, set, children }: { on: boolean; set: () => void; children: React.ReactNode }) {
-  return <button aria-expanded={on} onClick={set} className={`rounded-full border px-2.5 py-1 text-[13.5px] ${on ? "border-accent bg-accent text-white" : "border-line-strong bg-white text-ink-2 hover:border-ink"}`}>{children}</button>;
+function MapTool({ label, icon, on, set }: { label: string; icon: IconName; on?: boolean; set: () => void }) {
+  return <button aria-label={label} title={label} aria-pressed={on} onClick={set} className={`flex h-10 w-10 items-center justify-center border-b border-line last:border-b-0 ${on ? "bg-accent text-white" : "text-ink-2 hover:bg-wash hover:text-ink"}`}><Icon name={icon} size={19} /></button>;
 }
-function Tab2({ on, set, title, children }: { on: boolean; set: () => void; title: string; children: React.ReactNode }) {
-  return <button aria-pressed={on} title={title} onClick={set} className={`rounded-full border bg-white px-2.5 py-1 text-[13.5px] ${on ? "border-ink font-semibold text-ink" : "border-line-strong text-ink-2 hover:border-ink"}`}>{children}</button>;
-}
-function Draw({ label, on, set, children }: { label: string; on: boolean; set: () => void; children: React.ReactNode }) {
-  return <button aria-label={label} title={label} aria-pressed={on} onClick={set} className={`flex h-9 w-9 items-center justify-center border-b border-line last:border-b-0 ${on ? "bg-accent text-white" : "text-ink hover:bg-wash"}`}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden>{children}</svg></button>;
-}
-const Box = ({ children }: { children: React.ReactNode }) => <div className="pointer-events-auto rounded-[10px] border border-line-strong bg-white p-3.5 shadow-[0_1px_4px_rgba(22,33,46,.12)]">{children}</div>;
+const around = (s: Site[]): Bbox => grow([Math.min(...s.map((x) => x.lon)), Math.min(...s.map((x) => x.lat)), Math.max(...s.map((x) => x.lon)), Math.max(...s.map((x) => x.lat))], 0.08);
+const Box = ({ children }: { children: React.ReactNode }) => <div className="opens pointer-events-auto w-full max-w-[400px] rounded-[10px] bg-white p-4 shadow-open">{children}</div>;
 
 function List({ found, busy, area, filtered, onSelect, onReset }: { found: Found | null; busy: boolean; area: boolean; filtered: boolean; onSelect: (id: string) => void; onReset: () => void }) {
   if (!found) return <div className="px-4"><Loading label="Loading changes…" /></div>;
@@ -345,7 +360,8 @@ function DateBox({ view, area, onReady, clear, on }: { view: View | null; area: 
   );
 }
 
-function LayerBox({ basemap, setBasemap, hideEvents, setHideEvents, pred, setPred, zoomTo }: { basemap: "map" | "satellite"; setBasemap: (b: "map" | "satellite") => void; hideEvents: boolean; setHideEvents: (b: boolean) => void; pred: Shown | null; setPred: (p: Shown | null) => void; zoomTo: (b: Bbox) => void }) {
+type Look = { basemap: "map" | "satellite"; names: boolean };
+function LayerBox({ look, setLook, hideEvents, setHideEvents, pred, setPred, zoomTo }: { look: Look; setLook: (v: Partial<Look>) => void; hideEvents: boolean; setHideEvents: (b: boolean) => void; pred: Shown | null; setPred: (p: Shown | null) => void; zoomTo: (b: Bbox) => void }) {
   const list = useApi<BgJob[]>("/api/predictions");
   const ready = list.data?.filter((j) => j.status === "succeeded") || [];
   const [err, setErr] = useState<ApiError | null>(null);
@@ -355,9 +371,14 @@ function LayerBox({ basemap, setBasemap, hideEvents, setHideEvents, pred, setPre
   };
   return (
     <Box>
-      <div className="flex items-center justify-between text-[14px]"><span>Background</span><Segmented label="Background" value={basemap} onChange={setBasemap} options={[{ key: "map", label: "Map" }, { key: "satellite", label: "Satellite" }]} /></div>
+      <div className="flex items-center justify-between text-[14px]"><span>Background</span><Segmented label="Background" value={look.basemap} onChange={(basemap) => setLook({ basemap })} options={[{ key: "map", label: "Map" }, { key: "satellite", label: "Satellite" }]} /></div>
+      {look.basemap === "satellite" && <label className="mt-3 flex items-center gap-2 text-[14px]"><input type="checkbox" checked={look.names} onChange={(e) => setLook({ names: e.target.checked })} />Show place names and borders</label>}
       <label className="mt-2.5 flex items-center gap-2 text-[14px]"><input type="checkbox" checked={!hideEvents} onChange={(e) => setHideEvents(!e.target.checked)} />Show changes</label>
-      <div className="mt-3 border-t border-line pt-2.5"><div className="text-[14px] font-semibold">Predicted built-up land</div>
+      <div className="mt-3 border-t border-line pt-3"><div className="text-[14px] font-semibold">What the marks mean</div>
+        <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[13.5px] text-ink-2">{FAMILIES.map((f) => <li key={f.key} className="flex items-center gap-2"><span aria-hidden className="h-3.5 w-3.5 rounded-[3px] border-[1.6px]" style={{ borderColor: f.color, background: `${f.color}3a` }} />{f.label}</li>)}
+          <li className="flex items-center gap-2"><span aria-hidden className="h-3.5 w-3.5 rounded-full bg-[#66717f] shadow-[0_0_0_1.5px_#fff,0_0_0_2.5px_#c9d0d8]" />Some or strong evidence</li><li className="flex items-center gap-2"><span aria-hidden className="h-3.5 w-3.5 rounded-full border-2 border-[#66717f] bg-white" />Possible, weak evidence</li>
+          <li className="flex items-center gap-2"><span aria-hidden className="h-3.5 w-3.5 border border-dashed border-[#5b6673] bg-[#5b667355]" />Not scanned yet</li></ul></div>
+      <div className="mt-3 border-t border-line pt-3"><div className="text-[14px] font-semibold">Predicted built-up land</div>
         {list.data && !ready.length && <p className="caption mt-1">No prediction is ready. Choose an area and use “Predict growth”.</p>}
         <ul className="mt-1.5 max-h-44 space-y-1 overflow-y-auto text-[14px]">{ready.map((j) => <li key={j.job_id}><label className="flex items-center gap-2"><input type="radio" name="prediction" checked={pred?.id === j.job_id} onChange={() => show(j.job_id)} />{j.name}</label>
           {pred?.id === j.job_id && <div className="ml-5 mt-1"><Segmented label="Year" value={String(pred.year)} onChange={(y) => show(j.job_id, +y)} options={pred.years.map((y) => ({ key: String(y), label: String(y) }))} /></div>}</li>)}</ul>

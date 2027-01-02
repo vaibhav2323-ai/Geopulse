@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import { api, ApiError } from "@/lib/api";
+import Icon from "./Icon";
 import type { Bbox, Geometry } from "@/lib/types";
 
 export type Place = { id: string; name: string; label: string; kind: string; country: string | null; lat: number; lon: number; bbox: Bbox; population: number | null; source: string; geometry?: Geometry };
@@ -43,8 +44,9 @@ export default function PlaceSearch({ onPick, label = "Search any place on Earth
   return (
     <div className="relative">
       <label htmlFor={id} className={hideLabel ? "sr-only" : "label"}>{label}</label>
+      {hideLabel && <Icon name="search" className="pointer-events-none absolute left-3 top-3 text-muted" />}
       <input
-        id={id} className={`input ${hideLabel ? "!border-0 !py-2" : "mt-1"}`} type="search" value={q} placeholder={placeholder} autoComplete="off" role="combobox" aria-expanded={!!items?.length} aria-controls={`${id}-list`}
+        id={id} className={`input ${hideLabel ? "!h-[42px] !rounded-[10px] !border-0 !pl-10" : "mt-1"}`} type="search" value={q} placeholder={placeholder} autoComplete="off" role="combobox" aria-expanded={!!items?.length} aria-controls={`${id}-list`}
         onChange={(e) => { setQ(e.target.value); if (e.target.value.trim().length < 2) setItems(null); }}
         onKeyDown={(e) => {
           if (!items?.length) return;
@@ -55,10 +57,10 @@ export default function PlaceSearch({ onPick, label = "Search any place on Earth
         }}
       />
       {items && (
-        <ul id={`${id}-list`} role="listbox" className="absolute z-30 mt-1 max-h-72 w-full overflow-auto rounded-[6px] border border-line-strong bg-white shadow-md">
+        <ul id={`${id}-list`} role="listbox" className="absolute z-30 mt-1 max-h-72 w-full overflow-auto opens rounded-[10px] bg-white py-1 shadow-open">
           {items.length === 0 && <li className="caption px-3 py-2">No place found. Try another spelling, or enter coordinates.</li>}
           {items.map((p, i) => (
-            <li key={p.id} role="option" aria-selected={i === active} onMouseDown={(e) => { e.preventDefault(); pick(p); }} className={`cursor-pointer px-3 py-1.5 text-[14.5px] ${i === active ? "bg-accent-wash" : ""}`}>
+            <li key={p.id} role="option" aria-selected={i === active} onMouseDown={(e) => { e.preventDefault(); pick(p); }} className={`cursor-pointer px-3.5 py-2 text-[14.5px] ${i === active ? "bg-accent-wash" : ""}`}>
               {p.label} <span className="caption">{p.kind.replace(/_/g, " ")}</span>
             </li>
           ))}

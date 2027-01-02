@@ -32,8 +32,9 @@ export function Pictures({ id, onMapPictures, shown = false, first, choose = tru
   return (
     <div>
       <div className="mb-2 flex items-center justify-between gap-2">
-        <Segmented label="Kind of picture" value={want || data?.sensor || "optical"} onChange={(v) => setWant(v)} options={[{ key: "optical", label: "Optical" }, { key: "radar", label: "Radar" }]} />
-        {both && onMapPictures && <Button size="sm" variant="ghost" onClick={() => onMapPictures(shown ? null : { frame: data.frame, before: { url: url(a), date: a }, after: { url: url(b), date: b }, label })}>{shown ? "Remove from map" : "Show on the map"}</Button>}
+        {onMapPictures && <h3 className="text-[17px] font-semibold">Pictures</h3>}
+        <span className="ml-auto" /><Segmented label="Kind of picture" value={want || data?.sensor || "optical"} onChange={(v) => setWant(v)} options={[{ key: "optical", label: "Optical" }, { key: "radar", label: "Radar" }]} />
+        {both && onMapPictures && <Button size="sm" variant={shown ? "primary" : "secondary"} onClick={() => onMapPictures(shown ? null : { frame: data.frame, before: { url: url(a), date: a }, after: { url: url(b), date: b }, label })}>{shown ? "Remove from map" : "Show on the map"}</Button>}
       </div>
       <ErrorPanel error={error} compact />
       {loading && <Loading label={want ? "Looking for clear images near these dates…" : "Loading the dates…"} />}
@@ -80,7 +81,7 @@ export function Course({ ev }: { ev: ChangeEvent }) {
   return (
     <Section title={<>History of this place<Info text="Each line is one comparison of two images in which the change was seen. The bar is the largest patch found on that date." /></>}>
       <ol className="space-y-2">
-        {shown.map((r) => <li key={r.date} className="grid grid-cols-[88px_1fr] items-baseline gap-2 text-[14px]"><span className="num">{fmtDate(r.date)}</span><span><span className="flex items-center gap-2"><span className="h-1.5 rounded-[1px] bg-accent" style={{ width: `${Math.max(2, 60 * Math.sqrt(r.ha / top))}%` }} /><span className="num whitespace-nowrap text-[13.5px]">{fmt(r.ha, r.ha < 10 ? 1 : 0)} ha</span></span><span className="caption">{[...r.methods].join(", ")}, compared with {fmtDate(r.before)}</span></span></li>)}
+        {shown.map((r) => <li key={r.date} className="grid grid-cols-[88px_1fr] items-baseline gap-2 text-[14px]"><span className="num whitespace-nowrap">{fmtDate(r.date)}</span><span><span className="flex items-center gap-2"><span className="h-1.5 rounded-[1px] bg-accent" style={{ width: `${Math.max(2, 60 * Math.sqrt(r.ha / top))}%` }} /><span className="num whitespace-nowrap text-[13.5px]">{r.ha < 0.1 ? "under 0.1" : fmt(r.ha, r.ha < 10 ? 1 : 0)} ha</span></span><span className="caption">{[...r.methods].join(", ")}, compared with {fmtDate(r.before)}</span></span></li>)}
       </ol>
       {rows.length > 6 && <button className="mt-2 text-[13.5px] text-accent" onClick={() => setAll(!all)}>{all ? "Show the latest only" : `Show all ${rows.length} dates`}</button>}
     </Section>

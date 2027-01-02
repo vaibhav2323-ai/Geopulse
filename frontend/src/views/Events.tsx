@@ -4,7 +4,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button, Empty, ErrorPanel, Explain, Info, LinkButton, Loading, PageHeader, Section, Status } from "@/components/ui";
 import { apiUrl } from "@/lib/api";
-import { FAMILIES, familyColor, familyOf } from "@/lib/explore";
+import KindChips from "@/components/KindChips";
+import { Family, familyColor, familyOf } from "@/lib/explore";
 import { fmt, fmtDate, fmtInt, humanize } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
 import type { EventSummary, Meta, Page } from "@/lib/types";
@@ -43,7 +44,7 @@ export default function Events({ advanced = false }: { advanced?: boolean }) {
   const download = (kind: string) => apiUrl(`/api/events/export/${kind}${narrowed ? `?${filter}` : ""}`);
   const pages = data ? Math.max(1, Math.ceil(data.total / data.page_size)) : 1;
   const families = c.family ? c.family.split(",") : [];
-  const flip = (k: string) => go({ family: (families.includes(k) ? families.filter((x) => x !== k) : [...families, k]).join(","), category: "" });
+  const pick = (k: Family[]) => go({ family: k.join(","), category: "" });
   return (
     <div>
       <PageHeader kicker={advanced ? "Advanced Workspace" : undefined} title={advanced ? "Event management" : "Changes"}
@@ -52,7 +53,7 @@ export default function Events({ advanced = false }: { advanced?: boolean }) {
 
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <input type="search" className="input !w-full sm:!w-72" aria-label="Search the changes" placeholder="Search by number, area or kind" value={q} maxLength={100} onChange={(e) => setQ(e.target.value)} />
-        {FAMILIES.map((f) => <button key={f.key} aria-pressed={families.includes(f.key)} onClick={() => flip(f.key)} className={`inline-flex items-center gap-1.5 rounded-full border bg-white px-3 py-1 text-[14px] ${families.includes(f.key) ? "border-ink font-semibold" : "border-line-strong text-ink-2 hover:border-ink"}`}><span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: f.color }} />{f.label}</button>)}
+        <KindChips value={families as Family[]} onChange={pick} flat />
         {(narrowed || q) && <button className="text-[14px] text-accent" onClick={() => { setQ(""); router.replace(here, { scroll: false }); }}>Clear all filters</button>}
       </div>
       <button className="mb-3 text-[14px] text-accent md:hidden" aria-expanded={more} onClick={() => setMore(!more)}>{more ? "Hide filters and order" : "More filters and order"}</button>

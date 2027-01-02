@@ -9,7 +9,8 @@ import { Pictures } from "@/components/explore/EventPictures";
 import type { Fit } from "@/components/explore/ExploreMap";
 import { ErrorPanel, Info, LinkButton, Loading, PageHeader, Section, Segmented, Status } from "@/components/ui";
 import { useCanEdit } from "@/lib/auth";
-import { FAMILIES, Family, familyColor, filterQuery, FoundEvent, LEVEL, NO_FILTER, YearCount } from "@/lib/explore";
+import KindChips from "@/components/KindChips";
+import { Family, familyColor, filterQuery, FoundEvent, LEVEL, NO_FILTER, YearCount } from "@/lib/explore";
 import { fmt, fmtDate, fmtDateTime, fmtInt, humanize } from "@/lib/format";
 import { usePoll } from "@/lib/hooks";
 import type { Bbox } from "@/lib/types";
@@ -34,7 +35,7 @@ export default function Overview() {
   const [kinds, setKinds] = useState<Kind[]>([]);
   const [year, setYear] = useState<number | null>(null);
   const [list, setList] = useState<"important" | "recent">("important");
-  const [basemap, setBasemap] = useState<"map" | "satellite">("map");
+  const [basemap, setBasemap] = useState<"map" | "satellite">("satellite");
   const qs = new URLSearchParams([...(region ? [["region", region]] : []), ...kinds.map((k) => ["family", k]), ...(year ? [["start", `${year}-01-01`], ["end", `${year}-12-31`]] : [])]).toString();
   const { data, error, loading, reload } = usePoll<Data>(`/api/overview${qs ? `?${qs}` : ""}`, (d) => !!d && d.analyses.open > 0, 5000);
   const query = useMemo(() => filterQuery({ ...NO_FILTER, families: kinds, from: year, to: year }), [kinds, year]);
@@ -51,7 +52,6 @@ export default function Overview() {
   const t = data.totals;
   if (!data.areas.length && !data.analyses.latest.length && !data.monitoring.areas) return <First canEdit={canEdit} />;
   const register = (extra: Record<string, string> = {}) => `/events/?${new URLSearchParams({ ...(region && { region }), ...(year && { start: `${year}-01-01`, end: `${year}-12-31` }), ...(kinds.length && { family: kinds.join(",") }), ...extra })}`;
-  const toggle = (k: Kind) => setKinds((v) => (v.includes(k) ? v.filter((x) => x !== k) : [...v, k]));
   const most = Math.max(...data.categories.map((c) => c.events), 1);
   return (
     <div>
@@ -60,8 +60,8 @@ export default function Overview() {
 
       <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Filters">
         <select className="input !w-56" aria-label="Area" value={region} onChange={(e) => setRegion(e.target.value)}><option value="">All areas</option>{data.areas.map((a) => <option key={a.name} value={a.name}>{a.name}</option>)}</select>
-        {FAMILIES.map((f) => <button key={f.key} aria-pressed={kinds.includes(f.key)} onClick={() => toggle(f.key)} className={`inline-flex items-center gap-1.5 rounded-full border bg-white px-3 py-1 text-[14px] ${kinds.includes(f.key) ? "border-ink font-semibold" : "border-line-strong text-ink-2 hover:border-ink"}`}><span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: f.color }} />{f.label}</button>)}
-        {year && <button onClick={() => setYear(null)} className="rounded-full border border-ink bg-white px-3 py-1 text-[14px] font-semibold" aria-label={`Year ${year}, remove`}>{year} ×</button>}
+        <KindChips value={kinds} onChange={setKinds} flat />
+        {year && <button onClick={() => setYear(null)} className="chip" aria-pressed aria-label={`Year ${year}, remove`}>{year} ×</button>}
         {filtered && <button className="text-[14px] text-accent" onClick={() => { setRegion(""); setKinds([]); setYear(null); }}>Clear</button>}
         {loading && <span className="caption" role="status">Counting…</span>}
       </div>
@@ -76,7 +76,7 @@ export default function Overview() {
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
         <div className="panel relative h-[520px] overflow-hidden">
-          <ExploreMap query={query} version={0} basemap={basemap} draw="none" onDrawn={NOTHING} onEvent={(id) => router.push(`/?event=${id}`)} onView={NOTHING} onEmpty={NOTHING} start={START} fit={fit} area={null} selected={null} pictures={null} swipe="after" predictions={NONE} boxes={NONE} panel={false} hideEvents={false} sites={null} hovered={null} bare />
+          <ExploreMap query={query} version={0} basemap={basemap} names draw="none" onDrawn={NOTHING} onEvent={(id) => router.push(`/?event=${id}`)} onView={NOTHING} onEmpty={NOTHING} start={START} fit={fit} area={null} selected={null} pictures={null} swipe="after" predictions={NONE} boxes={NONE} panel={false} hideEvents={false} sites={null} hovered={null} bare />
           <div className="absolute right-3 top-3"><Segmented label="Background" value={basemap} onChange={setBasemap} options={[{ key: "map", label: "Map" }, { key: "satellite", label: "Satellite" }]} /></div>
         </div>
         <section className="panel flex h-[520px] flex-col">

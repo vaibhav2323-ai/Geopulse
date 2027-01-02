@@ -6,10 +6,10 @@ import { HELP } from "@/lib/help";
 
 export function PageHeader({ title, description, actions, kicker }: { title: string; description?: ReactNode; actions?: ReactNode; kicker?: string }) {
   return (
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
+    <header className="mb-6 flex flex-wrap items-end justify-between gap-4 pb-1">
       <div className="max-w-3xl">
         {kicker && <div className="kicker mb-1">{kicker}</div>}
-        <h1 className="text-[27px] font-semibold leading-tight text-ink">{title}</h1>
+        <h1 className="text-[28px] font-semibold leading-tight tracking-[-.018em] text-ink">{title}</h1>
         {description && <p className="mt-1 text-[15px] text-ink-2">{description}</p>}
       </div>
       {actions && <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">{actions}</div>}
@@ -20,10 +20,10 @@ export function PageHeader({ title, description, actions, kicker }: { title: str
 type BtnProps = { children: ReactNode; variant?: "primary" | "secondary" | "ghost" | "danger"; size?: "sm" | "md" } & React.ButtonHTMLAttributes<HTMLButtonElement>;
 const btnClass = (variant: BtnProps["variant"] = "secondary", size: BtnProps["size"] = "md") =>
   [
-    "inline-flex items-center justify-center gap-1.5 rounded-[6px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap",
-    size === "sm" ? "px-2.5 py-1 text-[14px]" : "px-4 py-2 text-[15px]",
-    variant === "primary" && "bg-accent text-white hover:bg-accent-strong",
-    variant === "secondary" && "border border-line-strong bg-white text-ink hover:border-accent hover:text-accent",
+    "inline-flex items-center justify-center gap-1.5 rounded-[7px] font-medium disabled:cursor-not-allowed disabled:opacity-45 whitespace-nowrap active:translate-y-px",
+    size === "sm" ? "h-8 px-3 text-[14px]" : "h-10 px-4 text-[15px]",
+    variant === "primary" && "bg-accent text-white shadow-[0_1px_2px_rgba(10,76,95,.35)] hover:bg-accent-strong",
+    variant === "secondary" && "border border-line-strong bg-white text-ink shadow-rest hover:border-[#9aa6b2] hover:bg-[#f7f9fa]",
     variant === "ghost" && "text-accent hover:bg-accent-wash",
     variant === "danger" && "border border-bad/40 bg-white text-bad hover:bg-red-50",
   ]
@@ -96,7 +96,7 @@ export function Info({ term, text }: { term?: string; text?: string }) {
         i
       </button>
       {open && (
-        <span role="tooltip" id={id} className="absolute left-0 top-5 z-50 w-72 rounded-[6px] border border-line-strong bg-white p-2.5 text-left text-[13.5px] font-normal normal-case leading-snug tracking-normal text-ink shadow-md">
+        <span role="tooltip" id={id} className="absolute left-0 top-5 z-50 w-72 rounded-[6px] border border-line-strong bg-white p-2.5 text-left text-[13.5px] font-normal normal-case leading-snug tracking-normal text-ink shadow-open">
           {entry?.term && <span className="mb-1 block font-semibold">{entry.term}</span>}
           {body}
           {entry?.formula && <span className="mt-1.5 block font-mono text-[13px] text-ink-2">{entry.formula}</span>}
@@ -241,14 +241,14 @@ export function Field({ label, term, help, children, error, htmlFor }: { label: 
 
 export function Segmented<T extends string>({ options, value, onChange, label }: { options: { key: T; label: string }[]; value: T; onChange: (v: T) => void; label: string }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded-[6px] border border-line-strong bg-white p-0.5">
+    <div role="radiogroup" aria-label={label} className="inline-flex rounded-[8px] bg-[#e9edf1] p-[3px]">
       {options.map((o) => (
         <button
           key={o.key}
           role="radio"
           aria-checked={value === o.key}
           onClick={() => onChange(o.key)}
-          className={`rounded-[5px] px-2.5 py-1 text-[14px] ${value === o.key ? "bg-accent text-white" : "text-ink-2 hover:text-accent"}`}
+          className={`whitespace-nowrap rounded-[6px] px-3 py-[3px] text-[14px] font-medium ${value === o.key ? "bg-white text-accent-strong shadow-[0_1px_3px_rgba(22,33,46,.2)]" : "text-ink-2 hover:text-ink"}`}
         >
           {o.label}
         </button>

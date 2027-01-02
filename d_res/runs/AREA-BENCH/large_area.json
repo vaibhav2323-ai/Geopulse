@@ -1,0 +1,255 @@
+{
+ "rows": 2,
+ "tile_km": 7.0,
+ "sea_tiles_skipped": 0,
+ "area_km2": 154.2,
+ "share": 0.0,
+ "seen_share": 0.0,
+ "skipped": 0,
+ "children": [
+  {
+   "investigation_id": "INV-323046BE50",
+   "row": 1,
+   "col": 0,
+   "area_km2": 38.53,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.74000000000001,
+       18.585
+      ],
+      [
+       73.74000000000001,
+       18.64
+      ],
+      [
+       73.68,
+       18.64
+      ],
+      [
+       73.68,
+       18.585
+      ],
+      [
+       73.74000000000001,
+       18.585
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "investigation_id": "INV-068D3E601E",
+   "row": 0,
+   "col": 0,
+   "area_km2": 38.55,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.74000000000001,
+       18.53
+      ],
+      [
+       73.74000000000001,
+       18.585
+      ],
+      [
+       73.68,
+       18.585
+      ],
+      [
+       73.68,
+       18.53
+      ],
+      [
+       73.74000000000001,
+       18.53
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "investigation_id": "INV-9FEF0648FB",
+   "row": 1,
+   "col": 1,
+   "area_km2": 38.53,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.8,
+       18.585
+      ],
+      [
+       73.8,
+       18.64
+      ],
+      [
+       73.74000000000001,
+       18.64
+      ],
+      [
+       73.74000000000001,
+       18.585
+      ],
+      [
+       73.8,
+       18.585
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "investigation_id": "INV-CFC9343F2A",
+   "row": 0,
+   "col": 1,
+   "area_km2": 38.55,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.8,
+       18.53
+      ],
+      [
+       73.8,
+       18.585
+      ],
+      [
+       73.74000000000001,
+       18.585
+      ],
+      [
+       73.74000000000001,
+       18.53
+      ],
+      [
+       73.8,
+       18.53
+      ]
+     ]
+    ]
+   }
+  }
+ ],
+ "request": {
+  "roi_name": "bench",
+  "geometry": {
+   "type": "Polygon",
+   "coordinates": [
+    [
+     [
+      73.68,
+      18.53
+     ],
+     [
+      73.8,
+      18.53
+     ],
+     [
+      73.8,
+      18.64
+     ],
+     [
+      73.68,
+      18.64
+     ],
+     [
+      73.68,
+      18.53
+     ]
+    ]
+   ]
+  },
+  "tile_km": 7.0,
+  "keep": "changes",
+  "only_missing": true
+ },
+ "analysis": {
+  "geometry": {
+   "type": "Polygon",
+   "coordinates": [
+    [
+     [
+      73.68,
+      18.53
+     ],
+     [
+      73.8,
+      18.53
+     ],
+     [
+      73.8,
+      18.64
+     ],
+     [
+      73.68,
+      18.64
+     ],
+     [
+      73.68,
+      18.53
+     ]
+    ]
+   ]
+  },
+  "bbox": null,
+  "roi_name": "bench",
+  "start": "2022-01-01",
+  "end": "2026-12-31",
+  "sensor": "sentinel-2-l2a-aws",
+  "max_cloud": 30.0,
+  "strategy": "best_per_year",
+  "max_observations": 10,
+  "season_months": [],
+  "auto_season": true,
+  "index": "ndvi",
+  "extra_indices": [
+   "ndbi",
+   "mndwi"
+  ],
+  "threshold": 0.2,
+  "moderate_threshold": null,
+  "resolution_m": null,
+  "pair_mode": "consecutive",
+  "min_pixels": 6,
+  "min_clear_fraction": 0.3,
+  "max_grid_dimension": 1400,
+  "search_id": null,
+  "selected_ids": null,
+  "association": {
+   "min_iou": 0.1,
+   "min_overlap_of_smaller": 0.5,
+   "max_gap_days": null,
+   "ambiguity_margin": 0.1,
+   "adjacency_m": 25.0,
+   "simplify_m": 0.0,
+   "method": "distance",
+   "place": "building",
+   "distance_m": null,
+   "min_geometry_score": 0.3,
+   "min_link_confidence": 0.94,
+   "search_m": 60.0,
+   "auto_merge": null,
+   "merge_confidence": 0.99,
+   "max_extent_m": 1500.0,
+   "auto_demerge": true
+  },
+  "palette": null,
+  "analysis_type": null,
+  "detectors": [
+   "index",
+   "cnn",
+   "sar"
+  ],
+  "keep": "changes"
+ }
+}

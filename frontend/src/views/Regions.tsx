@@ -38,7 +38,7 @@ export default function Regions() {
   return (
     <div>
       <PageHeader title="Regions" description="The latest finished result of each analysis for every area you have investigated, and a side-by-side view of comparable results." />
-      {data.regions.length === 0 && <Empty title="No finished investigations yet" action={<Link href="/new/">Start a new investigation</Link>} />}
+      {data.regions.length === 0 && <Empty title="No finished analysis yet" action={<Link href="/new/">Start a new analysis</Link>} />}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         {data.regions.map((r) => (
           <Section key={r.name} title={r.name} description={`${r.investigations} finished investigation(s)`}>

@@ -55,14 +55,16 @@ function Detail({ ev, pro, pics, meta, advanced, onUpdate, reload }: { ev: Chang
         description={<>{site?.where || ev.roi_name}. First seen {fmtDate(ev.first_observed_at)}, last seen {fmtDate(ev.last_observed_at)}.</>}
         actions={<div className="flex flex-wrap items-center gap-3">{advanced && <Status value={ev.lifecycle_state} label={`Lifecycle: ${humanize(ev.lifecycle_state)}`} />}<Status value={ev.review_status} label={`Review: ${humanize(ev.review_status)}`} /><LinkButton size="sm" href={`/?event=${ev.event_id}`}>Show on the map</LinkButton><LinkButton size="sm" href={apiUrl(`/api/events/${ev.event_id}`)} target="_blank">Data (JSON)</LinkButton></div>}
       />
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_1fr_minmax(320px,0.9fr)]">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-4">
         <Section title="Before and after"><div onLoadCapture={() => setLoaded((n) => n + 1)}><Pictures id={ev.event_id} first={pics} /></div></Section>
         <Section title="Where" description="Black outline: the event's combined footprint. Coloured outlines: individual detections, one colour per image date.">
-          {!mapNow ? <div className="h-[380px] rounded-[6px] border border-line bg-[#eef0f2]" /> : <Map height={380} bbox={bbox} vectors={[{ id: "dets", data: detFc, colorProp: "colour", width: 1.4, fill: true }, { id: "event", data: evFc, color: "#16212e", width: 2 }]} ariaLabel="Event map" />}
+          {!mapNow ? <div className="h-[380px] rounded-[6px] border border-line bg-[#eef0f2]" /> : <Map height={380} bbox={bbox} vectors={[{ id: "dets", data: detFc, colorProp: "colour", width: 1.4, fill: true }, { id: "event", data: evFc, color: "#16212e", width: 2 }]} basemap="imagery" ariaLabel="Event map" />}
           <div className="mt-2 flex flex-wrap gap-3 text-[13.5px]">
             {dates.map((d, i) => <span key={d} className="inline-flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded-[2px]" style={{ background: DET_COLOURS[i % DET_COLOURS.length] }} />detected {fmtDate(d)}</span>)}
           </div>
         </Section>
+        </div>
         <Section title="What was observed">
           {site && <div className="mb-3 rounded-[6px] bg-wash px-3 py-2.5"><ConfidenceMark c={site.confidence} /><ul className="mt-1 space-y-0.5 text-[14px]">{site.confidence.for.map((t) => <li key={t} className="flex gap-2"><span aria-label="Speaks for it" className="w-3 shrink-0 font-semibold text-ok">+</span>{t}</li>)}{site.confidence.against.map((t) => <li key={t} className="flex gap-2"><span aria-label="Speaks against it" className="w-3 shrink-0 font-semibold text-warn">−</span>{t}</li>)}</ul></div>}
           <Facts cols={1} rows={[

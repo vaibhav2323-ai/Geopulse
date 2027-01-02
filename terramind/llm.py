@@ -1,11 +1,13 @@
-"""Client for the local language and embedding models (llama.cpp `llama-server`, OpenAI-compatible). Nothing leaves the server.
+"""Client for the language and embedding models. The local ones (llama.cpp `llama-server`, OpenAI-compatible) always work without the internet.
 
+When the operator has set up a hosted model (`providers.py`), it writes first and the local model answers whenever it cannot. Without that, nothing leaves the server.
 GEOPULSE_LLM_URL and GEOPULSE_EMBED_URL point to the two servers. When a server is down, callers get `ModelOffline`; there is
 no canned replacement text anywhere."""
 from __future__ import annotations
 
 import ipaddress
 import json
+import logging
 import os
 import re
 import threading
@@ -16,7 +18,9 @@ from urllib.parse import urlsplit
 import numpy as np
 import requests
 
-from . import vitals
+from . import providers, vitals
+
+log = logging.getLogger("terramind.llm")
 
 
 class ModelOffline(RuntimeError):
@@ -112,12 +116,29 @@ def status() -> dict[str, Any]:
             out[name] = {"ready": ok, "model": os.path.basename(model) if model else None}
         except Exception:
             out[name] = {"ready": False, "model": None}
+    if hosted := providers.status():
+        out["language"] = {"ready": hosted["ready"] or out["language"]["ready"], "model": hosted.get("models", [None])[0] if hosted["ready"] else out["language"]["model"], "hosted": hosted, "local": out["language"]}
     return out
+
+
+def _hosted(system: str, user: str, schema: dict | None, **kw) -> tuple[Any, dict] | None:
+    """The answer of the hosted model, or None when the local one shall write."""
+    if providers.provider() is None:
+        return None
+    try:
+        return providers.chat(system, user, schema, **kw)
+    except providers.HostedUnavailable as exc:
+        log.info("The local model answers instead: %s", exc)
+        return None
 
 
 def chat_json(system: str, user: str, schema: dict, *, max_tokens: int = 700, temperature: float = 0.0, timeout: float = 600, on_part: Callable[[dict], None] | None = None) -> tuple[dict, dict]:
     """One answer constrained to a JSON schema (grammar-enforced by the server). Returns (object, run information).
     `on_part` gets the answer so far whenever another list entry is complete. When it raises, the model stops writing at once."""
+    if got := _hosted(system, user, schema, max_tokens=max_tokens, temperature=temperature, timeout=timeout):
+        if on_part:
+            on_part(got[0])
+        return got
     t = time.time()
     body = {
         "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
@@ -185,6 +206,8 @@ def _complete_part(text: str) -> dict | None:
 
 
 def chat_text(system: str, user: str, *, max_tokens: int = 500, temperature: float = 0.0, timeout: float = 600) -> tuple[str, dict]:
+    if got := _hosted(system, user, None, max_tokens=max_tokens, temperature=temperature, timeout=timeout):
+        return got
     t = time.time()
     r = _post(f"{llm_url()}/v1/chat/completions", {"messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
                                                     "temperature": temperature, "seed": 7, "max_tokens": max_tokens}, timeout)

@@ -1,6 +1,7 @@
 "use client";
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { Segmented } from "@/components/ui";
+import Icon from "@/components/Icon";
 import { fmtDate } from "@/lib/format";
 
 export type How = "slider" | "beside" | "fade" | "before" | "after";
@@ -60,7 +61,7 @@ export default function PictureCompare({ before, after, label, children, how, ra
   const lines = good && children && <div className="pointer-events-none absolute inset-0 overflow-hidden"><div className="absolute inset-0" style={move}>{children}</div></div>;
   const note = (waiting || bad) && <span className="absolute inset-x-0 bottom-3 mx-auto w-fit max-w-[85%] rounded-[6px] bg-white/95 px-2.5 py-1 text-center text-[13.5px] text-ink-2" role="status">{bad ? "This picture could not be read. Choose another date." : "Reading the satellite archive…"}</span>;
   const shape = { aspectRatio: ratio, ...(big ? { width: `min(100%, calc((100dvh - 120px) * ${ratio * (way === "beside" ? 2 : 1)}))`, marginInline: "auto" } : {}) };
-  const frame = `relative w-full overflow-hidden rounded-[6px] bg-[#dfe4e8] ${look.z > 1 ? "cursor-grab touch-none active:cursor-grabbing" : ""}`;
+  const frame = `relative w-full overflow-hidden rounded-[9px] bg-[#dfe4e8] ${look.z > 1 ? "cursor-grab touch-none active:cursor-grabbing" : ""}`;
   const pictures = way === "beside" ? (
     <div className="grid grid-cols-2 gap-1.5" style={big ? { width: shape.width, marginInline: "auto" } : undefined}>{[before, after].map((p) => <figure key={p.url} className={frame} style={{ aspectRatio: ratio }} {...on}>{layer(p)}{lines}<Tag d={p.date} />{p === before && note}</figure>)}</div>
   ) : way === "before" || way === "after" ? (
@@ -73,7 +74,7 @@ export default function PictureCompare({ before, after, label, children, how, ra
       role="slider" tabIndex={0} aria-label={`${label}: earlier picture on the left of the divider`} aria-valuenow={Math.round(at)} aria-valuemin={0} aria-valuemax={100}
       onKeyDown={(e) => { if (e.key === "ArrowLeft") setAt((v) => Math.max(0, v - 5)); if (e.key === "ArrowRight") setAt((v) => Math.min(100, v + 5)); if (e.key === "+") zoom(1.5); if (e.key === "-") zoom(1 / 1.5); }}>
       {layer(after)}{layer(before, { clipPath: `inset(0 ${100 - at}% 0 0)` })}{lines}
-      {good && <div data-divider className="absolute inset-y-0 w-9 -translate-x-1/2 cursor-ew-resize touch-none" style={{ left: `${at}%` }}><span aria-hidden className="absolute inset-y-0 left-1/2 w-[2px] -translate-x-1/2 bg-white shadow-[0_0_0_1px_rgba(22,33,46,.3)]" /><span aria-hidden className="absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[15px] text-ink shadow-[0_0_0_1px_rgba(22,33,46,.35)]">⇔</span></div>}
+      {good && <div data-divider className="absolute inset-y-0 w-9 -translate-x-1/2 cursor-ew-resize touch-none" style={{ left: `${at}%` }}><span aria-hidden className="absolute inset-y-0 left-1/2 w-[2px] -translate-x-1/2 bg-white shadow-[0_0_0_1px_rgba(22,33,46,.3)]" /><span aria-hidden className="absolute left-1/2 top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-ink shadow-float"><Icon name="left" size={15} /><Icon name="right" size={15} /></span></div>}
       <Tag d={before.date} /><Tag d={after.date} right />{note}
     </div>
   );
@@ -82,11 +83,11 @@ export default function PictureCompare({ before, after, label, children, how, ra
     <div ref={box} tabIndex={big ? -1 : undefined} role={big ? "dialog" : undefined} aria-modal={big || undefined} aria-label={big ? label : undefined} className={big ? "fixed inset-0 z-[70] overflow-auto bg-white p-3 outline-none md:p-5" : ""}>
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         {choose && !how ? <Segmented label="How to compare" value={own} onChange={(v) => setOwn(v)} options={HOW} /> : <span />}
-        <div className="flex overflow-hidden rounded-[6px] border border-line-strong bg-white" role="group" aria-label="Size of the pictures">
+        <div className="flex overflow-hidden rounded-[8px] border border-line-strong bg-white" role="group" aria-label="Size of the pictures">
           <button type="button" className={tool} aria-label="Smaller" disabled={look.z <= 1} onClick={() => zoom(1 / 1.5)}>−</button>
-          <button type="button" className={`${tool} num min-w-14 !text-[13px]`} aria-label="Show the whole picture" title="Show the whole picture" onClick={() => setLook(WHOLE)}>{Math.round(look.z * 100)} %</button>
+          <button type="button" className={`${tool} num !min-w-12 !px-1 !text-[13px]`} aria-label="Show the whole picture" title="Show the whole picture" onClick={() => setLook(WHOLE)}>{Math.round(look.z * 100)} %</button>
           <button type="button" className={tool} aria-label="Larger" disabled={look.z >= MOST} onClick={() => zoom(1.5)}>+</button>
-          <button type="button" className={`${tool} !text-[13px]`} onClick={() => setBig(!big)}>{big ? "Close" : "Full window"}</button>
+          <button type="button" className={`${tool} !text-[13.5px]`} aria-label={big ? "Close" : "Full window"} title={big ? "Close" : "Full window"} onClick={() => setBig(!big)}>{big ? <><Icon name="close" size={16} /><span className="ml-1">Close</span></> : <Icon name="fit" size={16} />}</button>
         </div>
       </div>
       {pictures}
